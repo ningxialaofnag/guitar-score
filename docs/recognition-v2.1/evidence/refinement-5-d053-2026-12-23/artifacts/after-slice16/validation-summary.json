@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 887,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 69,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "28d1cc914c721f6314c329c893f0f18335ee5754f2b35144623c578c40faac50",
+  "recorded_at": "2026-12-23T06:17:00+08:00",
+  "scope": "D-053 sixteenth slice: overlapping raw curve candidates on p000-s02 m3 resolved only by a unique connected normalized-image ink arc; raw57 projects the printed D6->C6 slur n023->n024, raw59 partial duplicate rejected; real 20/21 outputs unchanged except p000-s02; still running, not acceptance",
+  "acceptance_claimed": false
+}

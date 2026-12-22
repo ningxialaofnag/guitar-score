@@ -1,0 +1,108 @@
+{
+  "source_crop": "/tmp/r5-s1-all/derived/v21-s1-0.2/p000/p000-s02.png",
+  "source_crop_sha256": "19574e2827f6c5870f95887f80b8332284d2452c4865c4013d21cb01d390d473",
+  "source_crop_size_px": [
+    4885,
+    474
+  ],
+  "highres_crop_box_in_source_crop": [
+    3078,
+    10,
+    3694,
+    229
+  ],
+  "highres_crop_size_px": [
+    616,
+    219
+  ],
+  "highres_crop_sha256": "415d8583eb9858db5755a9cf82cebea62feeb1e602692e7526aba684218b2db9",
+  "normalized_sha256": "e826d7654de43139366f7049a773cc1dd571f5d105a113ca79f7e5463589f205",
+  "raw_adaptive_sha256": "a29a59d314141ca84a553e275942aba4d5d3949209d7287f1009a5126d0a8e70",
+  "normalized_roi_inclusive": [
+    1607,
+    45,
+    1709,
+    68
+  ],
+  "ink_threshold_gray_less_than": 180,
+  "raw_curve_rows_near_m3": [
+    {
+      "raw_index": 57,
+      "row": {
+        "cls": "curve",
+        "conf": 0.292,
+        "xyxy": [
+          1650.3,
+          49.7,
+          1708.4,
+          67.2
+        ],
+        "bbox": [
+          1650.3276302196361,
+          49.71960209034108,
+          58.07520548502612,
+          17.520087118502012
+        ]
+      }
+    },
+    {
+      "raw_index": 59,
+      "row": {
+        "cls": "curve",
+        "conf": 0.13,
+        "xyxy": [
+          1607.6,
+          45.2,
+          1670.2,
+          60.5
+        ],
+        "bbox": [
+          1607.6396136813694,
+          45.20825823148092,
+          62.60326244212956,
+          15.271978378295898
+        ]
+      }
+    }
+  ],
+  "non_curve_raw_boxes_masked": true,
+  "residual_connected_components": [
+    {
+      "pixel_count": 122,
+      "bbox_inclusive": [
+        1658,
+        50,
+        1694,
+        57
+      ],
+      "width": 37,
+      "height": 8,
+      "qualifies_as_arc": true
+    }
+  ],
+  "qualifying_arc_components": 1,
+  "raw_candidates_fully_containing_unique_arc": [
+    {
+      "raw_index": 57,
+      "xyxy": [
+        1650.3,
+        49.7,
+        1708.4,
+        67.2
+      ],
+      "fully_contains_unique_arc": true
+    },
+    {
+      "raw_index": 59,
+      "xyxy": [
+        1607.6,
+        45.2,
+        1670.2,
+        60.5
+      ],
+      "fully_contains_unique_arc": false
+    }
+  ],
+  "unique_owner_raw_index": 57,
+  "visible_interpretation": "one printed arc from the third to the fourth beat-group note (n023 D6 -> n024 C6); raw57 fully contains it; raw59 is a partial overlapping duplicate covering only its left tip and blank space to the left"
+}

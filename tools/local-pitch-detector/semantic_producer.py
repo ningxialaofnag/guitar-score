@@ -45,6 +45,9 @@ TRIPLET_RECONCILED_WARNING = (
 )
 SLUR_PROJECTED_WARNING = "slur_endpoints_projected_from_isolated_raw_curve_geometry"
 TIE_PROJECTED_WARNING = "tie_endpoints_projected_from_isolated_raw_curve_geometry"
+OVERLAPPING_CURVE_PIXEL_WARNING = (
+    "overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -1162,6 +1165,123 @@ def _curves_overlap(a: list[float], b: list[float]) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
+def _unique_curve_owner_from_pixels(
+    image_path: Path | None,
+    raw_rows: list[dict[str, Any]],
+    cluster_boxes: list[list[float]],
+    height: float,
+) -> int | None:
+    """Resolve one overlapping raw-curve cluster only from unique visible ink.
+
+    Overlap alone is not permission to pick a raw candidate.  The normalized
+    image is consulted only when no non-curve symbol box explains the ink in
+    the cluster's union rectangle.  A cluster is resolved only if that residual
+    contains exactly one compact, horizontally connected ink arc and exactly
+    one raw curve box in the cluster fully contains it.  Partial duplicate
+    boxes and all other ambiguous cases return None and keep the old unresolved
+    behavior.
+    """
+    if image_path is None or len(cluster_boxes) < 2:
+        return None
+    x0 = max(0, math.floor(min(box[0] for box in cluster_boxes)))
+    y0 = max(0, math.floor(min(box[1] for box in cluster_boxes)))
+    x1 = math.ceil(max(box[2] for box in cluster_boxes))
+    y1 = math.ceil(max(box[3] for box in cluster_boxes))
+    if x1 <= x0 or y1 <= y0:
+        return None
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            if image_width != DETECTOR_WIDTH or image_height != int(round(height)):
+                return None
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return None
+    x1 = min(x1, image_width - 1)
+    y1 = min(y1, image_height - 1)
+    if x1 < x0 or y1 < y0:
+        return None
+    raster_width = x1 - x0 + 1
+    raster_height = y1 - y0 + 1
+    blocked = bytearray(raster_width * raster_height)
+    for row in raw_rows:
+        if row.get("cls") == "curve":
+            continue
+        box = _box(row.get("xyxy"))
+        if box is None:
+            continue
+        bx0 = max(x0, math.floor(box[0]))
+        by0 = max(y0, math.floor(box[1]))
+        bx1 = min(x1, math.ceil(box[2]))
+        by1 = min(y1, math.ceil(box[3]))
+        if bx1 < bx0 or by1 < by0:
+            continue
+        for yy in range(by0, by1 + 1):
+            start = (yy - y0) * raster_width + (bx0 - x0)
+            blocked[start:start + (bx1 - bx0 + 1)] = b"\x01" * (bx1 - bx0 + 1)
+
+    visited = bytearray(raster_width * raster_height)
+    arcs: list[tuple[int, int, int, int]] = []
+    for oy in range(raster_height):
+        for ox in range(raster_width):
+            index = oy * raster_width + ox
+            if visited[index] or blocked[index]:
+                continue
+            if pixels[(y0 + oy) * image_width + (x0 + ox)] >= 180:
+                continue
+            visited[index] = 1
+            stack = [index]
+            count = 0
+            min_x = max_x = ox
+            min_y = max_y = oy
+            while stack:
+                current = stack.pop()
+                count += 1
+                cy, cx = divmod(current, raster_width)
+                min_x = min(min_x, cx)
+                max_x = max(max_x, cx)
+                min_y = min(min_y, cy)
+                max_y = max(max_y, cy)
+                for dy in (-1, 0, 1):
+                    ny = cy + dy
+                    if ny < 0 or ny >= raster_height:
+                        continue
+                    for dx in (-1, 0, 1):
+                        if dx == 0 and dy == 0:
+                            continue
+                        nx = cx + dx
+                        if nx < 0 or nx >= raster_width:
+                            continue
+                        neighbour = ny * raster_width + nx
+                        if visited[neighbour] or blocked[neighbour]:
+                            continue
+                        if pixels[(y0 + ny) * image_width + (x0 + nx)] >= 180:
+                            continue
+                        visited[neighbour] = 1
+                        stack.append(neighbour)
+            component_width = max_x - min_x + 1
+            component_height = max_y - min_y + 1
+            # The normalized line is 2380px wide.  Real slur arcs are wide,
+            # thin connected strokes, not isolated noise or staff fragments.
+            if (
+                count >= 24 and component_width >= 12
+                and component_height >= 2
+                and component_width >= 2 * component_height
+            ):
+                arcs.append((x0 + min_x, y0 + min_y, x0 + max_x, y0 + max_y))
+    if len(arcs) != 1:
+        return None
+    ax0, ay0, ax1, ay1 = arcs[0]
+    owners = [
+        index for index, box in enumerate(cluster_boxes)
+        if box[0] <= ax0 and box[1] <= ay0
+        and ax1 <= box[2] and ay1 <= box[3]
+    ]
+    return owners[0] if len(owners) == 1 else None
+
+
 def _project_curves(
     measure_events: list[list[dict[str, Any]]],
     raw_rows: list[dict[str, Any]],
@@ -1169,7 +1289,8 @@ def _project_curves(
     width: float,
     height: float,
     extra_uncertainties: list[dict[str, Any]],
-) -> tuple[set[int], set[int]]:
+    image_path: Path | None = None,
+) -> tuple[set[int], set[int], set[int]]:
     """Project only isolated, two-note curve arcs as slurs or ties.
 
     Raw ``curve`` rows are generic and often low-confidence.  A curve is
@@ -1188,7 +1309,7 @@ def _project_curves(
         if row.get("cls") == "curve" and (box := _box(row.get("xyxy"))) is not None
     ]
     if not curves:
-        return set(), set()
+        return set(), set(), set()
     ordered = sorted(
         range(len(curves)), key=lambda i: (curves[i][0], curves[i][2], curves[i][1], i),
     )
@@ -1224,6 +1345,7 @@ def _project_curves(
 
     affected_slurs: set[int] = set()
     affected_ties: set[int] = set()
+    pixel_reconciled_measures: set[int] = set()
     unresolved_no = 0
     ambiguous_no = 0
 
@@ -1240,27 +1362,35 @@ def _project_curves(
 
     for cluster in clusters:
         if len(cluster) > 1:
-            ambiguous_no += 1
-            boxes = [curves[i] for i in cluster]
-            union = [
-                min(b[0] for b in boxes), min(b[1] for b in boxes),
-                max(b[2] for b in boxes), max(b[3] for b in boxes),
-            ]
-            extra_uncertainties.append({
-                "id": f"sem-curve-ambiguous-{ambiguous_no:03d}",
-                "measure": measure_of(union),
-                "event_id": None,
-                "bbox": normalized_union(boxes),
-                "reason": (
-                    f"{len(boxes)} raw curve candidates overlap in the same "
-                    "visible area; their tie/slur ownership is ambiguous and "
-                    "none was projected"
-                ),
-                "kind": "ambiguous",
-            })
-            continue
-
-        curve = curves[cluster[0]]
+            cluster_boxes = [curves[i] for i in cluster]
+            owner = _unique_curve_owner_from_pixels(
+                image_path, raw_rows, cluster_boxes, height,
+            )
+            if owner is None:
+                ambiguous_no += 1
+                union = [
+                    min(b[0] for b in cluster_boxes), min(b[1] for b in cluster_boxes),
+                    max(b[2] for b in cluster_boxes), max(b[3] for b in cluster_boxes),
+                ]
+                extra_uncertainties.append({
+                    "id": f"sem-curve-ambiguous-{ambiguous_no:03d}",
+                    "measure": measure_of(union),
+                    "event_id": None,
+                    "bbox": normalized_union(cluster_boxes),
+                    "reason": (
+                        f"{len(cluster_boxes)} raw curve candidates overlap in the same "
+                        "visible area; their tie/slur ownership is ambiguous and "
+                        "none was projected"
+                    ),
+                    "kind": "ambiguous",
+                })
+                continue
+            curve = cluster_boxes[owner]
+            owner_measure = measure_of(curve)
+            if owner_measure is not None:
+                pixel_reconciled_measures.add(owner_measure - 1)
+        else:
+            curve = curves[cluster[0]]
         lo = curve[0] - _CURVE_ENDPOINT_X_TOLERANCE
         hi = curve[2] + _CURVE_ENDPOINT_X_TOLERANCE
         hits = [item for item in flat if item[3] < hi and item[4] > lo]
@@ -1375,7 +1505,7 @@ def _project_curves(
             te["slur"] = {"start": False, "stop": True, "kind": "legato"}
             affected_slurs.add(start[0])
 
-    return affected_slurs, affected_ties
+    return affected_slurs, affected_ties, pixel_reconciled_measures
 
 
 def _match_raw_note(
@@ -1413,6 +1543,7 @@ def project_semantics(
     height: float,
     inherited_attributes: dict[str, Any] | None = None,
     opening_key_absence_verified: bool = False,
+    image_path: Path | None = None,
 ) -> dict[str, Any]:
     """Return an enriched copy; input objects are not mutated.
 
@@ -1925,13 +2056,20 @@ def project_semantics(
     # inherited-meter conflict check.  The conflict check deliberately skips
     # measures carrying unprojected relationship semantics, so projecting a
     # slur earlier would suppress an existing independent warning.
-    slur_reconciled_measures, tie_reconciled_measures = _project_curves(
+    (
+        slur_reconciled_measures,
+        tie_reconciled_measures,
+        overlapping_curve_pixel_measures,
+    ) = _project_curves(
         measure_events, raw_rows, measure_boxes, width, height, extra_uncertainties,
+        image_path=image_path,
     )
     for mi in slur_reconciled_measures:
         measures_out[mi]["warnings"].append(SLUR_PROJECTED_WARNING)
     for mi in tie_reconciled_measures:
         measures_out[mi]["warnings"].append(TIE_PROJECTED_WARNING)
+    for mi in overlapping_curve_pixel_measures:
+        measures_out[mi]["warnings"].append(OVERLAPPING_CURVE_PIXEL_WARNING)
 
     if derived_time and time is not None:
         extra_uncertainties.append({
@@ -2108,17 +2246,16 @@ def enrich_from_detector_files(
     if not isinstance(page, dict) or not isinstance(page.get("candidates"), list):
         raise ProducerError("predictions page 1 candidates missing")
     candidates = [c for c in page["candidates"] if isinstance(c, dict) and c.get("system") == int(order)]
+    normalized_image = work_dir / "normalized-systems" / f"page-01-sys{int(order)}.png"
     opening_key_absence_verified = (
         page_index == 0
         and order == 1
-        and explicit_empty_key_signature(
-            work_dir / "normalized-systems" / f"page-01-sys{int(order)}.png",
-            raw_rows,
-        )
+        and explicit_empty_key_signature(normalized_image, raw_rows)
     )
     return project_semantics(
         line_result, raw_rows, candidates,
         width=float(detector_width), height=float(bottom),
         inherited_attributes=inherited_attributes,
         opening_key_absence_verified=opening_key_absence_verified,
+        image_path=normalized_image,
     )

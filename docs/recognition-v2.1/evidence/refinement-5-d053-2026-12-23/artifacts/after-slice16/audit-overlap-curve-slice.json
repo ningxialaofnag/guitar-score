@@ -1,0 +1,231 @@
+{
+  "scope": "D-053 in-progress slice 16: on p000-s02 m3, two raw curve boxes overlap but independent normalized-image ink shows exactly one printed connected arc. Only raw57 fully contains that arc (n023 D6 -> n024 C6), so only it projects a legato slur. raw59 is a partial duplicate covering the arc's left tip and blank space, and if wrongly accepted would map n022->n023 as a tie. Still running, not D-053 acceptance.",
+  "expectations_pass": true,
+  "expectation_count": 28,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "app_identity_constant_matches_lock_once": true,
+    "all_single_runs_have_empty_stderr": true,
+    "all_single_runs_match_lock_identity": true,
+    "all_single_result_hashes_match_stdout": true,
+    "single_runs_recognized_4_1_4_4_systems": true,
+    "ordered_host_stderr_empty": true,
+    "ordered_host_identity_matches_lock": true,
+    "ordered_host_recognized_exact_physical_order": true,
+    "all_ordered_result_hashes_match_summary": true,
+    "only_p000_s02_changed_among_21_real_outputs": true,
+    "strict_schema_21_of_21": true,
+    "s02_event_ids_and_order_unchanged": true,
+    "s02_exact_changed_paths_only": true,
+    "s02_n023_to_n024_projected_as_legato_slur": true,
+    "s02_all_other_events_equal_old_exactly": true,
+    "s02_m3_only_expected_warning_appended": true,
+    "s02_only_curve_ambiguity_uncertainty_removed": true,
+    "raw_rows_exactly_unchanged": true,
+    "normalized_image_exactly_unchanged": true,
+    "raw_curve_rows_match_exact_overlap_geometry": true,
+    "pixel_residual_has_exactly_one_qualifying_connected_arc": true,
+    "unique_pixel_owner_is_raw57_not_raw59": true,
+    "independent_highres_crop_bound_to_original_crop_sha": true,
+    "tests_and_compile_recorded": true
+  },
+  "schema_valid": 21,
+  "schema_total": 21,
+  "schema_errors": [],
+  "source_identity_old": "2352125ecd8f0c95232dcf1f34fdb4bf4f8de4987045864f678bc88df2411a05",
+  "source_identity_new": "28d1cc914c721f6314c329c893f0f18335ee5754f2b35144623c578c40faac50",
+  "single_run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1,
+      "expected_systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    }
+  },
+  "changed_real_outputs": [
+    "p000/p000-s02.json"
+  ],
+  "unchanged_real_outputs": 20,
+  "raw_curve_overlap_analysis": {
+    "raw_indices_in_m3_region": [
+      57,
+      59
+    ],
+    "raw_boxes": {
+      "57": [
+        1650.3,
+        49.7,
+        1708.4,
+        67.2
+      ],
+      "59": [
+        1607.6,
+        45.2,
+        1670.2,
+        60.5
+      ]
+    },
+    "roi_inclusive": [
+      1607,
+      45,
+      1709,
+      68
+    ],
+    "residual_components": [
+      {
+        "pixel_count": 122,
+        "bbox_inclusive": [
+          1658,
+          50,
+          1694,
+          57
+        ],
+        "width": 37,
+        "height": 8,
+        "qualifies_as_arc": true
+      }
+    ],
+    "qualifying_arc_count": 1,
+    "unique_owner_raw_index": 57,
+    "owner_admitted_event_ids": [
+      "n023",
+      "n024"
+    ],
+    "rejected_partial_admitted_event_ids": [
+      "n022",
+      "n023"
+    ],
+    "visible_arc_bbox_inclusive": [
+      1658,
+      50,
+      1694,
+      57
+    ]
+  },
+  "p000_s02_n023": {
+    "id": "n023",
+    "kind": "note",
+    "step": "D",
+    "alter": 0,
+    "octave": 6,
+    "duration": "1/8",
+    "type": "32nd",
+    "dots": 0,
+    "rest": false,
+    "grace": false,
+    "voice": "1",
+    "staff": 1,
+    "onset": "1/4",
+    "tie": null,
+    "slur": {
+      "start": true,
+      "stop": false,
+      "kind": "legato"
+    },
+    "tuplet": null,
+    "notehead": null,
+    "finger_left": null,
+    "finger_right": null,
+    "tech": null,
+    "bbox": [
+      0.693361,
+      0.245022,
+      0.702563,
+      0.317316
+    ],
+    "confidence": 0.991
+  },
+  "p000_s02_n024": {
+    "id": "n024",
+    "kind": "note",
+    "step": "C",
+    "alter": 0,
+    "octave": 6,
+    "duration": "1/8",
+    "type": "32nd",
+    "dots": 0,
+    "rest": false,
+    "grace": false,
+    "voice": "1",
+    "staff": 1,
+    "onset": "3/8",
+    "tie": null,
+    "slur": {
+      "start": false,
+      "stop": true,
+      "kind": "legato"
+    },
+    "tuplet": null,
+    "notehead": null,
+    "finger_left": null,
+    "finger_right": null,
+    "tech": null,
+    "bbox": [
+      0.716387,
+      0.280952,
+      0.725336,
+      0.348918
+    ],
+    "confidence": 0.994
+  },
+  "p000_s02_m3_warnings_after": [
+    "v12_raw_field_projection",
+    "rhythm_semantics_detector_candidates",
+    "short_note_duration_reconciled_from_isolated_double_flag_raw_evidence",
+    "time_signature_inherited_from_previous_detected_system",
+    "key_signature_inherited_from_previous_detected_system",
+    "slur_endpoints_projected_from_isolated_raw_curve_geometry",
+    "overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels"
+  ],
+  "p000_s02_uncertainty_ids_after": [
+    "sem-time-inherited-001",
+    "sem-key-inherited-001"
+  ],
+  "validation_checks": {
+    "app_tests_887": true,
+    "cli_tests_29": true,
+    "python_tests_69": true,
+    "ios_compile": true,
+    "new_jvm_positive_test_passed": true
+  },
+  "ordered_host": {
+    "systems_recognized": 8,
+    "elapsed_ms": 30681.278,
+    "system_order": [
+      "p000-s01",
+      "p000-s02",
+      "p000-s03",
+      "p000-s04",
+      "p001-s01",
+      "p001-s02",
+      "p001-s03",
+      "p001-s04"
+    ]
+  },
+  "acceptance_claimed": false
+}

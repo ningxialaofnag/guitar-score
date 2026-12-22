@@ -1135,6 +1135,85 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
         self.assertIn("share one concrete voice", json.dumps(out["uncertainties"]))
 
+    def test_overlapping_curve_fragment_resolves_only_from_unique_connected_arc_pixel_evidence(self):
+        width, height = float(producer.DETECTOR_WIDTH), 120.0
+
+        def pixel_event(eid, x, step):
+            item = event(eid, 0, 0)
+            item.update(
+                bbox=[(x - 10) / width, 32 / height, (x + 10) / width, 48 / height],
+                step=step, octave=6, duration="1/2", type="eighth",
+                onset="0" if eid == "n001" else "1/2", voice="1",
+            )
+            return item
+
+        events = [pixel_event("n001", 100, "D"), pixel_event("n002", 150, "C")]
+        candidates = [candidate(0, 100, 40, 0), candidate(1, 150, 40, 1)]
+        base_rows = [
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("measure", 0, 30, 2380, 95),
+            raw("note_eighth", 90, 32, 110, 48, voice_slot="1"),
+            raw("note_eighth", 140, 32, 160, 48, voice_slot="1"),
+        ]
+        # One visible connected arc belongs wholly to the second raw box; the
+        # first overlapping raw box covers only a left-hand fragment of it.
+        owner_box = raw("curve", 107, 19, 144, 31, conf=0.06)
+        fragment_box = raw("curve", 60, 16, 115, 28, conf=0.05)
+        arc_pixels = {
+            (x, y) for x in range(111, 140) for y in (21, 22, 23)
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            good = Path(tmp) / "good.png"
+            good.write_bytes(gray_png(producer.DETECTOR_WIDTH, 120, arc_pixels))
+            out = producer.project_semantics(
+                line(events), [*base_rows, fragment_box, owner_box], candidates,
+                width=width, height=height, image_path=good,
+            )
+            measure = out["measures"][0]
+            by_id = {e["id"]: e for e in measure["events"]}
+            self.assertEqual(by_id["n001"]["slur"], {"start": True, "stop": False, "kind": "legato"})
+            self.assertEqual(by_id["n002"]["slur"], {"start": False, "stop": True, "kind": "legato"})
+            self.assertIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+            self.assertIn(producer.OVERLAPPING_CURVE_PIXEL_WARNING, measure["warnings"])
+            self.assertFalse(any(u["id"].startswith("sem-curve-") for u in out["uncertainties"]))
+
+            # Two raw boxes both completely enclosing the same arc are still
+            # ambiguous: pixel ink alone does not choose a raw owner.
+            both = Path(tmp) / "both.png"
+            both.write_bytes(gray_png(producer.DETECTOR_WIDTH, 120, arc_pixels))
+            duplicate_owner = raw("curve", 105, 18, 148, 32, conf=0.05)
+            out = producer.project_semantics(
+                line(events), [*base_rows, owner_box, duplicate_owner], candidates,
+                width=width, height=height, image_path=both,
+            )
+            self.assertNotIn(producer.SLUR_PROJECTED_WARNING, out["measures"][0]["warnings"])
+            self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
+            self.assertIn("overlap", json.dumps(out["uncertainties"]))
+
+            # More than one residual connected arc is not a unique owner.
+            two_arcs = set(arc_pixels) | {
+                (x, y) for x in range(124, 139) for y in (25, 26, 27)
+            }
+            split = Path(tmp) / "split.png"
+            split.write_bytes(gray_png(producer.DETECTOR_WIDTH, 120, two_arcs))
+            out = producer.project_semantics(
+                line(events), [*base_rows, fragment_box, owner_box], candidates,
+                width=width, height=height, image_path=split,
+            )
+            self.assertNotIn(producer.OVERLAPPING_CURVE_PIXEL_WARNING, out["measures"][0]["warnings"])
+            self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
+            self.assertIn("overlap", json.dumps(out["uncertainties"]))
+
+            # Missing image evidence preserves the old fail-closed overlap rule.
+            missing = Path(tmp) / "missing.png"
+            out = producer.project_semantics(
+                line(events), [*base_rows, fragment_box, owner_box], candidates,
+                width=width, height=height, image_path=missing,
+            )
+            self.assertNotIn(producer.OVERLAPPING_CURVE_PIXEL_WARNING, out["measures"][0]["warnings"])
+            self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
+            self.assertIn("overlap", json.dumps(out["uncertainties"]))
+
     def test_same_pitch_curve_rejects_missing_or_noncontiguous_voice_clock(self):
         first = event("n001", 100, 40)
         second = event("n002", 150, 40)
@@ -1153,11 +1232,11 @@ class SemanticProducerTests(unittest.TestCase):
                     first.update(duration="1/2", type="eighth")
                     second.update(duration="1/2", type="eighth", onset="1")
                 uncertainties = []
-                slurs, ties = producer._project_curves(
+                slurs, ties, pixel_resolved = producer._project_curves(
                     [[first, second]], [raw("curve", 106, 20, 144, 30, conf=0.06)],
                     [[0, 20, 1000, 95]], W, H, uncertainties,
                 )
-                self.assertEqual((slurs, ties), (set(), set()))
+                self.assertEqual((slurs, ties, pixel_resolved), (set(), set(), set()))
                 self.assertTrue(
                     all(e["tie"] is None and e["slur"] is None for e in (first, second))
                 )

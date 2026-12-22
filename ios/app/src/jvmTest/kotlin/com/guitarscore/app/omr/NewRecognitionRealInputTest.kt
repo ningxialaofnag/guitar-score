@@ -238,6 +238,41 @@ class NewRecognitionRealInputTest {
         assertTrue(blockingIssues.isEmpty(), "双符尾16分音符应使三小节都合2/4：$blockingIssues")
     }
 
+    @Test
+    fun realUniquePixelResolvedSlurEntersProofreadingScore() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice16/p000/p000-s02.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(34, line.measures.sumOf { it.events.size })
+        val sourceEvents = line.measures.flatMap { it.events }
+        assertEquals(7, sourceEvents.count { it.slur?.start == true })
+        assertEquals(7, sourceEvents.count { it.slur?.stop == true })
+        assertEquals(14, sourceEvents.count { it.slur != null })
+        val thirdById = line.measures[2].events.associateBy { it.id }
+        assertEquals("legato", thirdById.getValue("n023").slur?.kind)
+        assertEquals("legato", thirdById.getValue("n024").slur?.kind)
+        assertEquals(true, thirdById.getValue("n023").slur?.start)
+        assertEquals(true, thirdById.getValue("n024").slur?.stop)
+
+        val page = RasterPage(
+            page_id = "p000#p1", width_px = 4885, height_px = 474, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0, elapsedMs = 123,
+            rawAssetSha256 = "e".repeat(64), width = 4885, height = 474,
+            title = "彝族舞曲 p000-s02 pixel-resolved slur",
+        ).page
+        assertEquals(7, proof.score.slurs.size)
+        assertTrue(proof.score.slurs.all { it.kind == SlurKind.LEGATO })
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(14, scoreEvents.count { it.slur_ids.isNotEmpty() })
+        assertTrue(proofreadingIssues(proof.score).filter { it.severity == IssueSeverity.ERROR }.isEmpty())
+    }
+
     private fun realNewRecognitionLines(): List<LineResult> {
         val dir = File(
             repoRoot(),
