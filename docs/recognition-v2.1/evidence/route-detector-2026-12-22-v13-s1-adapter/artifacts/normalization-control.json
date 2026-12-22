@@ -1,0 +1,62 @@
+{
+  "scope": "single-page controlled adapter input check; page1 of Yi Dance; same S1 crops and same v12 detector code; only detector input pixel width differs (raw S1 4885px vs INTER_AREA-normalized 2380px)",
+  "raw_s1_crop_width": 4885,
+  "normalized_detector_width": 2380,
+  "raw_s1": {
+    "overall": {
+      "truth": 173,
+      "predicted": 165,
+      "matched": 165,
+      "recall_pct": 95.376,
+      "precision_pct": 100.0
+    },
+    "review": {
+      "total_candidates": 165,
+      "review_count": 0,
+      "by_flag": {
+        "hollow": 2
+      }
+    },
+    "timing": {
+      "page_total_s_min": 5.104,
+      "page_total_s_median": 5.104,
+      "page_total_s_max": 5.104,
+      "page_total_s_sum": 5.104,
+      "detect_s_median": 3.694,
+      "detect_s_max": 3.694,
+      "solve_s_median": 1.375,
+      "solve_s_max": 1.375,
+      "pages_under_60s": 1
+    }
+  },
+  "normalized_2380": {
+    "overall": {
+      "truth": 173,
+      "predicted": 173,
+      "matched": 173,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    },
+    "review": {
+      "total_candidates": 173,
+      "review_count": 0,
+      "by_flag": {
+        "highres_only": 8,
+        "highres_uncertain": 1,
+        "hollow": 2
+      }
+    },
+    "timing": {
+      "page_total_s_min": 3.878,
+      "page_total_s_median": 3.878,
+      "page_total_s_max": 3.878,
+      "page_total_s_sum": 3.878,
+      "detect_s_median": 3.275,
+      "detect_s_max": 3.275,
+      "solve_s_median": 0.58,
+      "solve_s_max": 0.58,
+      "pages_under_60s": 1
+    }
+  },
+  "note": "control was run before the reusable adapter script; later full 15-page adapter rerun is in this directory. This single-page comparison is not held-out accuracy."
+}
