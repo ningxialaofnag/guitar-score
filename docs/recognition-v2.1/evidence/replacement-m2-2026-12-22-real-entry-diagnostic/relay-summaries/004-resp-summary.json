@@ -1,0 +1,42 @@
+{
+ "elapsed": 6.8,
+ "status": "200",
+ "stop": "tool_use",
+ "usage": {
+  "input_tokens": 883,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5376,
+  "output_tokens": 1502,
+  "service_tier": "standard",
+  "output_tokens_details": {
+   "thinking_tokens": 1232
+  }
+ },
+ "content": [
+  {
+   "type": "thinking",
+   "thought_chars": 3889
+  },
+  {
+   "type": "tool_use",
+   "name": "crop_zoom",
+   "input": "{'bbox': [0.1, 0.35, 0.36, 0.95], 'zoom': 3}"
+  },
+  {
+   "type": "tool_use",
+   "name": "crop_zoom",
+   "input": "{'bbox': [0.33, 0.3, 0.6, 0.95], 'zoom': 3}"
+  },
+  {
+   "type": "tool_use",
+   "name": "crop_zoom",
+   "input": "{'bbox': [0.55, 0.3, 0.82, 0.95], 'zoom': 3}"
+  },
+  {
+   "type": "tool_use",
+   "name": "crop_zoom",
+   "input": "{'bbox': [0.76, 0.3, 1.0, 0.95], 'zoom': 3}"
+  }
+ ],
+ "error": null
+}

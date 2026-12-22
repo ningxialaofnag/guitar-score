@@ -1,0 +1,32 @@
+{
+ "elapsed": 12.12,
+ "status": "200",
+ "stop": "tool_use",
+ "usage": {
+  "input_tokens": 3859,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 7680,
+  "output_tokens": 2430,
+  "service_tier": "standard",
+  "output_tokens_details": {
+   "thinking_tokens": 2290
+  }
+ },
+ "content": [
+  {
+   "type": "thinking",
+   "thought_chars": 7737
+  },
+  {
+   "type": "tool_use",
+   "name": "crop_zoom",
+   "input": "{'bbox': [0.105, 0.67, 0.16, 0.95], 'zoom': 4}"
+  },
+  {
+   "type": "tool_use",
+   "name": "crop_zoom",
+   "input": "{'bbox': [0.57, 0.62, 0.64, 0.9], 'zoom': 4}"
+  }
+ ],
+ "error": null
+}

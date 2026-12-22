@@ -1,0 +1,30 @@
+{
+ "path": "/v1/messages",
+ "model": "deepseek-v4-flash",
+ "stream": false,
+ "max_tokens": 8192,
+ "thinking": {
+  "type": "enabled"
+ },
+ "output_config": {
+  "effort": "high"
+ },
+ "tools": [
+  "crop_zoom",
+  "get_line_hint",
+  "symbol_table_lookup",
+  "report_uncertain"
+ ],
+ "roles": [
+  "user",
+  "assistant",
+  "user",
+  "assistant",
+  "user",
+  "assistant",
+  "user",
+  "assistant",
+  "user"
+ ],
+ "last_user_text": []
+}

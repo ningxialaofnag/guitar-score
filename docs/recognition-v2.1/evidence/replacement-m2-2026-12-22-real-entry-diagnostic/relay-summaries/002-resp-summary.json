@@ -1,0 +1,27 @@
+{
+ "elapsed": 3.89,
+ "status": "200",
+ "stop": "tool_use",
+ "usage": {
+  "input_tokens": 815,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 3968,
+  "output_tokens": 662,
+  "service_tier": "standard",
+  "output_tokens_details": {
+   "thinking_tokens": 587
+  }
+ },
+ "content": [
+  {
+   "type": "thinking",
+   "thought_chars": 2097
+  },
+  {
+   "type": "tool_use",
+   "name": "crop_zoom",
+   "input": "{'bbox': [0.05, 0.25, 0.2, 0.78], 'zoom': 4}"
+  }
+ ],
+ "error": null
+}

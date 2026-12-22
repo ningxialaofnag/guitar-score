@@ -43,3 +43,7 @@ M1 出口已验证：
 - **完成项**：新识别 → 校对页适配层；真实入口切换到 `NewRecognitionRuntime` 并默认安装 `V21NewRecognitionEngine`；固定真实新识别行结果与入口调用测试；跨目标编译与 App JVM 全量测试通过。
 - **新登记的问题**：本轮无新产品 D；M1 的未验证边界（没有真实模型请求/没有 app 实跑）记在本文件 §4，进入 M2 首项实跑验证；适配层音高子集占位口径已显式写入 warning，后续审计再统一登记/处理。
 - **下一轮计划项**：M2 单页闭环真入口实跑。
+
+## 6. 2026-12-22 M2 实跑后的更正（保留上文历史）
+
+上文“接入的是已验证新识别”的判断有误：v14 的真实身份是本地检测器 `copisteria/copista-28m+v12-geometry`（`local-pitch-detector/1.0`），不是 S2 大模型。当前 `V21NewRecognitionEngine` 经 `S2HostPageExecutor` + `PitchLinePromptFactory` 调用 LLM，本轮尚未真实联网验证；M2 真入口实跑在首行 `TOOL_ROUND_LIMIT` 失败，无法进入校对页。适配层和入口注入测试仍有效，但产品识别运行时必须改接已验证的本地检测器后才能视作 M1 落实。诊断见 [M2 真入口诊断](evidence/replacement-m2-2026-12-22-real-entry-diagnostic/README.md)。

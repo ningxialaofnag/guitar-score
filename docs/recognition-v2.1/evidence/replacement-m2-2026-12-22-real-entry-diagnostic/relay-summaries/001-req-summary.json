@@ -1,0 +1,24 @@
+{
+ "path": "/v1/messages",
+ "model": "deepseek-v4-flash",
+ "stream": false,
+ "max_tokens": 8192,
+ "thinking": {
+  "type": "enabled"
+ },
+ "output_config": {
+  "effort": "high"
+ },
+ "tools": [
+  "crop_zoom",
+  "get_line_hint",
+  "symbol_table_lookup",
+  "report_uncertain"
+ ],
+ "roles": [
+  "user"
+ ],
+ "last_user_text": [
+  "当前行 system_id=p000-s01\n当前行 crop_sha256=55e63ea237da1e0c02b05efca0acc907f1ca19b160d470fa75d0ba3b5ff3877c\n裁剪图像宽 2172 px，高 434 px；坐标是行裁图内归一化 [0,1]，x 向右、y 向下。\n继承属性（上一行末尾；只作读谱提示，本行重新印刷的谱号/调号/拍号优先）：\n无（首页首行或没有继承值；请直接读本行印刷的谱号、调号"
+ ]
+}
