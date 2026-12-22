@@ -1,0 +1,144 @@
+{
+  "pre_rebuild": {
+    "book": {
+      "sha256": "03f9ab1d1fd43dd33c1dedd7cef90aef2698f13af64439160cba2f9ed848ee03",
+      "bytes": 34009,
+      "measures": 38,
+      "notes_including_rests": 152,
+      "rests": 2
+    },
+    "page1_of_old_proof": {
+      "sha256": "f76c1af184692c3fb3ceebc1c6a778eb93ecdc6cd21833a2780c846686af03d6",
+      "bytes": 34007,
+      "measures": 38,
+      "notes_including_rests": 152,
+      "rests": 2
+    },
+    "pending_file": {
+      "name": "pre-rebuild-pending.migration",
+      "sha256": "9b785616bf9362d3887852bb599f6774906d3912bcab41943889bdb5fc7ef3ab",
+      "bytes": 45392
+    },
+    "links": [
+      "a6e7cf60922a8f95#1\tmx-book-9b595584d4560e93"
+    ],
+    "reader": {
+      "reader.bookmarks": [
+        {
+          "score": "mx-book-9b595584d4560e93",
+          "values": [
+            "1"
+          ]
+        },
+        {
+          "score": "original:a6e7cf60922a8f95",
+          "values": [
+            "1"
+          ]
+        },
+        {
+          "score": "original:cdffdf42faed0f42",
+          "values": [
+            "0"
+          ]
+        }
+      ],
+      "reader.positions": [
+        {
+          "score": "mx-book-9b595584d4560e93",
+          "values": [
+            "1"
+          ]
+        }
+      ],
+      "original.zoomPreferences": [
+        {
+          "original": "a6e7cf60922a8f95",
+          "zoom": "1.25"
+        },
+        {
+          "original": "cdffdf42faed0f42",
+          "zoom": "1.25"
+        }
+      ],
+      "original.page.a6e7cf60922a8f95": "0"
+    }
+  },
+  "post_rebuild": {
+    "new_first_page_proof": {
+      "sha256": "f652fcdd209c212f1c218608768e23892b7b4e1ca5de351f721f66d60ba66ad7",
+      "bytes": 34007,
+      "measures": 38,
+      "notes_including_rests": 152,
+      "rests": 2
+    },
+    "migrated_old_second_page_proof": {
+      "sha256": "f76c1af184692c3fb3ceebc1c6a778eb93ecdc6cd21833a2780c846686af03d6",
+      "bytes": 34007,
+      "measures": 38,
+      "notes_including_rests": 152,
+      "rests": 2
+    },
+    "rebuilt_linked_book": {
+      "sha256": "78021d974b65dbfefed9424f0e4c46d72c96403c8bb62fe88dd024be47fdd356",
+      "bytes": 67359,
+      "measures": 76,
+      "notes_including_rests": 304,
+      "rests": 4
+    },
+    "old_proof_byte_identical": true,
+    "pending_file_count": 0,
+    "links": [
+      "a6e7cf60922a8f95#1\tmx-book-9b595584d4560e93",
+      "a6e7cf60922a8f95\tmx-book-9b595584d4560e93"
+    ],
+    "reader_after_reopen": {
+      "reader.bookmarks": [
+        {
+          "score": "mx-book-9b595584d4560e93",
+          "values": [
+            "3"
+          ]
+        },
+        {
+          "score": "original:a6e7cf60922a8f95",
+          "values": [
+            "1"
+          ]
+        },
+        {
+          "score": "original:cdffdf42faed0f42",
+          "values": [
+            "0"
+          ]
+        }
+      ],
+      "reader.positions": [
+        {
+          "score": "mx-book-9b595584d4560e93",
+          "values": [
+            "3"
+          ]
+        }
+      ],
+      "original.zoomPreferences": [
+        {
+          "original": "a6e7cf60922a8f95",
+          "zoom": "1.25"
+        },
+        {
+          "original": "cdffdf42faed0f42",
+          "zoom": "1.25"
+        }
+      ],
+      "original.page.a6e7cf60922a8f95": "0"
+    }
+  },
+  "expected": {
+    "old_bookmark_and_position_page_index": "1",
+    "migrated_bookmark_and_position_page_index": "3",
+    "rebuilt_display_page_count": 4,
+    "associated_page": "old proof moved from original page 0 to original page 1; its 38 measures become the last 38 of the rebuilt 76-measure book"
+  }
+}
+

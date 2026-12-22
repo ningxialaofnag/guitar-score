@@ -32,6 +32,21 @@ class StaffLineLocatorTests(unittest.TestCase):
             gray[y:y + 4, :] = 0
         self.assertEqual(adapter.find_five_staff_lines(gray, 21.0), (11.5, 95.5))
 
+    def test_real_d100_rerendered_staff_finds_the_antialiased_top_line(self):
+        gray = cv2.imread(str(HERE / "testdata/d100-p000-s03.png"), cv2.IMREAD_GRAYSCALE)
+        self.assertEqual(gray.shape, (344, 2002))
+        # At gray<160 only the lower four lines span >95%; the top line is
+        # anti-aliased into the 160..180 ink band after the A4 PDF round-trip.
+        self.assertEqual(adapter.find_five_staff_lines(gray, 18.374968), (112.5, 186.0))
+
+    def test_faint_rows_above_the_antialias_ink_limit_are_not_promoted(self):
+        gray = np.full((120, 1000), 255, np.uint8)
+        for i in range(5):
+            y = 10 + i * 21
+            gray[y:y + 4, :] = 190  # uniformly faint, outside both ink bands
+        with self.assertRaisesRegex(ValueError, "cannot find five regularly spaced staff lines"):
+            adapter.find_five_staff_lines(gray, 21.0)
+
     def test_adaptive_rule_accepts_indented_bands_near_the_strongest_row(self):
         gray = np.full((120, 1000), 255, np.uint8)
         for i in range(5):
