@@ -1,0 +1,81 @@
+{
+  "pdf_sha256": "3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef",
+  "pdf_bytes": 531524,
+  "pages": [
+    {
+      "page": 1,
+      "mediabox": [
+        0.0,
+        0.0,
+        595.0,
+        842.0
+      ],
+      "rotate": 0,
+      "images": [
+        {
+          "index": 1,
+          "bytes": 142938,
+          "sha256": "1d94c62671f39f947e37308b262357d4ad4153b093e445f4ef487544720c1b60",
+          "size": [
+            1173,
+            1534
+          ],
+          "mode": "RGB",
+          "edge5_min": 108,
+          "edge5_dark_lt60_pct": 0.0,
+          "overall_dark_lt60_pct": 5.5196
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "mediabox": [
+        0.0,
+        0.0,
+        595.0,
+        842.0
+      ],
+      "rotate": 0,
+      "images": [
+        {
+          "index": 1,
+          "bytes": 147301,
+          "sha256": "490050e20cab4b48e1f42e5c7295b12873dc8d998a34b9d8354013de92eecb44",
+          "size": [
+            1173,
+            1534
+          ],
+          "mode": "RGB",
+          "edge5_min": 108,
+          "edge5_dark_lt60_pct": 0.0,
+          "overall_dark_lt60_pct": 5.5775
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "mediabox": [
+        0.0,
+        0.0,
+        595.0,
+        842.0
+      ],
+      "rotate": 0,
+      "images": [
+        {
+          "index": 1,
+          "bytes": 160481,
+          "sha256": "c3e2a4f05dc41cfb813ca3dd6c0ad56a647de39906aa54bc8d0eb3a0838022c9",
+          "size": [
+            1173,
+            1534
+          ],
+          "mode": "RGB",
+          "edge5_min": 106,
+          "edge5_dark_lt60_pct": 0.0,
+          "overall_dark_lt60_pct": 5.5218
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+page-1-1.png: R161 • A | FIRST • UPRIGHT | R161 scan fixture • not a real score page
+page-2-1.png: R161 • B | SECOND • UPRIGHT | R161 scan fixture • not a real score page
+page-3-1.png: R161 • C | SIDEWAYS • ROTATE ME | 00000 | R161 scan fixture • not a real score page

@@ -1,0 +1,66 @@
+[
+  {
+    "file": "R161-A-ALPHA.jpg",
+    "bytes": 232499,
+    "sha256": "d256625c5c983dc170f6a6e9857d32482706c1d4b88d1f56fd05d7df5ed3fc1a",
+    "size": [
+      1500,
+      1900
+    ],
+    "edge5_min": 37,
+    "edge5_dark_lt60_pct": 100.0,
+    "corner_rgb": [
+      38,
+      37,
+      35
+    ]
+  },
+  {
+    "file": "R161-B-BRAVO.jpg",
+    "bytes": 234202,
+    "sha256": "f7a118111484150a94860cab29be8068f58a7f43760390d9fae8cbf93657a71f",
+    "size": [
+      1500,
+      1900
+    ],
+    "edge5_min": 37,
+    "edge5_dark_lt60_pct": 100.0,
+    "corner_rgb": [
+      38,
+      37,
+      35
+    ]
+  },
+  {
+    "file": "R161-C-CHARLIE.jpg",
+    "bytes": 244322,
+    "sha256": "8b01e92e8018d73d496c288c44810c62cd9b4e8335ddfa83029c31e632aac33b",
+    "size": [
+      1900,
+      1500
+    ],
+    "edge5_min": 37,
+    "edge5_dark_lt60_pct": 100.0,
+    "corner_rgb": [
+      38,
+      37,
+      35
+    ]
+  },
+  {
+    "file": "R161-D-DELTA.jpg",
+    "bytes": 239481,
+    "sha256": "cc4ff9dad57d6a5a7a5af4216d03fee06a90dc38c7db9ad174ea3884f6e2199a",
+    "size": [
+      1500,
+      1900
+    ],
+    "edge5_min": 37,
+    "edge5_dark_lt60_pct": 100.0,
+    "corner_rgb": [
+      38,
+      37,
+      35
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "CAMUserPreferenceDidMigrate" => true
+  "com.guitarscore.library.recent" => "GSR1
+original:3d8509a5767f5d70
+"
+  "com.guitarscore.original.page.3d8509a5767f5d70" => "2"
+  "PhotosPrefetchable.default" => {length = 198, bytes = 0x6276786e18010000b6000000e0087b22 ... 0000000062767824}
+}
