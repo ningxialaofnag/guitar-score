@@ -69,4 +69,4 @@ python3 docs/recognition-v2.1/evidence/route-detector-2026-12-22-v41-object-fiel
 
 ## 7. G0 实跑
 
-（提交后补记）
+提交 `514467ac` 后执行 `JAVA_HOME=/Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home ROLE=A0 VISUAL_SKIP=1 bash _ci/g0.sh`：KMP jvm/iosArm64 编译、A0 写权边界、依赖方向/platform、core 无平台依赖、契约快照未变、提交格式、改动规模 **6 文件 / 494 行**、无写权目录均通过；视觉按 `VISUAL_SKIP=1` 跳过。**总门禁只卡既有 `T-XXXX` 卡号检查**（沿用 V21 文档/证据提交惯例，未伪造卡号）；D-085 未修。G0 不改变上述只读清点事实，也未修任何缺陷或产品代码。
