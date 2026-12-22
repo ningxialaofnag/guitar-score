@@ -103,6 +103,9 @@ def build() -> tuple[list[str], list[str]]:
     run(["git", "config", "user.name", "Guitar Score Gitee Mirror"], cwd=BUILD)
     run(["git", "config", "user.email", "gitee-mirror@localhost"], cwd=BUILD)
     run(["git", "config", "commit.gpgsign", "false"], cwd=BUILD)
+    # The temporary repo is rebuilt from scratch; background auto-gc would race the final repack.
+    run(["git", "config", "gc.auto", "0"], cwd=BUILD)
+    run(["git", "config", "maintenance.auto", "false"], cwd=BUILD)
     archive_path = STATE / "snapshot.tar"
     messages = []
     for source in sources:
