@@ -25,6 +25,10 @@ data class RedPointTrigger(
     val severity: String?,
     val message: String,
     val eventId: String?,
+    /** 该触发信号自身的小节号；S3 为空时仍保留 null，不用合并后的组小节冒充。 */
+    val measure: Int? = null,
+    /** S3 规则编号（R-01…R-13）；其他来源为 null。 */
+    val ruleCode: String? = null,
 )
 
 data class RedPoint(
@@ -113,6 +117,7 @@ class RedPointCollector(
                 referenceId = v.id,
                 severity = v.severity,
                 message = "${v.code} ${v.message}",
+                ruleCode = v.code,
             )
         }
 
@@ -281,8 +286,9 @@ class RedPointCollector(
         val referenceId: String?,
         val severity: String?,
         val message: String,
+        val ruleCode: String? = null,
     ) {
-        fun trigger() = RedPointTrigger(source, referenceId, severity, message, eventId)
+        fun trigger() = RedPointTrigger(source, referenceId, severity, message, eventId, measure, ruleCode)
     }
 
     private data class Group(

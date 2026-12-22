@@ -84,4 +84,4 @@ JAVA_HOME=/Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home \
 1. 本卡只提供红点与局部证据图的数据层，不执行修正、重跑 S3、终审或写账；`V21-402` 在此之上实现程序闭环。
 2. `RedPoint` 是模块内类型，未加进冻结 `contracts/recognition`；待 V21-402 写 `RecognitionEvidence` 时只复用其既有 `Violation`/`CorrectionRecord`/`PendingItem` 字段，不改契约。
 3. 规则字段缺口（D-044）、真实模型首行不合格（D-043）仍在，本卡没有绕路修改。
-4. 下一计划项：`V21-402` 程序闭环（校核→修正→S3 重验→终审→再验→pendingList，全量审计账）。真实识别模型/读法硬阻塞仍需用户决定，不擅自换路线。
+4. `V21-402` 程序闭环（校核→修正→S3 重验→终审→再验→pendingList，全量审计账）已在本卡之后完成，见 `S4-VERIFY-LOOP.md`。真实识别模型/读法硬阻塞仍需用户决定，不擅自换路线。

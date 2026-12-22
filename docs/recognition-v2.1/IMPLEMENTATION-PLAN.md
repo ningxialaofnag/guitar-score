@@ -40,7 +40,7 @@
 | 卡号 | 内容 | 交付物 | 验收 | 依赖 | 状态 |
 |---|---|---|---|---|---|
 | V21-401 | 标红来源合并 + 局部高清裁图 | `core/recognition/verify/` | S3/uncertain/漏认/盲读差异/终审全部可入红点；裁图坐标回原页 | V21-201/301 | **已完成**：`RedPointCollector` 七类来源、同事件/同域 IoU 合并、错页/错系统拒绝；`EvidenceCropPlanner` 经 manifest transform 回投、±1 小节、原页原像素裁切并给确定性 PNG/哈希。8 个新测试，核心 106/106、CLI 4/4；JVM/iOS arm64/sim/Android 与依赖检查通过，见 `S4-REDPOINTS.md` |
-| V21-402 | 程序闭环：校核→修正→S3 重验→终审→再验→pendingList | verify 引擎 + 审计账 | 每次修改留原值/新值/依据/图/轮次；旧不确定不静默清零；预算上限后不伪装通过 | V21-401 | 待开 |
+| V21-402 | 程序闭环：校核→修正→S3 重验→终审→再验→pendingList | verify 引擎 + 审计账 | 每次修改留原值/新值/依据/图/轮次；旧不确定不静默清零；预算上限后不伪装通过 | V21-401 | **已完成（程序侧）**：纯 KMP `S4VerificationEngine` + `S4AuditLedger`，白名单 Replace/Insert/RemoveEvent/RemoveUnknownSymbol、失败重验回滚留账、最高档终审再验、预算内重试、pendingList、冻结 `RecognitionEvidence` 组装；14 个新测试（脚本化 reviewer，非真实模型），核心 120/120、CLI 4/4；JVM/iOS arm64/sim/Android 与依赖检查通过，见 `S4-VERIFY-LOOP.md`。真实模型校核适配器/提示词未做 |
 | V21-403 | 缓存/断点/证据包/费用计时 | evidence + cache | 键含图像/预处理/提示词/模型/参数/推理强度；同键不重跑；最低档不冒充最高档；失败页不拖死整本 | V21-402 | 待开 |
 
 ### P4 · S5 汇总、性能、切换与旧 OMR 退出
@@ -67,4 +67,5 @@
 - 2026-12-22 · **V21-202 真实模型首行探针结果不合格**：临时宿主探针以 DeepSeek Flash 官方端点按正式提示词读 `p000-s01`，9.368 s 返回 21 个候选，对 30 个真值仅 6 正确、漏 9、错 15（全高置信），另 3 行未跑；原始元数据与评分报告入 `evidence/v21-202/model-probe-2026-12-22/`，登记 D-043。该证据否定当前模型+读法可交付，但非产品传输/正式验收账；**不改路线/模型**，按计划继续不依赖模型的 V21-301 规则校验，真实识别硬阻塞待用户决定。
 - 2026-12-22 · **V21-301 已完成（现有冻结字段范围内）**：新增纯 KMP `validate/`，R-01…R-13 全部逐条正反例，精确有理数时值/拍号/附点/三连音、弱起、跨行 tie/slur carry、只读 Violation 路由；37 个新测试，`:core:recognition:jvmTest` **98/98**、CLI **4/4**，iOS arm64/sim、Android main、依赖检查通过。契约缺显式临时记号/符干方向/独立指法框等字段，已登记 D-044；不宣称完整覆盖这些语义，不自动改任何结果。下一步 V21-401（标红来源合并+局部高清裁图），真实模型硬阻塞 D-043 仍在。
 - 2026-12-22 · **V21-401 完成**：新增纯 KMP `verify/`，七类标红来源（S3、uncertain、低置信、未知符号、漏认、盲读差异、终审异常）统一归并；保持全部 triggers、错页/错系统拒绝、无 bbox 红点不丢；局部裁图只用程序 transform 回投并核对 S1 可信框，按 ±1 小节、2 行距 padding 从原页原像素裁切，确定性 PNG 字节 SHA-256 可直接入 S4 审计。8 个新测试，`:core:recognition:jvmTest` **106/106**、CLI **4/4**，iOS arm64/sim、Android main、依赖检查通过，见 `S4-REDPOINTS.md`。下一步 V21-402 程序闭环；真实模型 D-043 仍为硬阻塞。
+- 2026-12-22 · **V21-402 程序侧完成**：新增纯 KMP `S4VerificationEngine`/`S4AuditLedger`，实现标红裁图→校核提案→白名单修改→S3 重验→（失败回滚留账）→预算内重试→最高档终审再验→pendingList；每次调用/修改/拒绝都有记录，旧 uncertainties 不删除，规则误报按语义指纹核对且只可对纯 S3 红点（修正后 Violation 重编号不误删），预算用完不伪装通过，可组装冻结 `RecognitionEvidence` DTO。14 个新测试（fake/scripted reviewer），`:core:recognition:jvmTest` **120/120**、CLI **4/4**，iOS arm64/sim、Android main、依赖检查通过，见 `S4-VERIFY-LOOP.md`。**未接真实模型校核适配器/提示词、未联网、未在真实谱跑 S4**；下一计划项 V21-403 缓存/断点/证据包，真实识别硬阻塞 D-043 仍在。
 - 不变边界：未切换产品识别、未删除旧 OMR/homr、未向外部发送新的开发总结、未把 r218 99.62% 写成 K1–K6 验收。
