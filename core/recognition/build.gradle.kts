@@ -30,6 +30,8 @@ kotlin {
         commonMain.dependencies {
             api(project(":contracts"))
             api(project(":core:model"))
+            // S5 Phase C sends the assembled candidate through the unchanged shared music validator.
+            implementation(project(":core:semantic"))
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
         }
         commonTest.dependencies {
@@ -41,4 +43,9 @@ kotlin {
 
 if (providers.gradleProperty("ohos.enabled").orNull?.toBoolean() == true) {
     apply(from = rootProject.file("gradle/ohos-target.gradle.kts"))
+}
+
+// S5 Phase-C schema-acceptance probe (jvmTest only) locates the frozen contracts by repo root.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    systemProperty("guitarScore.repoRoot", rootProject.projectDir.absolutePath)
 }
