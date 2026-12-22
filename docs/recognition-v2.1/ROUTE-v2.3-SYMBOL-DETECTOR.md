@@ -694,3 +694,12 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 **主要补明**：version 常量唯一归 G1-D；S5CTX-16 时间戳归 G1-A、初始空历史归 G1-D（两套断言都要过）；初始 `revision_history` 显式空+宿主明示新记录可通过，缺输入阻塞、不造时间戳；本 S5 路径仅 `provenance=omr`；全局 note_id 用确定性页/系统+局部 id 映射并保留原 id 于宿主/证据上下文；已证空证明放上下文/证据账本、不改冻结 Score；调号/拍号按国际记谱惯例持续到下一次明示变更、不默认 C/Am 或 4/4；补入 S5CTX-19/20/26/27 已列测试但决策文字漏写的义务；首小节 start_tick=0、之后连续累加；harmonies 可缺省但缺省≠无和弦。
 
 **边界/下一轮**：本轮只读、未实现、未批准契约、未产 Score/AcceptedPage/证据包，无新产品 D，D-046–D-091 不变，不宣称 S5/自动校核/准确率/速度/K1–K6。下一轮不再问用户常规口径：按 v61 §4 把 15 项处理与 UC-01/UC-02 写成 S5 可实施规格（显式上下文、证据/核验账本、标准记谱作用域、确定性 ID），随后开始实现纯 KMP 前置门槛/上下文与测试（含两条新增测试计划），保持冻结 Score/Event/LineResult 契约不变。
+
+
+## 68. V21-203/S5/V21-501 v62：S5 显式上下文入口与 Phase A 实现（按用户惯例裁定，不产 Score）
+
+按 §67 下一项与用户 2026-12-22 QQ 裁定（定弦标准为默认、谱面标非标按谱面；常规口径按国际惯例/契约自行处理，不问用户），新增 [`V21-203-S5-ASSEMBLY-IMPLEMENTATION-v62.md`](V21-203-S5-ASSEMBLY-IMPLEMENTATION-v62.md)，并在 `core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ScoreContext.kt` 落实 Phase A 纯 KMP 上下文准入门：`S5ScoreAssemblyContext`（显式 `score_id/revision/meta/source/revision_history/tuning/capo/TPQ/parts/按声部 written→sounding 偏移/playback_map/slurs/tempo/key/time/rehearsal/unparsed/harmonies`）、`S5VerifiedList`/`S5VerifiedPlayback`（空=已证没有需非空宿主凭据，null=缺输入阻塞）、`S5TuningEvidence`（未标→标准六弦常量 MIDI 64/59/55/50/45/40；标了→完整谱面快照；未知 `tuning_id` 本身不拒绝，坏/缺非标快照阻塞，不静默回标准）、`S5ContextAdmissionResult`（候选 `MODEL_VERSION`、解决后的定弦、确定性顺序拒绝码/字段/细节）。Phase A 只校验上下文是否完整自洽，**不构造 Score/Measure/Event**；旧 `ScoreAssemblyAuditor`、`FailClosedScoreAssembler`、`ScoreAssembler` 签名/行为未改，冻结契约/CLI/产品未改。
+
+**验证**：新增 `S5ContextAdmissionTest` 11 条（有效上下文、18 个缺字段、定弦标准/谱面非标/坏快照、id/修订、OMR source+资产哈希形状、空历史凭据+严格 RFC3339 日期时间、capo、TPQ、parts/偏移表、空集合证明）；`:core:recognition:jvmTest` **13 套件/183 测试/0 失败/0 error/0 skipped**（原 12/172 + 11）；`:tools:recognition-cli:test` **7 套件/26 测试/0 失败**（既有、未加 CLI 行为）；JVM main、iOS arm64、iOS simulator arm64、Android main 编译与 `checkCoreDependencies` 通过。未执行 native 测试（D-090 既有 commonTest 的 JVM-only `.format` 仍未修）；**v57 30 条 S5 端到端测试仍全部未执行（0/30）**，11 条入口单测不冒充；不改冻结 schema、无新产品 D，D-046–D-091 不变。
+
+**边界/下一轮**：尚未实现小节时序/弱起/显示号、有理数×TPQ 整除换算、书写→发声音高与拼写、全局 note_id 映射与引用改写、跨页 tie/slur、反复/房/跳转、调号拍号作用域、观察不自动改写、无损账本、Score 对象构造及接入既有 `ScoreSemantics.validate`；不宣称 S5/自动校核/准确率/速度/K1–K6。下一轮 v63 按报告 §5：先做 Phase B 页→Score 语义的纯函数与 `S5MeasureEvidence` / `S5EventDisplayEvidence`，并逐条落 v57 测试与 I-05/I-14 两条补测试；仍不改冻结 Score/Event/LineResult，不动旧 CLI/产品路径。
