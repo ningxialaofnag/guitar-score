@@ -1,0 +1,9 @@
+| XCUITest | 结果 | 实测秒 | 截图 | 覆盖 |
+|---|---|---:|---:|---|
+| `R231AP16AuditTests/testAP16A_TunerDeniedThenRetryCloseReaderEntry` | 通过 | 63.725 | 5 | 麦克风权限拒绝→重试不再弹→关/重开→看谱工具入口；无内部异常 |
+| `R231AP16AuditTests/testAP16B_TunerAllowedHonestStateSixStringsLockAndReferencePersists` | 通过 | 74.255 | 6 | 允许后无输入如实报错不冒充正在听；六弦全列；锁3弦与A4 441跨重启；恢复440/自动选弦 |
+| `R231AP16AuditTests/testAP16C_MetronomeControlsTapTempoAndRelaunchPersistence` | 通过 | 107.390 | 10 | BPM±1、Tap测速(96→55)、改84/3拍/八分/重音关、开始后运行态改85、重开四项仍在、还原基线 |
+| `R231AP16AuditTests/testAP16D_MetronomeLibraryStartReaderStopTunerStopsAndPerScoreMemory` | 通过 | 248.038 | 19 | 曲库72/4起播跨看谱仍响；面板停止；开调音器停表；按曲84/3独立于全局120/2；重开仍按曲84；还原96/3 |
+
+- 4 个 XCUITest 全部通过：493.408 秒、0 失败。
+- 原始通过轮日志：`logs/ap16-A.log` / `logs/ap16-B.log` / `logs/ap16-C.log` / `logs/ap16-D.log`。

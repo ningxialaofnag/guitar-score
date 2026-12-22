@@ -1,0 +1,9 @@
+Seed source: /private/tmp/r202-start (read-only source)
+Documents files: 364; originals PDF: 51; mx-book: 51; rqp: 219; link rows: 219
+Baseline plist bytes: 1414
+Baseline plist SHA-256: 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+Data container: /Users/kevin/Library/Developer/CoreSimulator/Devices/6DF2C6C8-88B0-4D77-A52D-F9BB4B6CBDDD/data/Containers/Data/Application/324E6B9E-6C0C-4A20-A31F-9B585670F87D
+After final D restore, Documents files: 364; books: 51; rqp: 219
+After final D restore, plist SHA-256: 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+Every test starts from reset_seed.sh copy of the 51-book baseline; A and B additionally reset microphone privacy before launch.
+No product source/model/threshold changed.

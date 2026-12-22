@@ -1,0 +1,365 @@
+{
+  "segment": "第一次统一审计 A-P16 节拍器 / 调音器",
+  "date": "2026-12-23",
+  "result": "pass",
+  "app": "ios/build/GuitarScore-debug.app",
+  "appVersion": "0.2.0 (20261219)",
+  "appSha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "device": {
+    "name": "GuitarScore-FirstAudit-AP16",
+    "udid": "6DF2C6C8-88B0-4D77-A52D-F9BB4B6CBDDD",
+    "type": "iPad Pro 13-inch (M5) 16GB",
+    "runtime": "iOS 26.5 (23F77)",
+    "orientation": "portrait",
+    "appearance": "light"
+  },
+  "seed": {
+    "source": "/private/tmp/r202-start",
+    "documentsFiles": 364,
+    "originalPdfs": 51,
+    "mxBooks": 51,
+    "proofPages": 219,
+    "links": 219,
+    "plistSha256": "31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49"
+  },
+  "tests": [
+    {
+      "id": "A",
+      "test": "testAP16A_TunerDeniedThenRetryCloseReaderEntry",
+      "status": "passed",
+      "durationSeconds": 63.725,
+      "screenshots": 5,
+      "coverage": "麦克风权限拒绝→重试不再弹→关/重开→看谱工具入口；无内部异常"
+    },
+    {
+      "id": "B",
+      "test": "testAP16B_TunerAllowedHonestStateSixStringsLockAndReferencePersists",
+      "status": "passed",
+      "durationSeconds": 74.255,
+      "screenshots": 6,
+      "coverage": "允许后无输入如实报错不冒充正在听；六弦全列；锁3弦与A4 441跨重启；恢复440/自动选弦"
+    },
+    {
+      "id": "C",
+      "test": "testAP16C_MetronomeControlsTapTempoAndRelaunchPersistence",
+      "status": "passed",
+      "durationSeconds": 107.39,
+      "screenshots": 10,
+      "coverage": "BPM±1、Tap测速(96→55)、改84/3拍/八分/重音关、开始后运行态改85、重开四项仍在、还原基线"
+    },
+    {
+      "id": "D",
+      "test": "testAP16D_MetronomeLibraryStartReaderStopTunerStopsAndPerScoreMemory",
+      "status": "passed",
+      "durationSeconds": 248.038,
+      "screenshots": 19,
+      "coverage": "曲库72/4起播跨看谱仍响；面板停止；开调音器停表；按曲84/3独立于全局120/2；重开仍按曲84；还原96/3"
+    }
+  ],
+  "totalDurationSeconds": 493.408,
+  "failures": 0,
+  "screenshots": 40,
+  "uniqueScreenshotSha256": 34,
+  "screenshotDimensions": [
+    [
+      2064,
+      2752
+    ]
+  ],
+  "newDefects": [],
+  "existingObservedNotFixed": [
+    "D-096：看谱页仍见「9 个音暂时排不出指法，其余音已生成六线谱」，不阻断 A-P16，不另编号。"
+  ],
+  "boundaries": [
+    "模拟器无真实麦克风输入，未用声源验证真实收音、音准或调音精度；只验证权限/错误/参考音高/锁弦/定弦上下文与偏好。",
+    "未录音或耳听节拍器点击声；仅验证运行状态、图标/面板/状态文案、参数变更、跨页面与持久化。",
+    "未重跑 JVM 单测；未触及识别硬指标，不在本轮宣称 >99% 或 ≤10 秒。"
+  ],
+  "notes": [
+    "A、B 用例前重置麦克风权限；各例前由 reset_seed.sh 从同一 51 本基线恢复 Documents/偏好；测后硬恢复后 plist 与基线同 SHA-256。",
+    "B 首次试跑用精确 label 查六弦组合无障碍文本失败，改为与界面真实前缀匹配后通过；D 试跑中脚本搜索框焦点、起播后未重开看谱工具两处测试适配，未改产品/断言目标；最终仅计通过轮。"
+  ],
+  "screenshotsList": [
+    {
+      "file": "ap16-a01-mic-permission-alert.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ec171213bcfe73a1b06f0f891dec10ff7e5c58d58ce1c62880d73f1b38fa2a6e",
+      "bytes": 516588
+    },
+    {
+      "file": "ap16-a02-denied-state.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2041f3740120740525a88a439e6e1b87c35734e9a635045f82e0e3fb8153010f",
+      "bytes": 528853
+    },
+    {
+      "file": "ap16-a03-after-retry.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a31c18c825bbcf29b62776f5fc347adb8db4897eb0a15cef5430fc3397c7de31",
+      "bytes": 676934
+    },
+    {
+      "file": "ap16-a04-reopen-denied.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a31c18c825bbcf29b62776f5fc347adb8db4897eb0a15cef5430fc3397c7de31",
+      "bytes": 676934
+    },
+    {
+      "file": "ap16-a05-reader-denied.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "233eefc5b93aabde0dc3e4ab2886f6fab61a9b55570705a2ae703d1096eb6e83",
+      "bytes": 485779
+    },
+    {
+      "file": "ap16-b01-allowed-state.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "53d0af3edfaa8b0a12aadb09af243508fd67d05d53d1cc610a461250789547a3",
+      "bytes": 493698
+    },
+    {
+      "file": "ap16-b02-six-strings-440.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c5e71c6bad707a4cbfdaf1834829356f0939ca251fc14aceffae32f995149a54",
+      "bytes": 683846
+    },
+    {
+      "file": "ap16-b03-locked-third-string.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0cd7705f473184ae33980739a29dd7f44ab8af8331327bef137258a6bd2f2f32",
+      "bytes": 687866
+    },
+    {
+      "file": "ap16-b04-reference-441-lock3.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b99759764a86fc492851cf07a4d3f4dc0e42e97c0aeae7c0dcdd968adc2b7596",
+      "bytes": 689661
+    },
+    {
+      "file": "ap16-b05-relaunch-reference-441-lock3.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e9609df278b88a9114cd0e521ee89432cfa1014306f37a33eaa02225ee9a202d",
+      "bytes": 587391
+    },
+    {
+      "file": "ap16-b06-restored-440-auto.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c5e71c6bad707a4cbfdaf1834829356f0939ca251fc14aceffae32f995149a54",
+      "bytes": 683846
+    },
+    {
+      "file": "ap16-c01-initial-96-3.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "dcf2acd8051e9e9dc729756a77da5e8bd5554393576b9b5b23e913bd1028e263",
+      "bytes": 309479
+    },
+    {
+      "file": "ap16-c02-bpm-plus-97.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "038f7de449f3d94fdd1dc3478b7c049720041becd15fdd2514c87cda1c887834",
+      "bytes": 306514
+    },
+    {
+      "file": "ap16-c03-tap-tempo-updated.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "78ac1141fd3280205b84573483d7770bf7ee9f4492805230f21b926b05f2ab12",
+      "bytes": 306079
+    },
+    {
+      "file": "ap16-c04-custom-84-3-eighth-no-accent.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "71b756ef38435ed52a30780bca4befa9b47073a5aaa9d35b451917b39212d39f",
+      "bytes": 306782
+    },
+    {
+      "file": "ap16-c05-running-from-reader.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "40d1369549c2e6a95c0f2d36991f5b9c1ddaac1c7777ccbf4cba7e16b60cf315",
+      "bytes": 249601
+    },
+    {
+      "file": "ap16-c06-running-panel-84.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9bc54cfe02d469ecad4c8faa45c6289531c960677cc9a1b9aa063f149c3dbb09",
+      "bytes": 307240
+    },
+    {
+      "file": "ap16-c07-running-changed-to-85.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "dd050effdee20d8f854fa73f9a4f191cc130750ee3aab594078c4912e4b16e2f",
+      "bytes": 307618
+    },
+    {
+      "file": "ap16-c08-stopped.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a774ac37f5747f5c983682d92afcbe6c25ba5ac100f29d878546b311af68b00b",
+      "bytes": 307133
+    },
+    {
+      "file": "ap16-c09-relaunch-85-3-eighth-noaccent.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a774ac37f5747f5c983682d92afcbe6c25ba5ac100f29d878546b311af68b00b",
+      "bytes": 307133
+    },
+    {
+      "file": "ap16-c10-restored-baseline.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "774cb544525b93761e1520687feabe84b5960a8282b1f4b082625083038cba3e",
+      "bytes": 308439
+    },
+    {
+      "file": "ap16-d01-s03-own-96-3.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f2efb7e63acbcbdfd42b4158a4f3ed2a145e00b72cb29f4309d3e42c556fa069",
+      "bytes": 309066
+    },
+    {
+      "file": "ap16-d02-library-72-4.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a391f999b7a84db5bbd6581d4a5b650acd8384d7db24779f7f293b3ab01fec78",
+      "bytes": 449831
+    },
+    {
+      "file": "ap16-d03-library-running.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "4a8cd64c99ded8eaad028d1752093d12af9cedb92855d3e66ec78064f7ababc0",
+      "bytes": 481088
+    },
+    {
+      "file": "ap16-d04-reader-tools-running.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "800c64d8da53b75f244d4acf905a41cc2f300fc85d8817688a2121025d30f830",
+      "bytes": 283320
+    },
+    {
+      "file": "ap16-d05-reader-running-panel-72-4.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "6369e346a66fd8db5f6df626e68360b214e210d616b3a825038b46374688aa21",
+      "bytes": 292585
+    },
+    {
+      "file": "ap16-d06-library-return-still-running.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "4a8cd64c99ded8eaad028d1752093d12af9cedb92855d3e66ec78064f7ababc0",
+      "bytes": 481088
+    },
+    {
+      "file": "ap16-d07-stopped-in-reader.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "454bf5cb9f5f33a964b85aa31d4a488456f7aeed6a230181b5af1052c53290fd",
+      "bytes": 291890
+    },
+    {
+      "file": "ap16-d08-reader-tools-after-stop.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a34a3c927358f015b28ed45dfea04957164a81a1da8a9e951174e2483404db0f",
+      "bytes": 279725
+    },
+    {
+      "file": "ap16-d09-s03-own-96-3-again.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f053fe56cc3eee17c62da634b414498892e6e005f16fb27473bd30e3dab599ac",
+      "bytes": 309049
+    },
+    {
+      "file": "ap16-d10-s03-own-running-before-tuner.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "efc9353c428362ab2f1c8191ac295e2673ccb122522f93130f4039c459f71208",
+      "bytes": 249714
+    },
+    {
+      "file": "ap16-d11-tuner-opened.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "d15607cadb731e71b14aee82dedccf471f29b14887acea3bbba25f93fe9edb41",
+      "bytes": 492280
+    },
+    {
+      "file": "ap16-d12-after-tuner-no-running.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a34a3c927358f015b28ed45dfea04957164a81a1da8a9e951174e2483404db0f",
+      "bytes": 279725
+    },
+    {
+      "file": "ap16-d13-s03-changed-84.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "83bb17cce0a67da7c1aa0963349c0425ed7ad6b972e77d10a21400d09507d757",
+      "bytes": 307097
+    },
+    {
+      "file": "ap16-d14-library-last-used-84.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "1c3a3dc702c2e6abf5833132462ad4e3af7a4f591a2e16144a7be4a25f42a532",
+      "bytes": 218459
+    },
+    {
+      "file": "ap16-d15-library-global-120-2.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "907e1a66d2d01e0e6edc5917649a2535c086d6f64eb19a1cd4eef7a36b176e98",
+      "bytes": 519553
+    },
+    {
+      "file": "ap16-d16-s03-own-84-while-global-120.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "800249cf9ca11b7c9162834e7533e4e88d68ff9fc8bd2c39d50699bf5a76e0c5",
+      "bytes": 307301
+    },
+    {
+      "file": "ap16-d17-library-most-recent-84-persisted.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "1c3a3dc702c2e6abf5833132462ad4e3af7a4f591a2e16144a7be4a25f42a532",
+      "bytes": 218459
+    },
+    {
+      "file": "ap16-d18-s03-own-84-persisted.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "2f3c57116c433d9c857cf634071552eb04cf2d2960bf6357820a2fa8a29b5628",
+      "bytes": 306826
+    },
+    {
+      "file": "ap16-d19-s03-restored-96-3.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0bf3b40d1b00bb21ecf06b48405649e601b73c1a76094148adda0eb51d5f5224",
+      "bytes": 308765
+    }
+  ],
+  "hardMetricsClaimed": false
+}
