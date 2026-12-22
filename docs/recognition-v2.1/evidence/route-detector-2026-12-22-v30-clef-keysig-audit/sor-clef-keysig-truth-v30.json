@@ -1,0 +1,3138 @@
+{
+ "counts": {
+  "clefs": 35,
+  "key_glyph_natural_like_n": 1,
+  "key_glyph_sharps": 102,
+  "key_groups": 38,
+  "keysig_active_1": 7,
+  "keysig_active_2": 10,
+  "keysig_active_3": 9,
+  "keysig_active_4": 12,
+  "keysig_header_after_clef": 35,
+  "keysig_trailing_after_last_barline": 3,
+  "systems": 35
+ },
+ "inputs": {
+  "pdf": "/tmp/v12-sor-final-src.pdf",
+  "pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507",
+  "v21_truth": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v21-measure-boundary-audit/sor-measure-truth.json",
+  "v21_truth_sha256": "c5aa5f0fcf55fcb215c8dbe02a534ab69b325330cdf39f28dbe72d2308469f9d",
+  "v22_truth": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v22-rhythm-candidate-audit/sor-rhythm-truth-v22.json",
+  "v22_truth_sha256": "65c49dd00c7dcfd0c2cddd011c95f9d727862aea876b5dfd9cf952d341cc3a3d"
+ },
+ "limits": [
+  "Six already-seen Sor pages only; no blind/full-book/product accuracy claim.",
+  "PDF glyph extraction is independent of raw detector rows; it uses v22 staff bands and v21 barline geometry only for attribution.",
+  "n is a printed key-slot glyph distinct from #; this evidence does not assign a key name/mode or a musical meter/tick.",
+  "This is glyph evidence only; not a LineResult, Score, MusicXML, AcceptedPage or recognition evidence pack."
+ ],
+ "method": {
+  "clef": "Type3 music-font '&' glyph in the header before first note; one per system.",
+  "key_signature": "Type3 music-font '#' (sharp) and 'n' glyphs at the observed sharp-key vertical slots [0,7.5,-2.5,5] pt relative staff top, with 7.19 pt x spacing. Header group starts after clef and before first note; trailing group starts after the last v21 vector barline. active_sharp_count counts '#' glyphs only; 'n' is retained as its printed glyph char and not counted as a sharp."
+ },
+ "schema": "guitar-score.recognition.v30.clef-key-truth/1",
+ "scope": "Read-only independent PDF Type3 glyph extraction for system-header clefs and key-signature groups on the six already-seen Sor pages; not a key/mode/tick or product accuracy truth.",
+ "systems": [
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     128.8881,
+     65.48,
+     172.4246
+    ],
+    "clef_id": "p001-s01-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     157.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 94.88,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      108.8881,
+      84.85,
+      159.9246
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        108.8881,
+        77.66,
+        152.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        137.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        116.3881,
+        84.85,
+        159.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        144.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p001-s01-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 34,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 1,
+   "staff_bottom_pt": 157.0,
+   "staff_top_pt": 137.0,
+   "system": 1
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     274.8882,
+     65.48,
+     318.4246
+    ],
+    "clef_id": "p001-s02-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     303.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 94.88,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      254.8881,
+      84.85,
+      305.9246
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        254.8881,
+        77.66,
+        298.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        283.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        262.3882,
+        84.85,
+        305.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        290.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p001-s02-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 23,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 1,
+   "staff_bottom_pt": 303.0,
+   "staff_top_pt": 283.0,
+   "system": 2
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     411.8882,
+     65.48,
+     455.4246
+    ],
+    "clef_id": "p001-s03-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     440.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 94.88,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      391.8882,
+      84.85,
+      442.9246
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        391.8882,
+        77.66,
+        435.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        420.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        399.3882,
+        84.85,
+        442.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        427.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p001-s03-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 34,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 1,
+   "staff_bottom_pt": 440.0,
+   "staff_top_pt": 420.0,
+   "system": 3
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     567.8881,
+     65.48,
+     611.4246
+    ],
+    "clef_id": "p001-s04-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     596.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 94.88,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      547.8881,
+      84.85,
+      598.9246
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        547.8881,
+        77.66,
+        591.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        576.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        555.3881,
+        84.85,
+        598.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        583.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p001-s04-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 40,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 1,
+   "staff_bottom_pt": 596.0,
+   "staff_top_pt": 576.0,
+   "system": 4
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     713.8881,
+     65.48,
+     757.4246
+    ],
+    "clef_id": "p001-s05-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     742.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 94.88,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      693.8881,
+      84.85,
+      744.9246
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        693.8881,
+        77.66,
+        737.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        722.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        701.3881,
+        84.85,
+        744.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        729.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p001-s05-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 37,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 1,
+   "staff_bottom_pt": 742.0,
+   "staff_top_pt": 722.0,
+   "system": 5
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     158.3881,
+     65.48,
+     195.8506
+    ],
+    "clef_id": "p002-s01-clef-01",
+    "font": "T4",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     186.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 116.19,
+   "key_signatures": [
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      72.94,
+      135.8881,
+      92.03,
+      183.3506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        138.3881,
+        77.66,
+        175.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        166.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        145.8881,
+        84.85,
+        183.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        174.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        135.8881,
+        92.03,
+        173.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        164.0
+       ]
+      }
+     ],
+     "key_signature_group_id": "p002-s01-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 30,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 2,
+   "staff_bottom_pt": 186.5,
+   "staff_top_pt": 166.5,
+   "system": 1
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     270.3882,
+     65.48,
+     307.8506
+    ],
+    "clef_id": "p002-s02-clef-01",
+    "font": "T4",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     298.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 102.06,
+   "key_signatures": [
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      72.94,
+      247.8881,
+      92.03,
+      295.3506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        250.3881,
+        77.66,
+        287.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        278.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        257.8882,
+        84.85,
+        295.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        286.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        247.8881,
+        92.03,
+        285.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        276.0
+       ]
+      }
+     ],
+     "key_signature_group_id": "p002-s02-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 25,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 2,
+   "staff_bottom_pt": 298.5,
+   "staff_top_pt": 278.5,
+   "system": 2
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     382.3882,
+     65.48,
+     419.8506
+    ],
+    "clef_id": "p002-s03-clef-01",
+    "font": "T4",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     410.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 114.5,
+   "key_signatures": [
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      72.94,
+      359.8882,
+      92.03,
+      407.3506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        362.3882,
+        77.66,
+        399.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        390.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        369.8882,
+        84.85,
+        407.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        398.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        359.8882,
+        92.03,
+        397.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        388.0
+       ]
+      }
+     ],
+     "key_signature_group_id": "p002-s03-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 23,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 2,
+   "staff_bottom_pt": 410.5,
+   "staff_top_pt": 390.5,
+   "system": 3
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     492.8882,
+     65.48,
+     530.3506
+    ],
+    "clef_id": "p002-s04-clef-01",
+    "font": "T4",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     521.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 102.06,
+   "key_signatures": [
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      72.94,
+      470.3882,
+      92.03,
+      517.8506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        472.8882,
+        77.66,
+        510.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        501.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        480.3882,
+        84.85,
+        517.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        508.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        470.3882,
+        92.03,
+        507.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        498.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p002-s04-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 26,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    },
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      534.94,
+      470.3882,
+      552.73,
+      517.8506
+     ],
+     "glyph_sequence": "##n",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        534.94,
+        472.8882,
+        539.66,
+        510.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        534.94,
+        501.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        542.13,
+        480.3882,
+        546.85,
+        517.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        542.13,
+        508.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        549.31,
+        470.3882,
+        552.73,
+        507.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "n",
+       "origin_pt": [
+        549.31,
+        498.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p002-s04-keysig-02",
+     "next_system_header_active_sharp_count": 2,
+     "notes_after_group_x": 0,
+     "placement": "trailing_after_last_barline",
+     "trailing_matches_next_header": true
+    }
+   ],
+   "page": 2,
+   "staff_bottom_pt": 521.0,
+   "staff_top_pt": 501.0,
+   "system": 4
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     613.8881,
+     65.48,
+     651.3506
+    ],
+    "clef_id": "p002-s05-clef-01",
+    "font": "T4",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     642.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 109.88,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      593.8881,
+      84.85,
+      638.8506
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        593.8881,
+        77.66,
+        631.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        622.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        601.3881,
+        84.85,
+        638.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        629.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p002-s05-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 25,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 2,
+   "staff_bottom_pt": 642.0,
+   "staff_top_pt": 622.0,
+   "system": 5
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     725.8881,
+     65.48,
+     763.3506
+    ],
+    "clef_id": "p002-s06-clef-01",
+    "font": "T4",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     754.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 94.88,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      705.8881,
+      84.85,
+      750.8506
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        705.8881,
+        77.66,
+        743.3506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        734.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        713.3881,
+        84.85,
+        750.8506
+       ],
+       "font": "T4",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        741.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p002-s06-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 20,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 2,
+   "staff_bottom_pt": 754.0,
+   "staff_top_pt": 734.0,
+   "system": 6
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     112.3881,
+     65.48,
+     149.8506
+    ],
+    "clef_id": "p003-s01-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     140.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 113.36,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      92.3881,
+      84.85,
+      137.3506
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        92.3881,
+        77.66,
+        129.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        120.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        99.8881,
+        84.85,
+        137.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        128.0
+       ]
+      }
+     ],
+     "key_signature_group_id": "p003-s01-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 22,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 3,
+   "staff_bottom_pt": 140.5,
+   "staff_top_pt": 120.5,
+   "system": 1
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     244.8881,
+     65.48,
+     282.3506
+    ],
+    "clef_id": "p003-s02-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     273.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 94.88,
+   "key_signatures": [
+    {
+     "active_sharp_count": 2,
+     "bbox_pt": [
+      72.94,
+      224.8881,
+      84.85,
+      269.8506
+     ],
+     "glyph_sequence": "##",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        224.8881,
+        77.66,
+        262.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        253.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        232.3881,
+        84.85,
+        269.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        260.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p003-s02-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 20,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    },
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      531.13,
+      222.3881,
+      550.22,
+      269.8506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        531.13,
+        224.8881,
+        535.85,
+        262.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        531.13,
+        253.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        538.31,
+        232.3881,
+        543.03,
+        269.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        538.31,
+        260.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        545.5,
+        222.3881,
+        550.22,
+        259.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        545.5,
+        250.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p003-s02-keysig-02",
+     "next_system_header_active_sharp_count": 3,
+     "notes_after_group_x": 0,
+     "placement": "trailing_after_last_barline",
+     "trailing_matches_next_header": true
+    }
+   ],
+   "page": 3,
+   "staff_bottom_pt": 273.0,
+   "staff_top_pt": 253.0,
+   "system": 2
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     360.3882,
+     65.48,
+     397.8506
+    ],
+    "clef_id": "p003-s03-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     388.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 102.06,
+   "key_signatures": [
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      72.94,
+      337.8882,
+      92.03,
+      385.3506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        340.3882,
+        77.66,
+        377.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        368.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        347.8882,
+        84.85,
+        385.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        376.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        337.8882,
+        92.03,
+        375.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        366.0
+       ]
+      }
+     ],
+     "key_signature_group_id": "p003-s03-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 30,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 3,
+   "staff_bottom_pt": 388.5,
+   "staff_top_pt": 368.5,
+   "system": 3
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     481.3882,
+     65.48,
+     518.8506
+    ],
+    "clef_id": "p003-s04-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     509.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 102.06,
+   "key_signatures": [
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      72.94,
+      458.8882,
+      92.03,
+      506.3506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        461.3882,
+        77.66,
+        498.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        489.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        468.8882,
+        84.85,
+        506.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        497.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        458.8882,
+        92.03,
+        496.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        487.0
+       ]
+      }
+     ],
+     "key_signature_group_id": "p003-s04-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 25,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 3,
+   "staff_bottom_pt": 509.5,
+   "staff_top_pt": 489.5,
+   "system": 4
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     54.5,
+     600.3881,
+     67.48,
+     637.8506
+    ],
+    "clef_id": "p003-s05-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     54.5,
+     628.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 101.5,
+   "key_signatures": [
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      74.94,
+      577.8881,
+      94.03,
+      625.3506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        74.94,
+        580.3881,
+        79.66,
+        617.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        74.94,
+        608.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        82.13,
+        587.8881,
+        86.85,
+        625.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        82.13,
+        616.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        89.31,
+        577.8881,
+        94.03,
+        615.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        89.31,
+        606.0
+       ]
+      }
+     ],
+     "key_signature_group_id": "p003-s05-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 23,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 3,
+   "staff_bottom_pt": 628.5,
+   "staff_top_pt": 608.5,
+   "system": 5
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     715.8881,
+     65.48,
+     753.3506
+    ],
+    "clef_id": "p003-s06-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     744.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 102.06,
+   "key_signatures": [
+    {
+     "active_sharp_count": 3,
+     "bbox_pt": [
+      72.94,
+      693.3881,
+      92.03,
+      740.8506
+     ],
+     "glyph_sequence": "###",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        695.8881,
+        77.66,
+        733.3506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        724.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        703.3881,
+        84.85,
+        740.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        731.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        693.3881,
+        92.03,
+        730.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        721.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p003-s06-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 26,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 3,
+   "staff_bottom_pt": 744.0,
+   "staff_top_pt": 724.0,
+   "system": 6
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     112.3881,
+     65.48,
+     155.9246
+    ],
+    "clef_id": "p004-s01-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     140.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 124.25,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      89.8881,
+      99.22,
+      143.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        92.3881,
+        77.66,
+        135.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        120.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        99.8881,
+        84.85,
+        143.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        128.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        89.8881,
+        92.03,
+        133.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        118.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        97.3881,
+        99.22,
+        140.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        125.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p004-s01-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 28,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 4,
+   "staff_bottom_pt": 140.5,
+   "staff_top_pt": 120.5,
+   "system": 1
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     241.3881,
+     65.48,
+     284.9246
+    ],
+    "clef_id": "p004-s02-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     269.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 109.25,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      218.8881,
+      99.22,
+      272.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        221.3881,
+        77.66,
+        264.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        249.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        228.8881,
+        84.85,
+        272.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        257.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        218.8881,
+        92.03,
+        262.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        247.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        226.3881,
+        99.22,
+        269.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        254.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p004-s02-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 35,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 4,
+   "staff_bottom_pt": 269.5,
+   "staff_top_pt": 249.5,
+   "system": 2
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     358.3882,
+     65.48,
+     401.9246
+    ],
+    "clef_id": "p004-s03-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     386.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 124.25,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      335.8882,
+      99.22,
+      389.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        338.3882,
+        77.66,
+        381.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        366.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        345.8882,
+        84.85,
+        389.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        374.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        335.8882,
+        92.03,
+        379.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        364.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        343.3882,
+        99.22,
+        386.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        371.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p004-s03-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 31,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 4,
+   "staff_bottom_pt": 386.5,
+   "staff_top_pt": 366.5,
+   "system": 3
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     479.3882,
+     65.48,
+     522.9246
+    ],
+    "clef_id": "p004-s04-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     507.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 109.25,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      456.8882,
+      99.22,
+      510.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        459.3882,
+        77.66,
+        502.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        487.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        466.8882,
+        84.85,
+        510.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        495.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        456.8882,
+        92.03,
+        500.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        485.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        464.3882,
+        99.22,
+        507.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        492.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p004-s04-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 29,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 4,
+   "staff_bottom_pt": 507.5,
+   "staff_top_pt": 487.5,
+   "system": 4
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     590.1981,
+     65.48,
+     633.7346
+    ],
+    "clef_id": "p004-s05-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     618.31
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 121.75,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      567.6981,
+      99.22,
+      621.2346
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        570.1981,
+        77.66,
+        613.7346
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        598.31
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        577.6981,
+        84.85,
+        621.2346
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        605.81
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        567.6981,
+        92.03,
+        611.2346
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        595.81
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        575.1981,
+        99.22,
+        618.7346
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        603.31
+       ]
+      }
+     ],
+     "key_signature_group_id": "p004-s05-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 26,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 4,
+   "staff_bottom_pt": 618.3,
+   "staff_top_pt": 598.3,
+   "system": 5
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     711.8881,
+     65.48,
+     755.4246
+    ],
+    "clef_id": "p004-s06-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     740.0
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 109.25,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      689.3881,
+      99.22,
+      742.9246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        691.8881,
+        77.66,
+        735.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        720.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        699.3881,
+        84.85,
+        742.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        727.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        689.3881,
+        92.03,
+        732.9246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        717.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        696.8881,
+        99.22,
+        740.4246
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        725.0
+       ]
+      }
+     ],
+     "key_signature_group_id": "p004-s06-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 35,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 4,
+   "staff_bottom_pt": 740.0,
+   "staff_top_pt": 720.0,
+   "system": 6
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     172.3881,
+     65.48,
+     209.8506
+    ],
+    "clef_id": "p005-s01-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     200.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 101.81,
+   "key_signatures": [
+    {
+     "active_sharp_count": 1,
+     "bbox_pt": [
+      72.94,
+      152.3881,
+      77.66,
+      189.8506
+     ],
+     "glyph_sequence": "#",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        152.3881,
+        77.66,
+        189.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        180.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p005-s01-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 46,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 5,
+   "staff_bottom_pt": 200.5,
+   "staff_top_pt": 180.5,
+   "system": 1
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     304.3882,
+     65.48,
+     341.8506
+    ],
+    "clef_id": "p005-s02-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     332.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 91.17,
+   "key_signatures": [
+    {
+     "active_sharp_count": 1,
+     "bbox_pt": [
+      72.94,
+      284.3882,
+      77.66,
+      321.8506
+     ],
+     "glyph_sequence": "#",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        284.3882,
+        77.66,
+        321.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        312.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p005-s02-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 42,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 5,
+   "staff_bottom_pt": 332.5,
+   "staff_top_pt": 312.5,
+   "system": 2
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     450.3882,
+     65.48,
+     487.8506
+    ],
+    "clef_id": "p005-s03-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     478.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 87.63,
+   "key_signatures": [
+    {
+     "active_sharp_count": 1,
+     "bbox_pt": [
+      72.94,
+      430.3882,
+      77.66,
+      467.8506
+     ],
+     "glyph_sequence": "#",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        430.3882,
+        77.66,
+        467.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        458.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p005-s03-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 48,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 5,
+   "staff_bottom_pt": 478.5,
+   "staff_top_pt": 458.5,
+   "system": 3
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     584.3881,
+     65.48,
+     621.8506
+    ],
+    "clef_id": "p005-s04-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     612.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 102.63,
+   "key_signatures": [
+    {
+     "active_sharp_count": 1,
+     "bbox_pt": [
+      72.94,
+      564.3881,
+      77.66,
+      601.8506
+     ],
+     "glyph_sequence": "#",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        564.3881,
+        77.66,
+        601.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        592.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p005-s04-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 36,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 5,
+   "staff_bottom_pt": 612.5,
+   "staff_top_pt": 592.5,
+   "system": 4
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     718.3881,
+     65.48,
+     755.8506
+    ],
+    "clef_id": "p005-s05-clef-01",
+    "font": "T5",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     746.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 87.63,
+   "key_signatures": [
+    {
+     "active_sharp_count": 1,
+     "bbox_pt": [
+      72.94,
+      698.3881,
+      77.66,
+      735.8506
+     ],
+     "glyph_sequence": "#",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        698.3881,
+        77.66,
+        735.8506
+       ],
+       "font": "T5",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        726.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p005-s05-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 29,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 5,
+   "staff_bottom_pt": 746.5,
+   "staff_top_pt": 726.5,
+   "system": 5
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     112.3881,
+     65.48,
+     155.9246
+    ],
+    "clef_id": "p006-s01-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     140.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 102.63,
+   "key_signatures": [
+    {
+     "active_sharp_count": 1,
+     "bbox_pt": [
+      72.94,
+      92.3881,
+      77.66,
+      135.9246
+     ],
+     "glyph_sequence": "#",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        92.3881,
+        77.66,
+        135.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        120.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p006-s01-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 37,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 6,
+   "staff_bottom_pt": 140.5,
+   "staff_top_pt": 120.5,
+   "system": 1
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     213.3881,
+     65.48,
+     256.9246
+    ],
+    "clef_id": "p006-s02-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     241.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 87.63,
+   "key_signatures": [
+    {
+     "active_sharp_count": 1,
+     "bbox_pt": [
+      72.94,
+      193.3881,
+      77.66,
+      236.9246
+     ],
+     "glyph_sequence": "#",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        193.3881,
+        77.66,
+        236.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        221.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p006-s02-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 30,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    },
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      523.92,
+      190.8881,
+      550.22,
+      244.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        523.92,
+        193.3881,
+        528.64,
+        236.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        523.92,
+        221.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        531.13,
+        200.8881,
+        535.85,
+        244.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        531.13,
+        229.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        538.31,
+        190.8881,
+        543.03,
+        234.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        538.31,
+        219.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        545.5,
+        198.3881,
+        550.22,
+        241.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        545.5,
+        226.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p006-s02-keysig-02",
+     "next_system_header_active_sharp_count": 4,
+     "notes_after_group_x": 0,
+     "placement": "trailing_after_last_barline",
+     "trailing_matches_next_header": true
+    }
+   ],
+   "page": 6,
+   "staff_bottom_pt": 241.5,
+   "staff_top_pt": 221.5,
+   "system": 2
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     316.3882,
+     65.48,
+     359.9246
+    ],
+    "clef_id": "p006-s03-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     344.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 109.25,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      293.8882,
+      99.22,
+      347.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        296.3882,
+        77.66,
+        339.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        324.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        303.8882,
+        84.85,
+        347.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        332.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        293.8882,
+        92.03,
+        337.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        322.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        301.3882,
+        99.22,
+        344.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        329.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p006-s03-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 42,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 6,
+   "staff_bottom_pt": 344.5,
+   "staff_top_pt": 324.5,
+   "system": 3
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     421.3882,
+     65.48,
+     464.9246
+    ],
+    "clef_id": "p006-s04-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     449.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 109.25,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      398.8882,
+      99.22,
+      452.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        401.3882,
+        77.66,
+        444.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        429.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        408.8882,
+        84.85,
+        452.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        437.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        398.8882,
+        92.03,
+        442.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        427.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        406.3882,
+        99.22,
+        449.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        434.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p006-s04-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 38,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 6,
+   "staff_bottom_pt": 449.5,
+   "staff_top_pt": 429.5,
+   "system": 4
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     526.3881,
+     65.48,
+     569.9246
+    ],
+    "clef_id": "p006-s05-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     554.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 109.23,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      503.8882,
+      99.22,
+      557.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        506.3882,
+        77.66,
+        549.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        534.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        513.8881,
+        84.85,
+        557.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        542.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        503.8882,
+        92.03,
+        547.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        532.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        511.3882,
+        99.22,
+        554.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        539.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p006-s05-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 34,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 6,
+   "staff_bottom_pt": 554.5,
+   "staff_top_pt": 534.5,
+   "system": 5
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     627.3881,
+     65.48,
+     670.9246
+    ],
+    "clef_id": "p006-s06-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     655.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 106.75,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      604.8881,
+      99.22,
+      658.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        607.3881,
+        77.66,
+        650.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        635.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        614.8881,
+        84.85,
+        658.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        643.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        604.8881,
+        92.03,
+        648.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        633.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        612.3881,
+        99.22,
+        655.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        640.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p006-s06-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 39,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 6,
+   "staff_bottom_pt": 655.5,
+   "staff_top_pt": 635.5,
+   "system": 6
+  },
+  {
+   "clef": {
+    "bbox_pt": [
+     52.5,
+     718.3881,
+     65.48,
+     761.9246
+    ],
+    "clef_id": "p006-s07-clef-01",
+    "font": "T6",
+    "font_size": 20.0,
+    "glyph_char": "&",
+    "origin_pt": [
+     52.5,
+     746.5
+    ],
+    "role_reading": "treble (G2) clef glyph at system header"
+   },
+   "first_note_x_pt": 109.25,
+   "key_signatures": [
+    {
+     "active_sharp_count": 4,
+     "bbox_pt": [
+      72.94,
+      695.8881,
+      99.22,
+      749.4246
+     ],
+     "glyph_sequence": "####",
+     "glyphs": [
+      {
+       "bbox_pt": [
+        72.94,
+        698.3881,
+        77.66,
+        741.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        72.94,
+        726.5
+       ]
+      },
+      {
+       "bbox_pt": [
+        80.13,
+        705.8881,
+        84.85,
+        749.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        80.13,
+        734.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        87.31,
+        695.8881,
+        92.03,
+        739.4246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        87.31,
+        724.0
+       ]
+      },
+      {
+       "bbox_pt": [
+        94.5,
+        703.3881,
+        99.22,
+        746.9246
+       ],
+       "font": "T6",
+       "font_size": 20.0,
+       "glyph_char": "#",
+       "origin_pt": [
+        94.5,
+        731.5
+       ]
+      }
+     ],
+     "key_signature_group_id": "p006-s07-keysig-01",
+     "next_system_header_active_sharp_count": null,
+     "notes_after_group_x": 39,
+     "placement": "header_after_clef",
+     "trailing_matches_next_header": null
+    }
+   ],
+   "page": 6,
+   "staff_bottom_pt": 746.5,
+   "staff_top_pt": 726.5,
+   "system": 7
+  }
+ ]
+}
