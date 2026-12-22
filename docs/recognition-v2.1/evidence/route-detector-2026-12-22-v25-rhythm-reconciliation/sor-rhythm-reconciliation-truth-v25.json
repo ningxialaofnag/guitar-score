@@ -1,0 +1,1956 @@
+{
+ "coincident_unison_heads": [
+  {
+   "attribution": "two coincident PDF notehead glyph draws overprinted at one visible position, with one up-stem and one down-stem carrying different definite beam classes; this is consistent with two coincident unison voice heads, but voice identity remains null and no single duration may be assigned to the position",
+   "glyph": "œ",
+   "page": 4,
+   "prior_v22_distinct_position_count": 1,
+   "raw_pdf_glyph_draw_count_same_origin_and_bbox": 2,
+   "raw_pdf_glyph_draws": [
+    {
+     "bbox_pt": [
+      152.19,
+      694.388,
+      158.09,
+      737.925
+     ],
+     "char": "œ",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      152.19,
+      722.5
+     ],
+     "span_text": "œ"
+    },
+    {
+     "bbox_pt": [
+      152.19,
+      694.388,
+      158.09,
+      737.925
+     ],
+     "char": "œ",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      152.19,
+      722.5
+     ],
+     "span_text": "œ"
+    }
+   ],
+   "specific_duration_classes_at_this_position": [
+    "note_16th",
+    "note_eighth"
+   ],
+   "stem_contexts": [
+    {
+     "beam_count": 2,
+     "candidate_key": [
+      4,
+      6,
+      152.44,
+      723.25,
+      743.25
+     ],
+     "direction": "down",
+     "drawing_index": 296,
+     "drawing_item_count": 1,
+     "drawing_type": "s",
+     "duration_basis": "two_visible_beam_layers",
+     "duration_class": "note_16th",
+     "in_v22_stems": true,
+     "item_index": 0,
+     "length_pt": 20.0,
+     "page": 4,
+     "width_pt": 0.5,
+     "x_offset_from_head_pt": 0.25,
+     "x_pt": 152.44,
+     "y0_pt": 723.25,
+     "y1_pt": 743.25
+    },
+    {
+     "beam_count": 1,
+     "candidate_key": [
+      4,
+      6,
+      157.56,
+      692.5,
+      721.75
+     ],
+     "direction": "up",
+     "drawing_index": 273,
+     "drawing_item_count": 1,
+     "drawing_type": "s",
+     "duration_basis": "one_visible_beam_layer",
+     "duration_class": "note_eighth",
+     "in_v22_stems": true,
+     "item_index": 0,
+     "length_pt": 29.25,
+     "page": 4,
+     "width_pt": 0.5,
+     "x_offset_from_head_pt": 5.37,
+     "x_pt": 157.56,
+     "y0_pt": 692.5,
+     "y1_pt": 721.75
+    }
+   ],
+   "system": 6,
+   "tick_semantics": "unresolved; the two durations share one visible head position",
+   "visible_position_pt": [
+    152.19,
+    722.5
+   ],
+   "voice_identity": null
+  },
+  {
+   "attribution": "two coincident PDF notehead glyph draws overprinted at one visible position, with one up-stem and one down-stem carrying different definite beam classes; this is consistent with two coincident unison voice heads, but voice identity remains null and no single duration may be assigned to the position",
+   "glyph": "œ",
+   "page": 4,
+   "prior_v22_distinct_position_count": 1,
+   "raw_pdf_glyph_draw_count_same_origin_and_bbox": 2,
+   "raw_pdf_glyph_draws": [
+    {
+     "bbox_pt": [
+      348.63,
+      719.388,
+      354.53,
+      762.925
+     ],
+     "char": "œ",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      348.63,
+      747.5
+     ],
+     "span_text": "œ"
+    },
+    {
+     "bbox_pt": [
+      348.63,
+      719.388,
+      354.53,
+      762.925
+     ],
+     "char": "œ",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      348.63,
+      747.5
+     ],
+     "span_text": "œ"
+    }
+   ],
+   "specific_duration_classes_at_this_position": [
+    "note_16th",
+    "note_eighth"
+   ],
+   "stem_contexts": [
+    {
+     "beam_count": 1,
+     "candidate_key": [
+      4,
+      6,
+      348.75,
+      748.19,
+      771.31
+     ],
+     "direction": "down",
+     "drawing_index": 305,
+     "drawing_item_count": 1,
+     "drawing_type": "s",
+     "duration_basis": "one_visible_beam_layer",
+     "duration_class": "note_eighth",
+     "in_v22_stems": true,
+     "item_index": 0,
+     "length_pt": 23.12,
+     "page": 4,
+     "width_pt": 0.5,
+     "x_offset_from_head_pt": 0.12,
+     "x_pt": 348.75,
+     "y0_pt": 748.19,
+     "y1_pt": 771.31
+    },
+    {
+     "beam_count": 2,
+     "candidate_key": [
+      4,
+      6,
+      354.06,
+      701.69,
+      746.81
+     ],
+     "direction": "up",
+     "drawing_index": 283,
+     "drawing_item_count": 1,
+     "drawing_type": "s",
+     "duration_basis": "two_visible_beam_layers",
+     "duration_class": "note_16th",
+     "in_v22_stems": true,
+     "item_index": 0,
+     "length_pt": 45.12,
+     "page": 4,
+     "width_pt": 0.5,
+     "x_offset_from_head_pt": 5.43,
+     "x_pt": 354.06,
+     "y0_pt": 701.69,
+     "y1_pt": 746.81
+    }
+   ],
+   "system": 6,
+   "tick_semantics": "unresolved; the two durations share one visible head position",
+   "visible_position_pt": [
+    348.63,
+    747.5
+   ],
+   "voice_identity": null
+  }
+ ],
+ "counts": {
+  "coincident_unison_positions": 2,
+  "coincident_unison_raw_pdf_glyph_draws": 4,
+  "coincident_unison_stem_contexts": 4,
+  "raw_music_notehead_glyph_draws": {
+   "ä": 17,
+   "œ": 1092
+  },
+  "raw_music_notehead_glyph_draws_total": 1109,
+  "shared_stem_heads_total_on_one_stem": 3,
+  "shared_stem_shifted_second_heads": 1,
+  "small_grace_beamed_pair_groups": 1,
+  "small_grace_groups": 16,
+  "small_grace_heads": 17,
+  "small_grace_heads_beamed": 2,
+  "small_grace_heads_with_aring_glyph": 15,
+  "small_grace_heads_with_exactly_one_short_stem": 17,
+  "small_grace_heads_with_explicit_cross_stem_slash": 2,
+  "small_grace_single_groups": 15,
+  "time_signature_digit_glyphs": 4,
+  "time_signature_glyph_pairs": 2,
+  "unresolved_v24_heads_examined": 20
+ },
+ "inputs": {
+  "pdf_px_per_pt": 4.0,
+  "v22_truth_sha256": "65c49dd00c7dcfd0c2cddd011c95f9d727862aea876b5dfd9cf952d341cc3a3d",
+  "v23_columns_sha256": "e48bda838d45e7172711cb97bdaaee4133f884b9e3c21fb512a1842c4952661a",
+  "v24_audit_sha256": "4ecfb9b2c886cfa0ee3decb04c8fcd9424be8af23c5a9a6bf3ae8d48ff9b2b70",
+  "v24_truth_sha256": "9586739c09c73c1a39e68dae21b062da62715a7459c7c9612a50bd1b50185c68"
+ },
+ "limits": [
+  "Six seen Sor pages only; deterministic convenience sample, not a blind or general accuracy test.",
+  "Heads/beam counts are visible glyph geometry; they do not encode time signature applicability, beats, tuplets, ties, voice IDs or ticks.",
+  "Small grace heads are classified by visible grace writing only; their performed timing/steal time is not established.",
+  "Two coincident unison heads occupy one printed position; duplicates and voice mapping remain explicit evidence gaps.",
+  "Time-signature scan finds large vertically stacked music-font digit pairs; it does not claim that absence means a measure has no inherited meter.",
+  "No detector rows, thresholds, contracts, rules, models, product code, LineResult, Score or RecognitionEvidence were read/changed/written."
+ ],
+ "method": "PyMuPDF reads Type3 text glyphs and vector stroke items directly from the six-page PDF. Wide vertical-stroke scan (width 0.35–0.70 pt, length 8–70 pt) adds short grace stems missed by the prior >=10 pt / >=0.4 pt filter; the scan is only compared and associated geometrically, never used to rewrite v22. Beam counts use the frozen v22 black-filled beam segments and the prior geometric overlap rule. Coordinates are PDF points at 4 px/pt.",
+ "schema": "guitar-score.recognition.v25.rhythm-reconciliation-truth/1",
+ "scope": "Read-only V21-203 PDF evidence for 17 small grace heads, one shifted-second shared-stem head and two coincident-unison heads; plus explicit stacked meter digit pairs. Not a Score/LineResult/AcceptedPage/evidence pack and not tick truth.",
+ "shared_stem_shifted_second_heads": [
+  {
+   "beam_count_at_shared_stem": 1,
+   "duration_basis": "one_visible_beam_layer",
+   "duration_class_from_shared_stem": "note_eighth",
+   "heads_touching_this_shared_stem": [
+    {
+     "visible_side": "left_of_stem_up_stroke",
+     "x_offset_from_stem_pt": 5.37,
+     "x_pt": 381.13,
+     "y_pt": 366.5
+    },
+    {
+     "visible_side": "left_of_stem_up_stroke",
+     "x_offset_from_stem_pt": 5.37,
+     "x_pt": 381.13,
+     "y_pt": 379.0
+    },
+    {
+     "visible_side": "right_of_stem_down_stroke",
+     "x_offset_from_stem_pt": 0.25,
+     "x_pt": 386.25,
+     "y_pt": 376.5
+    }
+   ],
+   "page": 4,
+   "prior_column_only_stem_assignment": "v22 attach_stems_and_beams assigns the stem to the x=381.13 column by its smaller predicted up-stem offset; the target is in the separate x-clustered x=386.25 column and therefore received 0 attached stems.",
+   "shared_stem": {
+    "candidate_key": [
+     4,
+     3,
+     386.5,
+     346.69,
+     378.25
+    ],
+    "drawing_index": 141,
+    "drawing_item_count": 1,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 0,
+    "length_pt": 31.56,
+    "page": 4,
+    "width_pt": 0.5,
+    "x_pt": 386.5,
+    "y0_pt": 346.69,
+    "y1_pt": 378.25
+   },
+   "system": 3,
+   "target_head": {
+    "glyph": "œ",
+    "x_pt": 386.25,
+    "y_pt": 376.5
+   },
+   "visible_relation": "staggered written second sharing one stem with two left-side heads"
+  }
+ ],
+ "small_grace_groups": [
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p001-s05-grace-group-01",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     175.63,
+     709.5
+    ]
+   ],
+   "page": 1,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 224,
+   "system": 5
+  },
+  {
+   "aring_glyph_count": 0,
+   "cross_stem_slash_count": 1,
+   "grace_group_id": "p001-s05-grace-group-02",
+   "head_count": 2,
+   "head_positions_pt": [
+    [
+     341.25,
+     724.5
+    ],
+    [
+     349.0,
+     722.0
+    ]
+   ],
+   "page": 1,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 1,
+   "stem_count": 2,
+   "stem_drawing_index": 234,
+   "system": 5
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p002-s01-grace-group-03",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     437.88,
+     159.0
+    ]
+   ],
+   "page": 2,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 24,
+   "system": 1
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p002-s03-grace-group-04",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     114.5,
+     380.5
+    ]
+   ],
+   "page": 2,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 108,
+   "system": 3
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p002-s04-grace-group-05",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     200.69,
+     491.0
+    ]
+   ],
+   "page": 2,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 156,
+   "system": 4
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p002-s05-grace-group-06",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     430.06,
+     607.0
+    ]
+   ],
+   "page": 2,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 213,
+   "system": 5
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p003-s03-grace-group-07",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     434.0,
+     361.0
+    ]
+   ],
+   "page": 3,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 103,
+   "system": 3
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p003-s05-grace-group-08",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     101.5,
+     598.5
+    ]
+   ],
+   "page": 3,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 185,
+   "system": 5
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p003-s06-grace-group-09",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     207.06,
+     714.0
+    ]
+   ],
+   "page": 3,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 231,
+   "system": 6
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p005-s04-grace-group-10",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     224.13,
+     587.5
+    ]
+   ],
+   "page": 5,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 191,
+   "system": 4
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p005-s04-grace-group-11",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     467.19,
+     590.0
+    ]
+   ],
+   "page": 5,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 201,
+   "system": 4
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p005-s05-grace-group-12",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     222.75,
+     721.5
+    ]
+   ],
+   "page": 5,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 256,
+   "system": 5
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p006-s03-grace-group-13",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     467.81,
+     322.0
+    ]
+   ],
+   "page": 6,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 112,
+   "system": 3
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p006-s04-grace-group-14",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     186.19,
+     427.0
+    ]
+   ],
+   "page": 6,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 157,
+   "system": 4
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p006-s07-grace-group-15",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     190.94,
+     724.0
+    ]
+   ],
+   "page": 6,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 320,
+   "system": 7
+  },
+  {
+   "aring_glyph_count": 1,
+   "cross_stem_slash_count": 0,
+   "grace_group_id": "p006-s07-grace-group-16",
+   "head_count": 1,
+   "head_positions_pt": [
+    [
+     370.38,
+     724.0
+    ]
+   ],
+   "page": 6,
+   "relation_to_following_principal_column": "within the same local physical measure",
+   "shared_beam_count": 0,
+   "stem_count": 1,
+   "stem_drawing_index": 328,
+   "system": 7
+  }
+ ],
+ "small_grace_heads": [
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      179.19,
+      671.388,
+      185.41,
+      714.925
+     ],
+     "char": "å",
+     "font": "T6",
+     "font_size": 20.0,
+     "origin_pt": [
+      179.19,
+      699.5
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 189.36,
+   "following_principal_dx_pt": 13.73,
+   "glyph": "ä",
+   "head_x_pt": 175.63,
+   "head_y_pt": 709.5,
+   "measure_index_in_system_0based": 1,
+   "page": 1,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     1,
+     5,
+     179.19,
+     699.5,
+     709.5
+    ],
+    "drawing_index": 224,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 1,
+    "width_pt": 0.38,
+    "x_offset_from_head_pt": 3.56,
+    "x_pt": 179.19,
+    "y0_pt": 699.5,
+    "y1_pt": 709.5
+   },
+   "short_stem_drawing_group": 224,
+   "stem_beam_count": 0,
+   "system": 5,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [],
+   "cross_stem_slash_strokes": [
+    {
+     "drawing_index": 265,
+     "from_pt": [
+      344.94,
+      717.0
+     ],
+     "item_index": 0,
+     "to_pt": [
+      351.94,
+      714.0
+     ],
+     "width_pt": 0.75
+    }
+   ],
+   "following_principal_column_x_pt": 356.69,
+   "following_principal_dx_pt": 15.44,
+   "glyph": "ä",
+   "head_x_pt": 341.25,
+   "head_y_pt": 724.5,
+   "measure_index_in_system_0based": 2,
+   "page": 1,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     1,
+     5,
+     344.75,
+     714.5,
+     724.5
+    ],
+    "drawing_index": 234,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 0,
+    "length_pt": 10.0,
+    "page": 1,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.5,
+    "x_pt": 344.75,
+    "y0_pt": 714.5,
+    "y1_pt": 724.5
+   },
+   "short_stem_drawing_group": 234,
+   "stem_beam_count": 1,
+   "system": 5,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "small_grace_in_shared_beam_group_with_cross_stem_slash",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [],
+   "cross_stem_slash_strokes": [
+    {
+     "drawing_index": 265,
+     "from_pt": [
+      344.94,
+      717.0
+     ],
+     "item_index": 0,
+     "to_pt": [
+      351.94,
+      714.0
+     ],
+     "width_pt": 0.75
+    }
+   ],
+   "following_principal_column_x_pt": 356.69,
+   "following_principal_dx_pt": 7.69,
+   "glyph": "ä",
+   "head_x_pt": 349.0,
+   "head_y_pt": 722.0,
+   "measure_index_in_system_0based": 2,
+   "page": 1,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     1,
+     5,
+     352.44,
+     712.06,
+     722.0
+    ],
+    "drawing_index": 234,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 1,
+    "length_pt": 9.94,
+    "page": 1,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.44,
+    "x_pt": 352.44,
+    "y0_pt": 712.06,
+    "y1_pt": 722.0
+   },
+   "short_stem_drawing_group": 234,
+   "stem_beam_count": 1,
+   "system": 5,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "small_grace_in_shared_beam_group_with_cross_stem_slash",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      441.44,
+      120.888,
+      447.66,
+      158.351
+     ],
+     "char": "å",
+     "font": "T4",
+     "font_size": 20.0,
+     "origin_pt": [
+      441.44,
+      149.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 445.56,
+   "following_principal_dx_pt": 7.68,
+   "glyph": "ä",
+   "head_x_pt": 437.88,
+   "head_y_pt": 159.0,
+   "measure_index_in_system_0based": 3,
+   "page": 2,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     2,
+     1,
+     441.44,
+     149.0,
+     159.0
+    ],
+    "drawing_index": 24,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 1,
+    "length_pt": 10.0,
+    "page": 2,
+    "width_pt": 0.38,
+    "x_offset_from_head_pt": 3.56,
+    "x_pt": 441.44,
+    "y0_pt": 149.0,
+    "y1_pt": 159.0
+   },
+   "short_stem_drawing_group": 24,
+   "stem_beam_count": 0,
+   "system": 1,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      118.13,
+      342.388,
+      124.35,
+      379.851
+     ],
+     "char": "å",
+     "font": "T4",
+     "font_size": 20.0,
+     "origin_pt": [
+      118.13,
+      370.5
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 122.25,
+   "following_principal_dx_pt": 7.75,
+   "glyph": "ä",
+   "head_x_pt": 114.5,
+   "head_y_pt": 380.5,
+   "measure_index_in_system_0based": 0,
+   "page": 2,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     2,
+     3,
+     118.13,
+     370.5,
+     380.5
+    ],
+    "drawing_index": 108,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 2,
+    "width_pt": 0.38,
+    "x_offset_from_head_pt": 3.63,
+    "x_pt": 118.13,
+    "y0_pt": 370.5,
+    "y1_pt": 380.5
+   },
+   "short_stem_drawing_group": 108,
+   "stem_beam_count": 0,
+   "system": 3,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      204.25,
+      452.888,
+      210.47,
+      490.351
+     ],
+     "char": "å",
+     "font": "T4",
+     "font_size": 20.0,
+     "origin_pt": [
+      204.25,
+      481.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 208.38,
+   "following_principal_dx_pt": 7.69,
+   "glyph": "ä",
+   "head_x_pt": 200.69,
+   "head_y_pt": 491.0,
+   "measure_index_in_system_0based": 1,
+   "page": 2,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     2,
+     4,
+     204.25,
+     481.0,
+     491.0
+    ],
+    "drawing_index": 156,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 2,
+    "width_pt": 0.38,
+    "x_offset_from_head_pt": 3.56,
+    "x_pt": 204.25,
+    "y0_pt": 481.0,
+    "y1_pt": 491.0
+   },
+   "short_stem_drawing_group": 156,
+   "stem_beam_count": 0,
+   "system": 4,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      433.63,
+      568.888,
+      439.85,
+      606.351
+     ],
+     "char": "å",
+     "font": "T4",
+     "font_size": 20.0,
+     "origin_pt": [
+      433.63,
+      597.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 437.81,
+   "following_principal_dx_pt": 7.75,
+   "glyph": "ä",
+   "head_x_pt": 430.06,
+   "head_y_pt": 607.0,
+   "measure_index_in_system_0based": 3,
+   "page": 2,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     2,
+     5,
+     433.63,
+     597.0,
+     607.0
+    ],
+    "drawing_index": 213,
+    "drawing_item_count": 4,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 3,
+    "length_pt": 10.0,
+    "page": 2,
+    "width_pt": 0.38,
+    "x_offset_from_head_pt": 3.57,
+    "x_pt": 433.63,
+    "y0_pt": 597.0,
+    "y1_pt": 607.0
+   },
+   "short_stem_drawing_group": 213,
+   "stem_beam_count": 0,
+   "system": 5,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      437.56,
+      322.888,
+      443.78,
+      360.351
+     ],
+     "char": "å",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      437.56,
+      351.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 441.69,
+   "following_principal_dx_pt": 7.69,
+   "glyph": "ä",
+   "head_x_pt": 434.0,
+   "head_y_pt": 361.0,
+   "measure_index_in_system_0based": 3,
+   "page": 3,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     3,
+     3,
+     437.56,
+     351.0,
+     361.0
+    ],
+    "drawing_index": 103,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 1,
+    "length_pt": 10.0,
+    "page": 3,
+    "width_pt": 0.38,
+    "x_offset_from_head_pt": 3.56,
+    "x_pt": 437.56,
+    "y0_pt": 351.0,
+    "y1_pt": 361.0
+   },
+   "short_stem_drawing_group": 103,
+   "stem_beam_count": 0,
+   "system": 3,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      105.13,
+      560.388,
+      111.35,
+      597.851
+     ],
+     "char": "å",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      105.13,
+      588.5
+     ],
+     "span_text": "äåœ"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 109.25,
+   "following_principal_dx_pt": 7.75,
+   "glyph": "ä",
+   "head_x_pt": 101.5,
+   "head_y_pt": 598.5,
+   "measure_index_in_system_0based": 0,
+   "page": 3,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     3,
+     5,
+     105.13,
+     588.5,
+     598.5
+    ],
+    "drawing_index": 185,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 3,
+    "width_pt": 0.38,
+    "x_offset_from_head_pt": 3.63,
+    "x_pt": 105.13,
+    "y0_pt": 588.5,
+    "y1_pt": 598.5
+   },
+   "short_stem_drawing_group": 185,
+   "stem_beam_count": 0,
+   "system": 5,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      210.63,
+      675.888,
+      216.85,
+      713.351
+     ],
+     "char": "å",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      210.63,
+      704.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 214.81,
+   "following_principal_dx_pt": 7.75,
+   "glyph": "ä",
+   "head_x_pt": 207.06,
+   "head_y_pt": 714.0,
+   "measure_index_in_system_0based": 1,
+   "page": 3,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     3,
+     6,
+     210.63,
+     704.0,
+     714.0
+    ],
+    "drawing_index": 231,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": false,
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 3,
+    "width_pt": 0.38,
+    "x_offset_from_head_pt": 3.57,
+    "x_pt": 210.63,
+    "y0_pt": 704.0,
+    "y1_pt": 714.0
+   },
+   "short_stem_drawing_group": 231,
+   "stem_beam_count": 0,
+   "system": 6,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      227.56,
+      549.388,
+      233.78,
+      586.851
+     ],
+     "char": "å",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      227.56,
+      577.5
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 231.88,
+   "following_principal_dx_pt": 7.75,
+   "glyph": "ä",
+   "head_x_pt": 224.13,
+   "head_y_pt": 587.5,
+   "measure_index_in_system_0based": 1,
+   "page": 5,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     5,
+     4,
+     227.56,
+     577.5,
+     587.5
+    ],
+    "drawing_index": 191,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 1,
+    "length_pt": 10.0,
+    "page": 5,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.43,
+    "x_pt": 227.56,
+    "y0_pt": 577.5,
+    "y1_pt": 587.5
+   },
+   "short_stem_drawing_group": 191,
+   "stem_beam_count": 0,
+   "system": 4,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      470.63,
+      551.888,
+      476.85,
+      589.351
+     ],
+     "char": "å",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      470.63,
+      580.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 474.88,
+   "following_principal_dx_pt": 7.69,
+   "glyph": "ä",
+   "head_x_pt": 467.19,
+   "head_y_pt": 590.0,
+   "measure_index_in_system_0based": 3,
+   "page": 5,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     5,
+     4,
+     470.63,
+     580.0,
+     590.0
+    ],
+    "drawing_index": 201,
+    "drawing_item_count": 1,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 0,
+    "length_pt": 10.0,
+    "page": 5,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.44,
+    "x_pt": 470.63,
+    "y0_pt": 580.0,
+    "y1_pt": 590.0
+   },
+   "short_stem_drawing_group": 201,
+   "stem_beam_count": 0,
+   "system": 4,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      226.25,
+      683.388,
+      232.47,
+      720.851
+     ],
+     "char": "å",
+     "font": "T5",
+     "font_size": 20.0,
+     "origin_pt": [
+      226.25,
+      711.5
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 230.5,
+   "following_principal_dx_pt": 7.75,
+   "glyph": "ä",
+   "head_x_pt": 222.75,
+   "head_y_pt": 721.5,
+   "measure_index_in_system_0based": 1,
+   "page": 5,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     5,
+     5,
+     226.25,
+     711.5,
+     721.5
+    ],
+    "drawing_index": 256,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 1,
+    "length_pt": 10.0,
+    "page": 5,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.5,
+    "x_pt": 226.25,
+    "y0_pt": 711.5,
+    "y1_pt": 721.5
+   },
+   "short_stem_drawing_group": 256,
+   "stem_beam_count": 0,
+   "system": 5,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      471.25,
+      283.888,
+      477.47,
+      327.425
+     ],
+     "char": "å",
+     "font": "T6",
+     "font_size": 20.0,
+     "origin_pt": [
+      471.25,
+      312.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 475.56,
+   "following_principal_dx_pt": 7.75,
+   "glyph": "ä",
+   "head_x_pt": 467.81,
+   "head_y_pt": 322.0,
+   "measure_index_in_system_0based": 4,
+   "page": 6,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     6,
+     3,
+     471.25,
+     312.0,
+     322.0
+    ],
+    "drawing_index": 112,
+    "drawing_item_count": 1,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 0,
+    "length_pt": 10.0,
+    "page": 6,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.44,
+    "x_pt": 471.25,
+    "y0_pt": 312.0,
+    "y1_pt": 322.0
+   },
+   "short_stem_drawing_group": 112,
+   "stem_beam_count": 0,
+   "system": 3,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      189.63,
+      388.888,
+      195.85,
+      432.425
+     ],
+     "char": "å",
+     "font": "T6",
+     "font_size": 20.0,
+     "origin_pt": [
+      189.63,
+      417.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 193.88,
+   "following_principal_dx_pt": 7.69,
+   "glyph": "ä",
+   "head_x_pt": 186.19,
+   "head_y_pt": 427.0,
+   "measure_index_in_system_0based": 1,
+   "page": 6,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     6,
+     4,
+     189.63,
+     417.0,
+     427.0
+    ],
+    "drawing_index": 157,
+    "drawing_item_count": 1,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 0,
+    "length_pt": 10.0,
+    "page": 6,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.44,
+    "x_pt": 189.63,
+    "y0_pt": 417.0,
+    "y1_pt": 427.0
+   },
+   "short_stem_drawing_group": 157,
+   "stem_beam_count": 0,
+   "system": 4,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      194.38,
+      685.888,
+      200.6,
+      729.425
+     ],
+     "char": "å",
+     "font": "T6",
+     "font_size": 20.0,
+     "origin_pt": [
+      194.38,
+      714.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 198.63,
+   "following_principal_dx_pt": 7.69,
+   "glyph": "ä",
+   "head_x_pt": 190.94,
+   "head_y_pt": 724.0,
+   "measure_index_in_system_0based": 1,
+   "page": 6,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     6,
+     7,
+     194.38,
+     714.0,
+     724.0
+    ],
+    "drawing_index": 320,
+    "drawing_item_count": 1,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 0,
+    "length_pt": 10.0,
+    "page": 6,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.44,
+    "x_pt": 194.38,
+    "y0_pt": 714.0,
+    "y1_pt": 724.0
+   },
+   "short_stem_drawing_group": 320,
+   "stem_beam_count": 0,
+   "system": 7,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  },
+  {
+   "aring_glyphs": [
+    {
+     "bbox_pt": [
+      373.81,
+      685.888,
+      380.03,
+      729.425
+     ],
+     "char": "å",
+     "font": "T6",
+     "font_size": 20.0,
+     "origin_pt": [
+      373.81,
+      714.0
+     ],
+     "span_text": "å"
+    }
+   ],
+   "cross_stem_slash_strokes": [],
+   "following_principal_column_x_pt": 378.13,
+   "following_principal_dx_pt": 7.75,
+   "glyph": "ä",
+   "head_x_pt": 370.38,
+   "head_y_pt": 724.0,
+   "measure_index_in_system_0based": 3,
+   "page": 6,
+   "regular_measure_duration_status": "not_a_regular_measured_slot_grace_tick_unresolved",
+   "same_measure_as_following_principal_column": true,
+   "short_stem": {
+    "candidate_key": [
+     6,
+     7,
+     373.81,
+     714.0,
+     724.0
+    ],
+    "drawing_index": 328,
+    "drawing_item_count": 1,
+    "drawing_type": "s",
+    "in_v22_stem_inventory": true,
+    "in_v22_stems": true,
+    "item_index": 0,
+    "length_pt": 10.0,
+    "page": 6,
+    "width_pt": 0.5,
+    "x_offset_from_head_pt": 3.43,
+    "x_pt": 373.81,
+    "y0_pt": 714.0,
+    "y1_pt": 724.0
+   },
+   "short_stem_drawing_group": 328,
+   "stem_beam_count": 0,
+   "system": 7,
+   "tick_semantics": "unresolved; no grace tick/steal-time/onset claim",
+   "visible_grace_mark_kind": "single_aring_music_glyph_adjacent_to_stem_top_no_beam",
+   "visible_head_role": "small_grace_ornament_head_with_visible_short_stem"
+  }
+ ],
+ "source_pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507",
+ "stem_inventory_check": {
+  "additional_candidate_breakdown": {
+   "grace_short_stems": 9,
+   "unrelated_short_vertical_stroke_not_attached_to_remaining_heads": 1
+  },
+  "additional_candidates": [
+   {
+    "candidate_key": [
+     1,
+     5,
+     179.19,
+     699.5,
+     709.5
+    ],
+    "drawing_index": 224,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 1,
+    "width_pt": 0.38,
+    "x_pt": 179.19,
+    "y0_pt": 699.5,
+    "y1_pt": 709.5
+   },
+   {
+    "candidate_key": [
+     1,
+     5,
+     352.44,
+     712.06,
+     722.0
+    ],
+    "drawing_index": 234,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 1,
+    "length_pt": 9.94,
+    "page": 1,
+    "width_pt": 0.5,
+    "x_pt": 352.44,
+    "y0_pt": 712.06,
+    "y1_pt": 722.0
+   },
+   {
+    "candidate_key": [
+     2,
+     1,
+     441.44,
+     149.0,
+     159.0
+    ],
+    "drawing_index": 24,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 1,
+    "length_pt": 10.0,
+    "page": 2,
+    "width_pt": 0.38,
+    "x_pt": 441.44,
+    "y0_pt": 149.0,
+    "y1_pt": 159.0
+   },
+   {
+    "candidate_key": [
+     2,
+     3,
+     118.13,
+     370.5,
+     380.5
+    ],
+    "drawing_index": 108,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 2,
+    "width_pt": 0.38,
+    "x_pt": 118.13,
+    "y0_pt": 370.5,
+    "y1_pt": 380.5
+   },
+   {
+    "candidate_key": [
+     2,
+     4,
+     204.25,
+     481.0,
+     491.0
+    ],
+    "drawing_index": 156,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 2,
+    "width_pt": 0.38,
+    "x_pt": 204.25,
+    "y0_pt": 481.0,
+    "y1_pt": 491.0
+   },
+   {
+    "candidate_key": [
+     2,
+     5,
+     433.63,
+     597.0,
+     607.0
+    ],
+    "drawing_index": 213,
+    "drawing_item_count": 4,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 3,
+    "length_pt": 10.0,
+    "page": 2,
+    "width_pt": 0.38,
+    "x_pt": 433.63,
+    "y0_pt": 597.0,
+    "y1_pt": 607.0
+   },
+   {
+    "candidate_key": [
+     3,
+     3,
+     437.56,
+     351.0,
+     361.0
+    ],
+    "drawing_index": 103,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 1,
+    "length_pt": 10.0,
+    "page": 3,
+    "width_pt": 0.38,
+    "x_pt": 437.56,
+    "y0_pt": 351.0,
+    "y1_pt": 361.0
+   },
+   {
+    "candidate_key": [
+     3,
+     5,
+     105.13,
+     588.5,
+     598.5
+    ],
+    "drawing_index": 185,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 3,
+    "width_pt": 0.38,
+    "x_pt": 105.13,
+    "y0_pt": 588.5,
+    "y1_pt": 598.5
+   },
+   {
+    "candidate_key": [
+     3,
+     6,
+     210.63,
+     704.0,
+     714.0
+    ],
+    "drawing_index": 231,
+    "drawing_item_count": 3,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 2,
+    "length_pt": 10.0,
+    "page": 3,
+    "width_pt": 0.38,
+    "x_pt": 210.63,
+    "y0_pt": 704.0,
+    "y1_pt": 714.0
+   },
+   {
+    "candidate_key": [
+     6,
+     3,
+     451.81,
+     289.5,
+     297.5
+    ],
+    "drawing_index": 152,
+    "drawing_item_count": 2,
+    "drawing_type": "s",
+    "in_v22_stems": false,
+    "item_index": 1,
+    "length_pt": 8.0,
+    "page": 6,
+    "width_pt": 0.5,
+    "x_pt": 451.81,
+    "y0_pt": 289.5,
+    "y1_pt": 297.5
+   }
+  ],
+  "additional_candidates_not_in_v22": 10,
+  "broad_vertical_stroke_candidates": 1033,
+  "grace_short_stems_absent_from_v22_inventory": 9,
+  "grace_short_stems_already_in_v22_inventory": 8,
+  "grace_short_stems_total": 17,
+  "same_coordinate_key_as_v22_stems": 1023
+ },
+ "time_signature_scan": {
+  "header_rule": "non-space music-font chars with font size >=14 left of the first v22 note column and within 25 pt of the staff vertical band",
+  "large_digit_characters": [
+   {
+    "bbox_pt": [
+     99.88,
+     143.388,
+     105.92,
+     180.851
+    ],
+    "char": "3",
+    "font": "T4",
+    "font_size": 20.0,
+    "origin_pt": [
+     99.88,
+     171.5
+    ],
+    "page": 2,
+    "span_text": "38",
+    "system": 1,
+    "vertical_distance_to_staff_center_pt": 5.0
+   },
+   {
+    "bbox_pt": [
+     99.56,
+     153.388,
+     106.24,
+     190.851
+    ],
+    "char": "8",
+    "font": "T4",
+    "font_size": 20.0,
+    "origin_pt": [
+     99.56,
+     181.5
+    ],
+    "page": 2,
+    "span_text": "38",
+    "system": 1,
+    "vertical_distance_to_staff_center_pt": 5.0
+   },
+   {
+    "bbox_pt": [
+     85.44,
+     157.388,
+     91.48,
+     194.851
+    ],
+    "char": "3",
+    "font": "T5",
+    "font_size": 20.0,
+    "origin_pt": [
+     85.44,
+     185.5
+    ],
+    "page": 5,
+    "span_text": "38",
+    "system": 1,
+    "vertical_distance_to_staff_center_pt": 5.0
+   },
+   {
+    "bbox_pt": [
+     85.13,
+     167.388,
+     91.81,
+     204.851
+    ],
+    "char": "8",
+    "font": "T5",
+    "font_size": 20.0,
+    "origin_pt": [
+     85.13,
+     195.5
+    ],
+    "page": 5,
+    "span_text": "38",
+    "system": 1,
+    "vertical_distance_to_staff_center_pt": 5.0
+   }
+  ],
+  "rule": "music Type3 characters only (Times text excluded), font size >=14 pt; keep all digit characters then stack by system",
+  "stacked_time_signature_pairs": [
+   {
+    "both_digit_origins_within_staff_vertical_band": true,
+    "combined_glyph_bbox_pt": [
+     99.56,
+     143.388,
+     106.24,
+     190.851
+    ],
+    "denominator_digit": "8",
+    "denominator_origin_pt": [
+     99.56,
+     181.5
+    ],
+    "display_text": "3/8",
+    "first_note_column_x_pt": 116.19,
+    "font": "T4",
+    "font_size": 20.0,
+    "left_of_first_note_column": true,
+    "numerator_digit": "3",
+    "numerator_origin_pt": [
+     99.88,
+     171.5
+    ],
+    "page": 2,
+    "scope_limit": "visible printed glyph pair only; beat unit/grouping, tempo, grace timing, tuplet ratio and any unprinted inherited meter are not supplied by this pair",
+    "staff_bottom_pt": 186.5,
+    "staff_top_pt": 166.5,
+    "system": 1,
+    "time_signature_id": "p002-s01-meter-glyph-pair-01",
+    "visible_evidence": "two large vertically stacked Type3 music digits 3 above 8",
+    "x_origin_delta_between_digits_pt": 0.32
+   },
+   {
+    "both_digit_origins_within_staff_vertical_band": true,
+    "combined_glyph_bbox_pt": [
+     85.13,
+     157.388,
+     91.81,
+     204.851
+    ],
+    "denominator_digit": "8",
+    "denominator_origin_pt": [
+     85.13,
+     195.5
+    ],
+    "display_text": "3/8",
+    "first_note_column_x_pt": 101.81,
+    "font": "T5",
+    "font_size": 20.0,
+    "left_of_first_note_column": true,
+    "numerator_digit": "3",
+    "numerator_origin_pt": [
+     85.44,
+     185.5
+    ],
+    "page": 5,
+    "scope_limit": "visible printed glyph pair only; beat unit/grouping, tempo, grace timing, tuplet ratio and any unprinted inherited meter are not supplied by this pair",
+    "staff_bottom_pt": 200.5,
+    "staff_top_pt": 180.5,
+    "system": 1,
+    "time_signature_id": "p005-s01-meter-glyph-pair-02",
+    "visible_evidence": "two large vertically stacked Type3 music digits 3 above 8",
+    "x_origin_delta_between_digits_pt": 0.31
+   }
+  ],
+  "system_header_music_character_inventory": {
+   "#": 95,
+   "&": 35,
+   "3": 2,
+   "8": 2,
+   "{": 8
+  }
+ }
+}
