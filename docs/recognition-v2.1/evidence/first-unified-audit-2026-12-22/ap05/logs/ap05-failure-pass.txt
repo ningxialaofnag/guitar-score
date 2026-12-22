@@ -1,0 +1,299 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project /private/tmp/ipad-uitest-ap05/IPadUITestAP05.xcodeproj -scheme AP05UITests -destination id=72DAF5F4-EB89-4ACD-96FB-115F227B596E -derivedDataPath /private/tmp/gs-first-audit-ap05-derived -resultBundlePath /tmp/ap05-failure-r2.xcresult "-only-testing:AP05UITests/R221AP05AuditTests/testAP05MissingCorruptRenderFailureRetryAndBack" CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/tmp/ap05-failure-r2.xcresult
+
+2026-12-22 21:36:25.031563+0800 AP05UITests-Runner[85718:11997963] [Default] Running tests...
+2026-12-22 21:36:25.052904+0800 AP05UITests-Runner[85718:11997963] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 21:36:25.524.
+Test Suite 'AP05UITests.xctest' started at 2026-12-22 21:36:25.525.
+Test Suite 'R221AP05AuditTests' started at 2026-12-22 21:36:25.525.
+Test Case '-[AP05UITests.R221AP05AuditTests testAP05MissingCorruptRenderFailureRetryAndBack]' started.
+    t =     0.00s Start Test at 2026-12-22 21:36:25.525
+    t =     0.02s Set Up
+    t =     0.02s Terminate com.guitarscore.app:82369
+objc[85718]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10880c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1088a8398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.05s Setting device orientation to Portrait
+    t =     2.08s     Wait for com.apple.DocumentManager.DockFolderViewService to idle
+    t =     2.08s     Wait for com.apple.springboard to idle
+    t =     2.09s Open com.guitarscore.app
+    t =     2.09s     Launch com.guitarscore.app
+    t =     2.19s         Setting up automation session
+    t =     2.73s         Wait for com.guitarscore.app to idle
+    t =     3.94s Wait for com.guitarscore.app to become Running Foreground
+    t =     5.95s Waiting 15.0s for Any (First Match) to exist
+    t =     6.99s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     6.99s         Checking existence of `Any (First Match)`
+    t =     7.03s Checking existence of `"清除搜索" Button`
+    t =     7.06s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =     8.09s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =     8.10s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =     8.11s Waiting 6.0s for "搜索标题或作曲家" StaticText to exist
+    t =     9.15s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索标题或作曲家" StaticText`
+    t =     9.15s         Checking existence of `"搜索标题或作曲家" StaticText`
+    t =     9.17s Tap "搜索标题或作曲家" StaticText
+    t =     9.17s     Wait for com.guitarscore.app to idle
+    t =     9.17s     Find the "搜索标题或作曲家" StaticText
+    t =     9.19s     Check for interrupting elements affecting "搜索标题或作曲家" StaticText
+    t =     9.20s         Wait for com.apple.springboard to idle
+    t =     9.22s     Synthesize event
+    t =     9.51s     Wait for com.guitarscore.app to idle
+    t =    10.09s Type 'ap05-failure' into Application 'com.guitarscore.app'
+    t =    10.09s     Wait for com.guitarscore.app to idle
+    t =    10.10s     Find the Application 'com.guitarscore.app'
+    t =    10.12s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    10.14s         Wait for com.apple.springboard to idle
+    t =    10.15s     Synthesize event
+    t =    10.15s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    10.57s     Wait for com.guitarscore.app to idle
+    t =    11.37s Checking existence of `"完成" Button`
+    t =    11.41s Tap "完成" Button
+    t =    11.41s     Wait for com.guitarscore.app to idle
+    t =    11.41s     Find the "完成" Button
+    t =    11.44s     Check for interrupting elements affecting "Done" Button
+    t =    11.46s         Wait for com.apple.springboard to idle
+    t =    11.47s     Synthesize event
+    t =    11.76s     Wait for com.guitarscore.app to idle
+    t =    12.80s Waiting 8.0s for Button (First Match) to exist
+    t =    13.84s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    13.84s         Checking existence of `Button (First Match)`
+    t =    13.86s Tap Button (First Match)
+    t =    13.86s     Wait for com.guitarscore.app to idle
+    t =    13.86s     Find the Button (First Match)
+    t =    13.87s     Check for interrupting elements affecting "ap05-failure, 2 页" Button
+    t =    13.88s         Wait for com.apple.springboard to idle
+    t =    13.90s     Synthesize event
+    t =    14.19s     Wait for com.guitarscore.app to idle
+    t =    14.19s Waiting 20.0s for Any (First Match) to exist
+    t =    15.23s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    15.23s         Checking existence of `Any (First Match)`
+    t =    17.45s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    17.45s     Wait for com.guitarscore.app to idle
+    t =    17.45s     Find the Application 'com.guitarscore.app'
+    t =    17.46s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    17.47s         Wait for com.apple.springboard to idle
+    t =    17.49s     Synthesize event
+    t =    17.50s         Find the Application 'com.guitarscore.app'
+    t =    17.50s         Find the Application 'com.guitarscore.app'
+    t =    17.51s         Find the Application 'com.guitarscore.app'
+    t =    17.80s     Wait for com.guitarscore.app to idle
+    t =    19.00s Waiting 6.0s for "第 1 / 2 页" Button to exist
+    t =    20.04s     Checking `Expect predicate `existsNoRetry == 1` for object "第 1 / 2 页" Button`
+    t =    20.04s         Checking existence of `"第 1 / 2 页" Button`
+    t =    20.06s Waiting 5.0s for "100%" StaticText to exist
+    t =    21.10s     Checking `Expect predicate `existsNoRetry == 1` for object "100%" StaticText`
+    t =    21.10s         Checking existence of `"100%" StaticText`
+    t =    21.12s Checking existence of `"原谱页面无法显示" StaticText`
+    t =    21.27s Added attachment named 'ap05-19-failure-fixture-readable-baseline'
+    t =    21.27s Waiting 6.0s for "返回" Button to exist
+    t =    22.30s     Checking `Expect predicate `existsNoRetry == 1` for object "返回" Button`
+    t =    22.30s         Checking existence of `"返回" Button`
+    t =    22.32s Tap "返回" Button
+    t =    22.32s     Wait for com.guitarscore.app to idle
+    t =    22.33s     Find the "返回" Button
+    t =    22.34s     Check for interrupting elements affecting "返回" Button
+    t =    22.35s         Wait for com.apple.springboard to idle
+    t =    22.37s     Synthesize event
+    t =    22.66s     Wait for com.guitarscore.app to idle
+    t =    22.67s Checking existence of `Any (First Match)`
+    t =    22.68s Checking existence of `Any (First Match)`
+    t =    22.69s Checking existence of `Any (First Match)`
+    t =    23.71s Waiting 6.0s for Any (First Match) to exist
+    t =    24.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    24.75s         Checking existence of `Any (First Match)`
+    t =    24.76s Waiting 6.0s for "ap05-failure, 2 页" Button to exist
+    t =    25.79s     Checking `Expect predicate `existsNoRetry == 1` for object "ap05-failure, 2 页" Button`
+    t =    25.79s         Checking existence of `"ap05-failure, 2 页" Button`
+R221_AP05_READY_REMOVE_FILE
+    t =    29.32s Tap "ap05-failure, 2 页" Button
+    t =    29.32s     Wait for com.guitarscore.app to idle
+    t =    29.32s     Find the "ap05-failure, 2 页" Button
+    t =    29.34s     Check for interrupting elements affecting "ap05-failure, 2 页" Button
+    t =    29.36s         Wait for com.apple.springboard to idle
+    t =    29.38s     Synthesize event
+    t =    29.67s     Wait for com.guitarscore.app to idle
+    t =    29.67s Waiting 10.0s for Any (First Match) to exist
+    t =    30.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    30.70s         Checking existence of `Any (First Match)`
+    t =    30.72s Checking existence of `Any (First Match)`
+    t =    30.73s Checking existence of `Any (First Match)`
+    t =    30.74s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "原乐谱"'
+    t =    30.75s Find the Any (Element at index 0)
+    t =    30.76s Find the Any (Element at index 1)
+R221 AP05 missing labels=["原乐谱读取失败：找不到原乐谱文件", "原乐谱读取失败：找不到原乐谱文件"]
+    t =    30.88s Added attachment named 'ap05-20-missing-original-error'
+    t =    30.88s Tap Any (First Match)
+    t =    30.88s     Wait for com.guitarscore.app to idle
+    t =    30.89s     Find the Any (First Match)
+    t =    30.89s     Check for interrupting elements affecting "‹ 返回乐谱" Button
+    t =    30.90s         Wait for com.apple.springboard to idle
+    t =    30.92s     Synthesize event
+    t =    31.21s     Wait for com.guitarscore.app to idle
+    t =    32.72s Waiting 6.0s for "ap05-failure, 2 页" Button to exist
+    t =    33.76s     Checking `Expect predicate `existsNoRetry == 1` for object "ap05-failure, 2 页" Button`
+    t =    33.76s         Checking existence of `"ap05-failure, 2 页" Button`
+    t =    33.88s Added attachment named 'ap05-21-back-after-missing'
+R221_AP05_RESTORE_FILE
+    t =    37.39s Waiting 8.0s for "ap05-failure, 2 页" Button to exist
+    t =    38.42s     Checking `Expect predicate `existsNoRetry == 1` for object "ap05-failure, 2 页" Button`
+    t =    38.42s         Checking existence of `"ap05-failure, 2 页" Button`
+    t =    38.44s Tap "ap05-failure, 2 页" Button
+    t =    38.44s     Wait for com.guitarscore.app to idle
+    t =    38.45s     Find the "ap05-failure, 2 页" Button
+    t =    38.46s     Check for interrupting elements affecting "ap05-failure, 2 页" Button
+    t =    38.48s         Wait for com.apple.springboard to idle
+    t =    38.49s     Synthesize event
+    t =    38.78s     Wait for com.guitarscore.app to idle
+    t =    38.78s Waiting 20.0s for Any (First Match) to exist
+    t =    39.81s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    39.81s         Checking existence of `Any (First Match)`
+    t =    42.03s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    42.03s     Wait for com.guitarscore.app to idle
+    t =    42.04s     Find the Application 'com.guitarscore.app'
+    t =    42.05s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    42.06s         Wait for com.apple.springboard to idle
+    t =    42.07s     Synthesize event
+    t =    42.08s         Find the Application 'com.guitarscore.app'
+    t =    42.08s         Find the Application 'com.guitarscore.app'
+    t =    42.09s         Find the Application 'com.guitarscore.app'
+    t =    42.38s     Wait for com.guitarscore.app to idle
+    t =    43.59s Waiting 8.0s for "第 1 / 2 页" Button to exist
+    t =    44.61s     Checking `Expect predicate `existsNoRetry == 1` for object "第 1 / 2 页" Button`
+    t =    44.61s         Checking existence of `"第 1 / 2 页" Button`
+    t =    44.62s Waiting 5.0s for "100%" StaticText to exist
+    t =    45.65s     Checking `Expect predicate `existsNoRetry == 1` for object "100%" StaticText`
+    t =    45.65s         Checking existence of `"100%" StaticText`
+    t =    45.67s Checking existence of `Any (First Match)`
+    t =    45.82s Added attachment named 'ap05-22-restored-after-missing'
+    t =    45.82s Waiting 6.0s for "返回" Button to exist
+    t =    46.86s     Checking `Expect predicate `existsNoRetry == 1` for object "返回" Button`
+    t =    46.86s         Checking existence of `"返回" Button`
+    t =    46.88s Tap "返回" Button
+    t =    46.88s     Wait for com.guitarscore.app to idle
+    t =    46.88s     Find the "返回" Button
+    t =    46.90s     Check for interrupting elements affecting "返回" Button
+    t =    46.91s         Wait for com.apple.springboard to idle
+    t =    46.93s     Synthesize event
+    t =    47.22s     Wait for com.guitarscore.app to idle
+    t =    47.22s Checking existence of `Any (First Match)`
+    t =    47.24s Checking existence of `Any (First Match)`
+    t =    47.25s Checking existence of `Any (First Match)`
+    t =    48.26s Waiting 6.0s for Any (First Match) to exist
+    t =    49.30s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    49.30s         Checking existence of `Any (First Match)`
+    t =    49.32s Waiting 6.0s for "ap05-failure, 2 页" Button to exist
+    t =    50.36s     Checking `Expect predicate `existsNoRetry == 1` for object "ap05-failure, 2 页" Button`
+    t =    50.36s         Checking existence of `"ap05-failure, 2 页" Button`
+R221_AP05_READY_CORRUPT_FILE
+    t =    53.88s Tap "ap05-failure, 2 页" Button
+    t =    53.88s     Wait for com.guitarscore.app to idle
+    t =    53.89s     Find the "ap05-failure, 2 页" Button
+    t =    53.90s     Check for interrupting elements affecting "ap05-failure, 2 页" Button
+    t =    53.92s         Wait for com.apple.springboard to idle
+    t =    53.93s     Synthesize event
+    t =    54.23s     Wait for com.guitarscore.app to idle
+    t =    54.23s Waiting 15.0s for "原谱页面无法显示" StaticText to exist
+    t =    55.26s     Checking `Expect predicate `existsNoRetry == 1` for object "原谱页面无法显示" StaticText`
+    t =    55.26s         Checking existence of `"原谱页面无法显示" StaticText`
+    t =    55.28s Checking existence of `Any (First Match)`
+    t =    55.28s Checking existence of `Any (First Match)`
+    t =    55.29s Checking existence of `Any (First Match)`
+    t =    55.30s Checking existence of `"重试" Button`
+    t =    55.31s Checking existence of `"返回曲库" Button`
+    t =    55.31s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "原谱"'
+    t =    55.32s Find the Any (Element at index 0)
+    t =    55.33s Find the Any (Element at index 1)
+    t =    55.33s Find the Any (Element at index 2)
+    t =    55.34s Find the Any (Element at index 3)
+    t =    55.35s Find the Any (Element at index 4)
+R221 AP05 render-error labels=["原谱", "原谱页面, 原谱页面无法显示, 原谱文件可能已损坏，这一页暂时无法显示。可以先点「重试」；仍不行就返回曲库，重新导入一份完好的原谱。", "原谱页面", "原谱页面无法显示", "原谱文件可能已损坏，这一页暂时无法显示。可以先点「重试」；仍不行就返回曲库，重新导入一份完好的原谱。"]
+    t =    55.46s Added attachment named 'ap05-23-render-failure-card'
+    t =    55.46s Tap "重试" Button
+    t =    55.46s     Wait for com.guitarscore.app to idle
+    t =    55.46s     Find the "重试" Button
+    t =    55.47s     Check for interrupting elements affecting "重试" Button
+    t =    55.48s         Wait for com.apple.springboard to idle
+    t =    55.50s     Synthesize event
+    t =    55.79s     Wait for com.guitarscore.app to idle
+    t =    58.79s Waiting 10.0s for "原谱页面无法显示" StaticText to exist
+    t =    59.82s     Checking `Expect predicate `existsNoRetry == 1` for object "原谱页面无法显示" StaticText`
+    t =    59.82s         Checking existence of `"原谱页面无法显示" StaticText`
+    t =    59.97s Added attachment named 'ap05-24-retry-while-corrupt-still-fails'
+R221_AP05_RESTORE_FOR_RETRY
+    t =    63.48s Tap "重试" Button
+    t =    63.48s     Wait for com.guitarscore.app to idle
+    t =    63.48s     Find the "重试" Button
+    t =    63.49s     Check for interrupting elements affecting "重试" Button
+    t =    63.50s         Wait for com.apple.springboard to idle
+    t =    63.52s     Synthesize event
+    t =    63.81s     Wait for com.guitarscore.app to idle
+    t =    67.82s Checking existence of `"原谱页面无法显示" StaticText`
+R221 AP05 OBSERVED_RETRY_AFTER_GOOD_FILE_STILL_FAILS=true
+    t =    67.96s Added attachment named 'ap05-25-after-restore-retry-still-failure'
+    t =    67.96s Tap "返回曲库" Button
+    t =    67.96s     Wait for com.guitarscore.app to idle
+    t =    67.96s     Find the "返回曲库" Button
+    t =    67.97s     Check for interrupting elements affecting "返回曲库" Button
+    t =    67.98s         Wait for com.apple.springboard to idle
+    t =    68.00s     Synthesize event
+    t =    68.29s     Wait for com.guitarscore.app to idle
+    t =    69.80s Waiting 6.0s for "ap05-failure, 2 页" Button to exist
+    t =    70.82s     Checking `Expect predicate `existsNoRetry == 1` for object "ap05-failure, 2 页" Button`
+    t =    70.82s         Checking existence of `"ap05-failure, 2 页" Button`
+    t =    70.84s Checking existence of `"原谱页面无法显示" StaticText`
+    t =    70.97s Added attachment named 'ap05-26-back-to-library-from-render-failure'
+    t =    70.97s Waiting 8.0s for "ap05-failure, 2 页" Button to exist
+    t =    72.00s     Checking `Expect predicate `existsNoRetry == 1` for object "ap05-failure, 2 页" Button`
+    t =    72.00s         Checking existence of `"ap05-failure, 2 页" Button`
+    t =    72.03s Tap "ap05-failure, 2 页" Button
+    t =    72.03s     Wait for com.guitarscore.app to idle
+    t =    72.03s     Find the "ap05-failure, 2 页" Button
+    t =    72.05s     Check for interrupting elements affecting "ap05-failure, 2 页" Button
+    t =    72.06s         Wait for com.apple.springboard to idle
+    t =    72.07s     Synthesize event
+    t =    72.36s     Wait for com.guitarscore.app to idle
+    t =    72.36s Waiting 20.0s for Any (First Match) to exist
+    t =    73.39s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    73.40s         Checking existence of `Any (First Match)`
+    t =    75.62s Tap Application 'com.guitarscore.app'[0.50, 0.50]
+    t =    75.62s     Wait for com.guitarscore.app to idle
+    t =    75.62s     Find the Application 'com.guitarscore.app'
+    t =    75.64s     Check for interrupting elements affecting "吉他谱务" Application
+    t =    75.65s         Wait for com.apple.springboard to idle
+    t =    75.67s     Synthesize event
+    t =    75.67s         Find the Application 'com.guitarscore.app'
+    t =    75.68s         Find the Application 'com.guitarscore.app'
+    t =    75.69s         Find the Application 'com.guitarscore.app'
+    t =    75.98s     Wait for com.guitarscore.app to idle
+    t =    77.18s Waiting 8.0s for "第 1 / 2 页" Button to exist
+    t =    78.20s     Checking `Expect predicate `existsNoRetry == 1` for object "第 1 / 2 页" Button`
+    t =    78.20s         Checking existence of `"第 1 / 2 页" Button`
+    t =    78.22s Waiting 5.0s for "100%" StaticText to exist
+    t =    79.25s     Checking `Expect predicate `existsNoRetry == 1` for object "100%" StaticText`
+    t =    79.26s         Checking existence of `"100%" StaticText`
+    t =    79.27s Checking existence of `"原谱页面无法显示" StaticText`
+    t =    79.42s Added attachment named 'ap05-27-reopen-with-restored-file-readable'
+R221 AP05 FAILURE DONE
+    t =    79.42s Tear Down
+Test Case '-[AP05UITests.R221AP05AuditTests testAP05MissingCorruptRenderFailureRetryAndBack]' passed (79.673 seconds).
+Test Suite 'R221AP05AuditTests' passed at 2026-12-22 21:37:45.199.
+	 Executed 1 test, with 0 failures (0 unexpected) in 79.673 (79.674) seconds
+Test Suite 'AP05UITests.xctest' passed at 2026-12-22 21:37:45.200.
+	 Executed 1 test, with 0 failures (0 unexpected) in 79.673 (79.675) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 21:37:45.200.
+	 Executed 1 test, with 0 failures (0 unexpected) in 79.673 (79.676) seconds
+2026-12-22 21:37:45.489 xcodebuild[85697:11997734] [MT] IDETestOperationsObserverDebug: 81.170 elapsed -- Testing started completed.
+2026-12-22 21:37:45.489 xcodebuild[85697:11997734] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 21:37:45.489 xcodebuild[85697:11997734] [MT] IDETestOperationsObserverDebug: 81.170 sec, +81.170 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/ap05-failure-r2.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

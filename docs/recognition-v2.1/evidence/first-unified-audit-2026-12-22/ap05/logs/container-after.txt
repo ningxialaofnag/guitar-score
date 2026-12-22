@@ -1,0 +1,5 @@
+Container Documents files after final passing test:
+      441615  ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442  AP05-fixtures/ap05-failure.pdf
+      531524  3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef  AP05-fixtures/ap05-three-pages.pdf
+      531524  3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef  Originals/3d8509a5767f5d70__ap05-three-pages.pdf
+      441615  ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442  Originals/ecb663a88b1ba20a__ap05-failure.pdf

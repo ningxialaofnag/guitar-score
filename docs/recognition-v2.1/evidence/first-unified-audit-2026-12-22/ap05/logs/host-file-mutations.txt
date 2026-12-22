@@ -1,0 +1,16 @@
+Run 1 (product observation while asserting the expected retry recovery; ended exit 65):
+source=/Users/kevin/Library/Developer/CoreSimulator/Devices/72DAF5F4-EB89-4ACD-96FB-115F227B596E/data/Containers/Data/Application/BBB4291A-5125-45F7-A56F-1A427483AF27/Documents/Originals/ecb663a88b1ba20a__ap05-failure.pdf
+backup_sha=ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442
+21:34:44 MISSING: parked /Users/kevin/Library/Developer/CoreSimulator/Devices/72DAF5F4-EB89-4ACD-96FB-115F227B596E/data/Containers/Data/Application/BBB4291A-5125-45F7-A56F-1A427483AF27/Documents/Originals/ecb663a88b1ba20a__ap05-failure.pdf; exists=no
+21:34:52 RESTORED: sha=ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442
+21:35:08 CORRUPTED: bytes=39 sha=fb30e85eac97e64fa037e951041e9665db2cf39bca9addfdacaa8129337a3db7
+21:35:18 RESTORED_FOR_RETRY: sha=ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442
+cleanup restored source; phase was 4
+exit=65 phase=4
+
+Run 2 (same observed product behavior recorded explicitly; test passed, exit 0):
+21:36:51 MISSING: parked; exists=no
+21:36:59 RESTORED: sha=ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442
+21:37:16 CORRUPTED: bytes=39 sha=fb30e85eac97e64fa037e951041e9665db2cf39bca9addfdacaa8129337a3db7
+21:37:25 RESTORED_FOR_RETRY: sha=ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442
+exit=0 phase=4 final_sha=ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442

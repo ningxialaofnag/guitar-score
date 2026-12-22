@@ -1,0 +1,278 @@
+{
+  "segment": "第一次统一审计 · 第 8 段 A-P05 原谱查看、缩放、页内位置、失败提示",
+  "date": "2026-12-22",
+  "planSource": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md -> 第一次统一审计并集中列缺陷台账",
+  "checklistSource": "docs/redesign/gates/A-main-paths.md A-P05",
+  "device": {
+    "name": "GuitarScore-FirstAudit-AP05",
+    "udid": "72DAF5F4-EB89-4ACD-96FB-115F227B596E",
+    "runtime": "iOS 26.5 (23F77)",
+    "deviceType": "iPad Pro 13-inch (M5) 16GB",
+    "orientation": "portrait",
+    "appearance": "light"
+  },
+  "testedPackage": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "executable": "GuitarScore",
+    "executableBytes": 122925664,
+    "sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "bundleId": "com.guitarscore.app",
+    "version": "0.2.0",
+    "build": "20261219"
+  },
+  "fixtures": {
+    "ap05-failure.pdf": {
+      "file": "fixtures/ap05-failure.pdf",
+      "bytes": 441615,
+      "sha256": "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442"
+    },
+    "ap05-three-pages.pdf": {
+      "file": "fixtures/ap05-three-pages.pdf",
+      "bytes": 531524,
+      "sha256": "3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef"
+    }
+  },
+  "tests": [
+    {
+      "name": "R221AP05AuditTests.testAP05OriginalViewerZoomScrollBookmarkPersistAndPerOriginalDefaults",
+      "seconds": 200.937,
+      "result": "passed",
+      "log": "logs/ap05-main-pass.txt",
+      "screenshots": 18
+    },
+    {
+      "name": "R221AP05AuditTests.testAP05MissingCorruptRenderFailureRetryAndBack",
+      "seconds": 79.673,
+      "result": "passed (asserts the observed D-099 behavior, not recovery requirement)",
+      "log": "logs/ap05-failure-pass.txt",
+      "screenshots": 9
+    }
+  ],
+  "totalSeconds": 280.61,
+  "screenshotCount": 27,
+  "uniqueScreenshotHashes": 15,
+  "newDefects": [
+    {
+      "id": "D-099",
+      "summary": "源文件已换回完好字节后，同一失败页点「重试」仍显示渲染失败；返回曲库重开恢复。"
+    }
+  ],
+  "persistedStateAfterMainTest": {
+    "originalId": "3d8509a5767f5d70",
+    "savedPageOneBased": 3,
+    "storedZoom": 1.953125,
+    "displayedZoom": "195%",
+    "storedScroll0Based": {
+      "page": 2,
+      "x": 1211,
+      "y": 2206
+    },
+    "bookmarkPageOneBased": 3
+  },
+  "screens": {
+    "ap05-01-library-before-import.png": {
+      "file": "screens/ap05-01-library-before-import.png",
+      "bytes": 136576,
+      "sha256": "a690332df3a790aaf89ccbc725351ed5a7d90f419bddaf0ebc7d5350ecac125c"
+    },
+    "ap05-02-imported-three-page-card.png": {
+      "file": "screens/ap05-02-imported-three-page-card.png",
+      "bytes": 190195,
+      "sha256": "8e803ca5a6d5529b2b6beda90de814e2231ae13e182cfac76d5234fad18df801"
+    },
+    "ap05-03-open-controls-hidden.png": {
+      "file": "screens/ap05-03-open-controls-hidden.png",
+      "bytes": 446010,
+      "sha256": "f66630f0dd61ce68f2ffa88268c5746973ada585a41f6de84e10edd142ab68c7"
+    },
+    "ap05-04-chrome-page1-100.png": {
+      "file": "screens/ap05-04-chrome-page1-100.png",
+      "bytes": 419526,
+      "sha256": "0d1bbb72e022e06b35edc24b514e1c9c386eab3421aadddf120886059e6226c9"
+    },
+    "ap05-05-page2.png": {
+      "file": "screens/ap05-05-page2.png",
+      "bytes": 426771,
+      "sha256": "3d55e0a33f7818b17689c6c43cf3fd3128541c145fd3ea7cace91eef2208b345"
+    },
+    "ap05-06-page3-before-zoom.png": {
+      "file": "screens/ap05-06-page3-before-zoom.png",
+      "bytes": 455513,
+      "sha256": "7af3b30bd0069fb23425bbb6efd87b9818a445e921f4a29e2c31c27d40915cdc"
+    },
+    "ap05-07-zoom-195.png": {
+      "file": "screens/ap05-07-zoom-195.png",
+      "bytes": 560723,
+      "sha256": "84950fdb1bc52e9f3c5ac3b90b24ef1aa17f6b295e3b4c848660d1a5afa78777"
+    },
+    "ap05-08-zoom-195-centered.png": {
+      "file": "screens/ap05-08-zoom-195-centered.png",
+      "bytes": 560723,
+      "sha256": "84950fdb1bc52e9f3c5ac3b90b24ef1aa17f6b295e3b4c848660d1a5afa78777"
+    },
+    "ap05-09-after-vertical-pan.png": {
+      "file": "screens/ap05-09-after-vertical-pan.png",
+      "bytes": 537389,
+      "sha256": "894f3c77a444a3ae075062c35049538c8f46b24b2ec720a370e0fda44763360f"
+    },
+    "ap05-10-after-horizontal-pan.png": {
+      "file": "screens/ap05-10-after-horizontal-pan.png",
+      "bytes": 450153,
+      "sha256": "dbb662ed74d2f44746e2451ec6be4b789ac4d5623ced2e51bbfc7024ab0362fa"
+    },
+    "ap05-11-page3-bookmarked.png": {
+      "file": "screens/ap05-11-page3-bookmarked.png",
+      "bytes": 451337,
+      "sha256": "c045e0335742fdbbe37be6d403606a9c46618c0c3e4fbe68150fe81d1354f356"
+    },
+    "ap05-12-page2-not-bookmarked.png": {
+      "file": "screens/ap05-12-page2-not-bookmarked.png",
+      "bytes": 381021,
+      "sha256": "8f2420065ac3c8cead8649cd3da7714164f6030441f67d66fd28bc6a717fb674"
+    },
+    "ap05-13-page3-restored-after-roundtrip.png": {
+      "file": "screens/ap05-13-page3-restored-after-roundtrip.png",
+      "bytes": 451337,
+      "sha256": "c045e0335742fdbbe37be6d403606a9c46618c0c3e4fbe68150fe81d1354f356"
+    },
+    "ap05-14-back-to-library.png": {
+      "file": "screens/ap05-14-back-to-library.png",
+      "bytes": 190195,
+      "sha256": "8e803ca5a6d5529b2b6beda90de814e2231ae13e182cfac76d5234fad18df801"
+    },
+    "ap05-15-reopen-page3-zoom195-viewport.png": {
+      "file": "screens/ap05-15-reopen-page3-zoom195-viewport.png",
+      "bytes": 451337,
+      "sha256": "c045e0335742fdbbe37be6d403606a9c46618c0c3e4fbe68150fe81d1354f356"
+    },
+    "ap05-16-relaunch-page3-zoom195-viewport.png": {
+      "file": "screens/ap05-16-relaunch-page3-zoom195-viewport.png",
+      "bytes": 451337,
+      "sha256": "c045e0335742fdbbe37be6d403606a9c46618c0c3e4fbe68150fe81d1354f356"
+    },
+    "ap05-17-second-original-imported.png": {
+      "file": "screens/ap05-17-second-original-imported.png",
+      "bytes": 255964,
+      "sha256": "55f118c62c8a7e7b9fc70c9bb90fc5c3d1892a7a42c853b3db8c9fed360914c4"
+    },
+    "ap05-18-other-original-defaults-100-page1.png": {
+      "file": "screens/ap05-18-other-original-defaults-100-page1.png",
+      "bytes": 873004,
+      "sha256": "dfee3c4df344dfdcfb01510157deefd26e73b6719f068f6bf146df097434e288"
+    },
+    "ap05-19-failure-fixture-readable-baseline.png": {
+      "file": "screens/ap05-19-failure-fixture-readable-baseline.png",
+      "bytes": 873004,
+      "sha256": "dfee3c4df344dfdcfb01510157deefd26e73b6719f068f6bf146df097434e288"
+    },
+    "ap05-20-missing-original-error.png": {
+      "file": "screens/ap05-20-missing-original-error.png",
+      "bytes": 113781,
+      "sha256": "a5d14984eaf367e474f708950c831805a5634480bfc3136a710e03ffb7289df1"
+    },
+    "ap05-21-back-after-missing.png": {
+      "file": "screens/ap05-21-back-after-missing.png",
+      "bytes": 255964,
+      "sha256": "55f118c62c8a7e7b9fc70c9bb90fc5c3d1892a7a42c853b3db8c9fed360914c4"
+    },
+    "ap05-22-restored-after-missing.png": {
+      "file": "screens/ap05-22-restored-after-missing.png",
+      "bytes": 873004,
+      "sha256": "dfee3c4df344dfdcfb01510157deefd26e73b6719f068f6bf146df097434e288"
+    },
+    "ap05-23-render-failure-card.png": {
+      "file": "screens/ap05-23-render-failure-card.png",
+      "bytes": 142631,
+      "sha256": "e313d9d8c45d71447f9c5fe10dbd693a11a8b65820546ea565f1eba6d77b7e11"
+    },
+    "ap05-24-retry-while-corrupt-still-fails.png": {
+      "file": "screens/ap05-24-retry-while-corrupt-still-fails.png",
+      "bytes": 142631,
+      "sha256": "e313d9d8c45d71447f9c5fe10dbd693a11a8b65820546ea565f1eba6d77b7e11"
+    },
+    "ap05-25-after-restore-retry-still-failure.png": {
+      "file": "screens/ap05-25-after-restore-retry-still-failure.png",
+      "bytes": 142631,
+      "sha256": "e313d9d8c45d71447f9c5fe10dbd693a11a8b65820546ea565f1eba6d77b7e11"
+    },
+    "ap05-26-back-to-library-from-render-failure.png": {
+      "file": "screens/ap05-26-back-to-library-from-render-failure.png",
+      "bytes": 255964,
+      "sha256": "55f118c62c8a7e7b9fc70c9bb90fc5c3d1892a7a42c853b3db8c9fed360914c4"
+    },
+    "ap05-27-reopen-with-restored-file-readable.png": {
+      "file": "screens/ap05-27-reopen-with-restored-file-readable.png",
+      "bytes": 873004,
+      "sha256": "dfee3c4df344dfdcfb01510157deefd26e73b6719f068f6bf146df097434e288"
+    }
+  },
+  "logs": {
+    "ap05-failure-first-observation.txt": {
+      "file": "logs/ap05-failure-first-observation.txt",
+      "bytes": 22754,
+      "sha256": "b98eaf836dea9b077d5bf246947bb5c3cad8b9a6e4c69ca4cf72c0caccebc21c"
+    },
+    "ap05-failure-host-first-observation.txt": {
+      "file": "logs/ap05-failure-host-first-observation.txt",
+      "bytes": 886,
+      "sha256": "bbdb2d0b39200f50c01ef2ca3955919ec6839152c5f10612a37005b8c78609c8"
+    },
+    "ap05-failure-host-r2.txt": {
+      "file": "logs/ap05-failure-host-r2.txt",
+      "bytes": 410,
+      "sha256": "555a0ba2217e37b4307077974a0df93757a03f933f41f8eec78359d2eea1063e"
+    },
+    "ap05-failure-pass.txt": {
+      "file": "logs/ap05-failure-pass.txt",
+      "bytes": 21200,
+      "sha256": "3bf13af72f38429f88077a66384f8faeb5a49a385e1c1d8c1d93076e054d88a0"
+    },
+    "ap05-main-pass.txt": {
+      "file": "logs/ap05-main-pass.txt",
+      "bytes": 50557,
+      "sha256": "130f4213c6007cba89bf123ad5ed48c3626449f2ae276e0232a5068c1c383c4f"
+    },
+    "app-preferences.plist": {
+      "file": "logs/app-preferences.plist",
+      "bytes": 476,
+      "sha256": "ae04f12a89adf3bd55f8c3eaed0debc45c6953f4014ba69b518d8b7b52b5df9d"
+    },
+    "container-after.txt": {
+      "file": "logs/container-after.txt",
+      "bytes": 532,
+      "sha256": "fc81ed648f5df4764a2fa5711bc7a860c9456c9eee0858eb342fa0f2fce5f37b"
+    },
+    "device-and-app.txt": {
+      "file": "logs/device-and-app.txt",
+      "bytes": 1052,
+      "sha256": "97882cda73dbb30a5e540bef952c20b924e9e24d23d251003cde59f652553c52"
+    },
+    "host-file-mutations.txt": {
+      "file": "logs/host-file-mutations.txt",
+      "bytes": 1466,
+      "sha256": "0f733e95bd62987413c8245d94e41ebff6b069f6988bdfd793b6bc1ff677c414"
+    },
+    "inputs-and-imported-sha256.txt": {
+      "file": "logs/inputs-and-imported-sha256.txt",
+      "bytes": 493,
+      "sha256": "6918983f2655e3194cd938dd5692faf8f12446e409317e1d35002189158f4bfd"
+    },
+    "preferences-after.txt": {
+      "file": "logs/preferences-after.txt",
+      "bytes": 664,
+      "sha256": "e2e1265077e36047ae5a1476922c6cb8dc1c88b77a22736592a2d0720fc9604d"
+    }
+  },
+  "fixturesByHash": {
+    "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442": {
+      "file": "fixtures/ap05-failure.pdf",
+      "bytes": 441615,
+      "sha256": "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442"
+    },
+    "3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef": {
+      "file": "fixtures/ap05-three-pages.pdf",
+      "bytes": 531524,
+      "sha256": "3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef"
+    }
+  }
+}

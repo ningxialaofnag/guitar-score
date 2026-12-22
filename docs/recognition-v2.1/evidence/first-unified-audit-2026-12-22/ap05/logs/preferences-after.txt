@@ -1,0 +1,22 @@
+Raw relevant NSUserDefaults values (plutil -p):
+  "com.guitarscore.original.page.3d8509a5767f5d70" => "2"
+  "com.guitarscore.original.scrollPreferences" => "GSOS1
+M2Q4NTA5YTU3NjdmNWQ3MA== 2 1211 2206
+"
+  "com.guitarscore.original.zoomPreferences" => "GSOZ1
+M2Q4NTA5YTU3NjdmNWQ3MA== 1.953125
+"
+  "com.guitarscore.reader.bookmarks" => "GSB1
+b3JpZ2luYWw6M2Q4NTA5YTU3NjdmNWQ3MA== 2
+"
+}
+
+Decoded original reader state still on disk after all tests:
+originalId = 3d8509a5767f5d70
+saved page (0-based) = 2
+zoom preferences:
+  3d8509a5767f5d70 1.953125
+scroll preferences:
+  3d8509a5767f5d70 page0= 2 x= 1211 y= 2206
+bookmark records:
+  original:3d8509a5767f5d70 page0= 2

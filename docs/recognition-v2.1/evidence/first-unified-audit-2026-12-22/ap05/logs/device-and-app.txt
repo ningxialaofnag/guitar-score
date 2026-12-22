@@ -1,0 +1,14 @@
+Device: GuitarScore-FirstAudit-AP05
+UDID: 72DAF5F4-EB89-4ACD-96FB-115F227B596E
+    GuitarScore-FirstAudit-AP05 (72DAF5F4-EB89-4ACD-96FB-115F227B596E) (Booted) 
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+App data container: /Users/kevin/Library/Developer/CoreSimulator/Devices/72DAF5F4-EB89-4ACD-96FB-115F227B596E/data/Containers/Data/Application/BBB4291A-5125-45F7-A56F-1A427483AF27
+        CFBundleExecutable = GuitarScore;
+        CFBundleIdentifier = "com.guitarscore.app";
+        CFBundleShortVersionString = "0.2.0";
+        CFBundleVersion = 20261219;
+        Path = "/Users/kevin/Library/Developer/CoreSimulator/Devices/72DAF5F4-EB89-4ACD-96FB-115F227B596E/data/Containers/Bundle/Application/766011C5-2C6C-4837-AB03-ED4E1BDB5D15/GuitarScore-debug.app";
+Built app executable: ios/build/GuitarScore-debug.app/GuitarScore
+bytes: 122925664
+789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f  ios/build/GuitarScore-debug.app/GuitarScore
+Repository HEAD at packaging: d2cd3d8387c3968c71a9ab701f09503e5fcd798b

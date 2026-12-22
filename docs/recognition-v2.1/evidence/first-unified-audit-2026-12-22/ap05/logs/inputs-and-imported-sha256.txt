@@ -1,0 +1,6 @@
+Fixture copies staged in Documents/AP05-fixtures and imported via system Files picker:
+ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442  ap05-failure.pdf
+3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef  ap05-three-pages.pdf
+Imported Originals files:
+3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef  ./3d8509a5767f5d70__ap05-three-pages.pdf
+ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442  ./ecb663a88b1ba20a__ap05-failure.pdf
