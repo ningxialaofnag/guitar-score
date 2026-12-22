@@ -525,3 +525,11 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 **O-02 bbox/事件引用**：accidental 有 56 真字形框、50 同 kind raw 框；stem 无统一实体符干框（note 候选框不能替代）；finger 仅有 118 数字 1 + 23 圈数字的 geometry，手别/值语义未证；barre 24 真跨度中 **11 个零高、13 个有纵向范围**，整对象口径待明示；volta 2 个整括号 bbox 与 2 个标签框不同、raw 只对标签；tuplet 20 个候选 extent（17 仅梁/3 括号）、数字框不是组框且 60 成员含 3 休止；octave 无正例。**barre/volta 的 `event_ids` 可空，但空只表未关联，不表无影响；八类正式 event_id 可用仍 0，v40 的 56 候选键不是 ID。**
 
 **批准边界**：Q-01 批准仅能解锁契约/DTO/双版本解析器/形式命名与引用校验；同 kind 检测分或校准概率、实体符干框、手别语义、柱标检测类、整括号/整组级分、已证 tuplet normal/成员关联、八度位移正例只能由后续正式 producer/核验消费方生产，批准与解析器不会自动生成它们，仍不得填 0/1.0/空串/编造 ID。Q-01/Q-02/O-01–O-04 未决，0/8 结论不变。**下一步仍在 V21-203 未批前只读**：不再重复同类字段清点，整理到 Q-01 决策单供用户裁定；批准前不改契约/产正式对象，S5/证据包继续停。
+
+## 48. v42 Q-01 observations 跨层接缝只读审计（无新 D；O-05/O-06）
+
+按用户「遇待决先做不越界部分」继续，只读核对当前 KMP 源码的接入缝隙（`evidence/route-detector-2026-12-22-v42-observation-integration-seams/`，stdlib `audit_observation_integration_seams_v42.py` + 报告 + README）；未改草案/契约/DTO/解析器/S3/S4/S5/缓存，未写 LineResult/Score/证据，未把草案当批准。
+
+**5 个接缝**：① `RecognitionSchemaVersions.LINE_RESULT` 仅 1.0、DTO 无 observations、parser 先 exactObject 固定 12 键再查版本；草案 1.1 今天必拒。② R-09 仅接受 1.0，13 条规则无 observation 逻辑；R-04/R-05/R-08 仍只读 event 字段，加字段不会自动激活印刷证据规则。③ S4 四个 patch 中 `RemoveEvent` 只删事件，若顶层 observations 已加入会留悬空引用；无 observation 补丁。④ S4 缓存与证据 bundle 用 `lineResultFingerprint`，其 `canonicalLine` 手写枚举无 observations 分支，未来会漏绑定/串缓存。⑤ `ScoreAssembler` 仍只有接口、无实现，S5 的消费/保留与全局 ID 重写仍属 Q-02。
+
+**新审阅点**：**O-05** S4 删除被引用事件时，是拒绝（最小安全）、加显式审计的 observation 删除/改指向补丁，还是不推荐的无记录级联；**O-06** 每 kind 的 `event_ids` 是否只能指向 note、tuplet 成员可含休止、ReplaceEvent 改语义后是否要求重审。均未实现、非产品缺陷，需用户裁定；O-01–O-04 不变。当前 1.0 基线 `:core:recognition:jvmTest --rerun-tasks` 10 套件/129 测试/0 失败；仅证明现有代码未动。**下一步**：继续只读接入准备/测试方案，不改契约/KMP；Q-01/Q-02 批准后才按 5 接缝实施。
