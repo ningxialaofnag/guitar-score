@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-22",
+  "note": "右侧栏只读进度。done 仅表示该卡片限定的交付物有据完成，不代表产品可用、真实识别通过或 K1–K6 达标。旧 41 张任务卡是历史工程台账，不再作为本栏数据源。",
+  "stages": [
+    { "id": "M0", "title": "已立计划与已完成组件（不等于产品可用）" },
+    { "id": "M1", "title": "真实页 → 模型 → 校核 → 捕获接线" },
+    { "id": "M2", "title": "验收、切换与清理" },
+    { "id": "M3", "title": "并行研究与长线治理" }
+  ],
+  "recentlyCompleted": "v74 W-A 真实页 S1 输出（组件有测试，未接产品）",
+  "pending": [
+    "Q-06：S4 误报消音、观察补丁的自动结案语义待裁定",
+    "真实模型校核/终审 reviewer 尚未实现；Q-06 未定前不接自动结案",
+    "D-090：native/Android 测试被既有 JVM-only 测试代码阻塞",
+    "K1–K6：多页/整本、准确率、速度待真实链路成立后实测",
+    "Gitee：仓库超过 1024 MB 配额仍落后，不影响 GitHub"
+  ],
+  "cards": [
+    {
+      "id": "A1",
+      "stage": "M0",
+      "status": "done",
+      "title": "正式开发手册、实施计划与真实进度口径"
+    },
+    {
+      "id": "A2",
+      "stage": "M0",
+      "status": "done",
+      "title": "S1 修图技能与纯 KMP 预处理（15 页）"
+    },
+    {
+      "id": "A3",
+      "stage": "M0",
+      "status": "done",
+      "title": "S3 规则校验 R-01–R-13 与严格解析"
+    },
+    {
+      "id": "A4",
+      "stage": "M0",
+      "status": "done",
+      "title": "S4 程序闭环、缓存、证据（仅合成 reviewer）"
+    },
+    {
+      "id": "A5",
+      "stage": "M0",
+      "status": "done",
+      "title": "S5 页层、证据包、整谱纯函数（合成夹具）"
+    },
+    {
+      "id": "A6",
+      "stage": "M0",
+      "status": "done",
+      "title": "v73 真实生产者接线设计（只读审计）"
+    },
+    {
+      "id": "A7",
+      "stage": "M0",
+      "status": "done",
+      "title": "v74 W-A 真实页 S1 输出（有测试，未接产品）"
+    },
+    {
+      "id": "A8",
+      "stage": "M0",
+      "status": "done",
+      "title": "侧栏接入真实计划数据，停用旧 41 卡显示"
+    },
+    {
+      "id": "B1",
+      "stage": "M1",
+      "status": "doing",
+      "title": "v75 W-B 新模型传输规格与本地替身映射",
+      "detail": "v75 本轮进行中；只做宿主映射与离线测试，不联网调模型、不切产品"
+    },
+    {
+      "id": "B2",
+      "stage": "M1",
+      "status": "todo",
+      "title": "W-B S2 逐系统执行与调用账目（W-G05）"
+    },
+    {
+      "id": "B3",
+      "stage": "M1",
+      "status": "todo",
+      "title": "W-C 真实上下文/carry 与模型校核 reviewer（等 Q-06）"
+    },
+    {
+      "id": "B4",
+      "stage": "M1",
+      "status": "todo",
+      "title": "W-D P0 真实页捕获与 finalizer 接线"
+    },
+    {
+      "id": "C1",
+      "stage": "M2",
+      "status": "todo",
+      "title": "S5 真实整谱接入与真实证据包"
+    },
+    {
+      "id": "C2",
+      "stage": "M2",
+      "status": "todo",
+      "title": "K1–K6 多页/整本准确率与速度实测"
+    },
+    {
+      "id": "C3",
+      "stage": "M2",
+      "status": "todo",
+      "title": "切换产品识别与回滚演练"
+    },
+    {
+      "id": "C4",
+      "stage": "M2",
+      "status": "todo",
+      "title": "旧 OMR 源码、工具、依赖备份清理（后置）"
+    },
+    {
+      "id": "D1",
+      "stage": "M3",
+      "status": "doing",
+      "title": "v2.3 本地符号检测与几何（离线音高子集）",
+      "detail": "研究原型；未接 KMP/产品，未过独立留出验证"
+    },
+    {
+      "id": "D2",
+      "stage": "M3",
+      "status": "todo",
+      "title": "现有产品统一巡检与缺陷台账治理"
+    }
+  ]
+}
