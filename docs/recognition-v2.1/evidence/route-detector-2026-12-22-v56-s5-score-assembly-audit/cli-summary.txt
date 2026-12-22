@@ -25,3 +25,5 @@ CLI missing directory: exit 2; stdout empty (cli/audit-missing-dir.*).
 
 Stored CLI output SHA-256: 2c95597117987cc95297fdc3cb5be73d0901194340ac7096cebab6539a8631bb
 Synthetic page bundle root: a9a2b97f86ee4d3baa56a407cbfd50a19bfb03ff7f947c91c492b6c2eef1e804 (unchanged; no new bundle or Score written)
+
+G0 note: code/target/tests above passed, but the combined v56 commit is red under single-role gate: ROLE=A6 reports 14 A0 docs/evidence files out of scope; ROLE=A0 reports 7 A6 core/CLI files out of scope; both report 21 files / 818 lines > 800 line limit. Registered as D-091 (unfixed); gate/roster/history unchanged. This is a packaging/process defect, not a source/test failure.
