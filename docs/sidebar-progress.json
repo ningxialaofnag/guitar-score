@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-23",
-  "note": "精修 #05 D-053 进行中（2026-12-23，第七段：小节内按声部独立推进 onset 时钟已实施，仍未验收）：旧实现全小节共用一个cursor，真实彝族舞曲 p000-s03 m3的voice2二分音符(duration2)同列为voice1的16×32nd时，把voice1第二个音onset推到2、结束到31/8。semantic_producer改为按voice独立cursors：每声部只吃自己的时值，和弦按该声部该列最大时值前进；缺时值只阻断该声部；无raw行的unassigned(duration=null)仍阻断全小节后续onset，不把未知当时值零。真实s03仅15个onset变化(n034–n048→1/8…15/8)，vo1/vo2均结束2；m1/m2、时值/声部/音高/属性/警告逐项不变，8条缺行仍null、全系统null onset29。p000-s04 55个onset变化且每声部从0连续，小节结束2/5/2/2(旧29/8,19/4,31/8)，仍不合继承2/4。p000-s01/s02、D-050、r160 8/8与第六段完全相同；Python52/52、App JVM884/884、CLI28/28、iOS模拟器目标编译通过、严格schema13/13、独立审计15/15。仍不能关闭：s02 m3冲突未解决、key fallback、s03缺时值/onset与三连音、s04节奏、跨页/tie/slur/tuplet/固定真值/最终模拟器/iPad未做；累计关闭23、公开队列50；G-A/G-B未达标。",
+  "note": "精修 #05 D-053 进行中（2026-12-23，第八段：休止符必须纵向落入小节框已实施，仍未验收）：真实 p000-s03 第1小节左侧、谱表上方的小节号“7”被 raw-adaptive 报成 rest_eighth [101.4,110.3,116.0,126.0] conf.556（高于既有.50门槛）；旧投影只按x附到小节生成r001，把n001 onset推到1/2。该raw框下缘126.0在唯一横向候选小节框上缘131.5之上，纵向间隙-5.5px、无交集。semantic_producer.py现在要求raw rest的y区间与小节框正相交，否则不投影并保留sem-rest-outside-measure-frame-001 missing_evidence；raw/模型/阈值/契约未改。真实s03事件49→48、仅移r001、仅n001.onset 1/2→0、m1 rest warning移除、uncertainties10→11，其余事件及8条缺raw行全不变；s01/s02/s04、D-050、r160 8/8与第七段逐字节相同；Python53/53、App JVM884/884、CLI28/28、iOS模拟器目标编译通过、严格schema13/13、独立审计20/20、acceptance_claimed=false，源码身份91b94536…6cda6c。仍不能关闭：s03仍有8条缺时值/29条onset=null与三连音未投影、s02 m3冲突、s04节奏、key fallback、跨页/tie/slur/tuplet/固定真值/最终入口未做；累计关闭23、公开队列50，G-A/G-B未达标。",
   "hardTargets": {
     "accuracy": ">99%",
     "singlePageSeconds": 10
@@ -42,7 +42,7 @@
   ],
   "recentlyCompleted": "精修 #04 D-050「真实扫描裁图找不到谱线」已按原复现的 scan72 p3 裁图验收通过（2026-12-23，本机宿主/CLI阶段）：修复前同一路径退出2、无结果，错误 hint=38.372625；修后同一命令退出0、1/1系统42事件/1小节/0不确定/0观察，严格LineResult 1.1 schema 0错、manifest裁图与模型/身份锁/结果哈希绑定通过。根因是真实扫描最上谱线峰值90.7%、最强线94.2%，相对最强96.5%阈值90.9%误排除仍在既有绝对90%下限之上的最外线；仅在该相对轮失败后用既有90%下限在同一墨迹带重跑原best_grid，线距/拟合/评分守卫未变，未改权重/后处理阈值/音高/置信度/真值。r160-lagrima两页8/8系统147事件，8/8结果SHA与D-098旧宿主结果逐个相同；旧98/D-098 8/D-100 6网格全部不变。Python27/27、App JVM882/882、CLI28/28；重建CLI后9份结果与重建前逐字节同。证据 docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md。G-A/G-B和真机仍未达标。",
   "pending": [
-    "当前唯一进行中：精修 #05 · D-053（P0，running，第七段：按声部独立 onset 时钟已实施未验收）— semantic_producer.py按voice分别推进onset；真实p000-s03 m3仅15个onset变化，voice1 16×32nd为0,1/8…15/8、voice2 half仍0，两声部均结束2（旧vo1结束31/8）；m1/m2与s03其他字段完全不变，8条缺raw行仍type/duration/onset=null、全系统仍29条null onset。p000-s04 55个onset变化且每声部从0连续，小节结束2/5/2/2，仍不合继承2/4。s01/s02、D-050、r160 8/8回归完全相同；Python52/52、App JVM884/884、CLI28/28、iOS编译通过、严格schema13/13、独立审计15/15、acceptance_claimed=false。仍不能关闭：s02 m3冲突未解决、key fallback、s03缺时值/onset与三连音、s04节奏、跨页、tie/slur/tuplet、固定真值评分与最终模拟器/iPad验收。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §12。",
+    "当前唯一进行中：精修 #05 · D-053（P0，running，第八段：休止符小节框纵向归属已实施未验收）— semantic_producer.py要求raw rest与横向候选小节框有正纵向交集，不再把p000-s03的小节号“7”误投影成r001；真实s03事件49→48、仅n001.onset 1/2→0、uncertainties10→11，其他事件/8条缺raw行不变；s01/s02/s04、D-050、r160 8/8逐字节相同；Python53/53、App JVM884/884、CLI28/28、iOS编译通过、严格schema13/13、独立审计20/20、acceptance_claimed=false。仍不能关闭：s03三连音/缺行、s02 m3冲突、s04节奏、key、跨页/tie/slur/tuplet、固定真值与最终模拟器/iPad入口。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §13。",
     "剩余公开队列50条中，D-053为当前条，其余49条均todo；随后 #06 D-026 严格对照器语义，后续准确率字段/评测、产品回执与看谱缺陷、工程门禁；完整顺序与验收见 REFINEMENT-REGISTRY.md。",
     "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前 LineResult 已有真实小节/时值/声部/onset、部分高置信休止候选及跨系统/小节内拍号，但调号仍有 fallback、真实样本还有缺时值/onset，完整字段与全量实测未过，不能把结构计数当准确率。",
     "精修全闭环后：全量统一复查→双硬指标同包同时通过→iPad真机实测→功能审计审核与完善；不新增计划外功能。"
@@ -301,7 +301,7 @@
       "stage": "FIX",
       "status": "doing",
       "title": "精修 #05 · D-053 · 输出缺完整记谱字段【进行中】",
-      "detail": "队列第5，P0；2026-12-23 第七段已实施未验收：首段至第六段已补raw语义/真实字段、高置信raw rest、跨系统属性、同系统小节内换拍、孤立单符尾证据、继承拍号时值冲突留证。第七段把每小节单一onset cursor改为按voice独立cursors，缺时值只阻断该声部，无raw行unassigned(duration=null)阻断全小节后续不造值。真实p000-s03 m3仅15个onset变化（voice1 16×32nd为1/8…15/8、voice2 half仍0，两声部均结束2；旧vo1结束31/8），m1/m2及s03其他字段不变，8条缺raw行仍全null、全系统29条null onset。s04 55个onset变化且每声部从0连续，小节结束2/5/2/2仍不合继承2/4。s01/s02、D-050、r160 8/8回归完全相同；源码身份84c7ed88c6fdfdfee9ed2c986b84de557779f9b0c134aa6ccd0ab13db64faf72；Python52/52、App JVM884/884、CLI28/28、iOS模拟器目标编译通过、严格schema13/13、独立审计15/15、acceptance_claimed=false。仍不能关闭：s02 m3冲突、key fallback、s03缺时值/onset与三连音、s04节奏、跨页/tie/slur/tuplet、固定真值评分、最终模拟器/iPad未做。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §12。"
+      "detail": "队列第5，P0；2026-12-23 第八段已实施未验收：首段至第七段已补raw语义/真实字段、高置信raw rest、跨系统属性、小节内换拍、孤立单符尾证据、继承拍号时值冲突留证与按声部独立onset。第八段：p000-s03的小节号“7”被raw报成rest_eighth [101.4,110.3,116.0,126.0] conf.556，旧投影只按x生成r001令n001.onset=1/2；该框与小节框y131.5..191.5纵向无交集（间隙-5.5px）；现在raw rest必须纵向与小节框正重叠，否则不投影并记sem-rest-outside-measure-frame-001 missing_evidence。真实s03事件49→48、仅移r001、仅n001.onset 1/2→0、m1 rest warning移除、uncertainties10→11，其余事件及8条缺raw行全不变；s01/s02/s04、D-050、r160 8/8逐字节相同；Python53/53、App JVM884/884、CLI28/28、iOS模拟器目标编译通过、严格schema13/13、独立审计20/20、acceptance_claimed=false，源码身份91b94536…6cda6c。仍不能关闭：s03三连音/缺行、s02冲突、s04节奏、key、跨页/tie/slur/tuplet、固定真值、最终模拟器/iPad。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §13。"
     },
     {
       "id": "FIX-D-026",

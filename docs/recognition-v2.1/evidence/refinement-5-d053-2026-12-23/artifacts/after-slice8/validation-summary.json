@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 884,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 53,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "91b94536300e6e0334aae18b117f9703f3261f56f435f1898f39a4a76d6cda6c",
+  "recorded_at": "2026-12-23T05:06:16+08:00",
+  "scope": "D-053 eighth slice: raw rest must intersect the detected measure frame vertically; still running, not acceptance",
+  "acceptance_claimed": false
+}

@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段至第六段 + 小节内按声部独立 onset 时钟第七段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第七段 + 休止符小节框纵向归属第八段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13**。
 
 ## 1. 本轮做到哪里
 
@@ -290,3 +290,37 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 | 独立审计 | `expectations_pass=true`（15/15）；identity/weights/params/结果SHA/schema/仅onset变化/逐声部连续全过；`acceptance_claimed=false` | [audit-voice-clock-slice.json](artifacts/after-slice7/audit-voice-clock-slice.json)、[审计脚本](audit_d053_voice_clock_slice.py) |
 
 `acceptance_claimed=false`。仍不能关闭：`p000-s02` m3 5/2对继承2/4的冲突已显式报告但未解决；`p000-s03` m1/m2仍有8条缺时值、29条onset=null及未投影三连音；`p000-s04` m1/m2节奏仍与继承2/4不符（新时钟只消除了跨声部误加）；调号全部fallback；跨页属性、tie/slur/tuplet producer、固定独立真值逐字段评分、最终模拟器/iPad真实入口未做；G-A严格>99%与G-B≤10.0秒无同包实测。下一轮仍只继续 D-053：先处理真实 raw 把音头误标 `tuplet_3` 导致的缺行（本轮实证8个缺行中7个与 `tuplet_3` 框IoU≥0.57，1个与宽框部分重叠；D-058边界只登记/不改raw）或三连音比例，不越队开始#06。
+
+## 13. 第八段：raw 休止符必须在纵向上落入小节框（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的休止符投影归属，没有开始 #06。**
+
+### 13.1 根因与实现
+
+- 真实 `p000-s03` 第1小节左侧、谱表上方印的是**小节号「7」**，见 [原图局部](artifacts/after-slice8/m1-number7-crop.png)。raw-adaptive 却把它报成 `rest_eighth`，框 `[101.4,110.3,116.0,126.0]`、conf `.556`，高于第二段沿用的 `.50` 门槛；旧 `semantic_producer.py` 只按框中心的 **x** 把 raw rest 附到包含它的小节，于是误投影为 `r001`、voice 1、`eighth/1/2`、onset 0，并把第一个真音 `n001` 的 onset 推到 `1/2`。
+- 该小节 raw `measure` 框是 `[37.1,131.5,636.5,191.5]`。小节号框的下缘 `126.0` 在框上缘 `131.5` 之上，**纵向间隙 -5.5px，完全不与任何横向包含它的小节框相交**。这是纵向归属缺失，不是把原始检测器的 `.556` 改成新阈值。
+- `semantic_producer.py` 在 x 包含的候选小节中新增必要交集判断：raw rest 的纵向区间必须与小节框有正的重叠（`rest_bottom > frame_top` 且 `rest_top < frame_bottom`）。没有纵向落入任何横向候选小节框的 raw rest 不投影，保留一条透明 `sem-rest-outside-measure-frame-*`（`kind=missing_evidence`），不改 raw 行、不删除原件、不改置信度/模型/阈值/契约。落入框的既有高置信休止与低置信/不支持类别路径不变。
+- 源码身份由 `84c7ed88…faf72` 同步为 **`91b94536300e6e0334aae18b117f9703f3261f56f435f1898f39a4a76d6cda6c`**，`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值；权重/params 哈希未变。Python 新增1条回归：高置信 raw rest 位于小节框上方时不投影、保持 `n001` onset=0，并留下上述 missing_evidence；总测 **53/53**。
+
+### 13.2 真实样本结果与无回归
+
+- **`p000-s03`**：事件 **49→48**，仅移除误投影的 `r001`，未新增事件；仅 `n001.onset` 由 `1/2→0`；第1小节 warning 去掉 `rest_projected_from_high_confidence_raw_rows`，其他 warnings 不变；新增一条 uncertainty `sem-rest-outside-measure-frame-001`（measure/event_id/bbox=null、missing_evidence），uncertainties **10→11**。其余事件逐字段不变；8条缺 raw 行仍 `type/duration/onset=null`、voice unassigned，未补造时值/onset；全系统已经没有 rest 事件，m1/m2仍因缺行使后续 onset 为 null。
+- **无回归**：`p000-s01/s02/s04`、D-050 `p002-s01`、`r160-lagrima` 两页 **8/8** 共12份输出与第七段**逐字节相同**；4次真实 `local-detect` 退出0、stderr空，全部结果 SHA 与 stdout 一致，13/13 严格 LineResult 1.1 schema 有效。
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **53/53 OK**（新增1条小节框纵向交集回归） | [python-unittest.log](artifacts/after-slice8/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 884/884、CLI 28/28**（0失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL** | [gradle日志](artifacts/after-slice8/logs/gradle-app-cli-ios.log)、[validation-summary.json](artifacts/after-slice8/validation-summary.json) |
+| 真实 p000 四系统（新身份） | 4/4退出0；s03仅 r001 移除、n001 onset 1/2→0、1条新uncertainty；s01/s02/s04逐字节相同 | [p000目录](artifacts/after-slice8/p000/)、[p000 stdout](artifacts/after-slice8/logs/p000.stdout) |
+| 真实 D-050 / r160 回归 | D-050完全相同；r160两页8/8逐字节相同 | [d050](artifacts/after-slice8/d050/p002-s01.json)、[r160 p000](artifacts/after-slice8/r160-p000/)、[r160 p001](artifacts/after-slice8/r160-p001/) |
+| 严格 LineResult 1.1 schema | **13/13有效** | [audit-rest-frame-slice.json](artifacts/after-slice8/audit-rest-frame-slice.json) |
+| 独立审计 | `expectations_pass=true`（20/20）；身份/权重/params/结果SHA/schema/唯一差异全过；`acceptance_claimed=false` | [audit-rest-frame-slice.json](artifacts/after-slice8/audit-rest-frame-slice.json)、[审计脚本](audit_d053_rest_frame_slice.py) |
+
+### 13.3 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮只修了误投影休止符这一处归属，不解决完整节奏与记谱语义：
+
+- `p000-s03` m1/m2仍有 **8条**缺 raw 行（`type/duration/onset=null`）、29条 null onset及未投影三连音；同页原图可见 m1 是4组、m2是5组三连音（另4个32分音符），但当前仍未把三连音/符梁证据投影进 LineResult；不靠肉眼真值硬填。
+- `p000-s02` m3 继承2/4与完整5/2合计的冲突仅显式留证，未裁决/解决；`p000-s04` m1/m2节奏仍不合继承2/4；调号全部 fallback；跨页上下文、tie/slur/tuplet producer、固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做；G-A严格>99%与G-B≤10.0秒仍无同包实测。
+
+**下一轮仍只继续 D-053**：先按真实 raw/原图证据处理 `p000-s03` 的三连音组与缺行节奏（不得修改 raw 检测器、不得以肉眼值硬填），再做 s04、key/跨页/tie/slur/真值与真实入口；不越队开始 #06。

@@ -230,6 +230,32 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertIn("below the existing v12 0.50 gate", low[0]["reason"])
         self.assertNotIn("rest_projected_from_high_confidence_raw_rows", out["measures"][0]["warnings"])
 
+    def test_high_confidence_rest_outside_vertical_measure_frame_is_not_projected(self):
+        rows = [
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("rest_eighth", 90, 2, 106, 16, conf=0.97, voice_slot="1"),
+            raw("note_eighth", 260, 30, 280, 50, voice_slot="1"),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 270, 40)]),
+            rows, [candidate(0, 270, 40, 0)], width=W, height=H,
+        )
+        events = out["measures"][0]["events"]
+        self.assertEqual([e["id"] for e in events], ["n001"])
+        self.assertEqual(events[0]["onset"], "0")
+        outside = [
+            u for u in out["uncertainties"]
+            if u["id"] == "sem-rest-outside-measure-frame-001"
+        ]
+        self.assertEqual(len(outside), 1)
+        self.assertEqual(outside[0]["kind"], "missing_evidence")
+        self.assertIn("vertically outside", outside[0]["reason"])
+        self.assertNotIn(
+            "rest_projected_from_high_confidence_raw_rows",
+            out["measures"][0]["warnings"],
+        )
+
     def test_rest_sharing_note_column_does_not_advance_clock_twice(self):
         rows = [
             raw("meterSig_4_4", 10, 10, 30, 90),

@@ -665,7 +665,29 @@ def project_semantics(
                 "kind": "missing_evidence",
             })
             continue
-        mi = min(containing, key=lambda i: (measure_boxes[i][2] - measure_boxes[i][0], i))
+        # Horizontal proximity alone can attach a printed measure number or
+        # another mark above the staff to a nearby measure as a rest.  A real
+        # rest must also intersect the detected measure frame vertically.
+        # Keep the rejected raw row visible as missing evidence.
+        vertically_contained = [
+            i for i in containing
+            if rest_box[3] > measure_boxes[i][1] and rest_box[1] < measure_boxes[i][3]
+        ]
+        if not vertically_contained:
+            extra_uncertainties.append({
+                "id": f"sem-rest-outside-measure-frame-{raw_index + 1:03d}",
+                "measure": None, "event_id": None, "bbox": None,
+                "reason": (
+                    f"raw rest {cls} is vertically outside every horizontally "
+                    "containing measure frame; not asserted"
+                ),
+                "kind": "missing_evidence",
+            })
+            continue
+        mi = min(
+            vertically_contained,
+            key=lambda i: (measure_boxes[i][2] - measure_boxes[i][0], i),
+        )
         norm_box = _normalized_box(rest_box, width, height)
         if norm_box is None:
             extra_uncertainties.append({

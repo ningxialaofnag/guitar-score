@@ -1,0 +1,168 @@
+{
+  "scope": "D-053 in-progress slice 8: reject raw rest outside vertical measure frame",
+  "expectations_pass": true,
+  "expectation_count": 20,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "all_runs_have_empty_stderr": true,
+    "all_runs_match_lock_identity": true,
+    "all_result_hashes_match_stdout": true,
+    "recognized_4_1_4_4_systems": true,
+    "strict_schema_13_of_13": true,
+    "all_other_real_outputs_identical": true,
+    "s03_event_count_49_to_48": true,
+    "only_r001_removed_no_event_added": true,
+    "only_n001_onset_changed": true,
+    "m1_rest_warning_removed_others_unchanged": true,
+    "only_frame_guard_uncertainty_added": true,
+    "raw_rest_is_horizontal_in_frame_but_vertical_outside": true,
+    "missing_raw_rows_still_unknown_8": true,
+    "m2_m3_event_content_unchanged": true,
+    "no_rest_event_remains_in_s03": true,
+    "acceptance_not_claimed": true
+  },
+  "schema_valid": 13,
+  "schema_errors": [],
+  "unchanged_other_outputs": {
+    "p000/p000-s01.json": true,
+    "p000/p000-s02.json": true,
+    "p000/p000-s04.json": true,
+    "d050/p002-s01.json": true,
+    "r160-p000/p000-s01.json": true,
+    "r160-p000/p000-s02.json": true,
+    "r160-p000/p000-s03.json": true,
+    "r160-p000/p000-s04.json": true,
+    "r160-p001/p001-s01.json": true,
+    "r160-p001/p001-s02.json": true,
+    "r160-p001/p001-s03.json": true,
+    "r160-p001/p001-s04.json": true
+  },
+  "run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    }
+  },
+  "changed_event_fields": [
+    {
+      "event_id": "n001",
+      "fields": [
+        "onset"
+      ]
+    }
+  ],
+  "removed_event_ids": [
+    "r001"
+  ],
+  "added_event_ids": [],
+  "added_uncertainties": [
+    {
+      "id": "sem-rest-outside-measure-frame-001",
+      "measure": null,
+      "event_id": null,
+      "bbox": null,
+      "reason": "raw rest rest_eighth is vertically outside every horizontally containing measure frame; not asserted",
+      "kind": "missing_evidence"
+    }
+  ],
+  "removed_uncertainties": [],
+  "raw_rest": {
+    "cls": "rest_eighth",
+    "conf": 0.556,
+    "xyxy": [
+      101.4,
+      110.3,
+      116.0,
+      126.0
+    ],
+    "bbox": [
+      101.4396059954608,
+      110.2688820273788,
+      14.561085877595133,
+      15.730445826495128
+    ],
+    "attrs": {
+      "staff_position": "6",
+      "stem_dir": "<na>",
+      "dots": "<na>",
+      "grace": "<na>",
+      "voice_slot": "1"
+    },
+    "attr_p": {
+      "staff_position": 0.9744,
+      "stem_dir": 0.9996,
+      "dots": 0.9999,
+      "grace": 0.9989,
+      "voice_slot": 0.7232
+    },
+    "attr_dist": {
+      "stem_dir": {
+        "<na>": 0.9996
+      },
+      "dots": {
+        "<na>": 0.9999
+      },
+      "grace": {
+        "<na>": 0.9989
+      },
+      "voice_slot": {
+        "1": 0.7232,
+        "2": 0.257,
+        "3": 0.0163
+      }
+    }
+  },
+  "horizontally_containing_measure_frames": [
+    [
+      37.1,
+      131.5,
+      636.5,
+      191.5
+    ]
+  ],
+  "raw_rest_vertical_gap_px": -21.200000000000003,
+  "missing_rows_still_unknown": [
+    "n002",
+    "n005",
+    "n008",
+    "n011",
+    "n014",
+    "n017",
+    "n020",
+    "n023"
+  ],
+  "new_source_sha256": "91b94536300e6e0334aae18b117f9703f3261f56f435f1898f39a4a76d6cda6c",
+  "old_source_sha256": "84c7ed88c6fdfdfee9ed2c986b84de557779f9b0c134aa6ccd0ab13db64faf72",
+  "acceptance_claimed": false,
+  "remaining": [
+    "p000-s03 m1/m2 still have 8 missing raw rows with null rhythm/onset",
+    "tuplets are not projected",
+    "p000-s02 m3 inherited-meter total conflict remains",
+    "p000-s04 rhythm still does not match inherited 2/4",
+    "key fallback, cross-page context, tie/slur producer, fixed truth scoring",
+    "final App simulator/iPad acceptance and G-A/G-B are not measured"
+  ]
+}
