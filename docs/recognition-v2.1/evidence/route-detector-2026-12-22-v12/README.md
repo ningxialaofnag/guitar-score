@@ -88,6 +88,8 @@ SRC="$HOME/Downloads/古典吉他谱全集/索尔 12首圆舞曲 [Eythor Thorlak
 
 `sor-final/predictions.json` SHA-256 `c56532b2…03fd41d`；`sor-final/summary.json` `e1376fa8…d3c899`。外部 Copisteria 的 detector（copista-28m）和 evidence-2m 读数模型、mido、原 PDF 与原书不进仓库。v11 10 页/941 音等旧账保留在 `../route-detector-2026-12-22-v10/`、`../route-detector-2026-12-22-v11/` 与 `regression/`；这里不删旧失败记录。
 
+**冻结 LineResult 接入边界验证**见 [bridge/README.md](bridge/README.md)：不重跑检测，只把已有 v12 候选投影为 35 份严格 `LineResult`，由现有 CLI 解析/评分，35/35 可读且 0 invalid；严格口径 `matched=1008`、`wrong=4`、`uncertain=96`、`exact_definite_systems=4/35`，不能把上一级 99.278–99.368% 原序列分继续当确定正确率。完整结果在 `bridge/`。
+
 ## 7. 收尾
 
 - 计划出处：v2.1 README 中“用户硬指标 >95%（最好 >99%），单页 <60 秒；继续以高自动准确、少量人工修正为目标探索新路”；v2.3 v11 的下一轮项。
