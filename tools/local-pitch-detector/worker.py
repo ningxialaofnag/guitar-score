@@ -5,12 +5,13 @@ Protocol: newline-delimited JSON envelopes on stdin/stdout, protocol version
 ``local-pitch-detector/1.0``.  stdout is protocol-only; never add prints/logs.
 
 This is the research v2.3 local Copisteria detector behind a managed process
-boundary.  The adapter still produces the pitch-only LineResult 1.0 milestone;
-the worker adds only accidental observations that have their own raw detector
-class, score and whole box (LineResult 1.1).  It is not full-field recognition
-or K1-K6.  Model weights and the Copisteria runtime remain external to this
-repository; their real SHA-256 values are part of the handshake identity and
-therefore of the host cache key.
+boundary.  The adapter produces the frozen LineResult 1.0 surface.  The worker
+projects raw detector duration/type/voice/measure candidates onto that result
+and then adds accidental observations with their own raw class, score and whole
+box (LineResult 1.1).  Candidate semantics are not calibrated truth, and known
+raw defects remain tracked in the refinement queue.  Model weights and the
+Copisteria runtime remain external to this repository; their real SHA-256 values
+are part of the handshake identity and therefore of the host cache key.
 """
 from __future__ import annotations
 
@@ -33,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import observation_producer  # noqa: E402
+import semantic_producer  # noqa: E402
 
 
 PROTOCOL_VERSION = "local-pitch-detector/1.0"
@@ -105,6 +107,7 @@ class DetectorWorker:
         entries: list[tuple[str, Path]] = [
             ("worker.py", Path(__file__).resolve()),
             ("observation_producer.py", HERE / "observation_producer.py"),
+            ("semantic_producer.py", HERE / "semantic_producer.py"),
             ("adapter/run_s1_local_adapter.py", self.adapter),
             ("v12/run_v12.py", self.v12_runner),
             ("v3/staff_grid.py", self.v3 / "staff_grid.py"),
@@ -286,6 +289,15 @@ class DetectorWorker:
             for key, value in expected_fields.items():
                 if result_obj.get(key) != value:
                     raise WorkerError("OUTPUT_INVALID", f"LineResult {key} is not bound to this request")
+            try:
+                result_obj = semantic_producer.enrich_from_detector_files(
+                    result_obj,
+                    work_dir,
+                    order=order,
+                    detector_width=DETECTOR_WIDTH,
+                )
+            except semantic_producer.ProducerError as exc:
+                raise WorkerError("OUTPUT_INVALID", f"semantic producer failed: {exc}") from exc
             try:
                 result_obj = observation_producer.enrich_from_detector_files(
                     result_obj,

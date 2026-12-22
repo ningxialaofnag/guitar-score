@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-23",
-  "note": "精修 #04 D-050 已修复并验收通过（scan72 p3 真实扫描裁图本机宿主/CLI阶段）：修复前退出2无结果；修复后同一路径退出0、1/1系统42事件/1小节/0不确定，严格LineResult 1.1 schema 0错、裁图/模型/源码身份绑定通过；D-098两页8/8系统147事件结果SHA逐个相同；旧98/D-098 8/D-100 6网格不变。未改模型权重/后处理阈值；Python27/27、App JVM882/882、CLI28/28。已关闭23、剩余公开队列50；当前唯一进行中：#05 D-053（running，尚未开始改码）。G-A严格>99%、G-B≤10.0秒仍无同包达标实测，未宣称达标。",
+  "note": "精修 #05 D-053 进行中（2026-12-23，首段已实施但尚未验收）：raw note/小节框/候选 group 已投影为 LineResult 时值/类型/onset/声部/真实小节；App 按真实字段生成 Score/MusicXML，缺关键字段 fail-closed。D-050 真实裁图 1 合成小节/42 空时值 → 6 真实小节/42 事件全 duration+type+onset、voice=1；r160 两页 8 系统 32 小节/147 事件且音高身份 8/8 不变；严格 LineResult 1.1 10/10；Python33/App JVM883/CLI28。未验收：r160 key 8/8 fallback、time 7/8 fallback+1/8 派生，休止/tie/slur/tuplet producer 与固定真值逐字段评分缺失，未走最终模拟器/iPad。已关闭23、剩余公开队列50；G-A>99% 与 G-B≤10.0秒仍无同一最终包实测，未宣达标。",
   "hardTargets": {
     "accuracy": ">99%",
     "singlePageSeconds": 10
@@ -42,9 +42,9 @@
   ],
   "recentlyCompleted": "精修 #04 D-050「真实扫描裁图找不到谱线」已按原复现的 scan72 p3 裁图验收通过（2026-12-23，本机宿主/CLI阶段）：修复前同一路径退出2、无结果，错误 hint=38.372625；修后同一命令退出0、1/1系统42事件/1小节/0不确定/0观察，严格LineResult 1.1 schema 0错、manifest裁图与模型/身份锁/结果哈希绑定通过。根因是真实扫描最上谱线峰值90.7%、最强线94.2%，相对最强96.5%阈值90.9%误排除仍在既有绝对90%下限之上的最外线；仅在该相对轮失败后用既有90%下限在同一墨迹带重跑原best_grid，线距/拟合/评分守卫未变，未改权重/后处理阈值/音高/置信度/真值。r160-lagrima两页8/8系统147事件，8/8结果SHA与D-098旧宿主结果逐个相同；旧98/D-098 8/D-100 6网格全部不变。Python27/27、App JVM882/882、CLI28/28；重建CLI后9份结果与重建前逐字节同。证据 docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md。G-A/G-B和真机仍未达标。",
   "pending": [
-    "当前唯一进行中：精修 #05 · D-053（P0，running，尚未开始改码）— 核对真实入口输出缺的完整记谱字段（时值、小节归属、声部、拍号/调号等），按验收补齐可核对字段并拒绝合成占位。",
+    "当前唯一进行中：精修 #05 · D-053（P0，running，首段已实施未验收）— raw 语义投影和 App Score/MusicXML 字段适配已实跑；拍号/调号 fallback、休止、tie/slur/tuplet producer、固定真值评分与模拟器验收未完成，见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md。",
     "剩余公开队列50条中，D-053为当前条，其余49条均todo；随后 #06 D-026 严格对照器语义，后续准确率字段/评测、产品回执与看谱缺陷、工程门禁；完整顺序与验收见 REFINEMENT-REGISTRY.md。",
-    "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前适配器仅音高与变音观测，不是全字段识别，需先补D-053并全量实测。",
+    "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前 LineResult 已有真实小节/时值/声部/onset 候选，但调号/拍号仍有 fallback、完整字段与全量实测未过，不能把结构计数当准确率。",
     "精修全闭环后：全量统一复查→双硬指标同包同时通过→iPad真机实测→功能审计审核与完善；不新增计划外功能。"
   ],
   "cards": [
@@ -301,7 +301,7 @@
       "stage": "FIX",
       "status": "doing",
       "title": "精修 #05 · D-053 · 输出缺完整记谱字段【进行中】",
-      "detail": "队列第5，P0；2026-12-23 接续为唯一进行中，尚未开始改码。核对当前真实入口输出缺哪些完整记谱字段，按验收补齐可核对字段并拒绝合成占位；通过前不开始 #06。验收见 REFINEMENT-REGISTRY.md。"
+      "detail": "队列第5，P0；2026-12-23 首段已实施未验收：semantic_producer 投影 raw 时值/类型/附点/声部/onset/真实小节；App 适配器生成真实字段 MusicXML/Score、缺关键字段拒绝合成占位；D-050 6 小节/42 事件、r160 8 系统/32 小节/147 事件实跑，音高身份不变；Python33、App JVM883、CLI28 全绿。但 key/time fallback、休止与 tie/slur/tuplet producer、固定真值评分和模拟器验收未完成，继续 running。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md。"
     },
     {
       "id": "FIX-D-026",

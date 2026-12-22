@@ -20,11 +20,12 @@ import com.guitarscore.core.recognition.contracts.PageManifest
 import com.guitarscore.core.recognition.contracts.RecognitionEvent
 
 /**
- * M1：新识别（v2.1 行结果的纯音高子集）到现有校对页数据结构的适配输入。
+ * M1/D-053：把新识别自己的严格 LineResult 接入校对页。
  *
- * 本对象只携带新识别自己的行结果，不读取旧 `RecognitionOutcome`、草稿或 MusicXML。
- * 新识别目前只确定有音高符头；时值/小节/声部等尚未识别，适配层用明确标注的
- * 占位四分音符生成结构合法的校对页草稿（每一小节 4/4，余位补四分休止）。
+ * 不再合成“每 4 个音一小节、全部四分音符、余位补休止”的占位谱。
+ * MusicXML 的时值、休止、附点、声部、onset、小节、拍号/调号/谱号与
+ * 谱面语义只从 LineResult 的已给字段投影；关键字段缺失时明确拒绝，
+ * 不补默认值。检测器候选字段的准确率仍由后续精修条目逐项验收。
  */
 internal data class NewRecognitionPageDraft(
     val lines: List<LineResult>,
@@ -33,10 +34,36 @@ internal data class NewRecognitionPageDraft(
 )
 
 internal object NewRecognitionAdapter {
+    private const val DIVISIONS = 480L
+
+    private data class SourceEvent(
+        val lineIndex: Int,
+        val line: LineResult,
+        val event: RecognitionEvent,
+        val measureOrdinal: Int,
+    )
+
     private data class SourceNote(
         val lineIndex: Int,
         val line: LineResult,
         val event: RecognitionEvent,
+    )
+
+    private data class AttributeState(
+        val clefSign: String,
+        val clefLine: Int,
+        val clefOctave: Int,
+        val fifths: Int,
+        val mode: String?,
+        val beats: Int,
+        val beatType: Int,
+    )
+
+    private data class PlannedVoiceEvent(
+        val source: SourceEvent,
+        val onsetTicks: Long,
+        val durationTicks: Long,
+        val voiceToken: String,
     )
 
     fun toProofreadingPage(
@@ -56,21 +83,27 @@ internal object NewRecognitionAdapter {
             }
         }
 
-        val notes = ArrayList<SourceNote>()
+        val sources = ArrayList<SourceEvent>()
         val unparsed = ArrayList<UnparsedSymbol>()
+        var measureOrdinal = 0
         for ((lineIndex, line) in draft.lines.withIndex()) {
             require(line.systemId.isNotBlank()) { "新识别系统缺少 system_id" }
+            require(line.measures.isNotEmpty()) { "新识别系统 ${line.systemId} 没有真实小节" }
             for (measure in line.measures) {
+                val localOrdinal = measureOrdinal++
                 for (event in measure.events) {
-                    if (event.kind == "note" && !event.rest && event.step != null && event.octave != null) {
-                        notes += SourceNote(lineIndex, line, event)
-                    } else if (!event.rest && event.kind != "rest") {
+                    val pitched = event.kind == "note" && !event.rest &&
+                        event.step != null && event.octave != null
+                    val rest = event.kind == "rest" || event.rest
+                    if (pitched || rest) {
+                        sources += SourceEvent(lineIndex, line, event, localOrdinal)
+                    } else {
                         unparsed += UnparsedSymbol(
                             symbol_id = "new-${line.systemId}-${event.id}",
                             bbox = pageBox(draft.manifest, line, lineIndex, draft.lines.size, event.bbox),
                             raw_label = event.kind,
                             confidence = event.confidence.coerceIn(0.0, 1.0),
-                            reason = "新识别事件缺少可写入校对谱面的音高或类型",
+                            reason = "新识别事件类型未映射到音高或休止，未写入谱面",
                         )
                     }
                 }
@@ -88,10 +121,33 @@ internal object NewRecognitionAdapter {
                 )
             }
         }
+        val notes = sources.filter {
+            it.event.kind == "note" && !it.event.rest && it.event.step != null && it.event.octave != null
+        }.map { SourceNote(it.lineIndex, it.line, it.event) }
         require(notes.isNotEmpty()) { "新识别结果没有可写入校对页的有音高音符" }
+        require(sources.isNotEmpty()) { "新识别结果没有可写入谱面的音符或休止" }
 
-        val xml = buildPitchPlaceholderXml(title, notes)
-        val parsed = MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+        // D-053 fail-closed: never synthesize default rhythm/voice/onset.
+        for (source in sources) {
+            val event = source.event
+            val duration = rationalTicks(event.duration)
+            val onset = rationalTicks(event.onset)
+            require(duration != null) {
+                "新识别事件 ${source.line.systemId}/${event.id} 缺少可解析时值，拒绝合成占位谱"
+            }
+            require(onset != null) {
+                "新识别事件 ${source.line.systemId}/${event.id} 缺少可解析 onset，拒绝合成占位谱"
+            }
+            require(event.type != null) {
+                "新识别事件 ${source.line.systemId}/${event.id} 缺少时值类型，拒绝合成占位谱"
+            }
+            require(event.voice.isNotBlank() && event.voice != "unspecified" && event.voice != "unassigned") {
+                "新识别事件 ${source.line.systemId}/${event.id} 缺少声部，拒绝合成占位谱"
+            }
+        }
+
+        val built = buildMusicXml(title, draft.lines, sources)
+        val parsed = MusicXmlScoreParser().parse(built.xml.encodeToByteArray(), ScoreFormat.MUSICXML)
         val score = parsed.copy(
             source = parsed.source.copy(
                 provenance = SourceProvenance.OMR,
@@ -113,11 +169,12 @@ internal object NewRecognitionAdapter {
         val parsedNotes = score.measures.flatMap { measure ->
             measure.voices.flatMap { voice -> voice.events.filter { !it.is_rest } }
         }
-        check(parsedNotes.size == notes.size) {
-            "新识别占位 MusicXML 往返后音符数变化：输入=${notes.size}，解析=${parsedNotes.size}"
+        check(parsedNotes.size == built.writtenNotes.size) {
+            "新识别 MusicXML 往返后音符数变化：输入=${built.writtenNotes.size}，解析=${parsedNotes.size}"
         }
-        val recognized = notes.mapIndexed { index, source ->
+        val recognized = built.writtenNotes.mapIndexed { index, source ->
             val parsedEvent = parsedNotes[index]
+            check(parsedEvent.is_rest == false)
             RecognizedNote(
                 note_id = parsedEvent.note_id,
                 bbox = pageBox(
@@ -135,8 +192,8 @@ internal object NewRecognitionAdapter {
         val engine = if (models.size == 1) models.single() else "mixed(${models.joinToString(",")})"
         val warnings = LinkedHashSet<String>()
         warnings += draft.warnings
-        warnings += "新识别链路：${draft.lines.size} 行 / ${notes.size} 个有音高音符；模型=$engine"
-        warnings += "新识别当前只识别印刷有音高符头；时值、小节、声部、休止、指法、奏法为占位，不代表真实乐谱语义"
+        warnings += "新识别链路：${draft.lines.size} 行 / ${notes.size} 个有音高音符 / ${built.writtenRestCount} 个休止；模型=$engine"
+        warnings += "时值、小节、声部、拍号/调号来自 LineResult 的检测器候选字段；缺失字段明确拒绝，不合成默认值，候选准确率仍待固定真值评分"
         draft.lines.forEach { line ->
             line.measures.forEach { measure ->
                 measure.warnings.forEach { warnings += "新识别 ${line.systemId} m${measure.number}：$it" }
@@ -158,39 +215,195 @@ internal object NewRecognitionAdapter {
         return RecognitionProofreadingPage(page = result)
     }
 
-    /**
-     * 新识别当前里程碑的 LineResult 只有印刷有音高符头。为了让现有校对页解析器能
-     * 得到非空、结构合法的 Score，本函数按原行/原事件顺序每 4 个音放一小节，全部
-     * 记为四分音符，余位补四分休止。它是占位适配，不是对真实节奏的识别结果。
-     */
-    private fun buildPitchPlaceholderXml(title: String, notes: List<SourceNote>): String = buildString {
-        append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
-        append("<score-partwise version=\"4.0\">\n")
-        append("  <work><work-title>").append(xmlEscape(title)).append("</work-title></work>\n")
-        append("  <part-list><score-part id=\"P1\"><part-name>Guitar</part-name></score-part></part-list>\n")
-        append("  <part id=\"P1\">\n")
-        var measureNumber = 1
-        for (chunk in notes.chunked(4)) {
-            append("    <measure number=\"").append(measureNumber++).append("\">\n")
-            if (measureNumber == 2) {
-                append("      <attributes><divisions>480</divisions>")
-                append("<key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time>")
-                append("<clef><sign>G</sign><line>2</line></clef></attributes>\n")
-            }
-            for (source in chunk) {
-                val event = source.event
-                append("      <note><pitch><step>").append(event.step!!).append("</step>")
-                val alter = event.alter ?: 0
-                if (alter != 0) append("<alter>").append(alter).append("</alter>")
-                append("<octave>").append(event.octave!!).append("</octave></pitch>")
-                append("<duration>480</duration><voice>1</voice><type>quarter</type></note>\n")
-            }
-            repeat(4 - chunk.size) {
-                append("      <note><rest/><duration>480</duration><voice>1</voice><type>quarter</type></note>\n")
-            }
-            append("    </measure>\n")
+    private data class BuiltXml(val xml: String, val writtenNotes: List<SourceNote>, val writtenRestCount: Int)
+
+    private fun buildMusicXml(
+        title: String,
+        lines: List<LineResult>,
+        sources: List<SourceEvent>,
+    ): BuiltXml {
+        val writtenNotes = ArrayList<SourceNote>()
+        val builtPart = buildPart(lines, sources, writtenNotes)
+        val xml = buildString {
+            append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+            append("<score-partwise version=\"4.0\">\n")
+            append("  <work><work-title>").append(xmlEscape(title)).append("</work-title></work>\n")
+            append("  <part-list><score-part id=\"P1\"><part-name>Guitar</part-name></score-part></part-list>\n")
+            append("  <part id=\"P1\">\n")
+            append(builtPart.first)
+            append("  </part>\n</score-partwise>\n")
         }
-        append("  </part>\n</score-partwise>\n")
+        return BuiltXml(xml, writtenNotes, builtPart.second)
+    }
+
+    private fun buildPart(
+        lines: List<LineResult>,
+        sources: List<SourceEvent>,
+        writtenNotes: MutableList<SourceNote>,
+    ): Pair<String, Int> {
+        var writtenRests = 0
+        val byMeasure = sources.groupBy { it.measureOrdinal }
+        val out = StringBuilder()
+        var globalMeasure = 0
+        var previousAttributes: AttributeState? = null
+        for ((lineIndex, line) in lines.withIndex()) {
+            for ((measureIndexInLine, measure) in line.measures.withIndex()) {
+                val attrs = measure.attributes?.let { attributeState(it) } ?: AttributeState(
+                    line.clef.sign, line.clef.line, line.clef.octaveChange,
+                    line.key.fifths, line.key.mode,
+                    line.time.beats, line.time.beatType,
+                )
+                out.append("    <measure number=\"").append(globalMeasure + 1).append("\">\n")
+                if (globalMeasure == 0 || attrs != previousAttributes) {
+                    out.append("      <attributes>")
+                    if (globalMeasure == 0) out.append("<divisions>").append(DIVISIONS).append("</divisions>")
+                    out.append("<key><fifths>").append(attrs.fifths).append("</fifths>")
+                    if (attrs.mode != null) out.append("<mode>").append(attrs.mode).append("</mode>")
+                    out.append("</key><time><beats>").append(attrs.beats).append("</beats><beat-type>")
+                        .append(attrs.beatType).append("</beat-type></time><clef><sign>")
+                        .append(attrs.clefSign).append("</sign><line>").append(attrs.clefLine).append("</line>")
+                    if (attrs.clefOctave != 0) {
+                        out.append("<clef-octave-change>").append(attrs.clefOctave).append("</clef-octave-change>")
+                    }
+                    out.append("</clef></attributes>\n")
+                    previousAttributes = attrs
+                }
+                val measureSources = byMeasure[globalMeasure].orEmpty()
+                val voices = measureSources.groupBy { it.event.voice }.toList()
+                    .sortedWith(compareBy<Pair<String, List<SourceEvent>>> { voiceOrder(it.first) }.thenBy { it.first })
+                var voiceIndex = 0
+                for ((voiceToken, voiceSources) in voices) {
+                    val planned = voiceSources.mapNotNull { source ->
+                        val event = source.event
+                        val onset = rationalTicks(event.onset)!!
+                        val duration = rationalTicks(event.duration)!!
+                        PlannedVoiceEvent(source, onset, duration, voiceToken)
+                    }.sortedWith(compareBy<PlannedVoiceEvent> { it.onsetTicks }
+                        .thenBy { it.source.event.id })
+                    if (planned.isEmpty()) continue
+                    var cursor = 0L
+                    var bucketOnset = -1L
+                    var bucketEnd = -1L
+                    for (item in planned) {
+                        val event = item.source.event
+                        if (item.onsetTicks > cursor) {
+                            out.append("      <forward><duration>").append(item.onsetTicks - cursor)
+                                .append("</duration></forward>\n")
+                            cursor = item.onsetTicks
+                        }
+                        val isChordMember = bucketOnset == item.onsetTicks &&
+                            !event.rest && !event.grace
+                        if (!isChordMember) {
+                            if (item.onsetTicks < cursor) {
+                                throw IllegalArgumentException(
+                                    "新识别同声部事件 ${event.id} 的 onset 与前一事件重叠，无法无失真写入单声部 MusicXML",
+                                )
+                            }
+                            bucketOnset = item.onsetTicks
+                            bucketEnd = maxOf(bucketEnd, item.onsetTicks + item.durationTicks)
+                        } else if (item.onsetTicks + item.durationTicks > bucketEnd) {
+                            bucketEnd = item.onsetTicks + item.durationTicks
+                            cursor = maxOf(cursor, bucketEnd)
+                        }
+                        appendMusicXmlEvent(out, event, item.durationTicks, voiceIndex + 1, isChordMember)
+                        if (!isChordMember) {
+                            cursor = bucketEnd
+                        }
+                        if (event.kind == "note" && !event.rest && event.step != null && event.octave != null) {
+                            writtenNotes += SourceNote(item.source.lineIndex, item.source.line, event)
+                        } else {
+                            writtenRests++
+                        }
+                    }
+                    if (voiceIndex < voices.size - 1) {
+                        val end = planned.maxOfOrNull { it.onsetTicks + it.durationTicks } ?: 0L
+                        if (end > 0) {
+                            out.append("      <backup><duration>").append(end).append("</duration></backup>\n")
+                        }
+                    }
+                    voiceIndex++
+                }
+                out.append("    </measure>\n")
+                globalMeasure++
+            }
+        }
+        return out.toString() to writtenRests
+    }
+
+    private fun appendMusicXmlEvent(
+        out: StringBuilder,
+        event: RecognitionEvent,
+        durationTicks: Long,
+        voiceNumber: Int,
+        chordMember: Boolean,
+    ) {
+        out.append("      <note>")
+        if (chordMember) out.append("<chord/>")
+        if (event.grace) out.append("<grace/>")
+        if (event.kind == "rest" || event.rest) {
+            out.append("<rest/>")
+        } else {
+            out.append("<pitch><step>").append(event.step).append("</step>")
+            val alter = event.alter ?: 0
+            if (alter != 0) out.append("<alter>").append(alter).append("</alter>")
+            out.append("<octave>").append(event.octave).append("</octave></pitch>")
+        }
+        if (!event.grace) out.append("<duration>").append(durationTicks).append("</duration>")
+        event.tie?.let {
+            if (it.start) out.append("<tie type=\"start\"/>")
+            if (it.stop) out.append("<tie type=\"stop\"/>")
+        }
+        out.append("<voice>").append(voiceNumber).append("</voice>")
+        if (event.type != null) out.append("<type>").append(event.type).append("</type>")
+        repeat(event.dots.coerceIn(0, 3)) { out.append("<dot/>") }
+        event.tuplet?.let {
+            out.append("<time-modification><actual-notes>").append(it.actual)
+                .append("</actual-notes><normal-notes>").append(it.normal)
+                .append("</normal-notes></time-modification>")
+        }
+        if (event.tie != null || event.slur != null || event.tuplet != null ||
+            event.fingerLeft != null || event.fingerRight != null
+        ) {
+            out.append("<notations>")
+            event.tie?.let {
+                if (it.start) out.append("<tied type=\"start\"/>")
+                if (it.stop) out.append("<tied type=\"stop\"/>")
+            }
+            event.slur?.let {
+                if (it.start) out.append("<slur type=\"start\"/>")
+                if (it.stop) out.append("<slur type=\"stop\"/>")
+            }
+            if (event.fingerLeft != null || event.fingerRight != null) {
+                out.append("<technical>")
+                if (event.fingerLeft != null) out.append("<fingering>").append(event.fingerLeft).append("</fingering>")
+                if (event.fingerRight != null) out.append("<pluck>").append(event.fingerRight).append("</pluck>")
+                out.append("</technical>")
+            }
+            out.append("</notations>")
+        }
+        out.append("</note>\n")
+    }
+
+    private fun voiceOrder(token: String): Int = token.toIntOrNull() ?: Int.MAX_VALUE
+
+    private fun attributeState(attributes: com.guitarscore.core.recognition.contracts.LineAttributes): AttributeState =
+        AttributeState(
+            attributes.clef.sign, attributes.clef.line, attributes.clef.octaveChange,
+            attributes.key.fifths, attributes.key.mode,
+            attributes.time.beats, attributes.time.beatType,
+        )
+
+    /** Quarter-unit rational duration/onset -> integer divisions at 480 TPQ. */
+    private fun rationalTicks(text: String?): Long? {
+        if (text == null) return null
+        val slash = text.indexOf('/')
+        val numer = (if (slash < 0) text else text.substring(0, slash)).toLongOrNull() ?: return null
+        if (numer < 0) return null
+        val denominator = if (slash < 0) 1L else text.substring(slash + 1).toLongOrNull() ?: return null
+        if (denominator <= 0) return null
+        val scaled = numer * DIVISIONS
+        if (scaled % denominator != 0L) return null
+        return scaled / denominator
     }
 
     private fun pageBox(

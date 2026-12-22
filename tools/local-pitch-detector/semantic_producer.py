@@ -1,0 +1,606 @@
+#!/usr/bin/env python3
+"""Project v12 raw notation candidates onto an existing LineResult.
+
+The v13 adapter deliberately emits a pitch-only milestone: its four pitch
+candidates carry geometry and confidence, while duration/type/voice/measure
+fields are null or synthetic.  The detector's raw-adaptive/raw-hi rows contain
+additional *candidate* fields.  This module copies only fields that can be
+attached to a final pitch candidate or to an explicit raw rest row.  It never
+invents a duration from spacing, never treats a fallback meter as printed
+evidence, and keeps missing evidence visible in warnings/uncertainties.
+
+This is the first producer slice for D-053.  Later queue items correct known
+raw errors (barline boundaries, durations, dots, rests, ...).  The projection
+here records those candidates honestly; it is not calibrated accuracy truth.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+import json
+import math
+from pathlib import Path
+import re
+from typing import Any
+
+
+LINE_RESULT_10 = "recognition.line_result/1.0"
+DETECTOR_WIDTH = 2380
+_TYPE_TO_FRACTION = {
+    # LineResult rational durations use the frozen convention quarter = 1
+    # (the same convention as music21 degrees and RecognitionRuleValidator).
+    "breve": Fraction(8),
+    "whole": Fraction(4),
+    "half": Fraction(2),
+    "quarter": Fraction(1),
+    "eighth": Fraction(1, 2),
+    "16th": Fraction(1, 4),
+    "32nd": Fraction(1, 8),
+    "64th": Fraction(1, 16),
+}
+_RAW_NOTE = re.compile(r"^(note|rest)_(whole|half|quarter|eighth|16th|32nd|64th)$")
+_RAW_METER = re.compile(r"^meterSig_([0-9]+)_([0-9]+)$")
+_RAW_KEY = re.compile(r"^keySig_([0-9]+)([sf])$")
+_BARLINE_END = {
+    "barLine_single": "single",
+    "barLine_double": "double",
+    "barLine_final": "final",
+    "barLine_repeat_end": "repeat_backward",
+    "barLine_repeat_start": "repeat_forward",
+}
+
+
+class ProducerError(Exception):
+    """Typed failure; worker maps this to OUTPUT_INVALID."""
+
+
+def _finite(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    out = float(value)
+    return out if math.isfinite(out) else None
+
+
+def _box(value: Any) -> list[float] | None:
+    if not isinstance(value, list) or len(value) != 4:
+        return None
+    vals = [_finite(v) for v in value]
+    if any(v is None for v in vals):
+        return None
+    x0, y0, x1, y1 = (float(v) for v in vals)
+    return [x0, y0, x1, y1] if x0 < x1 and y0 < y1 else None
+
+
+def _iou(a: list[float], b: list[float]) -> float:
+    x0, y0 = max(a[0], b[0]), max(a[1], b[1])
+    x1, y1 = min(a[2], b[2]), min(a[3], b[3])
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    inter = (x1 - x0) * (y1 - y0)
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+
+
+def _rational(value: Fraction) -> str:
+    value = value.limit_denominator(1024)
+    if value.denominator == 1:
+        return str(value.numerator)
+    return f"{value.numerator}/{value.denominator}"
+
+
+def _duration_for(raw_type: str, dots: int) -> Fraction:
+    base = _TYPE_TO_FRACTION[raw_type]
+    if dots == 0:
+        return base
+    return base * (Fraction(2) - Fraction(1, 2 ** dots))
+
+
+def _raw_duration(row: dict[str, Any]) -> tuple[str | None, Fraction | None, int, bool]:
+    """Return (type, duration, dots, grace) from one raw note/rest row."""
+    m = _RAW_NOTE.fullmatch(str(row.get("cls", "")))
+    if not m:
+        return None, None, 0, False
+    raw_type = m.group(2)
+    attrs = row.get("attrs") if isinstance(row.get("attrs"), dict) else {}
+    dots_raw = attrs.get("dots")
+    dots = 0
+    if isinstance(dots_raw, str) and dots_raw.isdigit() and int(dots_raw) <= 3:
+        dots = int(dots_raw)
+    grace_raw = attrs.get("grace")
+    grace = isinstance(grace_raw, str) and grace_raw not in ("<na>", "")
+    return raw_type, _duration_for(raw_type, dots), dots, grace
+
+
+def _voice_of(row: dict[str, Any]) -> str | None:
+    attrs = row.get("attrs") if isinstance(row.get("attrs"), dict) else {}
+    value = attrs.get("voice_slot")
+    if isinstance(value, str) and value not in ("<na>", ""):
+        return value
+    return None
+
+
+def _non_overlapping_boxes(boxes: list[list[float]]) -> list[list[float]]:
+    out: list[list[float]] = []
+    for box in sorted(boxes, key=lambda b: (b[0], b[2], b[1], b[3])):
+        if out and abs(box[0] - out[-1][0]) < 1.0 and abs(box[2] - out[-1][2]) < 1.0:
+            continue
+        out.append(box)
+    return out
+
+
+def _measure_boxes(raw_rows: list[dict[str, Any]]) -> list[list[float]]:
+    boxes = []
+    for row in raw_rows:
+        if row.get("cls") != "measure":
+            continue
+        box = _box(row.get("xyxy"))
+        if box is not None:
+            boxes.append(box)
+    return _non_overlapping_boxes(boxes)
+
+
+def _barline_boundaries(raw_rows: list[dict[str, Any]], width: float) -> list[float]:
+    xs = []
+    for row in raw_rows:
+        cls = row.get("cls")
+        if cls not in _BARLINE_END:
+            continue
+        box = _box(row.get("xyxy"))
+        if box is not None:
+            xs.append((box[0] + box[2]) * 0.5)
+    xs.sort()
+    merged: list[float] = []
+    for x in xs:
+        if not merged or x - merged[-1] > 4.0:
+            merged.append(x)
+        else:
+            merged[-1] = (merged[-1] + x) * 0.5
+    return [x for x in merged if -4.0 <= x <= width + 4.0]
+
+
+def _assign_measure(center_x: float, boxes: list[list[float]]) -> int | None:
+    containing = [i for i, b in enumerate(boxes) if b[0] - 2.0 <= center_x <= b[2] + 2.0]
+    if containing:
+        return min(containing, key=lambda i: (boxes[i][2] - boxes[i][0], i))
+    if not boxes:
+        return None
+    return min(range(len(boxes)), key=lambda i: min(
+        abs(center_x - boxes[i][0]), abs(center_x - boxes[i][2]),
+    ))
+
+
+def _event_center(normalized_bbox: list[float], width: float, height: float) -> tuple[float, float]:
+    return (
+        (normalized_bbox[0] + normalized_bbox[2]) * 0.5 * width,
+        (normalized_bbox[1] + normalized_bbox[3]) * 0.5 * height,
+    )
+
+
+def _fallback_bucket_boxes(boundaries: list[float], width: float) -> list[list[float]]:
+    """Build honest geometric buckets from raw barlines, not assumed meter."""
+    if len(boundaries) < 2:
+        return []
+    return [[boundaries[i], 0.0, boundaries[i + 1], 1.0] for i in range(len(boundaries) - 1)]
+
+
+def _barline_end_for(measure_box: list[float], raw_rows: list[dict[str, Any]]) -> str:
+    x1 = measure_box[2]
+    candidates: list[tuple[float, str]] = []
+    for row in raw_rows:
+        cls = row.get("cls")
+        mapped = _BARLINE_END.get(str(cls))
+        box = _box(row.get("xyxy"))
+        if mapped is None or box is None:
+            continue
+        center = (box[0] + box[2]) * 0.5
+        if abs(center - x1) <= 8.0:
+            candidates.append((abs(center - x1), mapped))
+    return min(candidates)[1] if candidates else "unknown"
+
+
+def _top_attributes(raw_rows: list[dict[str, Any]]) -> tuple[dict[str, Any] | None, dict[str, Any] | None, dict[str, Any] | None]:
+    clef = None
+    keys: list[tuple[float, int]] = []
+    meters: list[tuple[float, int, int]] = []
+    for row in raw_rows:
+        cls = str(row.get("cls"))
+        box = _box(row.get("xyxy"))
+        x = (box[0] + box[2]) * 0.5 if box else float("inf")
+        if cls == "clef_G2":
+            clef = clef or {"sign": "G", "line": 2, "octave_change": 0}
+        km = _RAW_KEY.fullmatch(cls)
+        if km:
+            fifths = int(km.group(1))
+            keys.append((x, -fifths if km.group(2) == "f" else fifths))
+        tm = _RAW_METER.fullmatch(cls)
+        if tm:
+            meters.append((x, int(tm.group(1)), int(tm.group(2))))
+    key = None
+    if keys:
+        key = {"fifths": max(-7, min(7, min(keys)[1])), "mode": None}
+    time = None
+    if meters:
+        _, beats, beat_type = min(meters)
+        if 1 <= beats <= 64 and beat_type in (1, 2, 4, 8, 16, 32):
+            time = {"beats": beats, "beat_type": beat_type}
+    return clef, key, time
+
+
+def _raw_notes(raw_rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], list[float]]]:
+    out = []
+    for row in raw_rows:
+        cls = str(row.get("cls", ""))
+        m = _RAW_NOTE.fullmatch(cls)
+        if m and m.group(1) == "note":
+            box = _box(row.get("xyxy"))
+            if box is not None:
+                out.append((row, box))
+    return out
+
+
+def _raw_rests(raw_rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], list[float]]]:
+    out = []
+    for row in raw_rows:
+        cls = str(row.get("cls", ""))
+        m = _RAW_NOTE.fullmatch(cls)
+        if m and m.group(1) == "rest":
+            box = _box(row.get("xyxy"))
+            if box is not None:
+                out.append((row, box))
+    return out
+
+
+def _match_raw_note(
+    candidate: dict[str, Any],
+    raw_notes: list[tuple[dict[str, Any], list[float]]],
+    used: set[int],
+) -> int | None:
+    cand_box = _box(candidate.get("bbox"))
+    if cand_box is None:
+        return None
+    best: tuple[float, int] | None = None
+    cx, cy = (cand_box[0] + cand_box[2]) * 0.5, (cand_box[1] + cand_box[3]) * 0.5
+    for i, (_, box) in enumerate(raw_notes):
+        if i in used:
+            continue
+        iou = _iou(cand_box, box)
+        center_distance = math.hypot(cx - (box[0] + box[2]) * 0.5, cy - (box[1] + box[3]) * 0.5)
+        # Raw note boxes and final candidates normally share the detector box.
+        # A tight center fallback handles boundary clamping without accepting
+        # a distant row with only accidental overlap.
+        if iou < 0.5 and center_distance > 3.0:
+            continue
+        score = iou if iou >= 0.5 else 0.5 - center_distance / 10.0
+        if best is None or score > best[0]:
+            best = (score, i)
+    return best[1] if best is not None else None
+
+
+def project_semantics(
+    line_result: dict[str, Any],
+    raw_rows: list[dict[str, Any]],
+    candidates: list[dict[str, Any]],
+    *,
+    width: float = float(DETECTOR_WIDTH),
+    height: float,
+) -> dict[str, Any]:
+    """Return an enriched copy; input objects are not mutated."""
+    if line_result.get("schema_version") != LINE_RESULT_10:
+        raise ProducerError("semantic producer requires LineResult 1.0 input")
+    if not math.isfinite(width) or width <= 0 or not math.isfinite(height) or height <= 0:
+        raise ProducerError("detector dimensions must be positive finite")
+    if not raw_rows:
+        raise ProducerError("raw detector evidence is empty")
+
+    old_measures = line_result.get("measures")
+    if not isinstance(old_measures, list):
+        raise ProducerError("LineResult measures missing")
+    old_events = [e for m in old_measures for e in (m.get("events") or [])]
+    if len(old_events) != len(candidates):
+        raise ProducerError(
+            f"pitch event count {len(old_events)} != final candidate count {len(candidates)}"
+        )
+    if any(e.get("kind") != "note" for e in old_events):
+        raise ProducerError("semantic producer expects the adapter's pitch-only note events")
+
+    raw_notes = _raw_notes(raw_rows)
+    used: set[int] = set()
+    mapped: list[dict[str, Any] | None] = []
+    extra_uncertainties: list[dict[str, Any]] = []
+    for index, (event, candidate) in enumerate(zip(old_events, candidates)):
+        raw_index = _match_raw_note(candidate, raw_notes, used)
+        if raw_index is None:
+            mapped.append(None)
+            bbox = event.get("bbox") if isinstance(event.get("bbox"), list) else [0.0, 0.0, 0.001, 0.001]
+            extra_uncertainties.append({
+                "id": f"sem-missing-{len(extra_uncertainties) + 1:03d}",
+                "measure": None,
+                "event_id": event.get("id"),
+                "bbox": bbox,
+                "reason": "v12 raw note row missing; rhythm/voice not asserted",
+                "kind": "missing_evidence",
+            })
+            continue
+        used.add(raw_index)
+        mapped.append(raw_notes[raw_index][0])
+
+    # Measures: prefer detector's measure frames.  Barlines are a geometry
+    # fallback only when no frame exists.  A single frame-less bucket is never
+    # presented as a detected measure number.
+    measure_boxes = _measure_boxes(raw_rows)
+    measure_source = "raw_measure_frames"
+    if not measure_boxes:
+        measure_boxes = _fallback_bucket_boxes(_barline_boundaries(raw_rows, width), width)
+        measure_source = "raw_barline_buckets"
+    if not measure_boxes:
+        raise ProducerError("raw detector produced neither measure frames nor two barlines")
+
+    events_by_measure: list[list[tuple[float, float, int, dict[str, Any], dict[str, Any]]]] = [
+        [] for _ in measure_boxes
+    ]
+    for index, (event, candidate, raw) in enumerate(zip(old_events, candidates, mapped)):
+        nbox = event.get("bbox")
+        if not isinstance(nbox, list) or len(nbox) != 4:
+            raise ProducerError(f"event {index} has invalid bbox")
+        cx, cy = _event_center(nbox, width, height)
+        mi = _assign_measure(cx, measure_boxes)
+        if mi is None or not (0 <= mi < len(measure_boxes)):
+            raise ProducerError(f"event {index} cannot be assigned to a raw measure")
+        out_event = dict(event)
+        dots = 0
+        grace = False
+        if raw is not None:
+            raw_type, duration, dots, grace = _raw_duration(raw)
+            voice = _voice_of(raw)
+            if raw_type is not None and duration is not None:
+                out_event["type"] = raw_type
+                out_event["duration"] = _rational(duration)
+            else:
+                out_event["type"] = None
+                out_event["duration"] = None
+                extra_uncertainties.append({
+                    "id": f"sem-duration-{len(extra_uncertainties) + 1:03d}",
+                    "measure": mi + 1,
+                    "event_id": out_event.get("id"),
+                    "bbox": nbox,
+                    "reason": "raw note row has no supported duration class",
+                    "kind": "missing_evidence",
+                })
+            out_event["dots"] = dots
+            out_event["grace"] = grace
+            out_event["voice"] = voice or "unassigned"
+            if voice is None:
+                extra_uncertainties.append({
+                    "id": f"sem-voice-{len(extra_uncertainties) + 1:03d}",
+                    "measure": mi + 1,
+                    "event_id": out_event.get("id"),
+                    "bbox": nbox,
+                    "reason": "raw note row has no voice slot",
+                    "kind": "missing_evidence",
+                })
+        else:
+            out_event["voice"] = "unassigned"
+        events_by_measure[mi].append((cx, cy, index, out_event, candidate))
+
+    # Onsets: v12's candidate group is the detector's same-onset column.
+    # Only groups with a concrete duration advance the clock.  A missing
+    # duration leaves onset null rather than fabricating a default value.
+    measure_events: list[list[dict[str, Any]]] = []
+    for mi, entries in enumerate(events_by_measure):
+        entries.sort(key=lambda item: (item[0], item[1], item[2]))
+        # Build onset by group using candidate.group where available; fall back
+        # to x-column clustering only when the detector supplied no group.
+        buckets: list[tuple[float, list[tuple[float, float, int, dict[str, Any], dict[str, Any]]]]] = []
+        for entry in entries:
+            group = entry[4].get("group")
+            if isinstance(group, int) and not isinstance(group, bool):
+                key = (0, float(group))
+            else:
+                key = (1, round(entry[0], 1))
+            if buckets and buckets[-1][0] == key:
+                buckets[-1][1].append(entry)
+            else:
+                buckets.append((key, [entry]))
+        buckets.sort(key=lambda pair: pair[0])
+        cursor: Fraction | None = Fraction(0)
+        ordered: list[dict[str, Any]] = []
+        for _, bucket in buckets:
+            bucket_durations: list[Fraction] = []
+            for _, _, _, out_event, _ in bucket:
+                duration = out_event.get("duration")
+                if cursor is not None and isinstance(duration, str):
+                    out_event["onset"] = _rational(cursor)
+                    if not out_event.get("grace"):
+                        bucket_durations.append(Fraction(duration))
+                else:
+                    out_event["onset"] = None
+            if cursor is not None and bucket_durations:
+                cursor += max(bucket_durations)
+            elif cursor is not None and any(
+                out_event.get("onset") is None for _, _, _, out_event, _ in bucket
+            ):
+                cursor = None
+            ordered.extend(out_event for _, _, _, out_event, _ in bucket)
+        # Deterministic same-onset ordering: low candidate index then top-to-bottom.
+        ordered.sort(key=lambda e: (
+            _fraction_key(e.get("onset")), _y_key(e.get("bbox"), height), e.get("id", ""),
+        ))
+        measure_events.append(ordered)
+
+    clef, key, time = _top_attributes(raw_rows)
+    # A missing printed meter can still be stated as a derived candidate only
+    # when every measure has a uniform, fully known duration.  This is flagged
+    # and encoded as line-level time so the app never silently assumes 4/4.
+    derived_time = False
+    if time is None:
+        totals: list[Fraction] = []
+        for ordered in measure_events:
+            starts = [Fraction(e["onset"]) for e in ordered if isinstance(e.get("onset"), str)]
+            if not starts:
+                totals = []
+                break
+            ends = [
+                Fraction(e["onset"]) + Fraction(e["duration"])
+                for e in ordered
+                if isinstance(e.get("onset"), str) and isinstance(e.get("duration"), str)
+                and not e.get("grace")
+            ]
+            if not ends:
+                totals = []
+                break
+            totals.append(max(ends))
+        if totals and len(set(totals)) == 1 and totals[0] > 0:
+            # total is measured in quarter notes.  A meter N/D lasts
+            # N*4/D quarters; try the simplest denominator that gives an
+            # integral numerator.  This is a derived candidate, never a claim
+            # that the missing printed meter was read.
+            for beat_type in (4, 8, 16, 32, 2, 1):
+                beats_value = totals[0] * beat_type / 4
+                if beats_value.denominator == 1 and 1 <= beats_value.numerator <= 64:
+                    time = {"beats": beats_value.numerator, "beat_type": beat_type}
+                    derived_time = True
+                    break
+
+    top_level_clef = clef or line_result.get("clef")
+    top_level_key = key or line_result.get("key")
+    top_level_time = time or line_result.get("time")
+    time_fallback = time is None
+    if not isinstance(top_level_clef, dict) or not isinstance(top_level_key, dict) or not isinstance(top_level_time, dict):
+        raise ProducerError("LineResult top-level attributes missing")
+
+    measures_out: list[dict[str, Any]] = []
+    for mi, box in enumerate(measure_boxes):
+        ordered = measure_events[mi]
+        m_warnings = ["v12_raw_field_projection", "rhythm_semantics_detector_candidates"]
+        if measure_source != "raw_measure_frames":
+            m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
+        if derived_time:
+            m_warnings.append("time_signature_derived_from_uniform_detected_durations_not_printed")
+        if time_fallback:
+            m_warnings.append("time_signature_not_observed_in_this_crop_retained_line_default")
+        if key is None:
+            m_warnings.append("key_signature_not_observed_in_this_crop_retained_line_default")
+        if clef is None:
+            m_warnings.append("clef_not_observed_in_this_crop_retained_line_default")
+        measure_out = {
+            "number": mi + 1,
+            "barline_end": _barline_end_for(box, raw_rows),
+            "attributes": None,
+            "events": ordered,
+            "texts": [],
+            "unknown_symbols": [],
+            "warnings": m_warnings,
+        }
+        if mi == 0:
+            measure_out["attributes"] = {
+                "clef": top_level_clef,
+                "key": top_level_key,
+                "time": top_level_time,
+            }
+        measures_out.append(measure_out)
+
+    if derived_time and time is not None:
+        extra_uncertainties.append({
+            "id": "sem-time-derived-001",
+            "measure": 1,
+            "event_id": None,
+            "bbox": None,
+            "reason": "time signature not printed in crop; derived uniform measure total from detected durations",
+            "kind": "ambiguous",
+        })
+    if time_fallback:
+        extra_uncertainties.append({
+            "id": "sem-time-fallback-001",
+            "measure": 1,
+            "event_id": None,
+            "bbox": None,
+            "reason": "time signature not observed in this crop; retained line default is not claimed as recognized",
+            "kind": "missing_evidence",
+        })
+    if key is None:
+        extra_uncertainties.append({
+            "id": "sem-key-fallback-001",
+            "measure": 1,
+            "event_id": None,
+            "bbox": None,
+            "reason": "key signature not observed in this crop; retained line default is not claimed as recognized",
+            "kind": "missing_evidence",
+        })
+    if clef is None:
+        extra_uncertainties.append({
+            "id": "sem-clef-fallback-001",
+            "measure": 1,
+            "event_id": None,
+            "bbox": None,
+            "reason": "clef not observed in this crop; retained line default is not claimed as recognized",
+            "kind": "missing_evidence",
+        })
+
+    out = dict(line_result)
+    out["clef"] = top_level_clef
+    out["key"] = top_level_key
+    out["time"] = top_level_time
+    out["measures"] = measures_out
+    old_uncertainties = line_result.get("uncertainties")
+    out["uncertainties"] = list(old_uncertainties or []) + extra_uncertainties
+    return out
+
+
+def _fraction_key(value: Any) -> tuple[int, Fraction]:
+    if not isinstance(value, str):
+        return (1, Fraction(0))
+    return (0, Fraction(value))
+
+
+def _y_key(bbox: Any, height: float) -> float:
+    if not isinstance(bbox, list) or len(bbox) != 4:
+        return 0.0
+    return (bbox[1] + bbox[3]) * 0.5 * height
+
+
+def enrich_from_detector_files(
+    line_result: dict[str, Any],
+    work_dir: Path,
+    *,
+    order: int,
+    detector_width: int = DETECTOR_WIDTH,
+) -> dict[str, Any]:
+    raw_path = work_dir / "detector-raw" / "raw-adaptive" / f"page-01-sys{int(order)}.json"
+    if not raw_path.is_file():
+        return line_result
+    predictions_path = work_dir / "detector-out" / "predictions.json"
+    meta_path = work_dir / "normalized-systems" / "meta.json"
+    if not predictions_path.is_file() or not meta_path.is_file():
+        raise ProducerError("raw note input exists but predictions/meta are missing")
+    try:
+        raw_rows = json.loads(raw_path.read_text(encoding="utf-8"))
+        predictions = json.loads(predictions_path.read_text(encoding="utf-8"))
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ProducerError(f"cannot read detector semantic evidence: {exc}") from exc
+    rows = meta.get("1") if isinstance(meta, dict) else None
+    if not isinstance(rows, list):
+        raise ProducerError("normalized meta missing detector page 1")
+    meta_row = next((r for r in rows if isinstance(r, dict) and r.get("sys") == int(order)), None)
+    if meta_row is None:
+        raise ProducerError(f"normalized meta missing system order {order}")
+    bottom = _finite(meta_row.get("bottom") or meta_row.get("page_bottom"))
+    if bottom is None or bottom <= 0:
+        # Older meta rows carry both bottom height and page metadata; derive
+        # from the system's own normalized image height if needed.
+        image = work_dir / "normalized-systems" / f"page-01-sys{int(order)}.png"
+        if image.is_file():
+            import struct
+            with open(image, "rb") as fh:
+                head = fh.read(24)
+            if len(head) == 24:
+                bottom = float(struct.unpack(">II", head[16:24])[1])
+    if bottom is None or bottom <= 0:
+        raise ProducerError("cannot determine detector system height")
+    pages = predictions.get("pages") if isinstance(predictions, dict) else None
+    page = pages.get("1") if isinstance(pages, dict) else None
+    if not isinstance(page, dict) or not isinstance(page.get("candidates"), list):
+        raise ProducerError("predictions page 1 candidates missing")
+    candidates = [c for c in page["candidates"] if isinstance(c, dict) and c.get("system") == int(order)]
+    return project_semantics(
+        line_result, raw_rows, candidates,
+        width=float(detector_width), height=float(bottom),
+    )

@@ -41,9 +41,11 @@ class NewRecognitionRealInputTest {
     @Test
     fun realNewRecognitionPageProducesNonEmptyStructuralProofreadingData() {
         val lines = realNewRecognitionLines()
-        assertEquals(173, lines.sumOf { line ->
+        assertEquals(42, lines.sumOf { line ->
             line.measures.sumOf { m -> m.events.count { it.kind == "note" && !it.rest } }
         })
+        assertEquals(6, lines.sumOf { it.measures.size })
+        assertEquals(setOf("1/2"), lines.flatMap { it.measures }.flatMap { it.events }.mapNotNull { it.duration }.toSet())
         val page = RasterPage(
             page_id = "p000#p1", width_px = 4958, height_px = 7016, dpi = 600,
             format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
@@ -52,13 +54,13 @@ class NewRecognitionRealInputTest {
             NewRecognitionPageDraft(lines), page, pageIndex = 0, elapsedMs = 123,
             rawAssetSha256 = "f".repeat(64), width = 4958, height = 7016, title = "p000",
         ).page
-        assertEquals(173, proof.recognized_notes.size)
-        assertTrue(proof.score.measures.isNotEmpty())
+        assertEquals(42, proof.recognized_notes.size)
+        assertEquals(6, proof.score.measures.size)
         val blockingIssues = proofreadingIssues(proof.score).filter { it.severity == IssueSeverity.ERROR }
         assertTrue(blockingIssues.isEmpty(), "新识别适配页不应产生结构性阻断：$blockingIssues")
         assertTrue(proof.engine_version.startsWith("recognition-v21/copisteria/"))
         assertTrue(proof.warnings.any { it.contains("新识别链路") })
-        assertTrue(proof.warnings.any { it.contains("占位") })
+        assertTrue(proof.warnings.any { it.contains("不合成默认值") })
         assertTrue(proof.warnings.none { it.contains("R213") || it.contains("程序化大模型链路") })
         assertTrue(proof.recognized_notes.all { it.bbox.x >= 0.0 && it.bbox.y >= 0.0 })
         assertTrue(proof.recognized_notes.all { it.bbox.x + it.bbox.width <= 1.0000001 })
@@ -101,7 +103,7 @@ class NewRecognitionRealInputTest {
             )
             assertEquals(1, engineCalls)
             assertEquals(0, observedPageIndex)
-            assertEquals(173, model.proof.page.recognized_notes.size)
+            assertEquals(42, model.proof.page.recognized_notes.size)
             assertTrue(model.proof.page.engine_version.startsWith("recognition-v21/"))
             assertTrue(model.proof.page.warnings.contains("new-engine-marker"))
             assertTrue(progress.contains("新识别固定输入"))
@@ -111,12 +113,50 @@ class NewRecognitionRealInputTest {
         }
     }
 
+    @Test
+    fun realLagrimaTwoPagesCarryMeasuresRhythmAndVoicesIntoScore() {
+        val lines = realR160Lines()
+        assertEquals(8, lines.size)
+        assertEquals(147, lines.sumOf { line ->
+            line.measures.sumOf { m -> m.events.count { it.kind == "note" && !it.rest } }
+        })
+        assertEquals(32, lines.sumOf { it.measures.size })
+        val page = RasterPage(
+            page_id = "r160#p1", width_px = 4958, height_px = 7016, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(lines), page, pageIndex = 0, elapsedMs = 4321,
+            rawAssetSha256 = "e".repeat(64), width = 4958, height = 7016, title = "Lagrima",
+        ).page
+        assertEquals(147, proof.recognized_notes.size)
+        assertEquals(32, proof.score.measures.size)
+        assertTrue(proof.score.time_signatures.isNotEmpty())
+        assertTrue(proof.score.measures.all { m ->
+            m.voices.flatMap { it.events }.all { it.duration_tick > 0 }
+        })
+        assertTrue(proof.score.measures.flatMap { it.voices }.flatMap { it.events }.any { it.onset_tick == 0L })
+    }
+
     private fun realNewRecognitionLines(): List<LineResult> {
         val dir = File(
             repoRoot(),
-            "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v14-host-boundary/artifacts/line-results",
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice",
         )
-        return listOf("p000-s01.json", "p000-s02.json", "p000-s03.json", "p000-s04.json").map { name ->
+        return listOf("p002-s01.json").map { name ->
+            LineResultParser.parse(File(dir, name).readText()) as LineResult
+        }
+    }
+
+    private fun realR160Lines(): List<LineResult> {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice-r160",
+        )
+        return listOf(
+            "p000-s01.json", "p000-s02.json", "p000-s03.json", "p000-s04.json",
+            "p001-s01.json", "p001-s02.json", "p001-s03.json", "p001-s04.json",
+        ).map { name ->
             LineResultParser.parse(File(dir, name).readText()) as LineResult
         }
     }

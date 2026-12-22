@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Stdlib-only tests for D-053 raw candidate semantic projection."""
+from __future__ import annotations
+
+import copy
+import unittest
+
+import semantic_producer as producer
+
+W, H = 1000.0, 100.0
+
+
+def raw(cls: str, x0: float, y0: float, x1: float, y1: float, **attrs):
+    row = {"cls": cls, "conf": 0.99, "xyxy": [x0, y0, x1, y1]}
+    if attrs:
+        row["attrs"] = {
+            "dots": "<na>", "grace": "<na>", "voice_slot": "1", **attrs,
+        }
+    return row
+
+
+def candidate(index: int, x: float, y: float, group: int, *, width: float = 20.0):
+    return {
+        "index": index, "pitch": "E4", "source": "base",
+        "x": x, "y": y, "group": group,
+        "bbox": [x - width / 2, y - 8, x + width / 2, y + 8],
+        "det_conf": 0.99, "review": False, "flags": [],
+    }
+
+
+def line(events):
+    return {
+        "schema_version": "recognition.line_result/1.0",
+        "system_id": "p000-s01",
+        "crop_sha256": "a" * 64,
+        "model_id": "copisteria/copista-28m+v12-geometry",
+        "model_version": "v12",
+        "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+        "coordinate_space": "line_crop_normalized",
+        "clef": {"sign": "G", "line": 2, "octave_change": 0},
+        "key": {"fifths": 0, "mode": None},
+        "time": {"beats": 4, "beat_type": 4},
+        "measures": [{
+            "number": 0, "barline_end": "unknown", "attributes": None,
+            "events": events, "texts": [], "unknown_symbols": [],
+            "warnings": ["milestone_pitch_only"],
+        }],
+        "uncertainties": [],
+    }
+
+
+def event(eid: str, x: float, y: float):
+    return {
+        "id": eid, "kind": "note", "step": "E", "alter": 0, "octave": 4,
+        "duration": None, "type": None, "dots": 0, "rest": False,
+        "grace": False, "voice": "unspecified", "staff": 1, "onset": None,
+        "tie": None, "slur": None, "tuplet": None, "notehead": None,
+        "finger_left": None, "finger_right": None, "tech": None,
+        "bbox": [(x - 10) / W, (y - 8) / H, (x + 10) / W, (y + 8) / H],
+        "confidence": 0.99,
+    }
+
+
+class SemanticProducerTests(unittest.TestCase):
+    def test_projects_measure_membership_duration_voice_onset_and_attributes(self):
+        rows = [
+            raw("clef_G2", 10, 10, 30, 90),
+            raw("meterSig_3_4", 40, 10, 60, 90),
+            raw("keySig_2s", 70, 10, 85, 90),
+            raw("measure", 0, 20, 500, 95),
+            raw("measure", 503, 20, 1000, 95),
+            raw("barLine_single", 498, 20, 502, 95),
+            raw("barLine_final", 997, 20, 1000, 95),
+            raw("note_eighth", 90, 30, 110, 50, voice_slot="1"),
+            raw("note_eighth", 90, 60, 110, 80, voice_slot="2"),
+            raw("note_quarter", 250, 30, 270, 50, voice_slot="1"),
+            raw("note_eighth", 550, 30, 570, 50, voice_slot="1"),
+            raw("note_eighth", 700, 30, 720, 50, voice_slot="1"),
+        ]
+        events = [
+            event("n001", 100, 40), event("n002", 100, 70),
+            event("n003", 260, 40), event("n004", 560, 40),
+            event("n005", 710, 40),
+        ]
+        cands = [
+            candidate(0, 100, 40, 0), candidate(1, 100, 70, 0),
+            candidate(2, 260, 40, 1), candidate(3, 560, 40, 2),
+            candidate(4, 710, 40, 3),
+        ]
+        original = copy.deepcopy(line(events))
+        out = producer.project_semantics(line(events), rows, cands, width=W, height=H)
+        self.assertEqual(line(events), original)
+        self.assertEqual(out["time"], {"beats": 3, "beat_type": 4})
+        self.assertEqual(out["key"], {"fifths": 2, "mode": None})
+        self.assertEqual(out["schema_version"], "recognition.line_result/1.0")
+        self.assertEqual(len(out["measures"]), 2)
+        self.assertEqual(sum(len(m["events"]) for m in out["measures"]), 5)
+        m1, m2 = out["measures"]
+        self.assertEqual(m1["number"], 1)
+        self.assertEqual(m1["barline_end"], "single")
+        self.assertEqual(m2["number"], 2)
+        self.assertEqual(m2["barline_end"], "final")
+        self.assertEqual(len(m1["events"]), 3)
+        self.assertEqual(len(m2["events"]), 2)
+        self.assertEqual([e["voice"] for e in m1["events"]], ["1", "2", "1"])
+        self.assertEqual([e["onset"] for e in m1["events"]], ["0", "0", "1/2"])
+        self.assertEqual(m1["events"][2]["type"], "quarter")
+        self.assertEqual(m1["events"][2]["duration"], "1")
+        self.assertEqual(m2["events"][1]["onset"], "1/2")
+        self.assertNotIn("milestone_pitch_only", m1["warnings"])
+        self.assertEqual(out["uncertainties"], [])
+
+    def test_dotted_duration_is_exact_and_voice_slot_is_kept(self):
+        rows = [
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("keySig_1f", 40, 10, 55, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_quarter", 100, 30, 120, 50, dots="1", voice_slot="3"),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 110, 40)]),
+            rows, [candidate(0, 110, 40, 0)], width=W, height=H,
+        )
+        e = out["measures"][0]["events"][0]
+        self.assertEqual(out["key"]["fifths"], -1)
+        self.assertEqual(e["type"], "quarter")
+        self.assertEqual(e["duration"], "3/2")
+        self.assertEqual(e["dots"], 1)
+        self.assertEqual(e["voice"], "3")
+
+    def test_missing_raw_note_is_not_filled_and_blocks_onset(self):
+        rows = [
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_eighth", 100, 30, 120, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 110, 40), event("n002", 310, 40)]),
+            rows, [candidate(0, 110, 40, 0), candidate(1, 310, 40, 1)], width=W, height=H,
+        )
+        events = out["measures"][0]["events"]
+        missing = next(e for e in events if e["id"] == "n002")
+        self.assertIsNone(missing["duration"])
+        self.assertIsNone(missing["type"])
+        self.assertIsNone(missing["onset"])
+        self.assertEqual(missing["voice"], "unassigned")
+        self.assertTrue(any(
+            u["event_id"] == "n002" and u["kind"] == "missing_evidence"
+            for u in out["uncertainties"]
+        ))
+        self.assertEqual(sum(1 for m in out["measures"] for e in m["events"] if e["duration"] is None), 1)
+
+    def test_missing_printed_meter_uses_only_uniform_detected_total_with_warning(self):
+        rows = [
+            raw("measure", 0, 20, 500, 95),
+            raw("measure", 503, 20, 1000, 95),
+            raw("note_eighth", 90, 30, 110, 50),
+            raw("note_eighth", 150, 30, 170, 50),
+            raw("note_eighth", 210, 30, 230, 50),
+            raw("note_eighth", 590, 30, 610, 50),
+            raw("note_eighth", 650, 30, 670, 50),
+            raw("note_eighth", 710, 30, 730, 50),
+        ]
+        events = [event(f"n{i:03d}", x, 40) for i, x in enumerate((100, 160, 220, 600, 660, 720), 1)]
+        cands = [candidate(i, x, 40, i) for i, x in enumerate((100, 160, 220, 600, 660, 720))]
+        out = producer.project_semantics(line(events), rows, cands, width=W, height=H)
+        # Three eighth notes per measure = 3/8; the derived candidate is 3/8.
+        self.assertEqual(out["time"], {"beats": 3, "beat_type": 8})
+        self.assertTrue(any("derived_from_uniform" in w for w in out["measures"][0]["warnings"]))
+        self.assertTrue(any(u["id"] == "sem-time-derived-001" for u in out["uncertainties"]))
+
+    def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
+        rows = [raw("measure", 0, 20, 1000, 95)]
+        with self.assertRaises(producer.ProducerError):
+            producer.project_semantics(
+                {**line([]), "schema_version": "recognition.line_result/1.1"},
+                rows, [], width=W, height=H,
+            )
+        with self.assertRaises(producer.ProducerError):
+            producer.project_semantics(line([event("n001", 110, 40)]), rows, [], width=W, height=H)
+
+    def test_no_measure_frame_or_two_barlines_is_explicit_failure(self):
+        rows = [raw("note_eighth", 100, 30, 120, 50)]
+        with self.assertRaisesRegex(producer.ProducerError, "neither measure frames nor two barlines"):
+            producer.project_semantics(
+                line([event("n001", 110, 40)]), rows,
+                [candidate(0, 110, 40, 0)], width=W, height=H,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -21,17 +21,52 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class NewRecognitionAdapterTest {
-    private fun event(id: String, step: String, octave: Int, bbox: BBox = BBox(0.1, 0.2, 0.2, 0.4)) =
+    private fun event(
+        id: String,
+        step: String,
+        octave: Int,
+        bbox: BBox = BBox(0.1, 0.2, 0.2, 0.4),
+        type: String = "quarter",
+        duration: String = "1",
+        onset: String = "0",
+        voice: String = "1",
+    ) =
         RecognitionEvent(
             id = id, kind = "note", step = step, alter = 0, octave = octave,
-            duration = null, type = null, dots = 0, rest = false, grace = false,
-            voice = "unspecified", staff = 1, onset = null, tie = null, slur = null,
+            duration = duration, type = type, dots = 0, rest = false, grace = false,
+            voice = voice, staff = 1, onset = onset, tie = null, slur = null,
             tuplet = null, notehead = null, fingerLeft = null, fingerRight = null, tech = null,
             bbox = bbox, confidence = 0.9,
         )
 
-    private fun line(systemId: String, pitches: List<Pair<String, Int>>): LineResult =
-        LineResult(
+    private fun rest(id: String, onset: String) = RecognitionEvent(
+        id = id, kind = "rest", step = null, alter = null, octave = null,
+        duration = "1", type = "quarter", dots = 0, rest = true, grace = false,
+        voice = "1", staff = 1, onset = onset, tie = null, slur = null,
+        tuplet = null, notehead = null, fingerLeft = null, fingerRight = null, tech = null,
+        bbox = BBox(0.5, 0.5, 0.55, 0.55), confidence = 0.9,
+    )
+
+    private fun line(systemId: String, pitches: List<Pair<String, Int>>): LineResult {
+        val chunks = if (pitches.isEmpty()) listOf(emptyList()) else pitches.chunked(4)
+        val measures = chunks.mapIndexed { measureIndex, chunk ->
+            val events = ArrayList<RecognitionEvent>()
+            chunk.forEachIndexed { index, (step, octave) ->
+                events += event(
+                    "n${measureIndex * 4 + index + 1}", step, octave,
+                    onset = index.toString(),
+                )
+            }
+            for (index in chunk.size until 4) {
+                events += rest("r${measureIndex * 4 + index + 1}", index.toString())
+            }
+            RecognitionMeasure(
+                number = measureIndex + 1, barlineEnd = "single", attributes = null,
+                events = events, texts = emptyList(), unknownSymbols = emptyList(),
+                warnings = emptyList(),
+            )
+        }
+        return LineResult(
             systemId = systemId,
             cropSha256 = "a".repeat(64),
             modelId = "copisteria/copista-28m+v12-geometry",
@@ -40,18 +75,10 @@ class NewRecognitionAdapterTest {
             clef = Clef("G", 2, 0),
             key = KeySignature(0, null),
             time = TimeSignature(4, 4),
-            measures = listOf(
-                RecognitionMeasure(
-                    number = 0, barlineEnd = "unknown", attributes = null,
-                    events = pitches.mapIndexed { index, (step, octave) ->
-                        event("n${index + 1}", step, octave)
-                    },
-                    texts = emptyList(), unknownSymbols = emptyList(),
-                    warnings = listOf("milestone_pitch_only"),
-                )
-            ),
+            measures = measures,
             uncertainties = emptyList(),
         )
+    }
 
     private val raster = RasterPage(
         page_id = "fixed.png#p1", width_px = 1000, height_px = 2000, dpi = 600,
@@ -85,8 +112,8 @@ class NewRecognitionAdapterTest {
         assertTrue(page.recognized_notes.all { it.bbox.x + it.bbox.width <= 1.0000001 })
         assertTrue(page.recognized_notes.all { it.bbox.y + it.bbox.height <= 1.0000001 })
         assertTrue(page.warnings.contains("fixture-warning"))
-        assertTrue(page.warnings.any { it.contains("占位") && it.contains("不代表真实乐谱语义") })
-        assertTrue(page.warnings.any { it.contains("milestone_pitch_only") })
+        assertTrue(page.warnings.any { it.contains("时值、小节、声部、拍号/调号") })
+        assertTrue(page.warnings.any { it.contains("不合成默认值") })
         assertTrue(page.unparsed_symbols.isEmpty())
 
         val scoreNoteIds = page.score.measures.flatMap { m ->
@@ -111,7 +138,7 @@ class NewRecognitionAdapterTest {
             noStaff = false, quality = PageQuality("pass", emptyList()), warnings = emptyList(),
             stageVersions = emptyList(),
         )
-        val source = line("p001-s01", listOf("D" to 6)).measures.single().events.single().copy(
+        val source = line("p001-s01", listOf("D" to 6)).measures.single().events.first().copy(
             bbox = BBox(0.0, 0.0, 0.1, 0.5),
         )
         val line = line("p001-s01", listOf("D" to 6)).copy(

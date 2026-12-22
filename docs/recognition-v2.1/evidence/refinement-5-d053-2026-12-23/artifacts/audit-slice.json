@@ -1,0 +1,277 @@
+{
+  "acceptance_claimed": false,
+  "after_p002": {
+    "durations": [
+      "1/2"
+    ],
+    "events": 42,
+    "key": {
+      "fifths": 0,
+      "mode": null
+    },
+    "key_fallback": true,
+    "measure_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "measures": 6,
+    "onsets_present": 42,
+    "pitch_identity_unchanged": true,
+    "schema_version": "recognition.line_result/1.1",
+    "time": {
+      "beat_type": 4,
+      "beats": 3
+    },
+    "time_derived_from_durations": true,
+    "types": [
+      "eighth"
+    ],
+    "voices": [
+      "1"
+    ]
+  },
+  "after_r160": {
+    "p000-s01.json": {
+      "events": 19,
+      "measures": 4,
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "missing_type": 0,
+      "pitch_identity_unchanged": true,
+      "schema_version": "recognition.line_result/1.1",
+      "unassigned_voice": 0,
+      "uncertainty_ids": [
+        "sem-time-fallback-001",
+        "sem-key-fallback-001"
+      ],
+      "warnings_first_measure": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    "p000-s02.json": {
+      "events": 17,
+      "measures": 4,
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "missing_type": 0,
+      "pitch_identity_unchanged": true,
+      "schema_version": "recognition.line_result/1.1",
+      "unassigned_voice": 0,
+      "uncertainty_ids": [
+        "sem-time-fallback-001",
+        "sem-key-fallback-001"
+      ],
+      "warnings_first_measure": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    "p000-s03.json": {
+      "events": 17,
+      "measures": 4,
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "missing_type": 0,
+      "pitch_identity_unchanged": true,
+      "schema_version": "recognition.line_result/1.1",
+      "unassigned_voice": 0,
+      "uncertainty_ids": [
+        "sem-time-fallback-001",
+        "sem-key-fallback-001"
+      ],
+      "warnings_first_measure": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    "p000-s04.json": {
+      "events": 19,
+      "measures": 4,
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "missing_type": 0,
+      "pitch_identity_unchanged": true,
+      "schema_version": "recognition.line_result/1.1",
+      "unassigned_voice": 0,
+      "uncertainty_ids": [
+        "sem-time-fallback-001",
+        "sem-key-fallback-001"
+      ],
+      "warnings_first_measure": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    "p001-s01.json": {
+      "events": 20,
+      "measures": 4,
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "missing_type": 0,
+      "pitch_identity_unchanged": true,
+      "schema_version": "recognition.line_result/1.1",
+      "unassigned_voice": 0,
+      "uncertainty_ids": [
+        "sem-time-derived-001",
+        "sem-key-fallback-001"
+      ],
+      "warnings_first_measure": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_derived_from_uniform_detected_durations_not_printed",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    "p001-s02.json": {
+      "events": 17,
+      "measures": 4,
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "missing_type": 0,
+      "pitch_identity_unchanged": true,
+      "schema_version": "recognition.line_result/1.1",
+      "unassigned_voice": 0,
+      "uncertainty_ids": [
+        "sem-time-fallback-001",
+        "sem-key-fallback-001"
+      ],
+      "warnings_first_measure": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    "p001-s03.json": {
+      "events": 19,
+      "measures": 4,
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "missing_type": 0,
+      "pitch_identity_unchanged": true,
+      "schema_version": "recognition.line_result/1.1",
+      "unassigned_voice": 0,
+      "uncertainty_ids": [
+        "sem-time-fallback-001",
+        "sem-key-fallback-001"
+      ],
+      "warnings_first_measure": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    "p001-s04.json": {
+      "events": 19,
+      "measures": 4,
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "missing_type": 0,
+      "pitch_identity_unchanged": true,
+      "schema_version": "recognition.line_result/1.1",
+      "unassigned_voice": 0,
+      "uncertainty_ids": [
+        "sem-time-fallback-001",
+        "sem-key-fallback-001"
+      ],
+      "warnings_first_measure": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    }
+  },
+  "all_after_duration_type_onset_present": true,
+  "all_after_events": 189,
+  "baseline": {
+    "barline_end": [
+      "unknown"
+    ],
+    "events": 42,
+    "measure_numbers": [
+      0
+    ],
+    "measures": 1,
+    "null_duration": 42,
+    "null_onset": 42,
+    "null_type": 42,
+    "schema_version": "recognition.line_result/1.1",
+    "voices": [
+      "unspecified"
+    ]
+  },
+  "input_hashes": {
+    "artifacts/after-slice/p002-s01.json": "704a5a42384312028eab0e6ec9b79b5c6e5fcaf3494db060a9f5550abdfdebf3",
+    "artifacts/baseline/p002-s01.json": "06120ad7e439cb613656f29153e11883d76a4826ca022d7df953eb38baa319d8"
+  },
+  "remaining_for_D053": [
+    "r160 key signature not observed in raw for 8/8 systems; line default retained and flagged",
+    "r160 time signature not observed in raw for 8/8 systems; 7 retained line default and 1 derived from uniform durations, both flagged",
+    "no tie/slur/tuplet semantic producer in this slice",
+    "no raw rest row projection yet; rests still absent",
+    "no fixed-truth full-field field-by-field score yet",
+    "not run through final simulator/iPad product entry"
+  ],
+  "schema_sha256": {
+    "1.0": "cb807454e38b5a160bc789df7af4e09c2e6fbdcbf97ca0fd35ab86cbe17b1101",
+    "1.1": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e"
+  },
+  "scope": "D-053 first semantic-projection slice; not closure, not G-A/G-B, not 真机",
+  "strict_schema": {
+    "after-r160/p000-s01.json": {
+      "errors": 0,
+      "valid": true
+    },
+    "after-r160/p000-s02.json": {
+      "errors": 0,
+      "valid": true
+    },
+    "after-r160/p000-s03.json": {
+      "errors": 0,
+      "valid": true
+    },
+    "after-r160/p000-s04.json": {
+      "errors": 0,
+      "valid": true
+    },
+    "after-r160/p001-s01.json": {
+      "errors": 0,
+      "valid": true
+    },
+    "after-r160/p001-s02.json": {
+      "errors": 0,
+      "valid": true
+    },
+    "after-r160/p001-s03.json": {
+      "errors": 0,
+      "valid": true
+    },
+    "after-r160/p001-s04.json": {
+      "errors": 0,
+      "valid": true
+    },
+    "after/p002": {
+      "errors": 0,
+      "valid": true
+    },
+    "baseline/p002": {
+      "errors": 0,
+      "valid": true
+    }
+  }
+}

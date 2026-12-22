@@ -1,0 +1,22 @@
+{
+  "appJvm": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 883
+  },
+  "cli": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 28
+  },
+  "iosSimulatorArm64Compile": "BUILD SUCCESSFUL",
+  "python": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 33
+  },
+  "strict_schema": "10/10 LineResult 1.1 documents valid (including baseline and after 9 outputs)"
+}
