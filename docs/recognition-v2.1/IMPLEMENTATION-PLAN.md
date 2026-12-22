@@ -32,7 +32,7 @@
 |---|---|---|---|---|---|
 | V21-201 | `LineResult` 严格解析 + 多轮工具白名单调用器 | `core/recognition/identify/`、`agent/` | 一行一调；JSON 解析失败有界；tool 白名单；模型不直接读文件/写库；请求日志含模型/版本/推理强度/哈希 | V21-003 | 已完成（严格 JSON + 冻结 LineResult schema 逐字段解析；一行一审多轮白名单工具调用器与 trace；48/48 JVM 测试、iOS arm64/sim + Android main 编译、依赖检查通过；未真实联网/未写正式提示词，见 `S2-IDENTIFY-BASE.md`） |
 | V21-202 | 当前里程碑：音高符头逐音登记 + 顺序 | S2 行 prompt/schema 子集、证据字段 | 固定清晰页逐行真值对比，漏/多/错分列；uncertain 单列；不得宣称 K1 | V21-201 | **部分完成/真实结果不合格**：正式行提示词 v21-s2-pitch-1.0.0、严格 LineResult 当前子集填法、`PitchLineEvaluator`（漏/多/错/不确定/无效分列）、第 1 页 4 系统 173 音固定逐行真值、`score-pitch` CLI 与自检报告已落盘；61 项核心测试 + 4 项 CLI 测试通过。真实首行探针 `p000-s01`：9.368 s、30 真值对 6（漏 9/错 15，21 候选全高置信），另外 3 行未跑；**未接产品传输、未达里程碑，见 `V21-202-CURRENT-MILESTONE.md` 与 D-043** |
-| V21-301 | R-01…R-13 校验器与 Violation | `core/recognition/validate/` 测试 | 每条规则有正/反例；只白名单修正；红点进入 S4 路由 | V21-201 | 待开 |
+| V21-301 | R-01…R-13 校验器与 Violation | `core/recognition/validate/` 测试 | 每条规则有正/反例；只白名单修正；红点进入 S4 路由 | V21-201 | **已完成（现有冻结字段范围内）**：纯 KMP `Rational` + `RecognitionRuleValidator`；13 条规则全部有正反例，37 个新测试，核心 98/98、CLI 4/4；JVM/iOS arm64/sim/Android 与依赖检查通过。只读、无自动改写、Violation 只路由；跨行 tie/slur 用 `RuleCarry`，`bboxInPage` 待 V21-401 回投；R-03/R-04/R-05/R-08 的契约字段缺口登记 D-044，见 `S3-RULES.md` |
 | V21-203 | 时值/声部/文字/指法/符号接入 | LineResult 全字段解析与校验 | 逐品类召回与 K1–K4 预备评测；单页 100% 不代表整本 | V21-202/301 | 待开 |
 
 ### P3 · S4 自动纠错 / 终审 / 缓存
@@ -65,4 +65,5 @@
 - 2026-12-22 · **V21-103 后继续，V21-201 完成**：新增纯 KMP 严格 JSON、`LineResult` 冻结 schema 解析、模型/工具协议、四个程序白名单工具（crop_zoom/get_line_hint/symbol_table_lookup/report_uncertain）与一行一审调用器（多轮工具、解析重问有界、调用预算、trace 模型/版本/实际推理强度/提示词与请求响应哈希）。`core:recognition:jvmTest` **48/48**，iOS arm64/simulator、Android main 与 `checkCoreDependencies` 通过；报告见 `S2-IDENTIFY-BASE.md`。**未真实联网、未写正式提示词、未接产品按钮、未宣布准确率/S2 验收**；下一轮 V21-202（固定清晰页逐行真值 + 当前里程碑行 prompt/schema 子集）。
 - 2026-12-22 · **V21-202 代码/真值/评分器完成，真实模型实测待配置**：新增 `PitchLinePromptFactory`（v21-s2-pitch-1.0.0，冻结 LineResult 内明确占位未识别字段）、`PitchLineEvaluator`（编辑对齐，漏/多/错/低置信度与自报不确定单列）、固定第 1 页 4 系统/173 音逐行真值与 `score-pitch` CLI。`core:recognition:jvmTest` **61/61**、CLI test **4/4**；夹具自检 173/173 仅证明评分链路自洽（`fixture-harness-selfcheck`，报告 `k1_claim=false`），**不是模型准确率**。仍缺真实模型传输/配置与 15 页逐行实跑，未宣布 S2/P2/K1；下一轮转 V21-301 规则校验，真实模型实测待端点就绪后补。
 - 2026-12-22 · **V21-202 真实模型首行探针结果不合格**：临时宿主探针以 DeepSeek Flash 官方端点按正式提示词读 `p000-s01`，9.368 s 返回 21 个候选，对 30 个真值仅 6 正确、漏 9、错 15（全高置信），另 3 行未跑；原始元数据与评分报告入 `evidence/v21-202/model-probe-2026-12-22/`，登记 D-043。该证据否定当前模型+读法可交付，但非产品传输/正式验收账；**不改路线/模型**，按计划继续不依赖模型的 V21-301 规则校验，真实识别硬阻塞待用户决定。
+- 2026-12-22 · **V21-301 已完成（现有冻结字段范围内）**：新增纯 KMP `validate/`，R-01…R-13 全部逐条正反例，精确有理数时值/拍号/附点/三连音、弱起、跨行 tie/slur carry、只读 Violation 路由；37 个新测试，`:core:recognition:jvmTest` **98/98**、CLI **4/4**，iOS arm64/sim、Android main、依赖检查通过。契约缺显式临时记号/符干方向/独立指法框等字段，已登记 D-044；不宣称完整覆盖这些语义，不自动改任何结果。下一步 V21-401（标红来源合并+局部高清裁图），真实模型硬阻塞 D-043 仍在。
 - 不变边界：未切换产品识别、未删除旧 OMR/homr、未向外部发送新的开发总结、未把 r218 99.62% 写成 K1–K6 验收。
