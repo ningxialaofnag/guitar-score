@@ -480,3 +480,12 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 **口径边界**：覆盖≠正确/通过；原始2281行是候选框不是LineResult/产品事件；数量相等多为陷阱（measure151=151漏21多21；keySig38=38仍有计数/位置；meter4仅2；octave23对柱标）。v29/v32字段结论未变：0条raw可直接写冻结LineResult；barre/volta/三连音组/未来八度线缺结构化字段，`tech/texts/unknownSymbols`不可替代；Q-01/Q-02需用户决定。六页Sor已见，不宣称整本/盲测/K1–K6/产品准确率；不删除旧OMR/不切产品。本轮无新增缺陷编号，D-046–D-084保持未修；异路径复现哈希见README。
 
 **阶段收束与下一项**：V21-203内部可做的raw类独立真值与字段适配调研已按计划查完40类。再写LineResult/接ScoreAssembler/生产RecognitionEvidence须用户先就 **Q-01**（barre/volta/三连音组/八度线等结构化字段、独立accidental证据/符干/指法等RFC）与 **Q-02**（S5/证据生产入口）裁定；未获决定前只保留证据与台账，不改冻结契约/不造Score/证据、不跳V21-501。既有Q-03–Q-05不变。
+
+## 43. Q-01/Q-02 契约决策准备（v37；无新缺陷）
+
+用户要求继续不越界部分。v36 已把 V21-203 raw 调研收束到 40/40 类；v29/v32/v36 的字段缺口不能用调阈值或占位字段绕过。本轮新增 `evidence/route-detector-2026-12-22-v37-contract-decision-prep/`，把待决问题变成可审阅的草案，未改任何冻结契约/KMP/产品/阈值/桥接/模型。
+
+- **Q-01 草案**：[`proposals/RFC-2026-008-line-observations.md`](proposals/RFC-2026-008-line-observations.md)。建议新增独立 `recognition.line_result/1.1` 的 `observations` 根数组，1.1 中文档必填、可为空，严格 `oneOf` 8 类：`accidental`、`stem`、`finger_left`、`finger_right`、`barre`、`volta`、`tuplet_group`、`octave_shift`。每项带 `id/bbox/confidence/event_ids` 及类型专属字段；语义事件不变，未建模符号仍走 `unknown_symbols`。1.0 schema 不改，需 A0/消费方批准后才实现双版本解析。
+- **非权威 schema 校验**：`line-result-1.1.proposal.schema.json` 仅是草案，经 Draft 2020-12 meta-schema 验证；测试夹具含八种观察项可通过，10 项变异中 1 正例通过、9 负例拒绝，悬空 `event_ids` 由自定义引用检查抓到。库内 v12 35 + v13 63 + v14 4 = **102 份既有 1.0 结果**（98 份不同字节）全部按冻结 1.0 schema 通过，0 份未改 1.0 结果通过 1.1 草案（版本隔离，预期）。夹具只在内存中，不写 LineResult/识别结果；细节与哈希见本目录 README/`contract-proposal-validation-v37.json`。
+- **Q-02 提案**：[`proposals/Q-02-S5-BOUNDARY-PROPOSAL.md`](proposals/Q-02-S5-BOUNDARY-PROPOSAL.md)。建议给 `ScoreAssembler` 增加显式 `ScoreAssemblyContext`（scoreId/修订/meta/source/tuning/capo/ticksPerQuarter），不改冻结 `Score`；新增纯函数页级 finalizer，把一页多行 `S4VerificationOutcome` 聚合成唯一 `RecognitionEvidence`，并补页级证据 bundle；结果先写独立识别工作区，不猜默认值、不造 `AcceptedPage`。
+- **边界**：草案/提案都未获批准，未改 `.snapshot`/KMP/解析器/S3/S4/S5、未写 Score/MusicXML/Evidence、未改 D-046–D-084；无新缺陷编号。**下一轮**：待 Q-01/Q-02 回复后按批准项实施；在此之前只做不越界的只读复核，不把草案当生效契约。

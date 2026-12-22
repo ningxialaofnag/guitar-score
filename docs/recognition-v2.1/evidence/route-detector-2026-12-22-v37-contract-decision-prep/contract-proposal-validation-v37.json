@@ -1,0 +1,72 @@
+{
+  "schema": "recognition.contract-proposal-validation/1",
+  "scope": "Q-01 proposal validation only; not a contract change, not recognition output or product acceptance",
+  "inputs": {
+    "frozen_line_result_schema": "contracts/recognition/schema/line-result.schema.json",
+    "frozen_line_result_schema_sha256": "cb807454e38b5a160bc789df7af4e09c2e6fbdcbf97ca0fd35ab86cbe17b1101",
+    "proposal_schema": "docs/recognition-v2.1/proposals/line-result-1.1.proposal.schema.json",
+    "proposal_schema_sha256": "b3a65065e0a91f9839c05474f4f769373a50a532ac67575129a7f4f4f8fe1720",
+    "old_result_path_count": 102,
+    "unique_old_result_byte_count": 98
+  },
+  "checks": {
+    "frozen_schema_sha256_matches_v32": true,
+    "frozen_1_0_documents_valid_against_1_0_schema": 102,
+    "frozen_1_0_documents_valid_unmodified_against_1_1_proposal": 0,
+    "proposal_schema_draft_2020_12_valid": true,
+    "sample_with_8_observation_kinds_valid_against_proposal": true,
+    "sample_is_schema_fixture_only_not_recognition_result": true,
+    "sample_rejected_by_frozen_1_0_schema": true,
+    "event_id_references_are_not_checked_by_json_schema": true,
+    "custom_reference_check_detected_dangling_event_id": true,
+    "mutations": {
+      "valid_fixture_with_eight_observation_kinds": {
+        "passed_schema": true,
+        "expected": true
+      },
+      "wrong_schema_version": {
+        "passed_schema": false,
+        "expected": false
+      },
+      "missing_observations": {
+        "passed_schema": false,
+        "expected": false
+      },
+      "accidental_missing_event_ids": {
+        "passed_schema": false,
+        "expected": false
+      },
+      "stem_invalid_direction": {
+        "passed_schema": false,
+        "expected": false
+      },
+      "left_finger_wrong_domain": {
+        "passed_schema": false,
+        "expected": false
+      },
+      "right_finger_wrong_domain": {
+        "passed_schema": false,
+        "expected": false
+      },
+      "barre_string_out_of_range": {
+        "passed_schema": false,
+        "expected": false
+      },
+      "observation_extra_property": {
+        "passed_schema": false,
+        "expected": false
+      },
+      "tuplet_group_without_events": {
+        "passed_schema": false,
+        "expected": false
+      }
+    }
+  },
+  "decision_state": {
+    "contract_changed": false,
+    "parser_changed": false,
+    "line_result_written": false,
+    "s5_implemented": false,
+    "rfc_2026_008_status": "draft only; user/A0 approval not yet given"
+  }
+}
