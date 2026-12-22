@@ -9,7 +9,11 @@ internal sealed interface RJson {
     data class Obj(val fields: Map<String, RJson>) : RJson
     data class Arr(val items: List<RJson>) : RJson
     data class Str(val value: String) : RJson
-    data class Num(val value: Double) : RJson
+    /**
+     * [raw] 保留解析时的原始数字词法，供需要区分 `1` 与 `1.0` 的调用方使用。
+     * 程序内构造的节点可省略它；JSON 语法层仍只按 [value] 判有限数。
+     */
+    data class Num(val value: Double, val raw: String? = null) : RJson
     data class Bool(val value: Boolean) : RJson
     data object Null : RJson
 }
@@ -250,7 +254,7 @@ internal object StrictJson {
             val raw = text.substring(start, i)
             val d = raw.toDoubleOrNull() ?: fail("非法数字 '$raw'")
             if (!d.isFinite()) fail("数字超出有限范围 '$raw'")
-            return RJson.Num(d)
+            return RJson.Num(d, raw)
         }
 
         private fun literal(lit: String, value: RJson): RJson {

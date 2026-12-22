@@ -284,7 +284,7 @@ object LineResultParser {
         )
     }
 
-    private fun decodeEvent(v: RJson, path: String): RecognitionEvent {
+    internal fun decodeEvent(v: RJson, path: String): RecognitionEvent {
         val m = exactObject(v, path, EVENT_KEYS)
         val stepRaw = m.getValue("step")
         val step = if (stepRaw == RJson.Null) null else when (stepRaw) {
