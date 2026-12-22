@@ -63,6 +63,23 @@ class RecognitionQueueTest {
     }
 
     @Test
+    fun newLocalDetectorStagesHaveVisibleProgress() {
+        assertEquals(3, recognitionProgressPercent("解码页面"))
+        assertEquals(8, recognitionProgressPercent("页面质量检查"))
+        assertEquals(10, recognitionProgressPercent("新识别"))
+        assertEquals(12, recognitionProgressPercent("新识别：校正、裁切、分行"))
+        assertEquals(20, recognitionProgressPercent("新识别：本地检测器逐行读取（6 行）"))
+        assertEquals(55, recognitionProgressPercent("新识别：本地检测器读取第 3/6 行"))
+        assertEquals(90, recognitionProgressPercent("新识别：本地检测器读取第 6/6 行"))
+        assertEquals(94, recognitionProgressPercent("新识别完成：6 行 / 150 个音"))
+        assertEquals(98, recognitionProgressPercent("乐理校验"))
+        assertTrue(
+            recognitionProgressPercent("新识别：本地检测器读取第 6/6 行") >
+                recognitionProgressPercent("新识别：本地检测器读取第 1/6 行"),
+        )
+    }
+
+    @Test
     fun failureKeepsOriginalIdAndRetryResetsIt() {
         var queue = RecognitionQueue<String>()
         queue = queue.enqueue(file(), 0, 1, "original-1").first

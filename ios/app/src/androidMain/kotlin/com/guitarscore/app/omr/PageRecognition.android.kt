@@ -133,8 +133,8 @@ actual fun decodeRecognitionPage(bytes: ByteArray, name: String, pageIndex: Int)
         // BitmapFactory 不应用 EXIF 方向：手机竖拍照片拿到的是横躺的原始像素。
         return orientPage(bitmapToPage(bitmap), JpegExifOrientationReader.read(bytes))
     }
-    // R213：大模型链先做校正/分行，需要接近 600dpi 的页面（A4 约 4960px 宽）。
-    val targetWidth = 4960
+    // 新识别按验证时的页面尺度交给 S1 与本地检测器，不能沿用大模型链的 600dpi 放大页。
+    val targetWidth = NEW_RECOGNITION_PDF_PAGE_WIDTH_PX
     return withPdfRenderer(bytes) { renderer ->
         require(pageIndex in 0 until renderer.pageCount) {
             "PDF 页码 $pageIndex 超出范围（共 ${renderer.pageCount} 页）"

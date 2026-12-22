@@ -1,0 +1,134 @@
+{
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md M3",
+  "fixture": {
+    "source_page": "docs/handoff/prototype/proofreading-v1/original.png",
+    "source_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+    "pdf": "input/three-pages-omr-page.pdf",
+    "pdf_sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e",
+    "pages": 3,
+    "note": "同一张已通过的真实排印页重复装入 3 页 PDF，只验证多页接线/队列/合并/保存；不是三张不同难度页或准确率样本"
+  },
+  "host": {
+    "protocol_version": "local-recognition-host/1.0",
+    "identity": "full-run/host-identity.json",
+    "model_id": "copisteria/copista-28m+v12-geometry",
+    "model_version": "v12",
+    "source_sha256": "9d63f20659d474f8b07bb5254078942a54986904505474e2d8079b857a2d243c",
+    "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd"
+  },
+  "full_run": {
+    "simulator_udid": "5E8E1E6F-0FD8-446B-A393-E4B669E0AD82",
+    "simulator_device": "iPad Pro 13-inch (M5) (16GB), iOS 26.5",
+    "input_sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e",
+    "merged_book": "full-run/merged-book.musicxml",
+    "merged_book_sha256": "9de9810bb96205c79201fc76348b3c1483118e20f8fde8dae09cb91720728219",
+    "merged_book_bytes": 100734,
+    "merged_book_stats": {
+      "measures": 114,
+      "pitched_notes": 450,
+      "rest_placeholders": 6,
+      "new_page_prints": 2
+    },
+    "page_caches": [
+      {
+        "page_index": 0,
+        "path": "full-run/page-caches/rqp-5ad764182df73197-0.musicxml",
+        "sha256": "2163c3a0d81b27c1558e7b0ca42ae83f2eef1834473cc2390e63051a6776b714"
+      },
+      {
+        "page_index": 1,
+        "path": "full-run/page-caches/rqp-5ad764182df73197-1.musicxml",
+        "sha256": "5ccbd4c9580a6ef01a7ec7ca9e1ba7dd70a21510ea245955b31512d5c22bf876"
+      },
+      {
+        "page_index": 2,
+        "path": "full-run/page-caches/rqp-5ad764182df73197-2.musicxml",
+        "sha256": "878bcd308c773a369f92caf166257c4dde23e57b2faf2d05c7254f318a25861a"
+      }
+    ],
+    "original_links": {
+      "original_id": "5ad764182df73197",
+      "pages": [
+        0,
+        1,
+        2
+      ],
+      "all_point_to": "mx-book-5ad764182df73197"
+    },
+    "progress_examples": {
+      "page1_line1_of_6": "31%",
+      "page1_line3_of_6": "55%",
+      "page1_line6_of_6": "90%"
+    },
+    "proofreading_resave": {
+      "edited_page_index": 1,
+      "changed_note_index_0_based_in_merged_score": 152,
+      "before": "E5",
+      "after": "F5",
+      "changed_note_count": 1,
+      "before_page_sha256": "5ccbd4c9580a6ef01a7ec7ca9e1ba7dd70a21510ea245955b31512d5c22bf876",
+      "after_page_sha256": "2cacff5ca5ac18f739edec1e33d1db14fc86bbf71a7914e4411a5044948ca6d5",
+      "before_book_sha256": "9de9810bb96205c79201fc76348b3c1483118e20f8fde8dae09cb91720728219",
+      "after_book_sha256": "1c673351bd3cc286ba54cb172b2ee83572173f4a881d825f2265dc8072a08861"
+    }
+  },
+  "cancel_run": {
+    "result": "page2(index1) cancelled; pages1 and3 completed; no merged book and no link written",
+    "screenshots": [
+      "cancel-run/01-cancel-page2-while-page1-running.png",
+      "cancel-run/02-other-pages-done-no-merged-book.png"
+    ],
+    "library_files": [
+      "rqp-5ad764182df73197-0.musicxml",
+      "rqp-5ad764182df73197-2.musicxml"
+    ]
+  },
+  "retry_and_resume_run": {
+    "failure": "host stopped; all 3 pages failed; UI showed failure and retry buttons",
+    "retry": "host restarted; same retryQueueJob path requeued failed pages",
+    "termination": "after page 1 (index 0) was saved, app terminated; pending wire held only page indexes 1 and 2",
+    "resume": "relaunch restored only missing pages; cached page 0 file mtime/size/sha256 unchanged",
+    "merged_book_sha256": "9de9810bb96205c79201fc76348b3c1483118e20f8fde8dae09cb91720728219",
+    "matches_first_run": true
+  },
+  "tests": {
+    "core_recognition": {
+      "suites": 31,
+      "tests": 378,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "recognition_cli": {
+      "suites": 8,
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ios_app": {
+      "suites": 112,
+      "tests": 893,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "compiles": [
+    "core:recognition iosArm64",
+    "core:recognition iosSimulatorArm64",
+    "core:recognition Android",
+    "ios:app iosArm64",
+    "ios:app iosSimulatorArm64",
+    "ios:app Android"
+  ],
+  "simulator_build": "ios/build/GuitarScore-debug.app built by ios/build_app.sh",
+  "defect_candidates": {
+    "D-096": "Observed again: 6 pitches without fingering in the 3-page merged book (2 per repeated page), not fixed; same candidate, not root-caused."
+  },
+  "pdf_width_diagnostic": {
+    "before": "old R213 4960px target produced S1 skipped/no staff systems",
+    "after": "NEW_RECOGNITION_PDF_PAGE_WIDTH_PX=2380; no S1 or detector threshold changed",
+    "screenshot": "pdf-width-diagnostic/4960-width-page1-rejected.png"
+  }
+}

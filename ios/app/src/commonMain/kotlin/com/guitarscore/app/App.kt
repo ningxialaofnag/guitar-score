@@ -235,6 +235,12 @@ object LaunchArguments {
     /** 调试/验收：`--omr-save-auto` 在证据页变成可保存状态后自动点一次同一保存路径（无头模拟器验收用）。 */
     const val OMR_SAVE_AUTO_FLAG = "--omr-save-auto"
 
+    /** 调试/验收：再做一次校对并自动改一个音；只与 `--omr-save-auto` 一起用，正常用户不触发。 */
+    const val OMR_EDIT_AUTO_FLAG = "--omr-edit-auto"
+
+    /** 调试/验收：`--proofread-page <页码>` 打开这本已保存页缓存的校对页（0 起页号）。 */
+    const val PROOFREAD_PAGE_FLAG = "--proofread-page"
+
     /** 调试/验收：`--omr-demo-state running|failed` 配合 `--omr-demo` 停在识别中/失败页（深色外观截图用）。 */
     const val OMR_DEMO_STATE_FLAG = "--omr-demo-state"
 
@@ -243,6 +249,12 @@ object LaunchArguments {
 
     /** 调试/验收：把曲库里已经导入的原谱全部按页放入识别队列（每页一项）。 */
     const val RECOGNIZE_ORIGINALS_FLAG = "--recognize-originals"
+
+    /** 调试/验收：`--queue-cancel-page <页号>` 入队后走同一取消路径取消指定页，停止在可证据化状态。 */
+    const val QUEUE_CANCEL_PAGE_FLAG = "--queue-cancel-page"
+
+    /** 调试/验收：重启后走同一「重试」路径重排仍为失败/已取消的页。 */
+    const val QUEUE_RETRY_INACTIVE_FLAG = "--queue-retry-inactive"
 
     /** 调试/验收：打开「识别队列」并展示运行中/等待/已完成/失败的固定样本。 */
     const val QUEUE_DEMO_FLAG = "--queue-demo"
@@ -339,6 +351,14 @@ object LaunchArguments {
     /** 调试/验收用：`--omr-preview-auto` 检查页停留后自动继续识别。 */
     fun parseOmrPreviewAuto(args: List<String>): Boolean = OMR_PREVIEW_AUTO_FLAG in args
     fun parseOmrSaveAuto(args: List<String>): Boolean = OMR_SAVE_AUTO_FLAG in args
+    fun parseOmrEditAuto(args: List<String>): Boolean = OMR_EDIT_AUTO_FLAG in args
+
+    /** 调试/验收用：`--proofread-page <页号>`；缺参数或非数字返回 null。 */
+    fun parseProofreadPage(args: List<String>): Int? {
+        val index = args.indexOf(PROOFREAD_PAGE_FLAG)
+        if (index < 0) return null
+        return args.getOrNull(index + 1)?.toIntOrNull()?.takeIf { it >= 0 }
+    }
 
     /** 调试/验收用：`--omr-demo-state <running|failed>`；其它值不进入任何演示态。 */
     fun parseOmrDemoState(args: List<String>): OmrDemoState? {
@@ -353,6 +373,15 @@ object LaunchArguments {
 
     /** 调试/验收用：`--queue` 打开空队列，`--queue-demo` 打开带四态样本的队列。 */
     fun parseRecognizeOriginals(args: List<String>): Boolean = RECOGNIZE_ORIGINALS_FLAG in args
+
+    /** 调试/验收用：`--queue-cancel-page <页号>`；缺参数或非数字返回 null。 */
+    fun parseQueueCancelPage(args: List<String>): Int? {
+        val index = args.indexOf(QUEUE_CANCEL_PAGE_FLAG)
+        if (index < 0) return null
+        return args.getOrNull(index + 1)?.toIntOrNull()?.takeIf { it >= 0 }
+    }
+
+    fun parseQueueRetryInactive(args: List<String>): Boolean = QUEUE_RETRY_INACTIVE_FLAG in args
 
     fun parseQueueOpen(args: List<String>): Boolean =
         QUEUE_FLAG in args || QUEUE_DEMO_FLAG in args
@@ -483,11 +512,15 @@ fun GuitarScoreApp(
     initialOmrPreview: Boolean = false,
     initialOmrPreviewAuto: Boolean = false,
     initialOmrSaveAuto: Boolean = false,
+    initialOmrEditAuto: Boolean = false,
+    initialProofreadPage: Int? = null,
     initialOmrDemoState: OmrDemoState? = null,
     initialImportChooser: Boolean = false,
     initialQueue: Boolean = false,
     initialQueueDemo: Boolean = false,
     initialRecognizeOriginals: Boolean = false,
+    initialQueueCancelPage: Int? = null,
+    initialQueueRetryInactive: Boolean = false,
     initialImportSource: RecognitionSource? = null,
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
@@ -524,11 +557,15 @@ fun GuitarScoreApp(
             initialOmrPreview = initialOmrPreview,
             initialOmrPreviewAuto = initialOmrPreviewAuto,
             initialOmrSaveAuto = initialOmrSaveAuto,
+            initialOmrEditAuto = initialOmrEditAuto,
+            initialProofreadPage = initialProofreadPage,
             initialOmrDemoState = initialOmrDemoState,
             initialImportChooser = initialImportChooser,
             initialQueue = initialQueue,
             initialQueueDemo = initialQueueDemo,
             initialRecognizeOriginals = initialRecognizeOriginals,
+            initialQueueCancelPage = initialQueueCancelPage,
+            initialQueueRetryInactive = initialQueueRetryInactive,
             initialImportSource = initialImportSource,
             initialScanDemo = initialScanDemo,
             initialOriginalDemo = initialOriginalDemo,
@@ -570,11 +607,15 @@ private fun GuitarScoreAppContent(
     initialOmrPreview: Boolean = false,
     initialOmrPreviewAuto: Boolean = false,
     initialOmrSaveAuto: Boolean = false,
+    initialOmrEditAuto: Boolean = false,
+    initialProofreadPage: Int? = null,
     initialOmrDemoState: OmrDemoState? = null,
     initialImportChooser: Boolean = false,
     initialQueue: Boolean = false,
     initialQueueDemo: Boolean = false,
     initialRecognizeOriginals: Boolean = false,
+    initialQueueCancelPage: Int? = null,
+    initialQueueRetryInactive: Boolean = false,
     initialImportSource: RecognitionSource? = null,
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
@@ -670,6 +711,10 @@ private fun GuitarScoreAppContent(
     var queueWorker by remember { mutableStateOf<Job?>(null) }
     var recognizeOriginalsStarted by remember { mutableStateOf(false) }
     var queueCurrentJob by remember { mutableStateOf<Job?>(null) }
+    var proofreadAutoStarted by remember { mutableStateOf(false) }
+    var queueCancelAutoDone by remember { mutableStateOf(false) }
+    var queueRetryAutoDone by remember { mutableStateOf(false) }
+    var omrEditAutoApplied by remember { mutableStateOf(false) }
     var showQueue by remember { mutableStateOf(initialQueue || initialQueueDemo) }
     // T-0507：识别导入来源选择（文件/相册/相机）与来源错误提示。
     var importChooser by remember { mutableStateOf(initialImportChooser || initialImportSource != null) }
@@ -1583,6 +1628,20 @@ private fun GuitarScoreAppContent(
         }
     }
 
+    /** 队列「取消」按钮与隐藏验收钩子共用的入口。 */
+    fun cancelQueueJob(id: String) {
+        val wasRunning = recognitionQueue.jobs.firstOrNull { it.id == id }?.status ==
+            RecognitionJobStatus.RUNNING
+        recognitionQueue = recognitionQueue.cancel(id)
+        if (wasRunning) queueCurrentJob?.cancel()
+    }
+
+    /** 队列「重试」按钮与隐藏验收钩子共用的入口。 */
+    fun retryQueueJob(id: String) {
+        recognitionQueue = recognitionQueue.retry(id)
+        ensureQueueWorker()
+    }
+
     /**
      * R129：删除原谱的共用步骤。先把属于它的任务从队列摘掉，再取消并等待在途 worker，
      * 最后才删原谱与隐藏页缓存——这样 worker 来不及在清理之后又写回一页 rqp-。
@@ -1777,6 +1836,59 @@ private fun GuitarScoreAppContent(
             runCatching { originalLibrary.entries() }.getOrDefault(originalEntries)
         }
         showQueue = true
+        ensureQueueWorker()
+    }
+
+    // 模拟器无点击注入：从已保存的整本页缓存打开指定页，与校对页「上一页/下一页」
+    // 使用同一个 openProofreadingPage；仅 --proofread-page 显式给出页码时触发。
+    LaunchedEffect(initialProofreadPage, originalEntries, recognitionQueueRestored) {
+        val page = initialProofreadPage ?: return@LaunchedEffect
+        if (!recognitionQueueRestored || proofreadAutoStarted) return@LaunchedEffect
+        val loaded = withContext(Dispatchers.Default) {
+            originalEntries.asSequence()
+                .filter { page in 0 until it.pageCount.coerceAtLeast(1) }
+                .firstOrNull { entry ->
+                    runCatching { library.readRecognitionPage(entry.id, page) }.getOrNull() != null
+                }
+                ?.let { entry -> originalLibrary.readBytes(entry.id)?.let { entry to it } }
+        } ?: return@LaunchedEffect
+        val (entry, bytes) = loaded
+        proofreadAutoStarted = true
+        val file = PickedRecognitionFile(entry.name, bytes)
+        lastOmrFile = file
+        openProofreadingPage(
+            file = file,
+            pageIndex = page,
+            pageCount = entry.pageCount,
+            sourceOriginalId = entry.id,
+        )
+    }
+
+    // 验收取消路径：隐藏参数给出的页一到队列，就调用与「取消」按钮相同的入口一次。
+    LaunchedEffect(initialQueueCancelPage, recognitionQueueRestored, recognitionQueue) {
+        val page = initialQueueCancelPage ?: return@LaunchedEffect
+        if (!recognitionQueueRestored || queueCancelAutoDone) return@LaunchedEffect
+        val target = recognitionQueue.jobs.firstOrNull { job ->
+            job.originalId != null && job.pageIndex == page &&
+                job.status in setOf(RecognitionJobStatus.QUEUED, RecognitionJobStatus.RUNNING)
+        } ?: return@LaunchedEffect
+        queueCancelAutoDone = true
+        cancelQueueJob(target.id)
+    }
+
+    // 验收重试路径：重启恢复成功后，对每个仍为失败/已取消的页走同一个 retryQueueJob。
+    LaunchedEffect(initialQueueRetryInactive, recognitionQueueRestored, recognitionQueue) {
+        if (!initialQueueRetryInactive || !recognitionQueueRestored || queueRetryAutoDone) {
+            return@LaunchedEffect
+        }
+        val inactive = recognitionQueue.jobs.filter {
+            it.status == RecognitionJobStatus.FAILED || it.status == RecognitionJobStatus.CANCELLED
+        }
+        if (inactive.isEmpty()) return@LaunchedEffect
+        queueRetryAutoDone = true
+        var next = recognitionQueue
+        for (job in inactive) next = next.retry(job.id)
+        recognitionQueue = next
         ensureQueueWorker()
     }
 
@@ -2162,6 +2274,30 @@ private fun GuitarScoreAppContent(
         }
         delay(500)
         saveCurrentOmr()
+    }
+    // 验收再校对：只对已打开的校对页做一次确定性改音，走界面同一个 ProofreadingEdits，
+    // 随后由 --omr-save-auto 调用同一保存路径；正常启动不传该参数。
+    LaunchedEffect(
+        initialOmrEditAuto,
+        (activeOmr as? OmrUiState.Ready)?.savedScoreId,
+        (activeOmr as? OmrUiState.Ready)?.savedToPageCache,
+        (activeOmr as? OmrUiState.Ready)?.saving,
+    ) {
+        if (!initialOmrEditAuto || omrEditAutoApplied) return@LaunchedEffect
+        val ready = omrState as? OmrUiState.Ready ?: return@LaunchedEffect
+        if (ready.saving) return@LaunchedEffect
+        val noteId = ready.model.score.measures.asSequence()
+            .flatMap { it.voices.asSequence() }
+            .flatMap { it.events.asSequence() }
+            .firstOrNull { it.pitch_midi != null && !it.is_rest && !it.is_grace && it.tie?.is_tie_stop != true }
+            ?.note_id ?: return@LaunchedEffect
+        omrEditAutoApplied = true
+        val fixed = ProofreadingEdits.transposeNote(ready.model.score, noteId, 1)
+            ?: return@LaunchedEffect
+        val latest = omrState as? OmrUiState.Ready ?: return@LaunchedEffect
+        if (latest.pageIndex == ready.pageIndex && latest.fileName == ready.fileName) {
+            omrState = latest.withEditedScore(fixed)
+        }
     }
     if (activeOmr != null) {
         Box(Modifier.fillMaxSize()) {
@@ -3543,16 +3679,8 @@ private fun GuitarScoreAppContent(
                     selectedId = id
                     showQueue = false
                 },
-                onCancel = { id ->
-                    val wasRunning = recognitionQueue.jobs.firstOrNull { it.id == id }?.status ==
-                        RecognitionJobStatus.RUNNING
-                    recognitionQueue = recognitionQueue.cancel(id)
-                    if (wasRunning) queueCurrentJob?.cancel()
-                },
-                onRetry = { id ->
-                    recognitionQueue = recognitionQueue.retry(id)
-                    ensureQueueWorker()
-                },
+                onCancel = { id -> cancelQueueJob(id) },
+                onRetry = { id -> retryQueueJob(id) },
                 onRemove = { id -> recognitionQueue = recognitionQueue.remove(id) },
                 onClearFinished = { recognitionQueue = recognitionQueue.clearFinished() },
                 onAddFile = { chooseQueueFile(allPages = false) },

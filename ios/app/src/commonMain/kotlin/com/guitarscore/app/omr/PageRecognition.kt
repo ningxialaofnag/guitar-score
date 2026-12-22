@@ -59,6 +59,13 @@ sealed interface RecognitionPhotosPickResult {
 internal const val MAX_SCAN_PHOTO_PAGES = 20
 
 /**
+ * PDF 页栅格化的规范宽度。新识别 S1 的线距准入和本地检测器都以约 2380px 宽的真实
+ * 排印页为输入口径；沿用 R213 大模型链的 4960px 会把同一页的谱线线距放大到 S1
+ * 上限之外，导致 PDF 在分行前被误判为「没有可识别的五线谱系统」。图片仍保留原尺寸。
+ */
+internal const val NEW_RECOGNITION_PDF_PAGE_WIDTH_PX = 2380
+
+/**
  * Platform seam: let the user pick an image/PDF ([RecognitionSource.FILE]) or one image
  * from the photo library / camera. [onResult] is invoked on the main thread.
  */

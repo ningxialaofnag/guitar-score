@@ -239,9 +239,11 @@ data class RecognitionQueue<T>(
 }
 
 private val noteProgress = Regex("识别音符\\s+(\\d+)/(\\d+)")
+private val localDetectorLineProgress = Regex("新识别：本地检测器读取第\\s+(\\d+)/(\\d+)\\s+行")
 
 /**
- * 把 homr 的阶段文字换算成粗略百分比。只用于不碍事的细条，不参与任何识别判断。
+ * 把识别阶段文字换算成粗略百分比。只用于不碍事的细条，不参与任何识别判断。
+ * 新识别（S1 + 已验证本地检测器）与保留的历史 homr 文案都要能看出真实阶段。
  */
 fun recognitionProgressPercent(progress: String): Int {
     noteProgress.find(progress)?.let { match ->
@@ -249,9 +251,18 @@ fun recognitionProgressPercent(progress: String): Int {
         val total = match.groupValues[2].toIntOrNull() ?: 0
         if (total > 0) return (35 + 55.0 * done / total).toInt().coerceIn(35, 90)
     }
+    localDetectorLineProgress.find(progress)?.let { match ->
+        val done = match.groupValues[1].toIntOrNull() ?: 0
+        val total = match.groupValues[2].toIntOrNull() ?: 0
+        if (total > 0) return (20 + 70.0 * done / total).toInt().coerceIn(20, 94)
+    }
     return when {
         progress.startsWith("解码") -> 3
         progress.startsWith("页面质量") -> 8
+        progress.startsWith("新识别：校正、裁切、分行") -> 12
+        progress.startsWith("新识别：本地检测器逐行读取") -> 20
+        progress.startsWith("新识别完成") -> 94
+        progress.startsWith("新识别") -> 10
         progress.startsWith("加载模型") -> 15
         progress.startsWith("预处理") -> 22
         progress.startsWith("分割") -> 30

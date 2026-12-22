@@ -1,0 +1,5 @@
+{
+  "com.guitarscore.recognition.pending" => "GSQ1
+NWFkNzY0MTgyZGY3MzE5Nw== 6K+G5Yir5pu/5Luj5LiJ6aG15qC35pysLnBkZg== 1 3 R -
+NWFkNzY0MTgyZGY3MzE5Nw== 6K+G5Yir5pu/5Luj5LiJ6aG15qC35pysLnBkZg== 2 3 Q -"
+}
