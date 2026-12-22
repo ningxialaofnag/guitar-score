@@ -1,144 +1,67 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-22",
-  "note": "右侧栏只读进度。done 仅表示该卡片限定的交付物有据完成，不代表产品可用、真实识别通过或 K1–K6 达标。旧 41 张任务卡是历史工程台账，不再作为本栏数据源。",
+  "note": "2026-12-22 用户定稿：右侧栏只显示《识别替代 · 产品闭环计划》M1–M5。旧 v2.1/v81–v90 校核支线、质量研究和其他长线任务已停止并归档。doing 只代表当前执行的一步，不代表产品可用；不重做识别方法或准确率验证。",
   "stages": [
     {
-      "id": "M0",
-      "title": "已立计划与已完成组件（不等于产品可用）"
-    },
-    {
       "id": "M1",
-      "title": "真实页 → 模型 → 校核 → 捕获接线"
+      "title": "替代第 1 步 · 新识别输出对接"
     },
     {
       "id": "M2",
-      "title": "验收、切换与清理"
+      "title": "替代第 2 步 · 单页闭环"
     },
     {
       "id": "M3",
-      "title": "并行研究与长线治理"
+      "title": "替代第 3 步 · 整本闭环"
+    },
+    {
+      "id": "M4",
+      "title": "替代第 4 步 · 全部入口替换干净"
+    },
+    {
+      "id": "M5",
+      "title": "替代第 5 步 · 整体验收并封存"
     }
   ],
-  "recentlyCompleted": "v80 W-C 第三段 S4 reviewer/S2 传输/最高档/Q-06 只读审计完成（21 个固定输入、0 真实模型调用）；真实 S4 接线仍关闭，真实宿主 seed、reviewer 与页证据仍未接通",
+  "recentlyCompleted": "已按用户定稿重写新计划；旧待办任务已归档，当前只执行 M1（新识别输出对接）",
   "pending": [
-    "W-G05：S2→EvidenceCall 候选有离线测试；失败无响应/未知用量无无损契约表达，S4 异常仍写 ZERO_SHA/0 占位，均不可当真实页证据",
-    "W-G06：v79 已提供显式逐行 seed/同页绑定/逐行 carry runner，但 S1/S2 仍无生产 seed 来源；expectedStartMeasure/独立预期属性/终止标志不能从候选行反填",
-    "Q-06：S4 误报消音、观察补丁的自动结案语义待裁定",
-    "W-G07：v80 确认无 S4 prompt/tool/parser/真实 reviewer，最高档只有本地标签/默认 max、无供应商能力来源；Q-06 未定前不接真实模型自动结案",
-    "D-090：native/Android 测试被既有 JVM-only 测试代码阻塞",
-    "K1–K6：多页/整本、准确率、速度待真实链路成立后实测"
+    "M1：新识别结果对接现有乐谱/校对页数据结构；固定输入得到非空、结构合法的校对页数据，确认走新识别而非旧识别",
+    "M2：单页从导入、新识别、校对、保存到重开看谱和指法走通",
+    "M3：PDF/多图逐页新识别接上队列、进度、续跑、重试、取消、整本合并和再校对保存",
+    "M4：全部识别入口只走新链路，旧识别停用且不兜底，构建成功",
+    "M5：构建好的 app 上用真实谱页走通单页和整本并留证据；然后冻结，才开始统一审计和修 bug"
   ],
   "cards": [
     {
-      "id": "A1",
-      "stage": "M0",
-      "status": "done",
-      "title": "正式开发手册、实施计划与真实进度口径"
-    },
-    {
-      "id": "A2",
-      "stage": "M0",
-      "status": "done",
-      "title": "S1 修图技能与纯 KMP 预处理（15 页）"
-    },
-    {
-      "id": "A3",
-      "stage": "M0",
-      "status": "done",
-      "title": "S3 规则校验 R-01–R-13 与严格解析"
-    },
-    {
-      "id": "A4",
-      "stage": "M0",
-      "status": "done",
-      "title": "S4 程序闭环、缓存、证据（仅合成 reviewer）"
-    },
-    {
-      "id": "A5",
-      "stage": "M0",
-      "status": "done",
-      "title": "S5 页层、证据包、整谱纯函数（合成夹具）"
-    },
-    {
-      "id": "A6",
-      "stage": "M0",
-      "status": "done",
-      "title": "v73 真实生产者接线设计（只读审计）"
-    },
-    {
-      "id": "A7",
-      "stage": "M0",
-      "status": "done",
-      "title": "v74 W-A 真实页 S1 输出（有测试，未接产品）"
-    },
-    {
-      "id": "A8",
-      "stage": "M0",
-      "status": "done",
-      "title": "侧栏接入真实计划数据，停用旧 41 卡显示"
-    },
-    {
-      "id": "B1",
-      "stage": "M1",
-      "status": "done",
-      "title": "v75 W-B 模型传输适配（Anthropic/OpenAI，有测试，未接产品）"
-    },
-    {
-      "id": "B2",
+      "id": "M1",
       "stage": "M1",
       "status": "doing",
-      "title": "W-C 真实模型校核待决：v76–v80 内部边界有测试/只读审计（未接产品，页证据未闭环）",
-      "detail": "v76 App 内部 S2HostPageExecutor/S2HostCallRecord：W-A→S2 顺序/继承、准入/crop 校验、失败无部分页、宿主调用观察对账（8 测）。v77 S2HostEvidenceProjector/S2HostEvidenceMerger：initial→s2_initial、后续→s2_line、确定性 attempt_id、18 拒绝码、传输失败/未知用量整份阻塞、S2+S4 按系统合并（15 测）。v78 只读核对：ValidationContext 生产构造 0，现有 S1/S2 输出无独立预期属性/startMeasure/carry/isFinalLine，S4 无真实 reviewer（唯一具体类只是缓存包装器），外部标红信号生产 0；Q-06 误报整组消音/只改 event 路径仍须关闭。v79 S3HostPageExecutor：同页 S1/S2 逐项绑定、逐行显式 seed、页内只取实际校验 carry、跨页令牌，任一不符整页 Blocked（14 测，未接产品）。v80 只读确认：S4 请求不含 prompt/tools/schema/subcase 身份，无 S4 prompt/tool/parser/真实 reviewer，生产 S4ReviewResult/Engine/Config 构造 0；S2 HTTP 线格式可复用但 S2 prompt/tools 不可原样复用，最高档只有本地标签/默认 max、无供应商能力来源；Q-06 7 类路径须硬拒绝，reviewer wrapper 无法选择性拦截，真实模型 S4 仍关闭。v79 仍不生产宿主 seed；均未联网/调真实模型/写页证据/接产品；W-G05 端到端未闭环。"
+      "title": "M1 · 新识别输出对接（旧识别停用）"
     },
     {
-      "id": "B3",
-      "stage": "M1",
-      "status": "done",
-      "title": "v79 W-C 第二段 App 内部 S3 输入核验/逐行 carry runner（14 条离线测试，未接产品）"
-    },
-    {
-      "id": "B4",
-      "stage": "M1",
-      "status": "todo",
-      "title": "W-D P0 真实页捕获与 finalizer 接线"
-    },
-    {
-      "id": "C1",
+      "id": "M2",
       "stage": "M2",
       "status": "todo",
-      "title": "S5 真实整谱接入与真实证据包"
+      "title": "M2 · 单页替代闭环"
     },
     {
-      "id": "C2",
-      "stage": "M2",
-      "status": "todo",
-      "title": "K1–K6 多页/整本准确率与速度实测"
-    },
-    {
-      "id": "C3",
-      "stage": "M2",
-      "status": "todo",
-      "title": "切换产品识别与回滚演练"
-    },
-    {
-      "id": "C4",
-      "stage": "M2",
-      "status": "todo",
-      "title": "旧 OMR 源码、工具、依赖备份清理（后置）"
-    },
-    {
-      "id": "D1",
-      "stage": "M3",
-      "status": "doing",
-      "title": "v2.3 本地符号检测与几何（离线音高子集）",
-      "detail": "研究原型；未接 KMP/产品，未过独立留出验证"
-    },
-    {
-      "id": "D2",
+      "id": "M3",
       "stage": "M3",
       "status": "todo",
-      "title": "现有产品统一巡检与缺陷台账治理"
+      "title": "M3 · 整本替代闭环"
+    },
+    {
+      "id": "M4",
+      "stage": "M4",
+      "status": "todo",
+      "title": "M4 · 全部识别入口替换干净"
+    },
+    {
+      "id": "M5",
+      "stage": "M5",
+      "status": "todo",
+      "title": "M5 · 整体验收并封存（之后才审计）"
     }
   ]
 }
