@@ -109,6 +109,70 @@ def triplet_rows_and_inputs(*, ratio_conf: float = 0.70, printed_meter: bool = T
     return rows, events, candidates
 
 
+def concurrent_voice_triplet_rows_and_inputs(
+    *, printed_meter: bool = True, label_conf: float = 0.99,
+    high_voice2_count: int = 2,
+):
+    """Two independent voices in 2/4: sixteen 32nds and two eighth-triplets.
+
+    The upper voice's first beam has a strong raw voice-slot majority, not a
+    unanimous one.  One low group mixes raw note classes and voice slots; the
+    raw tuplet_3 box is deliberately weak while the printed tupletNum is
+    confident.  The beam geometry mirrors the real s04 two-voice layout.
+    """
+    high_xs = [*(95 + 30 * i for i in range(8)), *(445 + 30 * i for i in range(8))]
+    low_groups = [(95, 160, 225), (445, 510, 575)]
+    low_xs = [x for group in low_groups for x in group]
+    rows = [raw("measure", 0, 20, 1000, 95)]
+    if printed_meter:
+        rows.append(raw("meterSig_2_4", 10, 5, 30, 15))
+
+    events, candidates = [], []
+    for index, x in enumerate(high_xs):
+        events.append(event(f"h{index + 1:03d}", x, 20))
+        candidates.append(candidate(index, x, 20, index))
+        voice = "2" if 8 - high_voice2_count <= index < 8 else "1"
+        rows.append(raw(
+            "note_32nd", x - 10, 12, x + 10, 28,
+            conf=0.99, voice_slot=voice, stem_dir="down",
+        ))
+    for group_index, group in enumerate(low_groups):
+        g0 = group[0]
+        rows.append(raw(
+            "beam", g0 - 10, 82, group[-1] + 10, 92,
+            conf=0.99, voice_slot="1", stem_dir="down",
+        ))
+        rows.append(raw(
+            "tupletNum", group[1] - 6, 94, group[1] + 6, 100,
+            conf=label_conf, voice_slot="1", stem_dir="down",
+        ))
+        rows.append(raw(
+            "tuplet_3", group[1] - 30, 78, group[1] + 30, 84,
+            conf=0.20, voice_slot="1", stem_dir="down",
+        ))
+    rows.extend([
+        raw("beam", 85, 45, 315, 55, conf=0.99, voice_slot="1", stem_dir="down"),
+        raw("beam", 435, 45, 665, 55, conf=0.99, voice_slot="1", stem_dir="down"),
+    ])
+    low_classes_voices = [
+        ("note_eighth", "2", 0.95),
+        ("note_32nd", "1", 0.51),
+        ("note_32nd", "2", 0.38),
+        ("note_eighth", "2", 0.99),
+        ("note_32nd", "1", 0.44),
+        ("note_eighth", "2", 0.94),
+    ]
+    for index, (x, (cls, voice, confidence)) in enumerate(zip(low_xs, low_classes_voices)):
+        event_index = len(high_xs) + index
+        events.append(event(f"l{index + 1:03d}", x, 62))
+        candidates.append(candidate(event_index, x, 62, event_index))
+        rows.append(raw(
+            cls, x - 10, 54, x + 10, 70,
+            conf=confidence, voice_slot=voice, stem_dir="down",
+        ))
+    return rows, events, candidates
+
+
 class SemanticProducerTests(unittest.TestCase):
     def test_projects_measure_membership_duration_voice_onset_and_attributes(self):
         rows = [
@@ -784,6 +848,66 @@ class SemanticProducerTests(unittest.TestCase):
                 recovered = [e for e in measure["events"] if e["id"] in {"n002", "n005", "n008", "n011"}]
                 self.assertTrue(all(e["duration"] is None for e in recovered))
                 self.assertTrue(all(e["tuplet"] is None for e in recovered))
+
+    def test_concurrent_voice_triplets_use_beam_voice_and_per_voice_meter(self):
+        rows, events, cands = concurrent_voice_triplet_rows_and_inputs()
+        out = producer.project_semantics(line(events), rows, cands, width=W, height=H)
+        measure = out["measures"][0]
+        self.assertIn(producer.TRIPLET_RECONCILED_WARNING, measure["warnings"])
+        self.assertEqual(len(measure["events"]), 22)
+        by_id = {e["id"]: e for e in measure["events"]}
+        high_xs = [*(95 + 30 * i for i in range(8)), *(445 + 30 * i for i in range(16 - 8))]
+        low_xs = [95, 160, 225, 445, 510, 575]
+        for i, x in enumerate(high_xs):
+            event_out = by_id[f"h{i + 1:03d}"]
+            self.assertEqual(event_out["type"], "32nd")
+            self.assertEqual(event_out["duration"], "1/8")
+            self.assertEqual(event_out["voice"], "1")
+            self.assertIsNone(event_out["tuplet"])
+            self.assertEqual(event_out["onset"], producer._rational(producer.Fraction(i, 8)))
+        for i, x in enumerate(low_xs):
+            event_out = by_id[f"l{i + 1:03d}"]
+            self.assertEqual(event_out["type"], "eighth")
+            self.assertEqual(event_out["duration"], "1/3")
+            self.assertEqual(event_out["tuplet"], {"actual": 3, "normal": 2})
+            self.assertEqual(event_out["voice"], "2")
+            self.assertEqual(event_out["onset"], producer._rational(producer.Fraction(i, 3)))
+        for voice in ("1", "2"):
+            ends = [
+                producer.Fraction(e["onset"]) + producer.Fraction(e["duration"])
+                for e in measure["events"] if e["voice"] == voice
+            ]
+            self.assertEqual(max(ends), producer.Fraction(2))
+
+    def test_concurrent_voice_triplets_fail_closed_without_full_evidence(self):
+        base_rows, events, cands = concurrent_voice_triplet_rows_and_inputs()
+        cases = {
+            "fallback meter": concurrent_voice_triplet_rows_and_inputs(printed_meter=False)[0],
+            "low-confidence printed label": concurrent_voice_triplet_rows_and_inputs(label_conf=0.49)[0],
+            "beam voice has no 2:1 weighted majority": (
+                concurrent_voice_triplet_rows_and_inputs(high_voice2_count=4)[0]
+            ),
+        }
+        missing_label = copy.deepcopy(base_rows)
+        missing_label = [
+            row for row in missing_label
+            if not (row["cls"] == "tupletNum" and row["xyxy"][0] < 500)
+        ]
+        cases["three-member beam without a label"] = missing_label
+        missing_stem = copy.deepcopy(base_rows)
+        for row in missing_stem:
+            if row["cls"] == "note_32nd" and row["xyxy"][0] > 500 and "stem_dir" in row["attrs"]:
+                del row["attrs"]["stem_dir"]
+                break
+        cases["missing stem direction"] = missing_stem
+        for name, rows in cases.items():
+            with self.subTest(name=name):
+                out = producer.project_semantics(
+                    line(events), rows, cands, width=W, height=H,
+                )
+                measure_out = out["measures"][0]
+                self.assertNotIn(producer.TRIPLET_RECONCILED_WARNING, measure_out["warnings"])
+                self.assertTrue(all(e["tuplet"] is None for e in measure_out["events"]))
 
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]

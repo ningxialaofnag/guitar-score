@@ -670,6 +670,278 @@ def _reconcile_triplet_measures(
     return out
 
 
+def _nearest_raw_note_for_entry(
+    entry: tuple[float, float, int, dict[str, Any], dict[str, Any] | None],
+    raw_notes: list[tuple[dict[str, Any], list[float]]],
+) -> dict[str, Any] | None:
+    """Find the unique raw note row whose centre is this accepted event."""
+    matches = []
+    for row, box in raw_notes:
+        cx, cy = (box[0] + box[2]) * 0.5, (box[1] + box[3]) * 0.5
+        if math.hypot(entry[0] - cx, entry[1] - cy) <= 3.0:
+            matches.append(row)
+    return matches[0] if len(matches) == 1 else None
+
+
+def _reconcile_concurrent_voice_triplets(
+    events_by_measure: list[list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]]],
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    effective_times: list[dict[str, Any]],
+    time_states: list[str],
+    width: float,
+    height: float,
+    already_reconciled: set[int],
+) -> set[int]:
+    """Reconcile two independent, fully beamed voices with 3:2 tuplets.
+
+    The general triplet path above requires one confident ``tuplet_3`` box.
+    This second form is narrower and uses only a confident printed
+    ``tupletNum`` (the literal 3 glyph), a complete three-member beam, and
+    independently filled meter in each voice.  It applies only when every
+    accepted note belongs to one stem-side beam, at least one beam has four or
+    more members, and every three-member beam has its own printed label.
+
+    Raw ``voice_slot`` values are candidates, not truth: a beam is one
+    continuous group in one voice.  The voice label is accepted only when the
+    confidence-weighted winner among the beam members has at least twice the
+    weight of the runner-up.  All notes in that beam are then assigned to the
+    winner.  For a labelled three-member beam, its voice's remaining printed
+    meter is divided among its complete triplet groups; the resulting exact
+    3:2 nominal note value must be a unique standard type.  Nothing is changed
+    unless every beam and every voice validates.  No raw row, confidence,
+    weight, threshold, pitch, bbox, or source artifact is modified.
+    """
+    out: set[int] = set()
+    raw_notes = _raw_notes(raw_rows)
+    for mi, entries in enumerate(events_by_measure):
+        if mi in already_reconciled or time_states[mi] not in ("observed", "inherited"):
+            continue
+        mbox = measure_boxes[mi]
+        if not entries:
+            continue
+
+        def in_measure(row: dict[str, Any]) -> list[float] | None:
+            box = _box(row.get("xyxy"))
+            if box is None:
+                return None
+            center = (box[0] + box[2]) * 0.5
+            return box if mbox[0] - 2.0 <= center <= mbox[2] + 2.0 else None
+
+        beams = [
+            (row, box) for row in raw_rows
+            if row.get("cls") == "beam" and _valid_detector_confidence(row)
+            and (box := in_measure(row)) is not None
+        ]
+        labels = [
+            (row, box) for row in raw_rows
+            if row.get("cls") == "tupletNum" and _valid_detector_confidence(row)
+            and (box := in_measure(row)) is not None
+        ]
+        if not beams or not labels:
+            continue
+
+        members_by_beam: list[
+            list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]]
+        ] = [[] for _ in beams]
+        failed = False
+        for entry in entries:
+            event = entry[3]
+            if event.get("kind") != "note":
+                failed = True
+                break
+            raw_note = _nearest_raw_note_for_entry(entry, raw_notes)
+            if raw_note is None:
+                failed = True
+                break
+            attrs = raw_note.get("attrs") if isinstance(raw_note.get("attrs"), dict) else {}
+            stem = attrs.get("stem_dir")
+            if stem not in ("down", "up"):
+                failed = True
+                break
+            bbox = _box(event.get("bbox"))
+            if bbox is None:
+                failed = True
+                break
+            note_box = [
+                bbox[0] * width, bbox[1] * height,
+                bbox[2] * width, bbox[3] * height,
+            ]
+            candidates: list[tuple[float, int]] = []
+            for bi, (_, beam_box) in enumerate(beams):
+                if stem == "down":
+                    if beam_box[1] < note_box[3]:
+                        continue
+                    vertical_gap = beam_box[1] - note_box[3]
+                else:
+                    if beam_box[3] > note_box[1]:
+                        continue
+                    vertical_gap = note_box[1] - beam_box[3]
+                horizontal_gap = (
+                    0.0 if beam_box[0] <= entry[0] <= beam_box[2]
+                    else min(abs(entry[0] - beam_box[0]), abs(entry[0] - beam_box[2]))
+                )
+                candidates.append((vertical_gap + horizontal_gap, bi))
+            candidates.sort()
+            if not candidates or (
+                len(candidates) > 1 and abs(candidates[0][0] - candidates[1][0]) < 1e-6
+            ):
+                failed = True
+                break
+            members_by_beam[candidates[0][1]].append(entry)
+        if failed or any(not members for members in members_by_beam):
+            continue
+        if sum(len(members) for members in members_by_beam) != len(entries):
+            continue
+
+        label_index_by_beam: dict[int, list[int]] = {}
+        for label_index, (_, label_box) in enumerate(labels):
+            label_x = (label_box[0] + label_box[2]) * 0.5
+            gaps: list[tuple[float, int]] = []
+            for bi, (_, beam_box) in enumerate(beams):
+                if not (beam_box[0] <= label_x <= beam_box[2]):
+                    continue
+                if label_box[3] < beam_box[1]:
+                    vertical_gap = beam_box[1] - label_box[3]
+                elif label_box[1] > beam_box[3]:
+                    vertical_gap = label_box[1] - beam_box[3]
+                else:
+                    vertical_gap = 0.0
+                gaps.append((vertical_gap, bi))
+            gaps.sort()
+            if not gaps or (len(gaps) > 1 and abs(gaps[0][0] - gaps[1][0]) < 1e-6):
+                failed = True
+                break
+            label_index_by_beam.setdefault(gaps[0][1], []).append(label_index)
+        if failed:
+            continue
+        if any(len(indices) != 1 for indices in label_index_by_beam.values()):
+            continue
+
+        triplets = [bi for bi in range(len(beams)) if bi in label_index_by_beam]
+        ordinary = [bi for bi in range(len(beams)) if bi not in label_index_by_beam]
+        if not triplets or not ordinary:
+            continue
+        if any(len(members_by_beam[bi]) != 3 for bi in triplets):
+            continue
+        if any(len(members_by_beam[bi]) < 4 for bi in ordinary):
+            continue
+
+        beam_info: list[dict[str, Any]] = []
+        grouped_entries: set[int] = set()
+        for bi, members in enumerate(members_by_beam):
+            is_triplet = bi in label_index_by_beam
+            groups = [
+                entry[4].get("group") if isinstance(entry[4], dict) else None
+                for entry in members
+            ]
+            if is_triplet and (
+                not all(isinstance(g, int) and not isinstance(g, bool) for g in groups)
+                or len(set(groups)) != 3
+            ):
+                failed = True
+                break
+            weights: dict[str, float] = {}
+            for entry in members:
+                event = entry[3]
+                if (
+                    event.get("grace") or event.get("dots") != 0
+                    or event.get("tie") is not None or event.get("slur") is not None
+                    or event.get("tuplet") is not None
+                ):
+                    failed = True
+                    break
+                voice = str(event.get("voice") or "")
+                confidence = _finite(event.get("confidence"))
+                if voice in ("", "unassigned", "unspecified") or confidence is None or confidence <= 0:
+                    failed = True
+                    break
+                weights[voice] = weights.get(voice, 0.0) + confidence
+            if failed or not weights:
+                failed = True
+                break
+            ranked = sorted(weights.items(), key=lambda item: (-item[1], item[0]))
+            runner_up = ranked[1][1] if len(ranked) > 1 else 0.0
+            if ranked[0][1] < 2.0 * runner_up:
+                failed = True
+                break
+            member_ids = {id(entry[3]) for entry in members}
+            if grouped_entries & member_ids:
+                failed = True
+                break
+            grouped_entries.update(member_ids)
+            beam_info.append({
+                "members": members, "voice": ranked[0][0], "triplet": is_triplet,
+            })
+        if failed or len(grouped_entries) != len(entries):
+            continue
+
+        meter = effective_times[mi]
+        beats = _finite(meter.get("beats"))
+        beat_type = _finite(meter.get("beat_type"))
+        if beats is None or beat_type is None or beats <= 0 or beat_type <= 0:
+            continue
+        expected = Fraction(int(beats) * 4, int(beat_type))
+        by_voice: dict[str, dict[str, Any]] = {}
+        for info in beam_info:
+            state = by_voice.setdefault(info["voice"], {"known": Fraction(0), "triplets": 0})
+            if info["triplet"]:
+                state["triplets"] += 1
+                continue
+            for entry in info["members"]:
+                duration = entry[3].get("duration")
+                if not isinstance(duration, str):
+                    failed = True
+                    break
+                state["known"] += Fraction(duration)
+            if failed:
+                break
+        if failed or not by_voice:
+            continue
+
+        # All validation must finish before any event is mutated.
+        recovered: list[tuple[dict[str, Any], dict[str, Any], str, Fraction, str]] = []
+        for voice, state in by_voice.items():
+            known = state["known"]
+            groups = state["triplets"]
+            if groups == 0:
+                if known != expected:
+                    failed = True
+                    break
+                continue
+            residual = expected - known
+            if residual <= 0:
+                failed = True
+                break
+            per_note = residual / (groups * 3)
+            nominal = per_note * Fraction(3, 2)
+            nominal_types = [name for name, value in _TYPE_TO_FRACTION.items() if value == nominal]
+            if len(nominal_types) != 1:
+                failed = True
+                break
+            nominal_type = nominal_types[0]
+            for info in beam_info:
+                if info["triplet"] and info["voice"] == voice:
+                    recovered.append((info, state, voice, per_note, nominal_type))
+        if failed:
+            continue
+
+        for info in beam_info:
+            for entry in info["members"]:
+                entry[3]["voice"] = info["voice"]
+        for info, _, voice, per_note, nominal_type in recovered:
+            for entry in info["members"]:
+                event = entry[3]
+                event["type"] = nominal_type
+                event["duration"] = _rational(per_note)
+                event["tuplet"] = {"actual": 3, "normal": 2}
+                event["voice"] = voice
+                event["dots"] = 0
+                event["grace"] = False
+        out.add(mi)
+    return out
+
+
 def _inherited_meter_conflict(
     ordered: list[dict[str, Any]],
     effective_time: dict[str, Any],
@@ -1221,6 +1493,10 @@ def project_semantics(
     triplet_reconciled_measures = _reconcile_triplet_measures(
         events_by_measure, raw_rows, measure_boxes, effective_times,
         time_states, width, extra_uncertainties,
+    )
+    triplet_reconciled_measures |= _reconcile_concurrent_voice_triplets(
+        events_by_measure, raw_rows, measure_boxes, effective_times,
+        time_states, width, height, triplet_reconciled_measures,
     )
     for mi in triplet_reconciled_measures:
         measure_events[mi] = _assign_measure_onsets(events_by_measure[mi], height)

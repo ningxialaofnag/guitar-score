@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段至第九段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第十段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15**。
 
 ## 1. 本轮做到哪里
 
@@ -365,3 +365,44 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 同页 m3 已有两声部时钟仍通过；全局 G-A严格>99% / G-B≤10.0秒仍需同一最终包、真实入口、独立固定真值，当前仍没有达标证据。累计仍关闭23、公开队列50；D-053仍唯一running，不能开始 #06。
 
 **下一轮仍只继续 D-053**：先核 `p000-s04` 仍不合继承2/4的节奏/低置信三连音，按可证raw/原图证据处理；s02 m3冲突继续保持透明未决，不凑拍号；之后 key/跨页/tie/slur、固定独立真值与真实入口。不得把本段三连音结构通过外推为整谱准确率或验收通过。
+
+## 15. 第十段：并行声部的八分三连音投影（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的 `p000-s04` m1/m2 并行声部节奏与低置信三连音，没有开始 #06，也没有改 raw 检测器。**
+
+### 15.1 证据与为什么不沿用上一段的门槛
+
+- 真实 [归一化系统图](artifacts/after-slice10/raw-evidence/page-01-sys4.png) 与 [raw-adaptive](artifacts/after-slice10/raw-evidence/page-01-sys4.json)：`p000-s04` m1/m2 各有两条独立声部，上声部为两组 **8个32分音符** 的连续 beam（每组三梁），下声部为两组 **3个八分音符三连音**（单梁、每组印3）。m3是16个32分加一个二分，不变。
+- raw 共 **10条 beam**，全部 conf≥.5：6条上声部 beam 各几何连接8个音，4条低声部 beam 各连接3个音；**4条 tupletNum** conf `.798/.922/.985/.997`（均≥.5，是独立印出的“3”字形）；**4条 tuplet_3** conf 仅 `.093/.250/.251/.296`（全<.5，几何还混杂，见 D-058）。上一段的 `_reconcile_triplet_measures` 要求每条高置信 tuplet_3，且只接受三成员 beam，因此对本小节完全不触发；本段不把这些低置信框偷换成高置信，也不改阈值，而是使用高置信 `tupletNum`、完整 beam、声部与逐声部拍号总量四项独立证据。
+- raw 的声部候选本身也有矛盾：m1 上声部第一条8音 beam 中 **6票voice1、2票voice2**（其中两票置信.993/.986仍为voice2），下声部三连音组有把低音报成 `note_32nd`、voice1 的错误行。m1低音6个中3个被错类为32分（`n005/n009/n016`）；m2六个低声部音都已是 `note_eighth`，但 `n038` 的 voice_slot 错为1。故不能直接采信单行类别/声部，也不能用统一时值总和掩盖并行声部。
+
+### 15.2 实现（窄门、只改投影字段）
+
+- `semantic_producer.py` 新增 `_reconcile_concurrent_voice_triplets`。只有同时满足以下条件才整小节处理，否则整小节保持原样：拍号是 **observed/inherited**；小节内每条高置信 beam 可把每个音按 **符干方向同侧+最近几何距离** 唯一归到一条 beam（不随意放宽 x 容差）；每个音都恰属一条 beam；至少一条无标签 beam 长≥4，且每条三成员 beam 恰配一条高置信 `tupletNum`（标签在 x 内，纵向最近 beam 唯一）；三成员成员是不同候选列、无grace/dots/tie/slur/tuplet；每条 beam 的声部由成员原 voice 标签按 **event.confidence** 加权的多数决定，且胜出权重至少是第二名的 **2倍**（无第二名则接受）；全体事件都通过成员、声部、时值资格检查。
+- beam 内所有音统一到该加权多数声部：本例上声部两条8音 beam 均为 voice1（第一条 5.822 对1.979，权重比2.94），下声部四条3音 beam 均为 voice2（最低一组 1.335 对.516，比值2.59）。这一步纠正了5个 raw 声部标签（`n010/n011` 2→1，`n005/n016/n038` 1→2）；不是靠阈值把 raw 改绿，raw 原件不变。
+- 逐声部用该声部的拍号总量：无三连音组的声部必须自身合计恰为2个四分音符（上声部16×1/8=2，通过）；有三连音组的声部按 `(2 − 已知非三连音时值) ÷ 组数 ÷ 3` 得每音时值，乘 `3/2` 必须精确命中唯一标准音符值。m1/m2 下声部均只有2组，`(2−0)÷2÷3=1/3`，`1/3×3/2=1/2` 唯一命中 **eighth**，所以每组总1个四分音符、组内3:2。只有整小节全部校验通过后才写 `type/duration/tuplet/voice/onset`（及原就0/false的dots/graces）；不改音高、bbox、confidence、staff、tie/slur/notehead、拍号/调号/谱号、raw行/权重/阈值/契约。
+- 源码身份由 `c330f0f0…bba405` 同步为 **`fa57cb7184b94bb2fd554ba7d735c30bdf0bc2975e5eb40d7f18d6be23cfc189`**，`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值；权重/params哈希未变。Python 新增2条回归（并行声部正例；fallback拍号/低置信标签/无2:1声部多数/无标签三成员beam/缺符干方向均不改），总 **57/57**。
+
+### 15.3 真实样本结果与无回归
+
+- **`p000-s04`** 事件仍 **61**、ID集合与三小节数量 `[22,22,17]` 不变；m1/m2 **25个事件**在允许字段内变化（onset 23、duration 12、tuplet 12、voice 5、type 3），m3逐字段和顺序不变。m1/m2 现在各有：上声部 **16/16 为 `32nd / 1/8 / voice1 / 无连音`**，onset `0,1/8,…,15/8`，收于2；下声部 **6/6 为 `eighth / 1/3 / tuplet={3,2} / voice2`**，onset `0,1/3,2/3,1,4/3,5/3`，收于2；两声部都严格等于继承2/4总量。3条低音把 `32nd/1/8` 改为 `eighth/1/3`，另9条只改duration（原本eighth仍eighth）+tuplet，5条改声部，均不靠凑拍号。m1/m2新增同一条 triplet warning；uncertainties仍2条、内容不变（无缺行，不造不确定性）。
+- **无回归**：`p000-s01/s02/s03`、D-050 `p002-s01`、`r160-lagrima` 两页 **8/8** 共12份真实输出与第九段**逐字节相同**（s03 的上一段三连音和 s01/s02 属性均不受影响）。4次真实 `local-detect`（新身份）均退出0、stderr空，13份结果SHA与stdout一致、身份/权重/params绑定通过。
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python本地检测器单测 | **57/57 OK**（新增2条并行声部三连音回归：正例+5类反例） | [python-unittest.log](artifacts/after-slice10/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 884/884、CLI 28/28**（0失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL** | [gradle日志](artifacts/after-slice10/logs/gradle-app-cli-ios.log)、[validation-summary.json](artifacts/after-slice10/validation-summary.json) |
+| 真实 p000 四系统（新身份） | 4/4退出0；仅 s04 25事件在允许字段内变化，m1/m2每声部总2；s01/s02/s03逐字节同 | [p000目录](artifacts/after-slice10/p000/)、[p000 stdout](artifacts/after-slice10/logs/p000.stdout) |
+| 真实 D-050 / r160 回归 | D-050逐字节同；r160两页8/8逐字节同 | [d050](artifacts/after-slice10/d050/p002-s01.json)、[r160 p000](artifacts/after-slice10/r160-p000/)、[r160 p001](artifacts/after-slice10/r160-p001/) |
+| raw证据 | 10 beam/4 tupletNum(≥.798)/4 tuplet_3(≤.296均低于.5)，raw与第四段快照逐字节同；51×32nd、9×eighth、1×half | [raw-adaptive](artifacts/after-slice10/raw-evidence/page-01-sys4.json)、[归一化原图](artifacts/after-slice10/raw-evidence/page-01-sys4.png)、[SHA256SUMS](artifacts/after-slice10/raw-evidence/SHA256SUMS) |
+| 严格 LineResult 1.1 schema | **13/13有效** | [audit-concurrent-triplet-slice.json](artifacts/after-slice10/audit-concurrent-triplet-slice.json) |
+| 独立审计 | `expectations_pass=true`（**30/30**）；身份/权重/params/结果SHA/schema/其余12输出逐字节相同/仅允许字段变化/逐声部检查全过；`acceptance_claimed=false` | [audit-concurrent-triplet-slice.json](artifacts/after-slice10/audit-concurrent-triplet-slice.json)、[审计脚本](audit_d053_concurrent_triplet_slice.py) |
+
+### 15.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本段只补全了 `p000-s04` m1/m2 的并行声部三连音与onset，不等于完整记谱字段全部通过：
+
+- `p000-s04` 调号仍为透明 fallback；同页 m3 的弧线（raw `curve`）及跨小节/跨页 tie/slur/tuplet 语义尚未投影；`p000-s03` 调号也仍fallback；`p000-s02` m3 的继承2/4与完整5/2冲突只留证未裁决；跨页属性、tie/slur/tuplet 其它 producer、固定独立真值逐字段评分、最终模拟器/iPad真实入口仍未做。
+- 全局 G-A严格>99% / G-B≤10.0秒仍需同一最终包、真实入口、独立固定真值；当前仍没有达标证据。累计仍关闭23、公开队列50；D-053仍唯一running，不能开始 #06。
+
+**下一轮仍只继续 D-053**：按真实raw/原图继续处理调号/跨页属性与 tie/slur/tuplet 可证符号，随后固定独立真值逐字段评分与真实模拟器/iPad入口；s02 m3冲突保持透明未决，不凑拍号。不得把本段并行声部三连音通过外推为整谱准确率或验收通过。
