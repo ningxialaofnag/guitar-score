@@ -1,0 +1,10 @@
+{
+  "note": "offline v3 postprocess+score from v2 candidates.json and external system images; excludes detector inference, model load and PDF rasterization; not product end-to-end",
+  "samples_seconds_total_15_pages": [
+    1.488,
+    1.461,
+    1.452
+  ],
+  "median_seconds_total_15_pages": 1.461,
+  "per_page_mean_seconds": 0.097
+}
