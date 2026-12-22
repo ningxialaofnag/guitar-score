@@ -92,5 +92,5 @@ JAVA_HOME=/Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home \
 
 1. 真实模型校核适配器、S4 提示词与严格提案 JSON 解析尚未实现；`S4RedPointReviewer` 是宿主/模型插入边界。本卡不调用网络、不写库。
 2. 本卡按单系统/行运行；页级多行调度、把每行 carry 串起来和整页/整本预算汇总属于后续装配（或调用方按页组合）。
-3. 缓存、断点续跑、证据包落盘、费用计时落盘是 V21-403；本卡已把所有调用的真实用量字段接到 `EvidenceCall`/`RecognitionEvidence.totals`，未做缓存命中。
+3. 缓存、断点续跑、证据包编码与费用汇总已由后续 V21-403 的核心基础设施接续（见 `S4-EVIDENCE-CACHE.md`：内存 store、无磁盘实现）；本卡已把所有调用的真实用量字段接到 `EvidenceCall`/`RecognitionEvidence.totals`。
 4. 真实模型质量/速度硬阻塞与 D-043/D-044 未变；下一计划项按顺序为 V21-403，不换路线、不改模型。

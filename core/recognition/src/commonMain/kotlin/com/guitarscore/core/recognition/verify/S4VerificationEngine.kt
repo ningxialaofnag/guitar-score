@@ -17,8 +17,8 @@ import com.guitarscore.core.recognition.contracts.Slur
 import com.guitarscore.core.recognition.contracts.Tuplet
 import com.guitarscore.core.recognition.contracts.UnknownSymbol
 import com.guitarscore.core.recognition.contracts.Violation
+import com.guitarscore.core.recognition.evidence.S4ReviewCacheKeys
 import com.guitarscore.core.recognition.preprocess.GrayPage
-import com.guitarscore.core.recognition.preprocess.Sha256
 import com.guitarscore.core.recognition.validate.RecognitionRuleValidator
 import com.guitarscore.core.recognition.validate.RuleCarry
 import kotlinx.coroutines.CancellationException
@@ -222,6 +222,7 @@ class S4VerificationEngine(
             crop = crop,
             round = round,
             stage = stage,
+            preprocessVersion = manifest.preprocessVersion,
             model = model,
             remainingBudgetCalls = config.maxCalls - callIndex,
         )
@@ -231,7 +232,7 @@ class S4VerificationEngine(
             throw e
         } catch (t: Throwable) {
             val call = buildCall(
-                callIndex, stage, redPoint, crop, model, currentLine,
+                callIndex, request,
                 S4ReviewUsage(
                     startedAt = clock(), latencyMs = 0, tokenIn = 0, tokenOut = 0, costUsd = null,
                     rawResponseSha256 = S4ReviewUsage.ZERO_SHA, stopReason = null,
@@ -248,7 +249,7 @@ class S4VerificationEngine(
                 ),
             )
         }
-        val call = buildCall(callIndex, stage, redPoint, crop, model, currentLine, result.usage)
+        val call = buildCall(callIndex, request, result.usage)
         if (result.usage.error != null) {
             return rejected(call, redPoint, round, stage, result, callIndex, "call_error", "模型调用报错：${result.usage.error}")
         }
@@ -399,39 +400,23 @@ class S4VerificationEngine(
 
     private fun buildCall(
         callIndex: Int,
-        stage: S4ReviewStage,
-        redPoint: RedPoint,
-        crop: EvidenceCrop,
-        model: ModelProfile,
-        line: LineResult,
+        request: S4ReviewRequest,
         usage: S4ReviewUsage,
     ): EvidenceCall {
-        val cacheKey = Sha256.hex(
-            buildString {
-                append("recognition-s4-cache-v1\n")
-                append("page=").append(redPoint.pageIndex).append('\n')
-                append("system=").append(line.systemId).append('\n')
-                append("redPoint=").append(redPoint.id).append('\n')
-                append("crop=").append(crop.pngSha256).append('\n')
-                append("stage=").append(stage.wire).append('\n')
-                append("model=").append(model.modelId).append('@').append(model.modelVersion ?: "").append('\n')
-                append("prompt=").append(model.promptVersion).append('|').append(model.promptHash).append('\n')
-                append("params=").append(model.paramsHash).append('|').append(model.reasoningEffort)
-            }.encodeToByteArray(),
-        )
+        val cacheKey = S4ReviewCacheKeys.keyFor(request)
         return EvidenceCall(
-            attemptId = "s4-${line.systemId}-${stage.wire}-${redPoint.id}-c${callIndex + 1}",
-            stage = stage.wire,
-            systemId = line.systemId,
-            cropSha256 = crop.pngSha256,
-            modelId = model.modelId,
-            modelVersion = model.modelVersion,
-            promptVersion = model.promptVersion,
-            promptHash = model.promptHash,
-            reasoningEffort = model.reasoningEffort,
-            paramsHash = model.paramsHash,
+            attemptId = "s4-${request.line.systemId}-${request.stage.wire}-${request.redPoint.id}-c${callIndex + 1}",
+            stage = request.stage.wire,
+            systemId = request.line.systemId,
+            cropSha256 = request.crop.pngSha256,
+            modelId = request.model.modelId,
+            modelVersion = request.model.modelVersion,
+            promptVersion = request.model.promptVersion,
+            promptHash = request.model.promptHash,
+            reasoningEffort = request.model.reasoningEffort,
+            paramsHash = request.model.paramsHash,
             cacheKey = cacheKey,
-            cacheHit = false,
+            cacheHit = usage.cacheHit,
             startedAt = usage.startedAt,
             latencyMs = usage.latencyMs,
             tokenIn = usage.tokenIn,

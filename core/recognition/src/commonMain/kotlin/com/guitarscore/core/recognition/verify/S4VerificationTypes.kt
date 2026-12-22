@@ -88,6 +88,8 @@ data class S4ReviewUsage(
     val rawResponseSha256: String,
     val stopReason: String?,
     val error: String? = null,
+    /** 由缓存包装器在实际未调用模型时置 true；引擎据此写 EvidenceCall 且不重复计费。 */
+    val cacheHit: Boolean = false,
 ) {
     init {
         require(startedAt.isNotBlank()) { "startedAt 不能为空" }
@@ -110,6 +112,8 @@ data class S4ReviewRequest(
     val crop: EvidenceCrop,
     val round: Int,
     val stage: S4ReviewStage,
+    /** S1 预处理版本，进入缓存键；不靠模型自报。 */
+    val preprocessVersion: String,
     /** 程序实际发送的模型/提示词/参数档位；不由模型自报。 */
     val model: ModelProfile,
     val remainingBudgetCalls: Int,
