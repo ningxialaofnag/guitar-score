@@ -1,0 +1,470 @@
+{
+  "method": "v12 extract_sor_vector_truth_v12.find_staves/find_barlines on the original six-page sliced PDF; page raster in v12 prep is 2380 px wide; raw system image x = pdf x * raw_px_per_pdf_pt.",
+  "page_count": 6,
+  "pages": [
+    {
+      "page": 1,
+      "pdf_height_pt": 842.0,
+      "pdf_width_pt": 595.0,
+      "raw_page_width_px": 2380.0,
+      "raw_px_per_pdf_pt": 4.0,
+      "systems": [
+        {
+          "barline_vertical_stroke_x_pt": [
+            219.4,
+            356.6,
+            498.4,
+            550.1
+          ],
+          "staff_bottom_pt": 157.0,
+          "staff_top_pt": 137.0,
+          "system": 1
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            130.7,
+            267.3,
+            403.9,
+            553.8
+          ],
+          "staff_bottom_pt": 303.0,
+          "staff_top_pt": 283.0,
+          "system": 2
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            179.9,
+            293.8,
+            389.2,
+            495.1,
+            553.8
+          ],
+          "staff_bottom_pt": 440.0,
+          "staff_top_pt": 420.0,
+          "system": 3
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            118.4,
+            261.3,
+            404.2,
+            553.8
+          ],
+          "staff_bottom_pt": 596.0,
+          "staff_top_pt": 576.0,
+          "system": 4
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            167.9,
+            276.6,
+            397.6,
+            492.2,
+            549.2
+          ],
+          "staff_bottom_pt": 742.0,
+          "staff_top_pt": 722.0,
+          "system": 5
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "pdf_height_pt": 842.0,
+      "pdf_width_pt": 595.0,
+      "raw_page_width_px": 2380.0,
+      "raw_px_per_pdf_pt": 4.0,
+      "systems": [
+        {
+          "barline_vertical_stroke_x_pt": [
+            203.1,
+            335.2,
+            430.1,
+            553.8
+          ],
+          "staff_bottom_pt": 186.5,
+          "staff_top_pt": 166.5,
+          "system": 1
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            199.8,
+            342.7,
+            451.2,
+            550.1
+          ],
+          "staff_bottom_pt": 298.5,
+          "staff_top_pt": 278.5,
+          "system": 2
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            103.4,
+            213.6,
+            310.6,
+            446.3,
+            553.8
+          ],
+          "staff_bottom_pt": 410.5,
+          "staff_top_pt": 390.5,
+          "system": 3
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            192.9,
+            324.4,
+            426.1,
+            523.5
+          ],
+          "staff_bottom_pt": 521.0,
+          "staff_top_pt": 501.0,
+          "system": 4
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            96.2,
+            206.0,
+            321.1,
+            422.3,
+            553.8
+          ],
+          "staff_bottom_pt": 642.0,
+          "staff_top_pt": 622.0,
+          "system": 5
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            199.4,
+            323.8,
+            438.7,
+            550.1
+          ],
+          "staff_bottom_pt": 754.0,
+          "staff_top_pt": 734.0,
+          "system": 6
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "pdf_height_pt": 842.0,
+      "pdf_width_pt": 595.0,
+      "raw_page_width_px": 2380.0,
+      "raw_px_per_pdf_pt": 4.0,
+      "systems": [
+        {
+          "barline_vertical_stroke_x_pt": [
+            96.2,
+            212.9,
+            331.6,
+            441.4,
+            553.8
+          ],
+          "staff_bottom_pt": 140.5,
+          "staff_top_pt": 120.5,
+          "system": 1
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            191.9,
+            307.9,
+            415.3,
+            519.8
+          ],
+          "staff_bottom_pt": 273.0,
+          "staff_top_pt": 253.0,
+          "system": 2
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            192.4,
+            328.1,
+            426.2,
+            553.8
+          ],
+          "staff_bottom_pt": 388.5,
+          "staff_top_pt": 368.5,
+          "system": 3
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            201.5,
+            346.1,
+            456.2,
+            553.8
+          ],
+          "staff_bottom_pt": 509.5,
+          "staff_top_pt": 489.5,
+          "system": 4
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            204.0,
+            304.9,
+            444.1,
+            555.8
+          ],
+          "staff_bottom_pt": 628.5,
+          "staff_top_pt": 608.5,
+          "system": 5
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            199.4,
+            337.4,
+            447.2,
+            549.2
+          ],
+          "staff_bottom_pt": 744.0,
+          "staff_top_pt": 724.0,
+          "system": 6
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "pdf_height_pt": 842.0,
+      "pdf_width_pt": 595.0,
+      "raw_page_width_px": 2380.0,
+      "raw_px_per_pdf_pt": 4.0,
+      "systems": [
+        {
+          "barline_vertical_stroke_x_pt": [
+            110.6,
+            217.7,
+            330.6,
+            439.8,
+            553.8
+          ],
+          "staff_bottom_pt": 140.5,
+          "staff_top_pt": 120.5,
+          "system": 1
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            191.1,
+            294.1,
+            398.6,
+            467.3,
+            551.8,
+            553.8
+          ],
+          "staff_bottom_pt": 269.5,
+          "staff_top_pt": 249.5,
+          "system": 2
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            110.6,
+            227.7,
+            341.4,
+            439.1,
+            553.8
+          ],
+          "staff_bottom_pt": 386.5,
+          "staff_top_pt": 366.5,
+          "system": 3
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            212.5,
+            326.1,
+            432.2,
+            550.1
+          ],
+          "staff_bottom_pt": 507.5,
+          "staff_top_pt": 487.5,
+          "system": 4
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            110.6,
+            224.9,
+            340.9,
+            444.4,
+            553.8
+          ],
+          "staff_bottom_pt": 618.3,
+          "staff_top_pt": 598.3,
+          "system": 5
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            220.6,
+            338.4,
+            447.1,
+            550.1
+          ],
+          "staff_bottom_pt": 740.0,
+          "staff_top_pt": 720.0,
+          "system": 6
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "pdf_height_pt": 842.0,
+      "pdf_width_pt": 595.0,
+      "raw_page_width_px": 2380.0,
+      "raw_px_per_pdf_pt": 4.0,
+      "systems": [
+        {
+          "barline_vertical_stroke_x_pt": [
+            170.9,
+            272.2,
+            357.9,
+            459.1,
+            553.8
+          ],
+          "staff_bottom_pt": 200.5,
+          "staff_top_pt": 180.5,
+          "system": 1
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            166.5,
+            247.9,
+            359.6,
+            444.5,
+            553.8
+          ],
+          "staff_bottom_pt": 332.5,
+          "staff_top_pt": 312.5,
+          "system": 2
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            155.0,
+            247.1,
+            341.1,
+            411.6,
+            486.5,
+            550.1
+          ],
+          "staff_bottom_pt": 478.5,
+          "staff_top_pt": 458.5,
+          "system": 3
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            88.9,
+            185.6,
+            305.4,
+            422.6,
+            553.8
+          ],
+          "staff_bottom_pt": 612.5,
+          "staff_top_pt": 592.5,
+          "system": 4
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            181.1,
+            308.8,
+            442.1,
+            550.1
+          ],
+          "staff_bottom_pt": 746.5,
+          "staff_top_pt": 726.5,
+          "system": 5
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "pdf_height_pt": 842.0,
+      "pdf_width_pt": 595.0,
+      "raw_page_width_px": 2380.0,
+      "raw_px_per_pdf_pt": 4.0,
+      "systems": [
+        {
+          "barline_vertical_stroke_x_pt": [
+            88.9,
+            195.0,
+            320.4,
+            427.2,
+            553.8
+          ],
+          "staff_bottom_pt": 140.5,
+          "staff_top_pt": 120.5,
+          "system": 1
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            199.6,
+            304.9,
+            410.1,
+            512.5
+          ],
+          "staff_bottom_pt": 241.5,
+          "staff_top_pt": 221.5,
+          "system": 2
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            196.0,
+            280.6,
+            377.5,
+            460.1,
+            553.8
+          ],
+          "staff_bottom_pt": 344.5,
+          "staff_top_pt": 324.5,
+          "system": 3
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            178.4,
+            273.9,
+            359.1,
+            365.0,
+            465.2,
+            553.8
+          ],
+          "staff_bottom_pt": 449.5,
+          "staff_top_pt": 429.5,
+          "system": 4
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            209.9,
+            311.7,
+            420.8,
+            553.8
+          ],
+          "staff_bottom_pt": 554.5,
+          "staff_top_pt": 534.5,
+          "system": 5
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            181.4,
+            269.4,
+            368.1,
+            454.6,
+            553.8
+          ],
+          "staff_bottom_pt": 655.5,
+          "staff_top_pt": 635.5,
+          "system": 6
+        },
+        {
+          "barline_vertical_stroke_x_pt": [
+            183.2,
+            281.2,
+            362.6,
+            460.6,
+            550.1
+          ],
+          "staff_bottom_pt": 746.5,
+          "staff_top_pt": 726.5,
+          "system": 7
+        }
+      ]
+    }
+  ],
+  "schema": "guitar-score.recognition.v21.measure-truth/1",
+  "scope": "Independent vector-stroke barline x coordinates only. Not a full score, not note-duration/voice truth.",
+  "source_pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507",
+  "system_count": 35
+}

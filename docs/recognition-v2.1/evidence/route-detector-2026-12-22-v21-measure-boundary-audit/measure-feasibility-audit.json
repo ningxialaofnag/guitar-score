@@ -1,0 +1,1628 @@
+{
+  "inputs": {
+    "measure_truth": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v21-measure-boundary-audit/sor-measure-truth.json",
+    "measure_truth_sha256": "c5aa5f0fcf55fcb215c8dbe02a534ab69b325330cdf39f28dbe72d2308469f9d",
+    "predictions_sha256": "c56532b291244e171ef9f4da5951f63f8a98072df888b83ed74288f8503fd41d",
+    "raw_snapshot": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v20-raw-field-inventory/raw-field-snapshot.json",
+    "raw_snapshot_sha256": "0c16a5c7b52dc61931337c41647274a1124bd4f2e0813db301635866598d331b",
+    "source_pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507",
+    "truth_details_sha256": "f230f7d76e49943e7481fc92873bfc9ab7ac32b9f4351738ad72724ff198ef25",
+    "truth_sha256": "ad880d3b215763299b11886f99a465a16516bf88d59e152115f6081aa801cff0"
+  },
+  "limits": [
+    "The six pages are already-seen Sor validation pages, not a fresh blind set or a full book.",
+    "Vector-stroke truth is independent of detector pixels but covers barline x only; no durations, voices, rests or tuplets were verified.",
+    "The 0.5 gate is an existing convention already used in v12 for accidentals/key signatures; the sweep is diagnostic, not a tuned product threshold or a fix.",
+    "Only 1100 of 1108 final pitch events align to the 1107 truth pitches; 8 events/buckets are not compared by this metric.",
+    "Empty raw buckets count reaches 8 even in the matched-boundary case; this audit does not claim those measures are absent.",
+    "No frozen contract, detector/v12 bridge, product code, S1-S5 implementation, Score, AcceptedPage or RecognitionEvidence was changed or produced."
+  ],
+  "method": {
+    "boundary_match_tolerance_pt": 8.0,
+    "coordinate_alignment": "raw system x / raw_px_per_pdf_pt = PDF points; v12 prep raster width is 2380 px",
+    "group_representative": "leftmost vertical stroke of group",
+    "measure_index": "number of boundary group representatives with x < event x; 0-based",
+    "pitch_alignment": "difflib.SequenceMatcher exact pitch blocks per system; 1100 pairs equal v12 matched count",
+    "raw_barline_filter": "barLine* class; adaptive box height >20 px; dedupe centers within 3 px; conf_min sweep",
+    "truth_boundary_group_gap_pt": 8.0
+  },
+  "per_system": [
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 34,
+      "matched_pitch_pairs_with_same_measure_index": 34,
+      "page": 1,
+      "raw_barline_centers_pt_all": [
+        219.475,
+        356.8,
+        498.625,
+        550.35
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 1,
+      "system_id": "p000-s01",
+      "truth_boundary_group_min_x_pt": [
+        219.4,
+        356.6,
+        498.4,
+        550.1
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 23,
+      "matched_pitch_pairs_with_same_measure_index": 23,
+      "page": 1,
+      "raw_barline_centers_pt_all": [
+        130.738,
+        267.438,
+        403.988,
+        553.812
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 2,
+      "system_id": "p000-s02",
+      "truth_boundary_group_min_x_pt": [
+        130.7,
+        267.3,
+        403.9,
+        553.8
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 34,
+      "matched_pitch_pairs_with_same_measure_index": 34,
+      "page": 1,
+      "raw_barline_centers_pt_all": [
+        179.912,
+        293.85,
+        389.288,
+        495.237,
+        499.512,
+        553.737
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 3,
+      "system_id": "p000-s03",
+      "truth_boundary_group_min_x_pt": [
+        179.9,
+        293.8,
+        389.2,
+        495.1,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 40,
+      "matched_pitch_pairs_with_same_measure_index": 40,
+      "page": 1,
+      "raw_barline_centers_pt_all": [
+        118.412,
+        261.413,
+        404.363,
+        553.8
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 4,
+      "system_id": "p000-s04",
+      "truth_boundary_group_min_x_pt": [
+        118.4,
+        261.3,
+        404.2,
+        553.8
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 2,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 35,
+      "matched_pitch_pairs_with_same_measure_index": 7,
+      "page": 1,
+      "raw_barline_centers_pt_all": [
+        167.9,
+        212.312,
+        276.625,
+        313.188,
+        397.675,
+        492.4,
+        551.65
+      ],
+      "raw_boundary_groups_all": 7,
+      "system": 5,
+      "system_id": "p000-s05",
+      "truth_boundary_group_min_x_pt": [
+        167.9,
+        276.6,
+        397.6,
+        492.2,
+        549.2
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 30,
+      "matched_pitch_pairs_with_same_measure_index": 30,
+      "page": 2,
+      "raw_barline_centers_pt_all": [
+        203.15,
+        335.35,
+        430.312,
+        553.788
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 1,
+      "system_id": "p001-s01",
+      "truth_boundary_group_min_x_pt": [
+        203.1,
+        335.2,
+        430.1,
+        553.8
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 25,
+      "matched_pitch_pairs_with_same_measure_index": 25,
+      "page": 2,
+      "raw_barline_centers_pt_all": [
+        199.775,
+        342.65,
+        451.25,
+        550.175
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 2,
+      "system_id": "p001-s02",
+      "truth_boundary_group_min_x_pt": [
+        199.8,
+        342.7,
+        451.2,
+        550.1
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 23,
+      "matched_pitch_pairs_with_same_measure_index": 23,
+      "page": 2,
+      "raw_barline_centers_pt_all": [
+        99.9,
+        103.375,
+        213.662,
+        310.6,
+        446.388,
+        553.712
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 3,
+      "system_id": "p001-s03",
+      "truth_boundary_group_min_x_pt": [
+        103.4,
+        213.6,
+        310.6,
+        446.3,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 26,
+      "matched_pitch_pairs_with_same_measure_index": 26,
+      "page": 2,
+      "raw_barline_centers_pt_all": [
+        192.95,
+        324.425,
+        426.15,
+        523.663
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 4,
+      "system_id": "p001-s04",
+      "truth_boundary_group_min_x_pt": [
+        192.9,
+        324.4,
+        426.1,
+        523.5
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 25,
+      "matched_pitch_pairs_with_same_measure_index": 25,
+      "page": 2,
+      "raw_barline_centers_pt_all": [
+        92.65,
+        96.15,
+        206.05,
+        321.112,
+        422.375,
+        553.737
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 5,
+      "system_id": "p001-s05",
+      "truth_boundary_group_min_x_pt": [
+        96.2,
+        206.0,
+        321.1,
+        422.3,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 20,
+      "matched_pitch_pairs_with_same_measure_index": 20,
+      "page": 2,
+      "raw_barline_centers_pt_all": [
+        199.475,
+        323.837,
+        438.788,
+        550.4
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 6,
+      "system_id": "p001-s06",
+      "truth_boundary_group_min_x_pt": [
+        199.4,
+        323.8,
+        438.7,
+        550.1
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 22,
+      "matched_pitch_pairs_with_same_measure_index": 22,
+      "page": 3,
+      "raw_barline_centers_pt_all": [
+        96.025,
+        212.762,
+        331.538,
+        441.35,
+        553.625
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 1,
+      "system_id": "p002-s01",
+      "truth_boundary_group_min_x_pt": [
+        96.2,
+        212.9,
+        331.6,
+        441.4,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 20,
+      "matched_pitch_pairs_with_same_measure_index": 20,
+      "page": 3,
+      "raw_barline_centers_pt_all": [
+        191.825,
+        307.938,
+        415.275,
+        519.95
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 2,
+      "system_id": "p002-s02",
+      "truth_boundary_group_min_x_pt": [
+        191.9,
+        307.9,
+        415.3,
+        519.8
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 30,
+      "matched_pitch_pairs_with_same_measure_index": 30,
+      "page": 3,
+      "raw_barline_centers_pt_all": [
+        192.4,
+        328.163,
+        426.35,
+        553.688
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 3,
+      "system_id": "p002-s03",
+      "truth_boundary_group_min_x_pt": [
+        192.4,
+        328.1,
+        426.2,
+        553.8
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 25,
+      "matched_pitch_pairs_with_same_measure_index": 25,
+      "page": 3,
+      "raw_barline_centers_pt_all": [
+        201.337,
+        346.075,
+        456.337,
+        553.713
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 4,
+      "system_id": "p002-s04",
+      "truth_boundary_group_min_x_pt": [
+        201.5,
+        346.1,
+        456.2,
+        553.8
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 1,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 23,
+      "matched_pitch_pairs_with_same_measure_index": 6,
+      "page": 3,
+      "raw_barline_centers_pt_all": [
+        204.088,
+        238.762,
+        304.925,
+        444.087,
+        555.725
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 5,
+      "system_id": "p002-s05",
+      "truth_boundary_group_min_x_pt": [
+        204.0,
+        304.9,
+        444.1,
+        555.8
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 26,
+      "matched_pitch_pairs_with_same_measure_index": 26,
+      "page": 3,
+      "raw_barline_centers_pt_all": [
+        199.387,
+        337.4,
+        447.475,
+        451.075,
+        551.588
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 6,
+      "system_id": "p002-s06",
+      "truth_boundary_group_min_x_pt": [
+        199.4,
+        337.4,
+        447.2,
+        549.2
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 28,
+      "matched_pitch_pairs_with_same_measure_index": 28,
+      "page": 4,
+      "raw_barline_centers_pt_all": [
+        110.8,
+        217.713,
+        330.6,
+        439.738,
+        553.662
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 1,
+      "system_id": "p003-s01",
+      "truth_boundary_group_min_x_pt": [
+        110.6,
+        217.7,
+        330.6,
+        439.8,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 34,
+      "matched_pitch_pairs_with_same_measure_index": 34,
+      "page": 4,
+      "raw_barline_centers_pt_all": [
+        191.213,
+        294.175,
+        398.712,
+        467.688,
+        552.725
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 2,
+      "system_id": "p003-s02",
+      "truth_boundary_group_min_x_pt": [
+        191.1,
+        294.1,
+        398.6,
+        467.3,
+        551.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 6
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 30,
+      "matched_pitch_pairs_with_same_measure_index": 30,
+      "page": 4,
+      "raw_barline_centers_pt_all": [
+        107.225,
+        110.775,
+        227.713,
+        341.475,
+        439.137,
+        553.688
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 3,
+      "system_id": "p003-s03",
+      "truth_boundary_group_min_x_pt": [
+        110.6,
+        227.7,
+        341.4,
+        439.1,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 29,
+      "matched_pitch_pairs_with_same_measure_index": 29,
+      "page": 4,
+      "raw_barline_centers_pt_all": [
+        212.575,
+        326.175,
+        432.188,
+        550.225
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 4,
+      "system_id": "p003-s04",
+      "truth_boundary_group_min_x_pt": [
+        212.5,
+        326.1,
+        432.2,
+        550.1
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 26,
+      "matched_pitch_pairs_with_same_measure_index": 26,
+      "page": 4,
+      "raw_barline_centers_pt_all": [
+        107.213,
+        110.925,
+        224.95,
+        341.025,
+        444.512,
+        553.812
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 5,
+      "system_id": "p003-s05",
+      "truth_boundary_group_min_x_pt": [
+        110.6,
+        224.9,
+        340.9,
+        444.4,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 35,
+      "matched_pitch_pairs_with_same_measure_index": 35,
+      "page": 4,
+      "raw_barline_centers_pt_all": [
+        220.663,
+        338.5,
+        447.163,
+        550.237
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 6,
+      "system_id": "p003-s06",
+      "truth_boundary_group_min_x_pt": [
+        220.6,
+        338.4,
+        447.1,
+        550.1
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 46,
+      "matched_pitch_pairs_with_same_measure_index": 46,
+      "page": 5,
+      "raw_barline_centers_pt_all": [
+        170.913,
+        272.237,
+        357.925,
+        459.212,
+        553.763
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 1,
+      "system_id": "p004-s01",
+      "truth_boundary_group_min_x_pt": [
+        170.9,
+        272.2,
+        357.9,
+        459.1,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 42,
+      "matched_pitch_pairs_with_same_measure_index": 42,
+      "page": 5,
+      "raw_barline_centers_pt_all": [
+        166.675,
+        248.012,
+        359.837,
+        444.675,
+        553.8
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 2,
+      "system_id": "p004-s02",
+      "truth_boundary_group_min_x_pt": [
+        166.5,
+        247.9,
+        359.6,
+        444.5,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 6,
+      "matched_pitch_pairs": 48,
+      "matched_pitch_pairs_with_same_measure_index": 48,
+      "page": 5,
+      "raw_barline_centers_pt_all": [
+        154.963,
+        247.137,
+        341.137,
+        411.65,
+        486.587,
+        550.288
+      ],
+      "raw_boundary_groups_all": 6,
+      "system": 3,
+      "system_id": "p004-s03",
+      "truth_boundary_group_min_x_pt": [
+        155.0,
+        247.1,
+        341.1,
+        411.6,
+        486.5,
+        550.1
+      ],
+      "truth_boundary_groups": 6,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 6
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 36,
+      "matched_pitch_pairs_with_same_measure_index": 36,
+      "page": 5,
+      "raw_barline_centers_pt_all": [
+        85.412,
+        89.113,
+        185.65,
+        305.487,
+        422.6,
+        553.7
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 4,
+      "system_id": "p004-s04",
+      "truth_boundary_group_min_x_pt": [
+        88.9,
+        185.6,
+        305.4,
+        422.6,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 26,
+      "matched_pitch_pairs_with_same_measure_index": 26,
+      "page": 5,
+      "raw_barline_centers_pt_all": [
+        181.0,
+        308.737,
+        442.125,
+        550.213
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 5,
+      "system_id": "p004-s05",
+      "truth_boundary_group_min_x_pt": [
+        181.1,
+        308.8,
+        442.1,
+        550.1
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 37,
+      "matched_pitch_pairs_with_same_measure_index": 37,
+      "page": 6,
+      "raw_barline_centers_pt_all": [
+        85.438,
+        89.088,
+        195.137,
+        320.562,
+        427.413,
+        553.888
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 1,
+      "system_id": "p005-s01",
+      "truth_boundary_group_min_x_pt": [
+        88.9,
+        195.0,
+        320.4,
+        427.2,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 30,
+      "matched_pitch_pairs_with_same_measure_index": 30,
+      "page": 6,
+      "raw_barline_centers_pt_all": [
+        199.55,
+        304.887,
+        410.087,
+        512.763
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 2,
+      "system_id": "p005-s02",
+      "truth_boundary_group_min_x_pt": [
+        199.6,
+        304.9,
+        410.1,
+        512.5
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 42,
+      "matched_pitch_pairs_with_same_measure_index": 42,
+      "page": 6,
+      "raw_barline_centers_pt_all": [
+        195.963,
+        280.562,
+        377.438,
+        460.087,
+        553.663
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 3,
+      "system_id": "p005-s03",
+      "truth_boundary_group_min_x_pt": [
+        196.0,
+        280.6,
+        377.5,
+        460.1,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 38,
+      "matched_pitch_pairs_with_same_measure_index": 38,
+      "page": 6,
+      "raw_barline_centers_pt_all": [
+        178.488,
+        273.938,
+        359.087,
+        365.663,
+        465.375,
+        553.8
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 4,
+      "system_id": "p005-s04",
+      "truth_boundary_group_min_x_pt": [
+        178.4,
+        273.9,
+        359.1,
+        465.2,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 6
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 4,
+      "matched_pitch_pairs": 34,
+      "matched_pitch_pairs_with_same_measure_index": 34,
+      "page": 6,
+      "raw_barline_centers_pt_all": [
+        209.95,
+        311.85,
+        420.837,
+        553.825
+      ],
+      "raw_boundary_groups_all": 4,
+      "system": 5,
+      "system_id": "p005-s05",
+      "truth_boundary_group_min_x_pt": [
+        209.9,
+        311.7,
+        420.8,
+        553.8
+      ],
+      "truth_boundary_groups": 4,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 4
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 39,
+      "matched_pitch_pairs_with_same_measure_index": 39,
+      "page": 6,
+      "raw_barline_centers_pt_all": [
+        181.613,
+        269.487,
+        368.25,
+        454.725,
+        553.825
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 6,
+      "system_id": "p005-s06",
+      "truth_boundary_group_min_x_pt": [
+        181.4,
+        269.4,
+        368.1,
+        454.6,
+        553.8
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    },
+    {
+      "baseline_boundary_fn": 0,
+      "baseline_boundary_fp": 0,
+      "baseline_boundary_matched": 5,
+      "matched_pitch_pairs": 39,
+      "matched_pitch_pairs_with_same_measure_index": 39,
+      "page": 6,
+      "raw_barline_centers_pt_all": [
+        183.262,
+        281.375,
+        362.775,
+        460.775,
+        550.237
+      ],
+      "raw_boundary_groups_all": 5,
+      "system": 7,
+      "system_id": "p005-s07",
+      "truth_boundary_group_min_x_pt": [
+        183.2,
+        281.2,
+        362.6,
+        460.6,
+        550.1
+      ],
+      "truth_boundary_groups": 5,
+      "truth_note_inside_group_stroke_span": 0,
+      "truth_vector_barlines": 5
+    }
+  ],
+  "schema": "guitar-score.recognition.v21.measure-feasibility-audit/1",
+  "scope": "Research feasibility audit for V21-203 measure-boundary candidates only. No LineResult/Score/MusicXML/evidence is written. No accuracy claim for rhythm, voice, rests or K1-K6.",
+  "summary": {
+    "baseline_all_barline_conf_no_filter": {
+      "boundary_fn": 0,
+      "boundary_fp": 3,
+      "boundary_matched": 159,
+      "empty_raw_buckets_for_final_pitch_events": 8,
+      "final_pitch_events_after_last_boundary": 0,
+      "matched_pitch_pair_same_measure_index_pct": 95.909,
+      "matched_pitch_pairs": 1100,
+      "matched_pitch_pairs_same_measure_index": 1055,
+      "raw_barline_conf_min": 0.0,
+      "raw_boundary_groups": 162,
+      "raw_measure_buckets": 162,
+      "systems_with_boundary_or_bucket_difference": [
+        {
+          "boundary_fn": 0,
+          "boundary_fp": 2,
+          "boundary_matched": 5,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 35,
+          "page": 1,
+          "raw_groups": 7,
+          "same_measure_index": 7,
+          "system": 5,
+          "truth_groups": 5
+        },
+        {
+          "boundary_fn": 0,
+          "boundary_fp": 1,
+          "boundary_matched": 4,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 23,
+          "page": 3,
+          "raw_groups": 5,
+          "same_measure_index": 6,
+          "system": 5,
+          "truth_groups": 4
+        }
+      ],
+      "truth_boundaries": 159
+    },
+    "baseline_measure_index_errors": [
+      {
+        "page": 1,
+        "pitch": "E5",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 8,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 8
+      },
+      {
+        "page": 1,
+        "pitch": "C#5",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 9,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 9
+      },
+      {
+        "page": 1,
+        "pitch": "F#4",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 10,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 10
+      },
+      {
+        "page": 1,
+        "pitch": "E5",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 12,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 12
+      },
+      {
+        "page": 1,
+        "pitch": "C#5",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 13,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 13
+      },
+      {
+        "page": 1,
+        "pitch": "F#4",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 14,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 14
+      },
+      {
+        "page": 1,
+        "pitch": "A#5",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 15,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 15
+      },
+      {
+        "page": 1,
+        "pitch": "E5",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 16,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 16
+      },
+      {
+        "page": 1,
+        "pitch": "C#5",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 17,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 17
+      },
+      {
+        "page": 1,
+        "pitch": "F#4",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 18,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 18
+      },
+      {
+        "page": 1,
+        "pitch": "B5",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 19,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 19
+      },
+      {
+        "page": 1,
+        "pitch": "D5",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 20,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 20
+      },
+      {
+        "page": 1,
+        "pitch": "B4",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 21,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 21
+      },
+      {
+        "page": 1,
+        "pitch": "G4",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 22,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 22
+      },
+      {
+        "page": 1,
+        "pitch": "E5",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 23,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 23
+      },
+      {
+        "page": 1,
+        "pitch": "F#5",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 24,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 24
+      },
+      {
+        "page": 1,
+        "pitch": "G5",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 25,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 25
+      },
+      {
+        "page": 1,
+        "pitch": "E5",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 26,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 26
+      },
+      {
+        "page": 1,
+        "pitch": "C#5",
+        "pred_bucket": 5,
+        "pred_note_index_within_system": 27,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 27
+      },
+      {
+        "page": 1,
+        "pitch": "C#5",
+        "pred_bucket": 5,
+        "pred_note_index_within_system": 28,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 28
+      },
+      {
+        "page": 1,
+        "pitch": "G4",
+        "pred_bucket": 5,
+        "pred_note_index_within_system": 29,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 29
+      },
+      {
+        "page": 1,
+        "pitch": "A3",
+        "pred_bucket": 5,
+        "pred_note_index_within_system": 30,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 30
+      },
+      {
+        "page": 1,
+        "pitch": "C#5",
+        "pred_bucket": 5,
+        "pred_note_index_within_system": 31,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 31
+      },
+      {
+        "page": 1,
+        "pitch": "G4",
+        "pred_bucket": 5,
+        "pred_note_index_within_system": 32,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 32
+      },
+      {
+        "page": 1,
+        "pitch": "A3",
+        "pred_bucket": 5,
+        "pred_note_index_within_system": 33,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 33
+      },
+      {
+        "page": 1,
+        "pitch": "D5",
+        "pred_bucket": 6,
+        "pred_note_index_within_system": 34,
+        "system": 5,
+        "truth_bucket": 4,
+        "truth_note_index_within_system": 34
+      },
+      {
+        "page": 1,
+        "pitch": "F#4",
+        "pred_bucket": 6,
+        "pred_note_index_within_system": 35,
+        "system": 5,
+        "truth_bucket": 4,
+        "truth_note_index_within_system": 35
+      },
+      {
+        "page": 1,
+        "pitch": "D3",
+        "pred_bucket": 6,
+        "pred_note_index_within_system": 36,
+        "system": 5,
+        "truth_bucket": 4,
+        "truth_note_index_within_system": 36
+      },
+      {
+        "page": 3,
+        "pitch": "D5",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 6,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 6
+      },
+      {
+        "page": 3,
+        "pitch": "B4",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 7,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 7
+      },
+      {
+        "page": 3,
+        "pitch": "G#4",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 8,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 8
+      },
+      {
+        "page": 3,
+        "pitch": "D5",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 9,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 9
+      },
+      {
+        "page": 3,
+        "pitch": "B4",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 10,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 10
+      },
+      {
+        "page": 3,
+        "pitch": "G#4",
+        "pred_bucket": 2,
+        "pred_note_index_within_system": 11,
+        "system": 5,
+        "truth_bucket": 1,
+        "truth_note_index_within_system": 11
+      },
+      {
+        "page": 3,
+        "pitch": "C#6",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 12,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 12
+      },
+      {
+        "page": 3,
+        "pitch": "B5",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 13,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 13
+      },
+      {
+        "page": 3,
+        "pitch": "A#5",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 14,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 14
+      },
+      {
+        "page": 3,
+        "pitch": "B5",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 15,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 15
+      },
+      {
+        "page": 3,
+        "pitch": "C#6",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 16,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 16
+      },
+      {
+        "page": 3,
+        "pitch": "B5",
+        "pred_bucket": 3,
+        "pred_note_index_within_system": 17,
+        "system": 5,
+        "truth_bucket": 2,
+        "truth_note_index_within_system": 17
+      },
+      {
+        "page": 3,
+        "pitch": "E5",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 18,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 18
+      },
+      {
+        "page": 3,
+        "pitch": "E3",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 19,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 19
+      },
+      {
+        "page": 3,
+        "pitch": "G#4",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 20,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 20
+      },
+      {
+        "page": 3,
+        "pitch": "B4",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 21,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 21
+      },
+      {
+        "page": 3,
+        "pitch": "D5",
+        "pred_bucket": 4,
+        "pred_note_index_within_system": 22,
+        "system": 5,
+        "truth_bucket": 3,
+        "truth_note_index_within_system": 22
+      }
+    ],
+    "candidate_existing_0_5_conf_gate": {
+      "boundary_fn": 0,
+      "boundary_fp": 0,
+      "boundary_matched": 159,
+      "empty_raw_buckets_for_final_pitch_events": 8,
+      "final_pitch_events_after_last_boundary": 0,
+      "matched_pitch_pair_same_measure_index_pct": 100.0,
+      "matched_pitch_pairs": 1100,
+      "matched_pitch_pairs_same_measure_index": 1100,
+      "raw_barline_conf_min": 0.5,
+      "raw_boundary_groups": 159,
+      "raw_measure_buckets": 159,
+      "systems_with_boundary_or_bucket_difference": [],
+      "truth_boundaries": 159
+    },
+    "final_pitch_events": 1108,
+    "matched_pitch_pairs": 1100,
+    "pitch_truth_events": 1107,
+    "systems": 35,
+    "truth_boundary_groups_all": 159,
+    "truth_vector_barlines": 161
+  },
+  "threshold_sweep": [
+    {
+      "boundary_fn": 0,
+      "boundary_fp": 3,
+      "boundary_matched": 159,
+      "empty_raw_buckets_for_final_pitch_events": 8,
+      "final_pitch_events_after_last_boundary": 0,
+      "matched_pitch_pair_same_measure_index_pct": 95.909,
+      "matched_pitch_pairs": 1100,
+      "matched_pitch_pairs_same_measure_index": 1055,
+      "raw_barline_conf_min": 0.0,
+      "raw_boundary_groups": 162,
+      "raw_measure_buckets": 162,
+      "systems_with_boundary_or_bucket_difference": [
+        {
+          "boundary_fn": 0,
+          "boundary_fp": 2,
+          "boundary_matched": 5,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 35,
+          "page": 1,
+          "raw_groups": 7,
+          "same_measure_index": 7,
+          "system": 5,
+          "truth_groups": 5
+        },
+        {
+          "boundary_fn": 0,
+          "boundary_fp": 1,
+          "boundary_matched": 4,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 23,
+          "page": 3,
+          "raw_groups": 5,
+          "same_measure_index": 6,
+          "system": 5,
+          "truth_groups": 4
+        }
+      ],
+      "truth_boundaries": 159
+    },
+    {
+      "boundary_fn": 0,
+      "boundary_fp": 3,
+      "boundary_matched": 159,
+      "empty_raw_buckets_for_final_pitch_events": 8,
+      "final_pitch_events_after_last_boundary": 0,
+      "matched_pitch_pair_same_measure_index_pct": 95.909,
+      "matched_pitch_pairs": 1100,
+      "matched_pitch_pairs_same_measure_index": 1055,
+      "raw_barline_conf_min": 0.3,
+      "raw_boundary_groups": 162,
+      "raw_measure_buckets": 162,
+      "systems_with_boundary_or_bucket_difference": [
+        {
+          "boundary_fn": 0,
+          "boundary_fp": 2,
+          "boundary_matched": 5,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 35,
+          "page": 1,
+          "raw_groups": 7,
+          "same_measure_index": 7,
+          "system": 5,
+          "truth_groups": 5
+        },
+        {
+          "boundary_fn": 0,
+          "boundary_fp": 1,
+          "boundary_matched": 4,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 23,
+          "page": 3,
+          "raw_groups": 5,
+          "same_measure_index": 6,
+          "system": 5,
+          "truth_groups": 4
+        }
+      ],
+      "truth_boundaries": 159
+    },
+    {
+      "boundary_fn": 0,
+      "boundary_fp": 2,
+      "boundary_matched": 159,
+      "empty_raw_buckets_for_final_pitch_events": 8,
+      "final_pitch_events_after_last_boundary": 0,
+      "matched_pitch_pair_same_measure_index_pct": 96.818,
+      "matched_pitch_pairs": 1100,
+      "matched_pitch_pairs_same_measure_index": 1065,
+      "raw_barline_conf_min": 0.4,
+      "raw_boundary_groups": 161,
+      "raw_measure_buckets": 161,
+      "systems_with_boundary_or_bucket_difference": [
+        {
+          "boundary_fn": 0,
+          "boundary_fp": 1,
+          "boundary_matched": 5,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 35,
+          "page": 1,
+          "raw_groups": 6,
+          "same_measure_index": 17,
+          "system": 5,
+          "truth_groups": 5
+        },
+        {
+          "boundary_fn": 0,
+          "boundary_fp": 1,
+          "boundary_matched": 4,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 23,
+          "page": 3,
+          "raw_groups": 5,
+          "same_measure_index": 6,
+          "system": 5,
+          "truth_groups": 4
+        }
+      ],
+      "truth_boundaries": 159
+    },
+    {
+      "boundary_fn": 0,
+      "boundary_fp": 0,
+      "boundary_matched": 159,
+      "empty_raw_buckets_for_final_pitch_events": 8,
+      "final_pitch_events_after_last_boundary": 0,
+      "matched_pitch_pair_same_measure_index_pct": 100.0,
+      "matched_pitch_pairs": 1100,
+      "matched_pitch_pairs_same_measure_index": 1100,
+      "raw_barline_conf_min": 0.5,
+      "raw_boundary_groups": 159,
+      "raw_measure_buckets": 159,
+      "systems_with_boundary_or_bucket_difference": [],
+      "truth_boundaries": 159
+    },
+    {
+      "boundary_fn": 1,
+      "boundary_fp": 0,
+      "boundary_matched": 158,
+      "empty_raw_buckets_for_final_pitch_events": 8,
+      "final_pitch_events_after_last_boundary": 7,
+      "matched_pitch_pair_same_measure_index_pct": 100.0,
+      "matched_pitch_pairs": 1100,
+      "matched_pitch_pairs_same_measure_index": 1100,
+      "raw_barline_conf_min": 0.6,
+      "raw_boundary_groups": 158,
+      "raw_measure_buckets": 158,
+      "systems_with_boundary_or_bucket_difference": [
+        {
+          "boundary_fn": 1,
+          "boundary_fp": 0,
+          "boundary_matched": 4,
+          "empty_buckets": 0,
+          "matched_pitch_pairs": 38,
+          "page": 6,
+          "raw_groups": 4,
+          "same_measure_index": 38,
+          "system": 4,
+          "truth_groups": 5
+        }
+      ],
+      "truth_boundaries": 159
+    }
+  ]
+}
