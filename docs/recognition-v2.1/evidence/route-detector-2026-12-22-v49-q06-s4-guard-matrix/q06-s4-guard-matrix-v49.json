@@ -1,0 +1,598 @@
+{
+  "conclusions": {
+    "false_positive_has_no_subrule_guard": true,
+    "mismatch_cannot_be_resolved_by_automatic_false_positive_or_event_fix_under_D": true,
+    "no_new_D": true,
+    "observation_patch_count": 0,
+    "s4_trigger_drops_violation_details": true,
+    "user_decision_needed": "Q-06: choose A/B/C/D and, for B/C, decide whether event-only correction may close an observation-consistency violation."
+  },
+  "date": "2026-12-22",
+  "existing_guard_boundary": {
+    "collector_drops_violation_details": {
+      "anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/RedPoints.kt",
+        "line": 101,
+        "snippet": "for (v in input.violations) {"
+      },
+      "details_forwarded": false,
+      "message_forwarded": "${v.code} ${v.message}",
+      "reference_id_forwarded": "v.id"
+    },
+    "contract_observation_clauses": {
+      "O-05": {
+        "file": "contracts/recognition/README.md",
+        "line": 86,
+        "snippet": "**O-05 生命周期**：S4 尚未允许修改/删除 observation"
+      },
+      "O-06": {
+        "file": "contracts/recognition/README.md",
+        "line": 85,
+        "snippet": "**O-06 引用主体**"
+      },
+      "consistency": {
+        "file": "contracts/recognition/README.md",
+        "line": 87,
+        "snippet": "**一致性**：JSON Schema 只做结构/范围"
+      },
+      "semantics": {
+        "file": "contracts/recognition/README.md",
+        "line": 80,
+        "snippet": "**语义**：`measures[].events[]` 仍是最终语义权威"
+      }
+    },
+    "existing_guard_tests": {
+      "removeReferencedEvent": {
+        "file": "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngineTest.kt",
+        "line": 622,
+        "snippet": "fun removeEventReferencedByObservationIsRejectedAndLeavesLineUnchanged()"
+      },
+      "replaceWithRest": {
+        "file": "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngineTest.kt",
+        "line": 646,
+        "snippet": "fun replaceReferencedNoteWithRestIsRejectedByObservationSubjectGuard()"
+      },
+      "unrelatedEventPreserved": {
+        "file": "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngineTest.kt",
+        "line": 672,
+        "snippet": "fun unrelatedBarreObservationSurvivesAcceptedRemoveEvent()"
+      }
+    },
+    "redpoint_trigger_fields": {
+      "anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/RedPoints.kt",
+        "line": 22,
+        "snippet": "data class RedPointTrigger("
+      },
+      "fields": [
+        "source",
+        "referenceId",
+        "severity",
+        "message",
+        "eventId",
+        "measure",
+        "ruleCode"
+      ],
+      "has_details_field": false
+    },
+    "remove_event_observation_guard": {
+      "anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngine.kt",
+        "line": 565,
+        "snippet": "val observationRefs = line.observations.filter { patch.eventId in it.eventIds }"
+      },
+      "blocks": "removing any event referenced by any observation",
+      "test": {
+        "file": "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngineTest.kt",
+        "line": 622,
+        "snippet": "fun removeEventReferencedByObservationIsRejectedAndLeavesLineUnchanged()"
+      }
+    },
+    "replace_event_observation_guard": {
+      "anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngine.kt",
+        "line": 512,
+        "snippet": "it.noteSubjectsOnly && replacement.kind != \"note\""
+      },
+      "blocks": "only replacement.kind != note for a referenced note-only observation",
+      "condition": "it.noteSubjectsOnly && replacement.kind != \"note\"",
+      "does_not_guard": "alter/step/octave/duration/dots/voice/staff/other note fields while replacement.kind stays note; it also does not reject changing a note to satisfy an observation"
+    },
+    "replace_note_with_rest_guard": {
+      "matches_replace_guard": true,
+      "test": {
+        "file": "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngineTest.kt",
+        "line": 646,
+        "snippet": "fun replaceReferencedNoteWithRestIsRejectedByObservationSubjectGuard()"
+      }
+    },
+    "rule_false_positive_branch": {
+      "accepts_without_line_change": true,
+      "anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngine.kt",
+        "line": 279,
+        "snippet": "VerificationAction.RULE_FALSE_POSITIVE -> {"
+      },
+      "no_subrule_guard": true,
+      "records": [
+        "attempt.outcome=rule_false_positive",
+        "resolved=true",
+        "suppressedViolationIds",
+        "suppressedFingerprints"
+      ],
+      "required_conditions": [
+        "if (redPoint.triggers.isEmpty() || redPoint.triggers.any { it.source != RedPointSource.S3_VIOLATION })",
+        "if (redPoint.triggers.any { it.referenceId.isNullOrBlank() })",
+        "val matched = currentViolations.filter { v ->",
+        "val ids = matched.map { it.id }.distinct()",
+        "val fingerprints = matched.map { fingerprint(it) }.distinct()",
+        "suppressedViolationIds = ids,",
+        "suppressedFingerprints = fingerprints,"
+      ]
+    },
+    "s4_patch_whitelist": {
+      "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationTypes.kt",
+      "line": 51,
+      "observation_patch_variants": [],
+      "snippet": "sealed interface S4Patch {",
+      "supports_observation_mutation_or_delete": false,
+      "variants": [
+        "ReplaceEvent",
+        "InsertEvent",
+        "RemoveEvent",
+        "RemoveUnknownSymbol"
+      ]
+    },
+    "trigger_identity": {
+      "group_resolution_match": {
+        "anchors": [
+          {
+            "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngine.kt",
+            "line": 437,
+            "snippet": "if (violations.any { it.code == code && (t.measure == null || it.measure == t.measure) }) return false"
+          },
+          {
+            "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngine.kt",
+            "line": 461,
+            "snippet": "if (violations.any { it.code == code && (t.measure == null || it.measure == t.measure) }) return false"
+          }
+        ],
+        "subrule_or_observation_id_used": false,
+        "uses": [
+          "ruleCode",
+          "measure"
+        ]
+      },
+      "structured_consistency_marker_available_to_s4": false,
+      "suppression_match": {
+        "anchor": {
+          "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngine.kt",
+          "line": 666,
+          "snippet": "private fun triggerMatchesViolation(t: RedPointTrigger, v: Violation): Boolean ="
+        },
+        "details_used": false,
+        "uses": [
+          "ruleCode",
+          "measure",
+          "severity",
+          "message"
+        ]
+      }
+    },
+    "unrelated_remove_event": {
+      "expected": "allowed if normal revalidation passes; observation is preserved",
+      "test": {
+        "file": "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngineTest.kt",
+        "line": 672,
+        "snippet": "fun unrelatedBarreObservationSurvivesAcceptedRemoveEvent()"
+      }
+    }
+  },
+  "inputs": {
+    "contracts/recognition/README.md": {
+      "bytes": 8646,
+      "sha256": "870f0d668eeb46e4cf5d76dcfb9dce07ba52264e5bc993c9cdb2f405e4e5574f"
+    },
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/RedPoints.kt": {
+      "bytes": 14484,
+      "sha256": "03d75a86f701a44bc9403cca7f07b6d163ee22b2e7635ba733d4eafc29066d51"
+    },
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngine.kt": {
+      "bytes": 36975,
+      "sha256": "1b25ee3eb292dcdef82a46f9a5c05d50ebca1a7f647b4c01ce6c246c99483e49"
+    },
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationTypes.kt": {
+      "bytes": 8653,
+      "sha256": "4dde4e57215b8d8a899575dd60b366b2ade2f32450f1b80b78632616a4fe3ae7"
+    },
+    "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/verify/S4VerificationEngineTest.kt": {
+      "bytes": 36379,
+      "sha256": "c899bc6843acc46d54d3de2f495896b2f836dc6455866fbcb03c7a4940c7cdfa"
+    },
+    "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v48-accidental-s4-routing-audit/s4-accidental-routing-audit.json": {
+      "bytes": 441371,
+      "sha256": "201c678c00ef4c613a913b8d93eb0df7f5467800790d87f23d19cf1c2527050c"
+    }
+  },
+  "limits": [
+    "v48 used already-seen p001 four systems and temporary synthetic mismatches; not a new blind test or model accuracy.",
+    "Static expected outcomes marked 待实现 are not new test results; this round adds no KMP tests/code.",
+    "Option C needs separate approval/contract/implementation review; this report does not implement observation patches or alter S4 rules.",
+    "Q-06 is a policy decision for the user; assistant recommendation is not an authorization or completed enforcement.",
+    "No Score, MusicXML, AcceptedPage or production RecognitionEvidence is produced."
+  ],
+  "q06_options": [
+    {
+      "allowed": [
+        "纯 S3 组可由 RULE_FALSE_POSITIVE 消音，不改工作稿/observations",
+        "仍可按普通白名单只改 event 后重验；满足当前守卫且重验通过可结案"
+      ],
+      "id": "A",
+      "name": "维持现状",
+      "recommendation": "不推荐作为真实模型接入后的常态。",
+      "risk": "v48 实测 10/10 可让 observation↔alter 矛盾从 active violations 消失但数据未变；仅改 event 在真实干净行上可能把正确 event 改成迎合错误 observation。"
+    },
+    {
+      "allowed": [
+        "含结构化 accidental observation 一致性子例的红点组拒绝 RULE_FALSE_POSITIVE",
+        "仍允许 ReplaceEvent 等现有白名单修改，重验通过可结案",
+        "没有 observation 修改通道；错在 observation 时保留 pending"
+      ],
+      "id": "B",
+      "name": "仅禁止误报消音，保留普通 event 修正",
+      "recommendation": "可作过渡；需先补结构化子例身份，不能解析本地化 message。",
+      "risk": "若改对的是 observation 而非 event，自动纠错只能污染 event 或留 pending；无法显式纠正错字形/错关联。"
+    },
+    {
+      "allowed": [
+        "含一致性子例的组拒绝 RULE_FALSE_POSITIVE",
+        "另案评审后增加最小 observation Replace/Remove 补丁，绑定 observation id、证据图哈希、旧值/新值/原因/轮次",
+        "可改 event 或正确修改/移除 observation，每次修改都必须重新通过解析与 S3；未解项仍 pending"
+      ],
+      "id": "C",
+      "name": "禁止消音 + 显式 observation 白名单补丁",
+      "recommendation": "若要求自动纠错，优先目标方案；本轮仅记录，不实施。",
+      "risk": "新增程序写权与审计范围，可能扩大模型可改对象；需单独评审/实现测试，不可把观察项删除当无代价误报消音。"
+    },
+    {
+      "allowed": [
+        "只要红点组含 observation 与最终 alter 一致性子例，禁止 RULE_FALSE_POSITIVE、禁止仅靠改 event/observation 自动结案",
+        "保持 pending 给人工；其他不相关规则照常"
+      ],
+      "id": "D",
+      "name": "该子例暂不自动结案",
+      "recommendation": "助手建议的立即策略：本子例不接真实模型 S4，维持 pending；后续需要自动化再升级到 C。",
+      "risk": "这类问题全部留给人工，自动修复量上升；但在定位/裁图、真实模型和 observation 审计补丁未解决前最不容易悄悄放过矛盾。"
+    }
+  ],
+  "recommendation": {
+    "do_not_rely_on": "A (status quo) because v48 shows active R-04 silence without data resolution; or treat merged-group rollback as proof event-only correction is safe on clean lines.",
+    "if_automation_required": "C with B's false-positive block, a structured consistency marker, explicit observation whitelist patches, strict revalidation and audit; requires separate approval/review.",
+    "immediate": "D until user decides: do not connect this R-04 subrule to real-model S4 or any automatic closure path; keep pending."
+  },
+  "schema": "guitar-score.recognition.v49.q06-s4-guard-matrix/1",
+  "scope": "Read-only source/contract/v48 evidence audit for Q-06 options, existing S4 guards, and planned decision-conditioned tests. No KMP execution or source mutation.",
+  "test_matrix": [
+    {
+      "A": "接受消音，同现状",
+      "B": "拒绝（rejected_patch），不加入 suppressor，组 pending，数据不变",
+      "C": "同 B；只有后续白名单修正可结案",
+      "D": "拒绝，组恒 pending",
+      "area": "规则误报",
+      "current": "接受：组 resolved，新 R-04 从 active 消失，工作稿/observations 不变（v48 10/10）。",
+      "id": "Q06-T01",
+      "precondition": "合法 1.1 单引用 accidental；当前组无旧 R-04；证据图哈希正确。",
+      "scenario": "红点组只有一条 accidental observation 一致性子例 R-04；校核员返回 RULE_FALSE_POSITIVE。"
+    },
+    {
+      "A": "接受，整组旧+新被消音",
+      "B": "整组拒绝，旧与新 violation 都保留，零 suppressor id",
+      "C": "同 B",
+      "D": "拒绝，整组 pending",
+      "area": "规则误报",
+      "current": "接受并把整组 4–8 条旧+新 id 都记误报（v48 10/10）。",
+      "id": "Q06-T02",
+      "precondition": "沿用 v48 合成单小节桶的真实形状（旧 triggers 3–7 条 + 新 1 条）。",
+      "scenario": "同一红点组混有旧作用域 R-04 与新一致性子例 R-04；校核员返回 RULE_FALSE_POSITIVE。"
+    },
+    {
+      "A": "保持允许",
+      "B": "保持允许，不能波及普通规则",
+      "C": "保持允许",
+      "D": "保持允许",
+      "area": "回归",
+      "current": "接受并按既有范围消音（既有测试）。",
+      "id": "Q06-T03",
+      "precondition": "例如无 observation 的既有 R-03/R-04 规则误报测试。",
+      "scenario": "不含一致性子例的普通纯 S3 红点，证据支持规则误报。"
+    },
+    {
+      "A": "允许，重验通过则结案",
+      "B": "允许，重验通过则结案",
+      "C": "允许，重验通过则结案",
+      "D": "拒绝，不许自动改 event 结案",
+      "area": "只改 event",
+      "current": "静态看 subject 守卫放行；v48 合并组实测因旧 R-04 回滚，不能代表本干净行（本测试待实现）。",
+      "id": "Q06-T04",
+      "precondition": "1.1 单引用；replacement 仍是 note、id/bbox 不变；该行无其他未解触发。",
+      "scenario": "孤立干净行上仅有该一致性子例；校核员用 ReplaceEvent 把目标 note 的 alter 改成 glyph 对应值，其他字段合法。"
+    },
+    {
+      "A": "拒绝/回滚，pending",
+      "B": "拒绝/回滚，pending",
+      "C": "拒绝/回滚，pending",
+      "D": "直接拒绝，pending",
+      "area": "只改 event",
+      "current": "revalidation 失败，回滚，CorrectionRecord passed=false，组 pending（逻辑预期）。",
+      "id": "Q06-T05",
+      "precondition": "合法 note→note，id/bbox 保持；S3 重验仍报同子例。",
+      "scenario": "ReplaceEvent 后的 alter 仍与 glyph 不一致。"
+    },
+    {
+      "A": "回滚，pending；不能把 event 修改留下",
+      "B": "回滚，pending",
+      "C": "回滚，pending；需另解旧 R-04 才可能结案",
+      "D": "直接拒绝，pending",
+      "area": "只改 event",
+      "current": "因重验新 error/原红点仍有触发未解决而回滚，三次尝试后 pending（v48 10/10 共 30 条 failed CorrectionRecord）。",
+      "id": "Q06-T06",
+      "precondition": "v48 alter-01..05 结构，group 仍有旧 R-04。",
+      "scenario": "合并组里目标 alter 按 glyph 调整后，新子例消失但旧 R-04 triggers 仍在。"
+    },
+    {
+      "A": "不可用，pending",
+      "B": "不可用，pending",
+      "C": "允许最小 Replace 补丁，审计旧/新值并 S3 重验；通过才结案，不通过回滚",
+      "D": "不可用，pending",
+      "area": "改 observation",
+      "current": "不存在 observation 补丁类型/白名单，无法提交；组 pending。",
+      "id": "Q06-T07",
+      "precondition": "合法 1.1 accidental；新观察项同 id/完整 bbox/event_ids 约束；带证据图哈希。",
+      "scenario": "错的是观察项字形（sharp 应为 natural）或关联；校核员想 ReplaceObservation 修正。"
+    },
+    {
+      "A": "不可用，pending（只剩 RULE_FALSE_POSITIVE 消音或改 event）",
+      "B": "不可用，pending",
+      "C": "可按最小审计白名单删除 observation，记录旧对象/原因/图哈希/轮次并重验；通过才结案",
+      "D": "不可用，pending",
+      "area": "改 observation",
+      "current": "不存在 observation 删除补丁；不可删。",
+      "id": "Q06-T08",
+      "precondition": "1.1，待删 observation 存在；无其他 observation 引用它；组内无其他未解触发。",
+      "scenario": "整条 accidental observation 是误检，校核员想 RemoveObservation。"
+    },
+    {
+      "A": "不适用",
+      "B": "不适用",
+      "C": "拒绝或重验/严格解析失败回滚；线稿与 observations 原样，pending，无新悬空引用",
+      "D": "不适用",
+      "area": "改 observation",
+      "current": "无该 patch；不适用。",
+      "id": "Q06-T09",
+      "precondition": "决策 C 落地后的负例。",
+      "scenario": "ReplaceObservation 后 glyph/alter 仍不一致，或产生重复 id、悬空 event_ids、非法主体。"
+    },
+    {
+      "A": "拒绝",
+      "B": "拒绝",
+      "C": "拒绝；必须先显式处理 observation 引用，无静默级联",
+      "D": "拒绝",
+      "area": "O-05 回归",
+      "current": "拒绝（rejected_patch），线稿不变，pending；既有单测。",
+      "id": "Q06-T10",
+      "precondition": "该 event id 在任一 observation.eventIds 中。",
+      "scenario": "校核员为了消除矛盾直接 RemoveEvent 被 observation 引用的目标。"
+    },
+    {
+      "A": "拒绝",
+      "B": "拒绝",
+      "C": "拒绝",
+      "D": "拒绝",
+      "area": "O-05 回归",
+      "current": "拒绝（rejected_patch），线稿不变，pending；既有单测。",
+      "id": "Q06-T11",
+      "precondition": "observation 为 accidental 等 noteSubjectsOnly 类型；event_id 被引用。",
+      "scenario": "ReplaceEvent 把被 note-only observation 引用的 note 改成 rest。"
+    },
+    {
+      "A": "保持允许",
+      "B": "保持允许",
+      "C": "保持允许",
+      "D": "保持允许（非本子例）",
+      "area": "回归",
+      "current": "允许，观察项保留；既有单测 unrelatedBarreObservationSurvivesAcceptedRemoveEvent。",
+      "id": "Q06-T12",
+      "precondition": "普通漏认/多认重验通过；存在不引用该事件的 barre 空引用观察项。",
+      "scenario": "RemoveEvent 删除一个未被任何 observation 引用的 unrelated event。"
+    },
+    {
+      "A": "无需 guard；仍建议结构化",
+      "B": "须先补结构化 subrule 标识/guard，再改 message 不影响",
+      "C": "同 B；观察项补丁按 observation id 绑定",
+      "D": "须先补结构化 subrule 标识；否则无法可靠挡本子例",
+      "area": "识别子例",
+      "current": "S4 的 RedPointTrigger 无 details/detail 字段，仅保留 message；分类只能看字符串，极脆。",
+      "id": "Q06-T13",
+      "precondition": "若采用 B/C/D，程序必须使用结构化子例标识（而非 message 文字或自然语言匹配）。",
+      "scenario": "本地化/改写 R-04 message 文本但语义仍是该一致性子例；触发分类仍须可靠识别。"
+    },
+    {
+      "A": "可能被误报消音整组；不建议",
+      "B": "需按结构化子例逐条确认；仍有未解子例则组 pending",
+      "C": "同 B；逐 observation 记录修正",
+      "D": "不自动修正，pending",
+      "area": "混合组",
+      "current": "triggersResolved 只看 R-04 + measure，无法区分两条新子例；可能错误结案或回滚。",
+      "id": "Q06-T14",
+      "precondition": "合成夹具，不属于真实 v45 样本。",
+      "scenario": "同组两条新一致性子例（不同 observation/target）；只修正其中一条且重验通过，另一条仍 mismatch。"
+    },
+    {
+      "A": "不适用",
+      "B": "不适用",
+      "C": "需新增缺省拒绝的补丁/审计字段，记录 observation id/旧新值/证据哈希/轮次；不改变已有事件的指纹输入",
+      "D": "不适用",
+      "area": "审计/缓存",
+      "current": "v44 仅证输入指纹含 observations；S4 尚无 observation 修改审计记录类型/补丁。",
+      "id": "Q06-T15",
+      "precondition": "检查 v44 已落的 canonicalLine/cache/line fingerprint 包含 observations 的路径与新增 CorrectionRecord 字段。",
+      "scenario": "决策 C 接受 observation 修正后，证据账本与缓存/指纹必须反映新 observation。"
+    },
+    {
+      "A": "低分仍走同策略；1.0 不变",
+      "B": "低分仍不得误报消音；1.0 不变",
+      "C": "低分仍不得误报消音；1.0 不变",
+      "D": "低分仍 pending；1.0 不变",
+      "area": "低置信/1.0",
+      "current": "v47 已测：低 confidence 仍检查；1.0 无新子例。",
+      "id": "Q06-T16",
+      "precondition": "Q-06 策略不应按 confidence 放行；v47 规则不看 confidence；1.0 不走子例。",
+      "scenario": "observation confidence=0.0 或低分，以及 1.0 无 observations。"
+    }
+  ],
+  "v48_evidence_recomputed": {
+    "baseline_originals": [
+      {
+        "calls": 8,
+        "events": 63,
+        "fully_resolved": false,
+        "legacy_r04": 3,
+        "new_rule_r04": 0,
+        "observations": 2,
+        "observations_unchanged": true,
+        "pending": 7,
+        "red_points": 7,
+        "system_id": "p001-s01",
+        "uncertainties": 6,
+        "working_line_changed": false
+      },
+      {
+        "calls": 8,
+        "events": 71,
+        "fully_resolved": false,
+        "legacy_r04": 7,
+        "new_rule_r04": 0,
+        "observations": 2,
+        "observations_unchanged": true,
+        "pending": 8,
+        "red_points": 8,
+        "system_id": "p001-s02",
+        "uncertainties": 6,
+        "working_line_changed": false
+      },
+      {
+        "calls": 8,
+        "events": 72,
+        "fully_resolved": false,
+        "legacy_r04": 4,
+        "new_rule_r04": 0,
+        "observations": 1,
+        "observations_unchanged": true,
+        "pending": 6,
+        "red_points": 6,
+        "system_id": "p001-s03",
+        "uncertainties": 4,
+        "working_line_changed": false
+      },
+      {
+        "calls": 0,
+        "events": 60,
+        "fully_resolved": true,
+        "legacy_r04": 0,
+        "new_rule_r04": 0,
+        "observations": 0,
+        "observations_unchanged": true,
+        "pending": 0,
+        "red_points": 0,
+        "system_id": "p001-s04",
+        "uncertainties": 0,
+        "working_line_changed": false
+      }
+    ],
+    "baseline_totals": {
+      "calls": 24,
+      "events": 266,
+      "legacy_r04": 14,
+      "new_rule_r04": 0,
+      "observations": 5,
+      "pending": 21,
+      "red_points": 21,
+      "uncertainties": 16
+    },
+    "counterfactual_always_uncertain": {
+      "all_group_event_id_null": true,
+      "all_measure_zero": true,
+      "all_new_observation_ids_only_in_message": true,
+      "all_new_trigger_event_id_null": true,
+      "all_route_into_existing_r04_group": true,
+      "all_share_baseline_bbox_crop": true,
+      "cases": 10,
+      "crop_widths_px": [
+        4423,
+        4527,
+        4547
+      ],
+      "distinct_group_ids": [
+        "rp-p001-s01-001",
+        "rp-p001-s02-001",
+        "rp-p001-s03-001"
+      ],
+      "group_trigger_counts": [
+        5,
+        5,
+        4,
+        8,
+        4,
+        4,
+        4,
+        8,
+        8,
+        5
+      ],
+      "legacy_r04_trigger_counts": [
+        4,
+        4,
+        3,
+        7,
+        3,
+        3,
+        3,
+        7,
+        7,
+        4
+      ]
+    },
+    "scripted_event_only_replace": {
+      "all_attempts_outcome_reverted_revalidation_failed": true,
+      "cases": 10,
+      "correction_records_all_revalidation_failed": true,
+      "correction_records_total": 30,
+      "new_rule_still_active_after": 10,
+      "observations_changed": 0,
+      "target_groups_reverted_unresolved": 10,
+      "whole_system_fully_resolved": 0,
+      "working_line_changed": 0
+    },
+    "scripted_false_positive": {
+      "cases": 10,
+      "new_rule_still_active_after": 0,
+      "observations_changed": 0,
+      "old_plus_new_trigger_ids_suppressed": [
+        5,
+        5,
+        4,
+        8,
+        4,
+        4,
+        4,
+        8,
+        8,
+        5
+      ],
+      "suppression_ids_equal_entire_trigger_group": 10,
+      "target_groups_resolved_after": 10,
+      "whole_system_fully_resolved": 0,
+      "working_line_changed": 0
+    }
+  }
+}
