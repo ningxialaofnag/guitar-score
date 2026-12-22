@@ -674,3 +674,13 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 **判定**：7 个 REUSE 只是装配完成后的第二道**结果态**通用不变量（如 P27 查不出显示号是否由观察自动写入，P26 查不到页/系统来源顺序），不能替代 S5 前置上下文/来源/观察应用/未决门槛；**端到端 S5 测试被既有校验器单独满足 0/30**，本轮执行 S5 测试 0、新 KMP/CLI 测试 0、未跑 Gradle（不重跑也不引用旧 172/172、26/26 充当新验证）。其它工具：`contracts/validate_schemas.py` 只验 schema 文件；`RecognitionRuleValidator.validateLine` 是 `LineResult` 层 R-01–R-13（含 v47 R-04），不适用于 Score；`tools/score-lint check` 只吃 MusicXML 经导入后调同一个 `ScoreSemantics.validate`；`resolveAccidentals` 的 issues 是 validate 子集；`PlaybackExpander` 非校验器、未调用。脚本断言每探针观测 Issue code 等于预期；仓库根与 `/tmp` 两次 stdout 逐字节同、harness 连续两次同；探针 JSON 仅在临时目录生成并清理。
 
 **边界/下一轮**：未改 KMP/CLI/契约/规则/producer/模型/产品，未联网/调模型，未造可接受 Score/AcceptedPage/证据包/MusicXML；无新产品 D，D-046–D-091 不变，Q-02/Q-06 仍待用户裁定，G1/G2 仍待批，不宣称 S5/自动校核/准确率/K1–K6。下一轮仍在 V21-501 只读：把 25 条 NEW 按 G1/G2 决策分项整理成批准清单（政策问题、建议选项、不批时的缺失行为/拒绝路径、对应 v57 待实现测试），不实现不产 Score。
+
+## 66. V21-203/S5/V21-501 v60：G1/G2 待批政策清单（只读决策请求）
+
+按 §65 下一项，新增 [`V21-203-S5-G1G2-APPROVAL-CHECKLIST.md`](V21-203-S5-G1G2-APPROVAL-CHECKLIST.md) 与 `evidence/route-detector-2026-12-22-v60-s5-g1g2-approval-checklist/`（`audit_g1g2_checklist_v60.py`、单行报告 JSON SHA-256 `efe63c0d…3ca05a`、README）。纯标准库只读脚本绑定 v57 提案与 v59 报告哈希，把 **25 条 v59-NEW** 逐条归入 v57 已有七项决策：G1-A 身份/说明/来源 5、G1-B 乐器/编配/音高换算 6、G1-C 时钟 2、G1-D 版本常量/初始历史/显示小节号 3、G2-A 未决/占位阻塞 2、G2-B 全局唯一标识/跨页关系 1、G2-C 结构/标记作用域/空集合/无损账本 6（G1 16 / G2 9）。
+
+**每条写清**：政策问题、建议选项（v57 §3–§5 口径归并：version=MODEL_VERSION 常量派生；score_id/revision/meta/source/history 宿主显式且真实哈希/严格 RFC3339；未知 tuning_id 不回退→拒绝；parts 唯一/引用存在；PITCH `writtenMidi + 显式 writtenToSoundingSemitones + capo`、书写名保持书写侧；TICK 有理数×显式 TPQ 必须整除不取整；MEASURE_CLOCK 已证时序；占位零值/unknown/pending 阻塞；全局唯一 note_id 命名空间映射并改写引用；空集合=已证空、无损账本非空原片段、可选属性不丢）、不批时的 fail-closed 缺失行为/拒绝路径与建议原因标签（仅命名建议，未实现）、对应 v57 待实现测试。
+
+**核对断言**：脚本断言 25 条 `mapping_pool=NEW` 探针与 `probe_ids` 一一相等、每条只归一项且其测试在该项 `v57_tests`、G1 16/G2 9、7 项 `pending_user_approval`/0 批准/0 实现、25 条 `v59_existing_validator_flagged=false`、v57 30 条全 `executed=false/passed=null`、v57 `approved=false/implemented=false`；两次（仓库根与 `/tmp`）stdout 逐字节一致。S5CTX-16 跨 G1-A/G1-D；S5CTX-19/20/21/26/27 的 REUSE 探针不重复计入，但政策仍列为相关项；G2-A 与待裁定的 Q-06 分开，不在清单内自行改。
+
+**边界/下一轮**：全部只是建议，批准只能由用户明确回复；本轮未改 KMP/CLI/契约/规则/producer/模型/产品，未联网/调模型，未跑 Gradle，未执行 S5/KMP/CLI 测试，未造 Score/MusicXML/AcceptedPage/证据包；无新产品 D，D-046–D-091 不变，Q-02/Q-06 仍待裁定，不宣称 S5/自动校核/准确率/K1–K6。下一轮仍在 V21-501 批准前只读：做本清单与 v57 §7 的一致性收口（逐字段/逐政策无冲突、`v57_tests` 映射逐项吻合、标出需用户额外澄清的歧义点），用户批准哪项才按哪项实施。
