@@ -301,10 +301,92 @@ class SemanticProducerTests(unittest.TestCase):
             self.assertNotIn(absent, warnings)
         ids = {u["id"] for u in out["uncertainties"]}
         self.assertEqual(
-            ids, {"sem-time-inherited-001", "sem-key-inherited-001", "sem-clef-inherited-001"},
+            ids, {
+                "sem-time-inherited-001", "sem-key-inherited-001",
+                "sem-clef-inherited-001", "sem-measure-duration-conflict-001",
+            },
         )
+        self.assertIn(producer.MEASURE_DURATION_CONFLICT_WARNING, warnings)
         carry = producer.resolved_attribute_carry(out)
         self.assertEqual(carry, inherited)
+
+    def test_inherited_meter_matching_complete_measure_has_no_conflict_warning(self):
+        rows = [
+            raw("measure", 0, 20, 400, 95),
+            raw("note_quarter", 90, 30, 110, 50, voice_slot="1"),
+            raw("note_quarter", 240, 30, 260, 50, voice_slot="1"),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 100, 40), event("n002", 250, 40)]), rows,
+            [candidate(0, 100, 40, 0), candidate(1, 250, 40, 1)],
+            width=W, height=H,
+            inherited_attributes={"time": {"beats": 2, "beat_type": 4}},
+        )
+        warnings = out["measures"][0]["warnings"]
+        self.assertNotIn(producer.MEASURE_DURATION_CONFLICT_WARNING, warnings)
+        self.assertFalse(any(
+            u["id"].startswith("sem-measure-duration-conflict-")
+            for u in out["uncertainties"]
+        ))
+        self.assertEqual([e["onset"] for e in out["measures"][0]["events"]], ["0", "1"])
+
+    def test_inherited_meter_conflict_records_5_2_without_rewriting_meter_or_durations(self):
+        rows = [
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_eighth", 90, 30, 110, 50, voice_slot="1"),
+            raw("note_eighth", 190, 30, 210, 50, voice_slot="1"),
+            raw("note_eighth", 290, 30, 310, 50, voice_slot="1"),
+            raw("note_eighth", 390, 30, 410, 50, voice_slot="1"),
+            raw("note_eighth", 490, 30, 510, 50, voice_slot="1"),
+        ]
+        events = [event(f"n{i:03d}", 100 + 100 * i, 40) for i in range(5)]
+        out = producer.project_semantics(
+            line(events), rows,
+            [candidate(i, 100 + 100 * i, 40, i) for i in range(5)],
+            width=W, height=H,
+            inherited_attributes={"time": {"beats": 2, "beat_type": 4}},
+        )
+        measure = out["measures"][0]
+        conflict = [
+            u for u in out["uncertainties"]
+            if u["id"] == "sem-measure-duration-conflict-001"
+        ]
+        self.assertEqual(len(conflict), 1)
+        self.assertEqual(conflict[0]["kind"], "ambiguous")
+        self.assertEqual(conflict[0]["measure"], 1)
+        self.assertIn("2 quarter notes", conflict[0]["reason"])
+        self.assertIn("5/2 quarter notes", conflict[0]["reason"])
+        self.assertIn(producer.MEASURE_DURATION_CONFLICT_WARNING, measure["warnings"])
+        self.assertEqual(out["time"], {"beats": 2, "beat_type": 4})
+        self.assertEqual([e["duration"] for e in measure["events"]], ["1/2"] * 5)
+        self.assertEqual(
+            [e["onset"] for e in measure["events"]],
+            ["0", "1/2", "1", "3/2", "2"],
+        )
+
+    def test_conflict_check_skips_incomplete_mixed_voice_and_unprojected_semantics(self):
+        meter = {"beats": 2, "beat_type": 4}
+        base = {
+            "kind": "note", "duration": "1/2", "onset": "0", "voice": "1",
+            "grace": False, "tie": None, "slur": None, "tuplet": None,
+        }
+        mismatched = [dict(base, duration="1"), dict(base, onset="1")]
+        self.assertEqual(
+            producer._inherited_meter_conflict(mismatched, meter),
+            (producer.Fraction(3, 2), producer.Fraction(2)),
+        )
+        for changed in (
+            {"duration": None},
+            {"onset": None},
+            {"voice": "unassigned"},
+            {"voice": "2"},
+            {"tuplet": "triplet"},
+            {"tie": "start"},
+            {"grace": True},
+        ):
+            events = [dict(base), dict(base, onset="1")]
+            events[0].update(changed)
+            self.assertIsNone(producer._inherited_meter_conflict(events, meter))
 
     def test_printed_attributes_in_this_crop_override_inherited_state(self):
         rows = [

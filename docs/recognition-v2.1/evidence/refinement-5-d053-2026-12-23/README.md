@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段 + 休止符第二段 + 属性继承第三段 + 小节内换拍第四段 + 单符尾时值证据第五段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段 + 休止符第二段 + 属性继承第三段 + 小节内换拍第四段 + 单符尾时值证据第五段 + 继承拍号时值冲突留证第六段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11**。
 
 ## 1. 本轮做到哪里
 
@@ -225,3 +225,38 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - p000 调号全为透明 fallback（无印刷 key 检测）；跨页上下文未做；tie/slur/tuplet producer 仍缺；未使用固定独立真值做时值/小节/声部逐字段评分；最终模拟器/iPad 真实入口验收未做；G-A 严格 >99% 与 G-B ≤10.0 秒仍无同一最终包实测。
 
 **下一轮仍只继续 D-053**：先核对真实 `p000-s02` m3 在 2 个单符尾校正后的 5/2 合计，查清小节边界/拍号或实际节拍分组证据；不凑拍号、不越队。
+
+## 11. 第六段：继承拍号与完整小节时值冲突显式留证（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的 `p000-s02` 第3小节 5/2 对 2/4 冲突，没有开始 #06。**
+
+### 11.1 高分证据与冲突归因
+
+- 从真实原裁图 `p000-s02`（4885×474，SHA-256 `19574e28…0d473`）取第3小节全分辨率 [m3-source-crop.png](artifacts/after-slice6/m3-source-crop.png)：从 m2/m3 小节线到本系统右小节线，整段可见音符是 **3 组四三十二分音符 + 前两组后的各1个八分音符**，即 `12×32nd + 2×eighth = 5/2` 个四分音符（等长于5/8）。中间与末尾均没有休止符、拍号、连音括号或其它被漏读的符号。原裁图、裁切框、哈希见 [裁图元数据](artifacts/after-slice6/m3-source-crop.meta.json)。
+- 同系统 m1、m2 各合计 **2** 个四分音符；`p000-s01` 实际印有2/4（raw `meterSig_2_4` conf .996），而 `p000-s02` 原始 raw 的 meter 行数为 **0**。所以 m3 没有本系统新印拍号，只能先沿用继承2/4；但完整可见的记谱时值是5/2。这是**完整小节内容与继承拍号的冲突**，不是缺音、多音或可再靠符尾纠正的事件：34个事件的每个字段与第五段逐项一致，m3仍是14事件。
+- 同份 raw 中 m1 frame `conf=.950 [24.6,100.4,849.3,161.0]`、m2 `.983 [840.8,99.6,1518.6,160.8]`、m3 **`.196 [1429.1,98.1,2453.8,161.0]`**；m3 框与 m2 重叠、右缘到2453.8超出2380画宽，且系统外框也不要求它画满。**不能用它反推5/8、抹掉冲突或声称拍号已识别**；低置信小节框归 D-083/D-084，本轮只留证不修检测器。
+
+### 11.2 本轮实现（只加显式诊断，不改任何音符或拍号）
+
+- `tools/local-pitch-detector/semantic_producer.py` 新增 `_inherited_meter_conflict`：仅当某小节的有效拍号状态为 `inherited`，该小节非空、全部是 note/rest、每个事件已有 onset/duration、同一具体 voice、无 grace/tie/slur/tuplet 时，才以 `max(onset+duration)` 与 `beats×4/beat_type` 的**四分音符**口径严格比较；不相等就加一条 warning 和一条 `ambiguous` uncertainty。观察到的拍号（`observed`）、由统一时值派生的拍号、fallback、多声部、缺时值或缺连音语义的小节都不在本轮判定范围，避免误报或越过后续未实现语义。
+- 新 warning `inherited_meter_conflicts_with_complete_detected_measure_duration`，只加于真实 m3；新 uncertainty `id=sem-measure-duration-conflict-003`、`measure=3`、`event_id=null`、`bbox=null`、`kind=ambiguous`，reason 明写 `inherited meter implies 2 quarter notes ... complete same-voice detected measure totals 5/2 quarter notes`，并注明未改写拍号与时值。**未把5/8写成已识别拍号、未删/加音符、未改任何 duration/onset/voice、未改模型权重/阈值/置信度/契约。**
+- 源码身份由 `aebf9b20…b5b1f1` 同步为 **`373103810ee4588cc84262ee383badc4541999a4d7cd159b3a6ba0bde586aa7d`**；`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值，权重/params 哈希未变。新增3条 Python 单测：继承2/4且合计2不报冲突；5个八分合计5/2只报冲突而不改拍号/时值/onset；缺时值/混合声部/tuplet/tie/grace 等证据不全时不报冲突。
+
+### 11.3 真实样本与回归
+
+- `p000-s02` 的34事件逐字段与第五段相同，小节时值仍 `[2, 2, 5/2]`、有效拍号仍继承2/4；仅 m3 新增上述 warning 与 uncertainty，该系统的 uncertainties 从2变3。原先的继承拍号警告/不确定性与 key fallback 仍在，不把冲突说成已解决。
+- 同一最终实现跑真实 `p000` 四系统、D-050 `p002-s01`、`r160-lagrima` 两页8系统：退出均0。`p000-s01/s03/s04`、D-050、r160 8/8与第五段**JSON/字节完全相同**；`p000-s02` m1/m2 与其拍号属性也不变。严格 LineResult 1.1 schema **13/13**。
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **51/51 OK**（新增3条，旧继承用例补验冲突诊断） | [python-unittest.log](artifacts/after-slice6/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 884/884、CLI 28/28**（0 失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` BUILD SUCCESSFUL | [gradle-app-cli-ios.log](artifacts/after-slice6/logs/gradle-app-cli-ios.log)、[validation-summary.json](artifacts/after-slice6/validation-summary.json) |
+| 真实 p000 四系统（新身份） | 4/4 退出0；仅 s02 m3 增 warning/uncertainty；s02事件全字段不变、合计仍 `[2,2,5/2]`；其余3系统完全相同 | [p000 目录](artifacts/after-slice6/p000/)、[p000 stdout](artifacts/after-slice6/logs/p000.stdout) |
+| 真实 D-050 / r160 回归 | D-050 与第五段完全相同；r160 两页8/8逐字节相同 | [d050](artifacts/after-slice6/d050/p002-s01.json)、[r160 p000](artifacts/after-slice6/r160-p000/)、[r160 p001](artifacts/after-slice6/r160-p001/) |
+| 独立审计 | `expectations_pass=true`（17/17）；identity 4/4 匹配锁且结果哈希匹配 stdout；严格 schema 13/13；`acceptance_claimed=false` | [audit-duration-conflict-slice.json](artifacts/after-slice6/audit-duration-conflict-slice.json)、[审计脚本](audit_d053_measure_duration_slice.py) |
+
+### 11.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。高分裁图和 raw 都支持 m3 的记谱内容确为5/2，但本系统没有新印拍号；把5/8当已识别或用2/4凑时值都会造假。现在至少由机器结果显式报告了该冲突，不再只由下游 App 的校验器间接发现。仍未完成：这个冲突需要的独立谱面/权威真值裁决或产品对不规则小节的合法处理；`p000-s03` 的缺时值/onset 与三连音；`p000-s04` 的合计/多声部/三连音；调号全部 fallback；跨页上下文；tie/slur/tuplet producer；固定独立真值逐字段评分；最终模拟器/iPad 真实入口；G-A 严格 >99% 与 G-B ≤10.0 秒仍无同包实测。
+
+**下一轮仍只继续 D-053**：先处理真实 `p000-s03` 里证据清楚的缺失时值/onset（例如三连音/多声部时钟），把能证明的字段补齐；m3冲突保持显式未决，不凑拍号、不开始 #06。

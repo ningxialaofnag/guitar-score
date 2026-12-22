@@ -102,3 +102,10 @@
 - **实测**：彝族舞曲第一页四系统真实 `local-detect` 退出 0：`p000-s01` time=2/4 本系统观察；`p000-s02` 修复前 raw 无拍号 fallback 4/4，修复后继承 **2/4**（新增 `sem-time-inherited-001`，无 `sem-time-fallback-001`），34 音符/3 小节与音高 ID/bbox/confidence 逐项不变；`p000-s03` 本系统观察 **3/4**；`p000-s04` 继承 **3/4**。D-050 单系统结果与第二段 JSON 逐项相同；r160 两页 8/8 系统结果与第二段 8/8 JSON 完全相同（147 事件/32 小节）。
 - **验证**：Python **42/42**（新增4条继承/印刷优先/派生不抢先/不复制 fallback）；App JVM **884/884**、CLI **28/28**、iOS 模拟器目标编译通过；严格 LineResult 1.1 schema **13/13**；[独立审计](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice3/audit-attribute-slice.json) `acceptance_claimed=false`。详见 [精修5记录 §8](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md)。
 - **仍不能关闭**：p000 四系统调号全部无印刷证据/fallback；p000-s02 第3小节检测时值合计仍 7/4，s03 有 8 条缺时值/29 条 onset=null，s04 小节时值合计 29/8、19/4、31/8 仍不符；跨页上下文、tie/slur/tuplet、固定独立真值逐字段评分、最终模拟器/iPad 未做；累计关闭仍 23、剩余公开队列 50，G-A/G-B 未达标。
+
+## 15. 精修 5 第六段实施记录（D-053 继承拍号时值冲突留证，2026-12-23，进行中未验收）
+
+- **计划出处**：`REFINEMENT-PLAN.md` §1 第 4 步；当前唯一队列条目 #05 D-053。
+- **本轮完成（仍只一条）**：高分原裁图确认彝族舞曲 `p000-s02` m3 可视内容为 `12×32nd+2×eighth=5/2` 个四分音符（等长5/8），不是漏音；同系统 m1/m2 各2，raw 无 meter 行，所以 m3 只能继承2/4。raw m3 measure frame 仅 `.196 [1429.1,98.1,2453.8,161.0]`，与m2重叠且超2380画宽，不能据它反推5/8。`semantic_producer.py` 新增 `_inherited_meter_conflict`，只在继承拍号且完整同声部、字段齐全、无grace/tie/slur/tuplet时比较小节总时值与拍号；不等则添加 `inherited_meter_conflicts_with_complete_detected_measure_duration` 和 `sem-measure-duration-conflict-003`（measure3、ambiguous），**不改音/时值/onset/拍号**。源码身份同步为 `37310381…86aa7d`，App锁同值；权重/params不变。
+- **实测与验证**：真实 p000-s02 的34事件逐字段不变、三小节合计仍 `[2,2,5/2]`、time仍2/4，仅m3新增 warning/uncertainty（该系统uncertainties 2→3）；p000-s01/s03/s04、D-050、r160两页8/8与第五段JSON/字节完全相同；严格schema 13/13。Python **51/51**（新增3条）、App JVM **884/884**、CLI **28/28**、iOS模拟器目标编译通过；独立审计17/17 expectations true、`acceptance_claimed=false`。
+- **仍不能关闭**：m3 5/2对继承2/4的冲突仅被显式报告，尚未有独立权威真值裁决或合法产品处理；key仍fallback，s03有8条缺时值/29条onset=null与三连音，s04合计/多声部未过，跨页/tie/slur/tuplet/固定真值/最终模拟器与iPad未做；累计关闭仍23、公开队列50，G-A/G-B未达标。下一轮仍只继续 D-053，先处理 `p000-s03` 证据清楚的缺时值/onset。

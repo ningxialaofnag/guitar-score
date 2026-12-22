@@ -35,6 +35,7 @@ TIME_INHERITED_WARNING = "time_signature_inherited_from_previous_detected_system
 KEY_INHERITED_WARNING = "key_signature_inherited_from_previous_detected_system"
 CLEF_INHERITED_WARNING = "clef_inherited_from_previous_detected_system"
 DURATION_FLAG_EIGHTH_WARNING = "short_note_duration_reconciled_from_isolated_single_flag_raw_evidence"
+MEASURE_DURATION_CONFLICT_WARNING = "inherited_meter_conflicts_with_complete_detected_measure_duration"
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -353,6 +354,48 @@ def _flag_only_eighth_note_ids(raw_rows: list[dict[str, Any]]) -> set[int]:
             continue
         out.add(note_id)
     return out
+
+
+def _inherited_meter_conflict(
+    ordered: list[dict[str, Any]],
+    effective_time: dict[str, Any],
+) -> tuple[Fraction, Fraction] | None:
+    """Return (notated total, meter total) when inherited meter is contradicted.
+
+    Diagnostic-only and conservative: apply only to a non-empty, same-voice
+    measure whose every event already has onset and duration, with no
+    unprojected rhythm semantics (grace, tie, slur, or tuplet).  Such a
+    measure has one directly comparable linear total.  A conflicting
+    inherited meter is recorded as an uncertainty; neither the notes nor the
+    meter are rewritten to hide the conflict.
+    """
+    if not ordered:
+        return None
+    voices: set[str] = set()
+    ends: list[Fraction] = []
+    for event in ordered:
+        if event.get("grace") or event.get("kind") not in ("note", "rest"):
+            return None
+        if event.get("tie") is not None or event.get("slur") is not None or event.get("tuplet") is not None:
+            return None
+        duration = event.get("duration")
+        onset = event.get("onset")
+        voice = event.get("voice")
+        if not isinstance(duration, str) or not isinstance(onset, str):
+            return None
+        if not isinstance(voice, str) or voice in ("", "unspecified", "unassigned"):
+            return None
+        voices.add(voice)
+        ends.append(Fraction(onset) + Fraction(duration))
+    if len(voices) != 1:
+        return None
+    beats = _finite(effective_time.get("beats"))
+    beat_type = _finite(effective_time.get("beat_type"))
+    if beats is None or beat_type is None or beats <= 0 or beat_type <= 0:
+        return None
+    expected = Fraction(int(beats) * 4, int(beat_type))
+    actual = max(ends)
+    return (actual, expected) if actual != expected else None
 
 
 def _raw_rests(raw_rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], list[float]]]:
@@ -824,6 +867,24 @@ def project_semantics(
             m_warnings.append(TIME_INHERITED_WARNING)
         if time_states[mi] == "fallback":
             m_warnings.append(TIME_FALLBACK_WARNING)
+        if time_states[mi] == "inherited":
+            conflict = _inherited_meter_conflict(ordered, effective_times[mi])
+            if conflict is not None:
+                actual, expected = conflict
+                m_warnings.append(MEASURE_DURATION_CONFLICT_WARNING)
+                extra_uncertainties.append({
+                    "id": f"sem-measure-duration-conflict-{mi + 1:03d}",
+                    "measure": mi + 1,
+                    "event_id": None,
+                    "bbox": None,
+                    "reason": (
+                        "inherited meter implies "
+                        f"{_rational(expected)} quarter notes, but the complete "
+                        f"same-voice detected measure totals {_rational(actual)} "
+                        "quarter notes; neither meter nor durations were rewritten"
+                    ),
+                    "kind": "ambiguous",
+                })
         if inherited_key:
             m_warnings.append(KEY_INHERITED_WARNING)
         if key is None:

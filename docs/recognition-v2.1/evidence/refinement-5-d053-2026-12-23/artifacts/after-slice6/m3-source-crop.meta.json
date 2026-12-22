@@ -1,0 +1,20 @@
+{
+  "source_crop": "/tmp/r5-s1-all/derived/v21-s1-0.2/p000/p000-s02.png",
+  "source_sha256": "19574e2827f6c5870f95887f80b8332284d2452c4865c4013d21cb01d390d473",
+  "source_size_px": [
+    4885,
+    474
+  ],
+  "crop_box_px": [
+    3101,
+    0,
+    4885,
+    474
+  ],
+  "crop_size_px": [
+    1784,
+    474
+  ],
+  "crop_sha256": "337f784abb92f5ee44f1b3fcd1cdb8d54246ad7cb7910db6fb1319dd7ea40ebd",
+  "view": "measure 3 from just after the m2/m3 barline through the right system barline; no meter signature is printed after that barline before the notes"
+}

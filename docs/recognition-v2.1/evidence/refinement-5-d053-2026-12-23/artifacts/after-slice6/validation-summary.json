@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 884,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/errors/skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/errors/skips"
+  },
+  "python_unittest": {
+    "ran": 51,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "373103810ee4588cc84262ee383badc4541999a4d7cd159b3a6ba0bde586aa7d",
+  "recorded_at": "2026-12-23T04:52:38+08:00",
+  "scope": "D-053 sixth slice: inherited-meter versus complete-measure duration conflict is explicit uncertainty; still running, not acceptance",
+  "acceptance_claimed": false
+}
