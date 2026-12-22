@@ -1,0 +1,697 @@
+{
+  "source_image_sha256": "46e2521aa38b62ff75098e12a5292f51025fdb5d34f5f363a29e2cbe06ade9ce",
+  "measure_count": 3,
+  "printed_measure_numbers_visible": [
+    10
+  ],
+  "note_count": 61,
+  "meter": {
+    "numerator": null,
+    "denominator": null,
+    "visible_in_crop": false,
+    "note": "本裁剪图内未见任何拍号：第1小节开头仅有高音谱号和印刷小节号“10”，其后无可见拍号；第2小节开头（双小节线后）无可见拍号；第3小节开头（单小节线后）无可见拍号。故可见拍号数为零，不能把图中时值组合反推成某个已印拍号。"
+  },
+  "voice_note": "编号为本标注约定（图中未见印刷的声部编号）：较高、符头在五线谱上方且符干向下连到三梁的连续三十二分音符线记为声部1；较低、符头在谱内或下加线处、符干向下连到下方单梁的线记为声部2。第1、2小节两声部均从onset 0同时进入，并各分成两组同时发生的音：声部1每组为8个三十二分音符（三梁），声部2每组为3个八分音符三连音（单梁，下方可见“3”及括号连音标记）。第3小节声部1仍从0起为两组共16个三十二分音符，声部2从0起为一个二分音符（空心符头带符干）。小节内notes按时间从左到右排列；同一onset上下声部同时发声时，先列上方声部1，再列下方声部2。",
+  "measures": [
+    {
+      "ordinal": 1,
+      "printed_time_signature": null,
+      "notes": [
+        {
+          "global_index": 0,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "0"
+        },
+        {
+          "global_index": 1,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "0"
+        },
+        {
+          "global_index": 2,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/8"
+        },
+        {
+          "global_index": 3,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/4"
+        },
+        {
+          "global_index": 4,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "1/3"
+        },
+        {
+          "global_index": 5,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/8"
+        },
+        {
+          "global_index": 6,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/2"
+        },
+        {
+          "global_index": 7,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "5/8"
+        },
+        {
+          "global_index": 8,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "2/3"
+        },
+        {
+          "global_index": 9,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/4"
+        },
+        {
+          "global_index": 10,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "7/8"
+        },
+        {
+          "global_index": 11,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1"
+        },
+        {
+          "global_index": 12,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "1"
+        },
+        {
+          "global_index": 13,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "9/8"
+        },
+        {
+          "global_index": 14,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "5/4"
+        },
+        {
+          "global_index": 15,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "4/3"
+        },
+        {
+          "global_index": 16,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "11/8"
+        },
+        {
+          "global_index": 17,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/2"
+        },
+        {
+          "global_index": 18,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "13/8"
+        },
+        {
+          "global_index": 19,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "5/3"
+        },
+        {
+          "global_index": 20,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "7/4"
+        },
+        {
+          "global_index": 21,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "15/8"
+        }
+      ],
+      "rests": [],
+      "total_duration": "2",
+      "uncertainty": [
+        "本图从印刷小节号“10”的小节开始，前文及拍号不在图内；本小节开头未见拍号，有效拍号只能视为继承未知，不由时值反推。"
+      ]
+    },
+    {
+      "ordinal": 2,
+      "printed_time_signature": null,
+      "notes": [
+        {
+          "global_index": 22,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "0"
+        },
+        {
+          "global_index": 23,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "0"
+        },
+        {
+          "global_index": 24,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/8"
+        },
+        {
+          "global_index": 25,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/4"
+        },
+        {
+          "global_index": 26,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "1/3"
+        },
+        {
+          "global_index": 27,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/8"
+        },
+        {
+          "global_index": 28,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/2"
+        },
+        {
+          "global_index": 29,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "5/8"
+        },
+        {
+          "global_index": 30,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "2/3"
+        },
+        {
+          "global_index": 31,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/4"
+        },
+        {
+          "global_index": 32,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "7/8"
+        },
+        {
+          "global_index": 33,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1"
+        },
+        {
+          "global_index": 34,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "1"
+        },
+        {
+          "global_index": 35,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "9/8"
+        },
+        {
+          "global_index": 36,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "5/4"
+        },
+        {
+          "global_index": 37,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "4/3"
+        },
+        {
+          "global_index": 38,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "11/8"
+        },
+        {
+          "global_index": 39,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/2"
+        },
+        {
+          "global_index": 40,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "13/8"
+        },
+        {
+          "global_index": 41,
+          "type": "eighth",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "2",
+          "duration": "1/3",
+          "onset": "5/3"
+        },
+        {
+          "global_index": 42,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "7/4"
+        },
+        {
+          "global_index": 43,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "15/8"
+        }
+      ],
+      "rests": [],
+      "total_duration": "2",
+      "uncertainty": [
+        "本小节开头未见拍号，前文拍号不在图内，有效拍号继承未知。"
+      ]
+    },
+    {
+      "ordinal": 3,
+      "printed_time_signature": null,
+      "notes": [
+        {
+          "global_index": 44,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "0"
+        },
+        {
+          "global_index": 45,
+          "type": "half",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "2",
+          "duration": "2",
+          "onset": "0"
+        },
+        {
+          "global_index": 46,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/8"
+        },
+        {
+          "global_index": 47,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/4"
+        },
+        {
+          "global_index": 48,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/8"
+        },
+        {
+          "global_index": 49,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/2"
+        },
+        {
+          "global_index": 50,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "5/8"
+        },
+        {
+          "global_index": 51,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/4"
+        },
+        {
+          "global_index": 52,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "7/8"
+        },
+        {
+          "global_index": 53,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1"
+        },
+        {
+          "global_index": 54,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "9/8"
+        },
+        {
+          "global_index": 55,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "5/4"
+        },
+        {
+          "global_index": 56,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "11/8"
+        },
+        {
+          "global_index": 57,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/2"
+        },
+        {
+          "global_index": 58,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "13/8"
+        },
+        {
+          "global_index": 59,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "7/4"
+        },
+        {
+          "global_index": 60,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "15/8"
+        }
+      ],
+      "rests": [],
+      "total_duration": "2",
+      "uncertainty": [
+        "本小节开头未见拍号，前文拍号不在图内，有效拍号继承未知。",
+        "下声部开头的空心二分音符右侧弧线延伸出图外，终点不可见，无法仅凭本图确认它是否为延音线；本小节内按可见二分音符记时值。"
+      ]
+    }
+  ]
+}
