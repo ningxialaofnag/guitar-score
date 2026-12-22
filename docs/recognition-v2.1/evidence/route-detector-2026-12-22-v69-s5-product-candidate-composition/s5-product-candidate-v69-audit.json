@@ -1,0 +1,188 @@
+{
+  "acceptance_scope": "internal explicit-fixture composition only; no product call, model output, real scan, accuracy, speed or K1-K6",
+  "audit_id": "v21.203.s5.product-candidate-composition/69",
+  "composition": {
+    "adapter_rejection_guard_precedes_upstream_call": true,
+    "admitted_requires_adapter_upstream_and_candidate": true,
+    "calls_unchanged_v67_upstream_entry": true,
+    "calls_unchanged_v68_adapter": true,
+    "consumes_frozen_score": true,
+    "exposed_score_is_null_unless_admitted": true,
+    "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ProductCandidateComposition.kt",
+    "old_fail_closed_source_unchanged": true,
+    "product_or_cli_caller_count": 0,
+    "pure_kmp": true
+  },
+  "date": "2026-12-22",
+  "host_call_site_anchors": {
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt": [
+      {
+        "lines": [
+          1472
+        ],
+        "needle": "suspend fun runQueueJob"
+      },
+      {
+        "lines": [
+          1234,
+          1475
+        ],
+        "needle": "val model = recognizePickedFile"
+      },
+      {
+        "lines": [
+          1504
+        ],
+        "needle": "library.writeRecognitionPage(originalId, job.pageIndex, model.score)"
+      },
+      {
+        "lines": [
+          1508,
+          1681
+        ],
+        "needle": "finalizeBookIfComplete(originalId)"
+      }
+    ],
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrBookMerger.kt": [
+      {
+        "lines": [
+          33
+        ],
+        "needle": "fun merge(originalId"
+      }
+    ],
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrBookPersistence.kt": [
+      {
+        "lines": [
+          24,
+          61
+        ],
+        "needle": "library.readRecognitionPage(originalId, page)"
+      },
+      {
+        "lines": [
+          26
+        ],
+        "needle": "OmrBookMerger.merge("
+      },
+      {
+        "lines": [
+          36
+        ],
+        "needle": "library.importScore(MusicXmlWriter.write(published)"
+      }
+    ],
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/UserLibrary.kt": [
+      {
+        "lines": [
+          96
+        ],
+        "needle": "fun writeRecognitionPage"
+      },
+      {
+        "lines": [
+          99
+        ],
+        "needle": "MusicXmlWriter.write(score.copy"
+      },
+      {
+        "lines": [
+          103
+        ],
+        "needle": "fun readRecognitionPage"
+      },
+      {
+        "lines": [
+          106
+        ],
+        "needle": "return runCatching { parse(bytes) }.getOrNull()"
+      }
+    ],
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/LlmOmrAdapter.kt": [
+      {
+        "lines": [
+          24
+        ],
+        "needle": "fun toProofreadingPage("
+      },
+      {
+        "lines": [
+          34
+        ],
+        "needle": "provenance = SourceProvenance.OMR"
+      },
+      {
+        "lines": [
+          70
+        ],
+        "needle": "return RecognitionProofreadingPage(page = result)"
+      }
+    ],
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/OmrProofreading.kt": [
+      {
+        "lines": [
+          4241
+        ],
+        "needle": "suspend fun recognizePickedFile"
+      },
+      {
+        "lines": [
+          78
+        ],
+        "needle": "val score: Score get() = proof.page.score"
+      }
+    ]
+  },
+  "tests": {
+    "cli_errors": 0,
+    "cli_failures": 0,
+    "cli_skipped": 0,
+    "cli_suites": 7,
+    "cli_tests": 26,
+    "composition_suite": "S5ProductCandidateCompositionTest",
+    "composition_test_names": [
+      "absentWholeScoreCannotReachUpstreamOrProduceAScore[jvm]",
+      "adapterOnlyTuningConflictStopsEvenWhenTheContextObjectIsNotNull[jvm]",
+      "admittedWholeScoreContextPlusVerifiedPagesAndSupplementsYieldsAnInternalCandidate[jvm]",
+      "everyMissingEmptyCollectionAttestationBlocksTheComposedScore[jvm]",
+      "missingHostSupplementsBlockWithoutWeakeningProductContextAdmission[jvm]",
+      "missingTieOrSlurEvidenceBlocksEvenWithAnAdmittedContextAndCompleteEventSupplements[jvm]",
+      "missingWrittenToSoundingOffsetsKeepTheComposedScoreBlocked[jvm]",
+      "noVerifiedPagesOrAGapInPageOrderBlocksTheComposedScore[jvm]",
+      "pageCacheOrUnknownScopeCannotReachUpstreamOrProduceAScore[jvm]",
+      "unprovenUnresolvedEvidenceFromThePageRemainsBlockingAndIsPreserved[jvm]"
+    ],
+    "composition_tests": 10,
+    "recognition_errors": 0,
+    "recognition_failures": 0,
+    "recognition_skipped": 0,
+    "recognition_suites": 25,
+    "recognition_tests": 311
+  },
+  "unchanged_source_sha256": {
+    "contracts/idl/Model.kt": "790d7b0dd4923442215d6627c3edb28e7a155aed0419683e2035bfc50769b67f",
+    "contracts/schema/event.schema.json": "667b41a6feca91f3c0be0c12e4a231bd1b2e13f4a272a8137635b63062ab985d",
+    "contracts/schema/score.schema.json": "f5c7e153db6a238d79ffa894d0ed8b77c32098291e2a668cb0b3f9d88fbc26dc",
+    "core/musicxml/src/commonMain/kotlin/com/guitarscore/core/musicxml/MusicXmlExporter.kt": "661e8da49730ae4e6e01bcf0a232a4094376fb8567e3372435a878243863c486",
+    "core/musicxml/src/commonMain/kotlin/com/guitarscore/core/musicxml/MusicXmlParser.kt": "858713a78bb431c6c5fb591291b3362c866e8a18081f062021a60cb2ba577c17",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/FailClosedScoreAssembler.kt": "e4261a35972fd59720b9439f2e84eacd6ab4299a6a8814c6322a8b20e220078a",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5EventProperties.kt": "a864b8619d88c34ac9f1585e92b1953e6a785a54e24d7b21c34d047c92608258",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5PageSemantics.kt": "1a3b41b2bd11a5d02f907faef041878fb7d0e90769f9cf84946b1a213cb4d7ab",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ProductCandidateComposition.kt": "e88e54511f1ebd7b9caefb7ebbd586569a002ad93ad980e51bbbbb8739e527a4",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ProductContextAdapter.kt": "107256f04ba73c1192941b3508389172d7832561b407022d4ad4a8a866171fde",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5RelationSemantics.kt": "99127670f41057a94fe38dc76995e5349c58d8aac9c3e2a6dab90ba02f398295",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ScopeSemantics.kt": "3d7f379c9917283d5f669c01185a9f71553d1058acadecb8887bbd94f52ede1e",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ScoreAssembly.kt": "a30d9fce31e8ae472b8a8888e4c4302f998525d1941b445f4339891186f85a8e",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ScoreContext.kt": "9670347fa3e9734fda321ccdc63fe182c8dea715c27faf6652ba9ccfcdc2289b",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ScoreJson.kt": "cfe32d0760b1f66be1e1e344a1b34b12dbb246f1fd9870e313e2d4bfe290751f",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5UpstreamProjection.kt": "1867c8b72de5c2fd122b6e2123cf6ac4d675c0f33481033055ff1ac4614c40f9",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5UpstreamSupplements.kt": "37d40b0361976c05f18a33541906f81e28173ea8d901b6be03afd44ac7ab79c4",
+    "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/assemble/S5ProductCandidateCompositionTest.kt": "f1c249d1a51c74e6cb0443322bc5c7f932f0b7438fd0e27576cc1db9c559276b",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt": "a530458053f56dd86ac5e7bacc16a911a8290f2366c51b2b0d4b3c5eda87c60f",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrBookMerger.kt": "35c83c8b9e06f36a516a5f93dcaaca93d981511ea27344577d341285bb352548",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrBookPersistence.kt": "7898ab94f7835302ab14bfbe1fb25b62544144c2f0bd007406666b69268af7f8",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/UserLibrary.kt": "d5272ca039194b2132cda0586bda397f25faa7bb7f6934b410043f8e71b3bd3e",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/LlmOmrAdapter.kt": "88812c6d7f61bf853fbb6997cb9cc4b154a4076f34703dabf4db69a1111754ad",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/OmrProofreading.kt": "89ce12cf0ece73aa9415f11bdc551df0b03c407b4fd52ab1a1be53eb2e4675c7"
+  }
+}
