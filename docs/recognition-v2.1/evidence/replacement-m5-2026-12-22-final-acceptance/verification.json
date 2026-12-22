@@ -1,0 +1,137 @@
+{
+  "checked_at": "2026-12-22T20:11:41+08:00",
+  "all_passed": true,
+  "check_count": 15,
+  "checks": [
+    {
+      "name": "app_binary_matches_M4_build_summary",
+      "passed": true,
+      "detail": {
+        "bytes": 122925664,
+        "sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f"
+      }
+    },
+    {
+      "name": "single_saved_score_structure",
+      "passed": true,
+      "detail": {
+        "measures": 38,
+        "pitched_notes": 150,
+        "rest_placeholders": 2,
+        "all_note_elements": 152,
+        "new_page_prints": 0
+      }
+    },
+    {
+      "name": "single_saved_original_matches_source_page",
+      "passed": true,
+      "detail": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+    },
+    {
+      "name": "single_bundled_test_page_matches_source_page",
+      "passed": true,
+      "detail": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+    },
+    {
+      "name": "whole_book_merged_before_structure",
+      "passed": true,
+      "detail": {
+        "measures": 114,
+        "pitched_notes": 450,
+        "rest_placeholders": 6,
+        "all_note_elements": 456,
+        "new_page_prints": 2
+      }
+    },
+    {
+      "name": "whole_book_three_page_cache_structure",
+      "passed": true,
+      "detail": [
+        38,
+        38,
+        38
+      ]
+    },
+    {
+      "name": "whole_book_all_three_page_links_point_to_merged_book",
+      "passed": true,
+      "detail": [
+        "5ad764182df73197\tmx-book-5ad764182df73197",
+        "5ad764182df73197#1\tmx-book-5ad764182df73197",
+        "5ad764182df73197#2\tmx-book-5ad764182df73197"
+      ]
+    },
+    {
+      "name": "whole_book_reproofread_only_one_note_changed",
+      "passed": true,
+      "detail": [
+        {
+          "index_0based": 152,
+          "before": {
+            "step": "E",
+            "alter": null,
+            "octave": "5"
+          },
+          "after": {
+            "step": "F",
+            "alter": null,
+            "octave": "5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "whole_book_after_edit_structure_preserved",
+      "passed": true,
+      "detail": {
+        "measures": 114,
+        "pitched_notes": 450,
+        "rest_placeholders": 6,
+        "all_note_elements": 456,
+        "new_page_prints": 2
+      }
+    },
+    {
+      "name": "whole_book_only_page2_cache_changed",
+      "passed": true,
+      "detail": "page0/page2 caches unchanged; page1 changed from 770f11df4da17751c45479f6948000acf2c992d34db94ef36b8e2bf21672b134 to 5a185e1268cb0b5d2ede67de68b2b1d1a32290d49322fe282e6657c9f55b16bb"
+    },
+    {
+      "name": "M5_whole_book_differs_from_M3_only_by_seeded_title",
+      "passed": true,
+      "detail": "normalized whole-book text matches"
+    },
+    {
+      "name": "no_pending_recognition_queue_after_final_run",
+      "passed": true,
+      "detail": {
+        "keys": [
+          "com.guitarscore.library.recent",
+          "com.guitarscore.reader.positions"
+        ]
+      }
+    },
+    {
+      "name": "no_product_or_code_changes_since_M4_commit",
+      "passed": true,
+      "detail": {
+        "non_docs_changed": []
+      }
+    },
+    {
+      "name": "README_local_links_exist",
+      "passed": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "summary_and_seal_parse",
+      "passed": true,
+      "detail": {
+        "run-summary": "valid",
+        "SEAL": "valid"
+      }
+    }
+  ]
+}

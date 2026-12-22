@@ -1,0 +1,1 @@
+recognition-cli local-host --lock /Users/kevin/看谱软件/guitar-score/tools/local-pitch-detector/lock.json --worker /Users/kevin/Documents/musvit-eval/copisteria/.venv/bin/python --worker-arg /Users/kevin/看谱软件/guitar-score/tools/local-pitch-detector/worker.py --port 18788

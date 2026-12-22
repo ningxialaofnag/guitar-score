@@ -1,0 +1,51 @@
+{
+  "seal_id": "recognition-replacement-closure-m5-2026-12-22",
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md",
+  "milestone": "M5",
+  "result": "M5 出口满足；识别替代闭环完成并冻结",
+  "frozen_at": "2026-12-22T20:11:41+08:00",
+  "product_baseline": {
+    "source_commit": "a8c42d864cc60245f646d8a7535b6906df85548b",
+    "source_commit_short": "a8c42d86",
+    "app": "ios/build/GuitarScore-debug.app",
+    "app_executable_bytes": 122925664,
+    "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "product_code_changed_during_m5": false,
+    "build_evidence": "docs/recognition-v2.1/evidence/replacement-m4-2026-12-22-all-entries-clean/build-summary.json"
+  },
+  "acceptance": {
+    "summary": "run-summary.json",
+    "readme": "README.md",
+    "evidence_manifest": "SHA256SUMS",
+    "single_page": "passed",
+    "whole_book": "passed",
+    "single_page_saved_score_sha256": "e57af1db664c52238782619f765ef018daa2a45957bdbce1180956062ba251e1",
+    "whole_book_before_edit_sha256": "fa93fd13b869204b48bfcc991e2e4855e8f7619b4d165092184dd4e6a67fdf9f",
+    "whole_book_after_edit_sha256": "cc684336246fed7590a215f1c1523fdc0490f6c9afaadb142e201e448a738003"
+  },
+  "known_open_candidates": [
+    {
+      "id": "D-096",
+      "status": "已登记（候选，未排查未修）",
+      "observed_in_m5": "单页 2 个音暂无指法；三页整本 6 个音暂无指法（每页 2 个）",
+      "blocks_m5": false,
+      "fixed_in_m5": false
+    }
+  ],
+  "closure": {
+    "m1": "completed",
+    "m2": "completed",
+    "m3": "completed",
+    "m4": "completed",
+    "m5": "completed_sealed",
+    "audit_started_in_m5": false,
+    "next_phase": "第一次统一审计并集中列缺陷台账（下一轮开始；按计划不改路线）"
+  },
+  "boundaries": [
+    "仅证明 M4 最终构建包在专用 iPad Pro 13-inch (M5) 模拟器 / iOS 26.5 / 竖屏浅色上的单页与三页整本接线、持久化和界面产物",
+    "不宣称物理 iPad、Android 或鸿蒙真机通过",
+    "不重做或宣称识别准确率/速度结论；三页样本为同一真实页重复 3 页，仅作整本接线/持久化样本",
+    "识别依赖本机 recognition-cli local-host 与外部 Python/PyTorch/OpenCV 权重",
+    "未修任何已知缺陷，D-096 仍是候选未修"
+  ]
+}

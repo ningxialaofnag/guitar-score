@@ -1,0 +1,28 @@
+{
+  "comparison": "whole-book before-edit/book.musicxml vs after-edit/book.musicxml",
+  "all_note_elements": 456,
+  "changed_count": 1,
+  "changed_notes": [
+    {
+      "index_0based": 152,
+      "before": {
+        "step": "E",
+        "alter": null,
+        "octave": "5"
+      },
+      "after": {
+        "step": "F",
+        "alter": null,
+        "octave": "5"
+      }
+    }
+  ],
+  "notes_before_pitched": 450,
+  "notes_before_rests": 6,
+  "notes_after_pitched": 450,
+  "notes_after_rests": 6,
+  "before_sha256": "fa93fd13b869204b48bfcc991e2e4855e8f7619b4d165092184dd4e6a67fdf9f",
+  "after_sha256": "cc684336246fed7590a215f1c1523fdc0490f6c9afaadb142e201e448a738003",
+  "page2_before_sha256": "770f11df4da17751c45479f6948000acf2c992d34db94ef36b8e2bf21672b134",
+  "page2_after_sha256": "5a185e1268cb0b5d2ede67de68b2b1d1a32290d49322fe282e6657c9f55b16bb"
+}

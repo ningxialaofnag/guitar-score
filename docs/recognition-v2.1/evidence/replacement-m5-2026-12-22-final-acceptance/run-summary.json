@@ -1,0 +1,310 @@
+{
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md M5",
+  "status": "passed_frozen",
+  "recorded_at": "2026-12-22T20:11:41+08:00",
+  "scope": "最终构建包上真实排印页的单页与三页整本整体验收；未改产品代码，未重跑准确率，未开始统一审计",
+  "product_baseline": {
+    "source_commit": "a8c42d864cc60245f646d8a7535b6906df85548b",
+    "source_commit_short": "a8c42d86",
+    "m5_product_code_changed": false,
+    "m4_build_evidence": "../replacement-m4-2026-12-22-all-entries-clean/build-summary.json",
+    "app_path": "ios/build/GuitarScore-debug.app",
+    "app_executable_bytes": 122925664,
+    "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "matches_m4_build_summary": true,
+    "installed_binary_sha256_checked_in_both_flows": true
+  },
+  "acceptance_environment": {
+    "simulator_name": "GuitarScore-M5-Acceptance",
+    "simulator_udid": "9E776C2B-D15D-4856-BFC5-7762165D4048",
+    "device": "iPad Pro 13-inch (M5) 16GB",
+    "os": "iOS 26.5 (com.apple.CoreSimulator.SimRuntime.iOS-26-5)",
+    "orientation": "portrait",
+    "appearance": "light",
+    "host_platform": "Mac arm64",
+    "dedicated_clean_simulator": true,
+    "clean_install_between_flows": "simctl uninstall then install same app; whole-book container seeded only with PDF",
+    "screenshot_pixels": [
+      2064,
+      2752
+    ]
+  },
+  "host": {
+    "protocol_version": "local-recognition-host/1.0",
+    "host": "127.0.0.1",
+    "port": 18788,
+    "identity": {
+      "protocol_version": "local-pitch-detector/1.0",
+      "model_id": "copisteria/copista-28m+v12-geometry",
+      "model_version": "v12",
+      "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+      "source_sha256": "9d63f20659d474f8b07bb5254078942a54986904505474e2d8079b857a2d243c",
+      "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+      "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+      "device": "cpu"
+    },
+    "stdout_start": {
+      "protocol_version": "local-recognition-host/1.0",
+      "host": "127.0.0.1",
+      "port": 18788,
+      "model_id": "copisteria/copista-28m+v12-geometry",
+      "model_version": "v12",
+      "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter"
+    },
+    "stderr_bytes": 0,
+    "host_command_file": "host/host-command.txt"
+  },
+  "inputs": {
+    "single_real_page": {
+      "source_path": "docs/handoff/prototype/proofreading-v1/original.png",
+      "bytes": 109079,
+      "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+      "pixels": [
+        2380,
+        3368
+      ],
+      "bundled_omr_page_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+      "saved_copy_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+    },
+    "whole_book_pdf": {
+      "path": "whole-book/input/three-pages-omr-page.pdf",
+      "bytes": 1185621,
+      "sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e",
+      "pages": 3,
+      "page_content": "同一张真实排印页 repeated three times; wiring/persistence fixture, not three distinct pages and not an accuracy sample",
+      "source_page_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+    }
+  },
+  "single_page": {
+    "launch_args": [
+      "--skip-guide",
+      "--omr-demo",
+      "--omr-preview",
+      "--omr-preview-auto",
+      "--omr-save-auto"
+    ],
+    "observed_ui": {
+      "progress": "新识别：本地检测器读取第 1/6 行",
+      "complete": "新识别完成：6 行 / 150 个音",
+      "saved_action": "打开曲谱",
+      "reopen_reader": "mx-9d759b74b86111b742a56ade0b2247b0",
+      "reopen_edit": true
+    },
+    "screenshots": [
+      "01-single-local-detector-line1of6.png",
+      "02-single-recognition-finished-6lines-150notes.png",
+      "03-single-proofreading-saved.png",
+      "04-single-reopen-reader.png",
+      "05-single-reopen-fingering-edit.png"
+    ],
+    "saved_score": {
+      "path": "single-page/saved-score.musicxml",
+      "bytes": 34014,
+      "sha256": "e57af1db664c52238782619f765ef018daa2a45957bdbce1180956062ba251e1",
+      "measures": 38,
+      "pitched_notes": 150,
+      "rest_placeholders": 2,
+      "all_note_elements": 152,
+      "new_page_prints": 0
+    },
+    "saved_original": {
+      "path": "single-page/saved-original.png",
+      "bytes": 109079,
+      "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+      "matches_input": true
+    },
+    "original_links": "89c942fd03f7ffd3\tmx-9d759b74b86111b742a56ade0b2247b0",
+    "passed": true
+  },
+  "whole_book": {
+    "launch_args": [
+      "--skip-guide",
+      "--recognize-originals"
+    ],
+    "original_id": "5ad764182df73197",
+    "book_score_id": "mx-book-5ad764182df73197",
+    "observed_ui": {
+      "queue_initial": "等待 2 页 · 识别中 1 页；第 1 页前置阶段；其余排队",
+      "page1_done_page2_running": "已识别第 1/3 页；第 2 页本地检测器第 2/6 行 43%",
+      "two_done_page3_running": "已完成 2 页；第 3 页本地检测器第 5/6 行 78%",
+      "merged": "已完成 3 页；已并入整本指法谱；这本 3 页已合成一份整本指法谱，可在曲库中打开",
+      "reopen_reader": true,
+      "reopen_proofreading_page2": true,
+      "edit_save_reopen_reader": true,
+      "reopen_proofreading_after_edit": true,
+      "whole_book_fingering_edit": true
+    },
+    "screenshots": [
+      "01-whole-book-queue-page1-first-stage.png",
+      "02-whole-book-page1-done-page2-2of6.png",
+      "03-whole-book-two-done-page3-5of6.png",
+      "04-whole-book-merged-queue.png",
+      "05-whole-book-reopen-reader.png",
+      "06-whole-book-reopen-proofreading-page2.png",
+      "07-whole-book-proofreading-edit-saved.png",
+      "08-whole-book-reopen-after-edit-measure39.png",
+      "09-whole-book-reopen-proofreading-after-edit.png",
+      "10-whole-book-fingering-edit.png"
+    ],
+    "page_caches": [
+      {
+        "path": "whole-book/page-caches/rqp-5ad764182df73197-0.musicxml",
+        "bytes": 34013,
+        "sha256": "6c6b529ca18e8e11e9a71891619b6f9b913db3caf3cd2f000211dac4141728e4",
+        "measures": 38,
+        "pitched_notes": 150,
+        "rest_placeholders": 2,
+        "all_note_elements": 152,
+        "new_page_prints": 0
+      },
+      {
+        "path": "whole-book/page-caches/rqp-5ad764182df73197-1.musicxml",
+        "bytes": 34013,
+        "sha256": "770f11df4da17751c45479f6948000acf2c992d34db94ef36b8e2bf21672b134",
+        "measures": 38,
+        "pitched_notes": 150,
+        "rest_placeholders": 2,
+        "all_note_elements": 152,
+        "new_page_prints": 0
+      },
+      {
+        "path": "whole-book/page-caches/rqp-5ad764182df73197-2.musicxml",
+        "bytes": 34013,
+        "sha256": "2bde790bdb27431e2edd7e5e291ede92234544a8af6396139e361990f2977a9f",
+        "measures": 38,
+        "pitched_notes": 150,
+        "rest_placeholders": 2,
+        "all_note_elements": 152,
+        "new_page_prints": 0
+      }
+    ],
+    "merged_before_edit": {
+      "path": "whole-book/before-edit/book.musicxml",
+      "bytes": 100730,
+      "sha256": "fa93fd13b869204b48bfcc991e2e4855e8f7619b4d165092184dd4e6a67fdf9f",
+      "measures": 114,
+      "pitched_notes": 450,
+      "rest_placeholders": 6,
+      "all_note_elements": 456,
+      "new_page_prints": 2
+    },
+    "merged_after_edit": {
+      "path": "whole-book/after-edit/book.musicxml",
+      "bytes": 100730,
+      "sha256": "cc684336246fed7590a215f1c1523fdc0490f6c9afaadb142e201e448a738003",
+      "measures": 114,
+      "pitched_notes": 450,
+      "rest_placeholders": 6,
+      "all_note_elements": 456,
+      "new_page_prints": 2
+    },
+    "page2_before_edit": {
+      "path": "whole-book/before-edit/page2.musicxml",
+      "bytes": 34013,
+      "sha256": "770f11df4da17751c45479f6948000acf2c992d34db94ef36b8e2bf21672b134",
+      "measures": 38,
+      "pitched_notes": 150,
+      "rest_placeholders": 2,
+      "all_note_elements": 152,
+      "new_page_prints": 0
+    },
+    "page2_after_edit": {
+      "path": "whole-book/after-edit/page2.musicxml",
+      "bytes": 34013,
+      "sha256": "5a185e1268cb0b5d2ede67de68b2b1d1a32290d49322fe282e6657c9f55b16bb",
+      "measures": 38,
+      "pitched_notes": 150,
+      "rest_placeholders": 2,
+      "all_note_elements": 152,
+      "new_page_prints": 0
+    },
+    "original_links_sha256": "2dd261b144e50f804f1d56a5cba5eac1d9082a29d3395151cddb588d5f75a45e",
+    "original_links": [
+      "5ad764182df73197\tmx-book-5ad764182df73197",
+      "5ad764182df73197#1\tmx-book-5ad764182df73197",
+      "5ad764182df73197#2\tmx-book-5ad764182df73197"
+    ],
+    "all_three_page_links_point_to": "mx-book-5ad764182df73197",
+    "reproofread_edit": {
+      "method": "existing hidden flags --proofread-page 1 --omr-edit-auto --omr-save-auto invoke same ProofreadingEdits.transposeNote and saveCurrentOmr path",
+      "all_note_elements_compared": 456,
+      "changed_note_count": 1,
+      "changed_note_index_0based": 152,
+      "before": {
+        "pitch": "E5"
+      },
+      "after": {
+        "pitch": "F5",
+        "string_fret_observed": "13 (screenshots 07/08/10)"
+      },
+      "other_note_or_structure_changes": false,
+      "page0_cache_unchanged_after_edit": true,
+      "page2_cache_unchanged_after_edit": true,
+      "persisted_after_process_termination": true,
+      "diff_evidence": "whole-book/reproofread-diff.json"
+    },
+    "m3_structural_comparison": {
+      "raw_sha256_differs_from_m3": true,
+      "diff_only_movement_title": true,
+      "m5_movement_title": "three-pages-omr-page",
+      "m3_movement_title": "识别替代三页样本",
+      "after_title_normalization_byte_identical": true,
+      "note": "No product code or recognition change; M5 seeded the PDF without M3 earlier title override.",
+      "compared_file": "whole-book/merged-book.musicxml (before edit)"
+    },
+    "final_library_files": [
+      {
+        "name": "mx-book-5ad764182df73197.musicxml",
+        "bytes": 100730,
+        "sha256": "cc684336246fed7590a215f1c1523fdc0490f6c9afaadb142e201e448a738003"
+      },
+      {
+        "name": "rqp-5ad764182df73197-0.musicxml",
+        "bytes": 34013,
+        "sha256": "6c6b529ca18e8e11e9a71891619b6f9b913db3caf3cd2f000211dac4141728e4"
+      },
+      {
+        "name": "rqp-5ad764182df73197-1.musicxml",
+        "bytes": 34013,
+        "sha256": "5a185e1268cb0b5d2ede67de68b2b1d1a32290d49322fe282e6657c9f55b16bb"
+      },
+      {
+        "name": "rqp-5ad764182df73197-2.musicxml",
+        "bytes": 34013,
+        "sha256": "2bde790bdb27431e2edd7e5e291ede92234544a8af6396139e361990f2977a9f"
+      }
+    ],
+    "preferences_at_end": "whole-book/preferences-at-end.plist",
+    "pending_recognition_queue_present_at_end": false,
+    "passed": true
+  },
+  "defects": {
+    "new_in_m5": [],
+    "known_candidates": [
+      {
+        "id": "D-096",
+        "status": "已登记（候选，未排查未修）",
+        "m5_reproduction": {
+          "single_page": "2 个音无指法提示",
+          "whole_book": "6 个音无指法提示（每页2个，重复页）"
+        },
+        "blocks_m5": false
+      }
+    ],
+    "audit_started_in_m5": false
+  },
+  "freeze": {
+    "result": "M5 出口满足；识别替代闭环完成并冻结",
+    "seal": "SEAL.json",
+    "evidence_manifest": "SHA256SUMS",
+    "source_baseline": "a8c42d864cc60245f646d8a7535b6906df85548b (M4)",
+    "next_phase": "第一次统一审计（从下一轮开始），按计划集中列缺陷台账后再定修复顺序"
+  },
+  "boundaries": [
+    "仅 iPad Pro 13-inch (M5) 模拟器 / iOS 26.5 / 竖屏浅色 / M4 debug 包；不宣称物理 iPad、Android、鸿蒙真机通过",
+    "识别仍依赖本机 recognition-cli local-host 与外部 Python/PyTorch/OpenCV 权重；不是端内自带识别器声明",
+    "三页 PDF 是同一张真实页重复 3 页的接线/持久化样本，不是三张不同难度样本，不用于准确率结论",
+    "模拟器无触摸注入，使用仓库已有隐藏验收参数，但走同一产品识别/队列/保存/改音/打开路径",
+    "未重跑识别准确率/速度实验，未改模型、阈值、提示词、真值或产品代码；M4 的测试/三端编译结果作为未改代码基线，不在 M5 重复宣称新跑测试"
+  ]
+}

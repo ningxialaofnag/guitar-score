@@ -1,0 +1,62 @@
+{
+  "simulator_data_container_basename": "F2559512-09CC-408E-A054-C0E63182AAE2",
+  "library": [
+    {
+      "name": "mx-book-5ad764182df73197.musicxml",
+      "bytes": 100730,
+      "sha256": "cc684336246fed7590a215f1c1523fdc0490f6c9afaadb142e201e448a738003"
+    },
+    {
+      "name": "rqp-5ad764182df73197-0.musicxml",
+      "bytes": 34013,
+      "sha256": "6c6b529ca18e8e11e9a71891619b6f9b913db3caf3cd2f000211dac4141728e4"
+    },
+    {
+      "name": "rqp-5ad764182df73197-1.musicxml",
+      "bytes": 34013,
+      "sha256": "5a185e1268cb0b5d2ede67de68b2b1d1a32290d49322fe282e6657c9f55b16bb"
+    },
+    {
+      "name": "rqp-5ad764182df73197-2.musicxml",
+      "bytes": 34013,
+      "sha256": "2bde790bdb27431e2edd7e5e291ede92234544a8af6396139e361990f2977a9f"
+    }
+  ],
+  "documents_files": [
+    {
+      "path": "Documents/Library/Cache/mx-book-5ad764182df73197.fingering",
+      "bytes": 98240,
+      "sha256": "708852595c332d2cebdcd81b65d6b1773908175ac425a8cfde7d0f9851524f9d"
+    },
+    {
+      "path": "Documents/Library/mx-book-5ad764182df73197.musicxml",
+      "bytes": 100730,
+      "sha256": "cc684336246fed7590a215f1c1523fdc0490f6c9afaadb142e201e448a738003"
+    },
+    {
+      "path": "Documents/Library/rqp-5ad764182df73197-0.musicxml",
+      "bytes": 34013,
+      "sha256": "6c6b529ca18e8e11e9a71891619b6f9b913db3caf3cd2f000211dac4141728e4"
+    },
+    {
+      "path": "Documents/Library/rqp-5ad764182df73197-1.musicxml",
+      "bytes": 34013,
+      "sha256": "5a185e1268cb0b5d2ede67de68b2b1d1a32290d49322fe282e6657c9f55b16bb"
+    },
+    {
+      "path": "Documents/Library/rqp-5ad764182df73197-2.musicxml",
+      "bytes": 34013,
+      "sha256": "2bde790bdb27431e2edd7e5e291ede92234544a8af6396139e361990f2977a9f"
+    },
+    {
+      "path": "Documents/Originals/.links.tsv",
+      "bytes": 129,
+      "sha256": "2dd261b144e50f804f1d56a5cba5eac1d9082a29d3395151cddb588d5f75a45e"
+    },
+    {
+      "path": "Documents/Originals/5ad764182df73197__three-pages-omr-page.pdf",
+      "bytes": 1185621,
+      "sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e"
+    }
+  ]
+}
