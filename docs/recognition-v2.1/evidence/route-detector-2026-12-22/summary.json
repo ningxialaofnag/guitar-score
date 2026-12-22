@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-22",
+  "route": "v2.3 detector-first prototype",
+  "truth": "/Users/kevin/Documents/彝族舞曲逐音终稿-r218/final-notes.json",
+  "truth_sha256": "f106c86ed48bf1bc1ded39d8e27a9b48aad2cdef4cb69d9d0b3181868eb7049c",
+  "scope": "printed pitched notehead sequence only; not K1; not product acceptance",
+  "systems": 63,
+  "pages": 15,
+  "truth_notes": 3151,
+  "candidate_notes_for_estimators": 3085,
+  "estimators": {
+    "geometry_bbox_center": {"recall_pct": 91.59, "precision_pct": 93.55, "matched": 2886},
+    "detector_staff_position": {"recall_pct": 87.21, "precision_pct": 89.08, "matched": 2748},
+    "refined_ink_centroid": {"recall_pct": 88.51, "precision_pct": 90.41, "matched": 2789},
+    "evidence_model_final_pos_mapped_by_box": {"recall_pct": 88.23, "precision_pct": 90.11, "matched": 2780},
+    "four_estimator_majority_vote": {"recall_pct": 92.64, "precision_pct": 94.62, "matched": 2919}
+  },
+  "majority_vote_per_page_recall_pct": {
+    "p01": 98.3, "p02": 82.2, "p03": 99.6, "p04": 99.6,
+    "p05": 99.2, "p06": 98.6, "p07": 100.0, "p08": 100.0,
+    "p09": 85.2, "p10": 99.3, "p11": 100.0, "p12": 96.6,
+    "p13": 73.5, "p14": 86.9, "p15": 97.7
+  },
+  "high_resolution_4096_single_scale": {
+    "all_systems_forced_imgsz": 4096,
+    "conf": 0.02,
+    "geometry_recall_pct": 86.92,
+    "geometry_precision_pct": 86.84,
+    "p13_s01_staff_detections": 41,
+    "p13_s01_truth_notes": 41,
+    "verdict": "not used in final estimator; useful only as supplementary candidates; single high scale loses accuracy"
+  },
+  "single_system_inference_seconds_cpu_observed_range": [0.33, 4.7],
+  "page_end_to_end_seconds": null,
+  "targets_user_2026_12_22": {"accuracy_pct": ">95 ideally >99", "page_seconds": "<60 faster better"},
+  "gates_passed": false,
+  "blockers": ["dense tremolo notehead misses p13/p14", "square non-note symbols accepted p02", "bbox center ledger ambiguity", "sharps/key binding"],
+  "prototype_location": "experiment-only scripts in this directory; detector weights and caches external under ~/Documents/musvit-eval; not productized"
+}
