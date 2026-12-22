@@ -1,0 +1,17 @@
+{
+  "probe": "half-line blind subagent read, page 1 system 1",
+  "reader": "pitch-reader-probe",
+  "completed_at": "2026-12-22T08:59:07+08:00",
+  "inputs": [
+    "/Users/kevin/Documents/musvit-eval/out/reader-input/p01-s1a.png",
+    "/Users/kevin/Documents/musvit-eval/out/reader-input/p01-s1b.png"
+  ],
+  "input_dimensions": [[1320, 892], [1200, 892]],
+  "truth": "docs/recognition-v2.1/evidence/v21-202/truth-p001.json#p000-s01",
+  "output": {
+    "notes": ["D6","D6","D6","C6","A5","D6","D6","D6","C6","A5","D6","D6","D6","C6","A5","D6","D6","D6","C6","A5","D6","D6","D6","C6","A5","D6","D6","D6","C6","A5"],
+    "confidence": "high",
+    "uncertain": ""
+  },
+  "match": {"matched": 30, "truth_total": 30, "candidate_total": 30}
+}
