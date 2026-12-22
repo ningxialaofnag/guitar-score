@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 885,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 62,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "d9ca4a800ffbd54469295b09269e9cd1da3b31419105612805b370214841082d",
+  "recorded_at": "2026-12-23T05:44:14+08:00",
+  "scope": "D-053 twelfth slice: opening-page empty key-signature pixel evidence resolves fifths=0 and carries it to following systems on the same page; later pages keep fallback; still running, not acceptance",
+  "acceptance_claimed": false
+}

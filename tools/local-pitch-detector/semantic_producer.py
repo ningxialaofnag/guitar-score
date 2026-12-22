@@ -30,6 +30,9 @@ FLAG_EVIDENCE_CONFIDENCE_MIN = 0.5
 TIME_FALLBACK_WARNING = "time_signature_not_observed_in_this_crop_retained_line_default"
 KEY_FALLBACK_WARNING = "key_signature_not_observed_in_this_crop_retained_line_default"
 CLEF_FALLBACK_WARNING = "clef_not_observed_in_this_crop_retained_line_default"
+KEY_EXPLICIT_ABSENCE_WARNING = (
+    "key_signature_explicitly_absent_between_clef_and_first_music_symbol"
+)
 TIME_DERIVED_WARNING = "time_signature_derived_from_uniform_detected_durations_not_printed"
 TIME_INHERITED_WARNING = "time_signature_inherited_from_previous_detected_system"
 KEY_INHERITED_WARNING = "key_signature_inherited_from_previous_detected_system"
@@ -246,6 +249,92 @@ def _top_attributes(raw_rows: list[dict[str, Any]]) -> tuple[dict[str, Any] | No
         if 1 <= beats <= 64 and beat_type in (1, 2, 4, 8, 16, 32):
             time = {"beats": beats, "beat_type": beat_type}
     return clef, key, time
+
+
+def explicit_empty_key_signature(
+    image_path: Path,
+    raw_rows: list[dict[str, Any]],
+) -> bool:
+    """Verify a truly empty opening key-signature zone in normalized pixels.
+
+    The normalizer emits a 2380px-wide five-line staff.  After a detected clef
+    and before the first later printed music symbol/signature/barline, an
+    engraved key signature would put ink inside the staff envelope.  Staff
+    rules and a three-pixel antialias band around them are excluded.  This
+    conservative negative observation is accepted only when:
+
+    * there is no raw keySig_* row;
+    * one clef and a bounded left-to-right gap can be located from raw boxes;
+    * exactly five long horizontal staff rules occupy the image;
+    * every remaining pixel in that bounded staff zone is white.
+
+    Any missing or unexpected evidence returns False and preserves the old
+    explicit fallback.  This reads the normalized image already produced by
+    the detector; it does not modify the image, detector, thresholds, or rows.
+    """
+    if any(_RAW_KEY.fullmatch(str(row.get("cls", ""))) for row in raw_rows):
+        return False
+    clefs = [
+        box for row in raw_rows
+        if str(row.get("cls", "")).startswith("clef_")
+        and (box := _box(row.get("xyxy"))) is not None
+    ]
+    if len(clefs) != 1:
+        return False
+    clef = clefs[0]
+    left = math.ceil(clef[2] + 3.0)
+    following: list[float] = []
+    for row in raw_rows:
+        box = _box(row.get("xyxy"))
+        cls = str(row.get("cls", ""))
+        if box is None or box[0] < clef[2] - 1.0:
+            continue
+        if cls.startswith((
+            "meterSig_", "note_", "rest_", "grace", "barLine_", "accid_",
+        )):
+            following.append(box[0])
+    if not following:
+        return False
+    right = math.floor(min(following) - 2.0)
+    if right <= left:
+        return False
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            width, height = gray.size
+            data = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return False
+    if width != DETECTOR_WIDTH or len(data) != width * height:
+        return False
+    # Staff rules are the only long horizontal ink runs.  Beams can also be
+    # wide, but they do not cover 80% of the normalized system width.
+    groups: list[tuple[int, int]] = []
+    start: int | None = None
+    for y in range(height):
+        row = data[y * width:(y + 1) * width]
+        if sum(1 for value in row if value < 180) > width * 0.8:
+            if start is None:
+                start = y
+        elif start is not None:
+            groups.append((start, y - 1))
+            start = None
+    if start is not None:
+        groups.append((start, height - 1))
+    if len(groups) != 5:
+        return False
+    top, bottom = groups[0][0], groups[-1][1]
+    excluded: set[int] = set()
+    for first, last in groups:
+        excluded.update(range(max(top, first - 3), min(bottom, last + 3) + 1))
+    for y in range(top, bottom + 1):
+        if y in excluded:
+            continue
+        row = data[y * width + left:y * width + right + 1]
+        if any(value < 180 for value in row):
+            return False
+    return True
 
 
 def _meter_observations(
@@ -1265,6 +1354,7 @@ def project_semantics(
     width: float = float(DETECTOR_WIDTH),
     height: float,
     inherited_attributes: dict[str, Any] | None = None,
+    opening_key_absence_verified: bool = False,
 ) -> dict[str, Any]:
     """Return an enriched copy; input objects are not mutated.
 
@@ -1273,6 +1363,12 @@ def project_semantics(
     previous system's attribute was actually observed (or itself inherited in
     this same ordered run); a line-default fallback on the first system is never
     copied forward.  A printed value in this crop always wins.
+
+    ``opening_key_absence_verified`` is set only after the caller has checked
+    the first system of the piece's first page against the normalized image:
+    the bounded clef-to-first-music-symbol zone contains no ink and no raw key
+    candidate exists.  In that case an empty key signature (zero sharps or
+    flats, mode unknown) is an observation, not a fallback.
     """
     if line_result.get("schema_version") != LINE_RESULT_10:
         raise ProducerError("semantic producer requires LineResult 1.0 input")
@@ -1590,10 +1686,14 @@ def project_semantics(
     previous = inherited_attributes if isinstance(inherited_attributes, dict) else {}
     inherited_clef = False
     inherited_key = False
+    explicit_key_absence = False
     inherited_time = False
     derived_time = False
     clef = observed_clef
     key = observed_key
+    if key is None and opening_key_absence_verified:
+        key = {"fifths": 0, "mode": None}
+        explicit_key_absence = True
     # Bind every printed meter row to its own measure.  Rows before the first
     # measure frame are its opening signature; rows inside a later measure
     # start a new meter there and do not retroactively change earlier ones.
@@ -1727,6 +1827,8 @@ def project_semantics(
                 })
         if inherited_key:
             m_warnings.append(KEY_INHERITED_WARNING)
+        if explicit_key_absence:
+            m_warnings.append(KEY_EXPLICIT_ABSENCE_WARNING)
         if key is None:
             m_warnings.append(KEY_FALLBACK_WARNING)
         if inherited_clef:
@@ -1894,6 +1996,7 @@ def enrich_from_detector_files(
     work_dir: Path,
     *,
     order: int,
+    page_index: int = 0,
     detector_width: int = DETECTOR_WIDTH,
     inherited_attributes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -1934,8 +2037,17 @@ def enrich_from_detector_files(
     if not isinstance(page, dict) or not isinstance(page.get("candidates"), list):
         raise ProducerError("predictions page 1 candidates missing")
     candidates = [c for c in page["candidates"] if isinstance(c, dict) and c.get("system") == int(order)]
+    opening_key_absence_verified = (
+        page_index == 0
+        and order == 1
+        and explicit_empty_key_signature(
+            work_dir / "normalized-systems" / f"page-01-sys{int(order)}.png",
+            raw_rows,
+        )
+    )
     return project_semantics(
         line_result, raw_rows, candidates,
         width=float(detector_width), height=float(bottom),
         inherited_attributes=inherited_attributes,
+        opening_key_absence_verified=opening_key_absence_verified,
     )

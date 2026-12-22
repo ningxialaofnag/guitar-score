@@ -1,0 +1,185 @@
+{
+  "scope": "D-053 in-progress slice 12: opening-page empty key-signature pixel evidence resolves fifths=0 and carries it to following systems on the same page; later pages keep fallback",
+  "expectations_pass": true,
+  "expectation_count": 16,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "all_runs_have_empty_stderr": true,
+    "all_runs_match_lock_identity": true,
+    "all_result_hashes_match_stdout": true,
+    "recognized_4_1_4_4_systems": true,
+    "strict_schema_13_of_13": true,
+    "changed_outputs_are_exactly_eight_opening_page_systems": true,
+    "five_other_outputs_are_byte_identical": true,
+    "events_attributes_values_and_other_top_fields_unchanged": true,
+    "each_measure_replaces_only_key_provenance_warning": true,
+    "only_one_key_uncertainty_is_removed_or_replaced_per_output": true,
+    "two_real_opening_key_zones_are_pixel_empty": true,
+    "saved_p000_s01_raw_and_normalized_identical_to_slice11": true
+  },
+  "schema_valid": 13,
+  "schema_errors": [],
+  "changed_outputs": [
+    "p000/p000-s01.json",
+    "p000/p000-s02.json",
+    "p000/p000-s03.json",
+    "p000/p000-s04.json",
+    "r160-p000/p000-s01.json",
+    "r160-p000/p000-s02.json",
+    "r160-p000/p000-s03.json",
+    "r160-p000/p000-s04.json"
+  ],
+  "unchanged_other_outputs": {
+    "p000/p000-s01.json": false,
+    "p000/p000-s02.json": false,
+    "p000/p000-s03.json": false,
+    "p000/p000-s04.json": false,
+    "d050/p002-s01.json": true,
+    "r160-p000/p000-s01.json": false,
+    "r160-p000/p000-s02.json": false,
+    "r160-p000/p000-s03.json": false,
+    "r160-p000/p000-s04.json": false,
+    "r160-p001/p001-s01.json": true,
+    "r160-p001/p001-s02.json": true,
+    "r160-p001/p001-s03.json": true,
+    "r160-p001/p001-s04.json": true
+  },
+  "run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1,
+      "expected_systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    }
+  },
+  "opening_key_gap_probes": {
+    "p000/p000-s01.json": {
+      "png_sha256": "2eb7d34bfbe55fc160f3cfa0abb470b1e5a6bd1d246dd24460b69909fff804ba",
+      "raw_sha256": "9ae5eefd549dc315563c2bb4c00061ef1e3598a0e8832a1361fa93b6efa6fffe",
+      "raw_key_candidates": [],
+      "image_px": [
+        2380,
+        243
+      ],
+      "clef_box": [
+        36.5,
+        71.7,
+        76.9,
+        172.1
+      ],
+      "key_zone_x": [
+        80,
+        101
+      ],
+      "first_following_symbol": "meterSig_2_4",
+      "first_following_x": 103.4,
+      "staff_groups": [
+        [
+          88,
+          90
+        ],
+        [
+          102,
+          104
+        ],
+        [
+          119,
+          120
+        ],
+        [
+          133,
+          135
+        ],
+        [
+          147,
+          149
+        ]
+      ],
+      "staff_band_y": [
+        88,
+        149
+      ],
+      "staff_antialias_exclusion_px": 3,
+      "nonstaff_dark_pixels_in_key_zone": 0,
+      "dark_pixel_sample": [],
+      "verified": true
+    },
+    "r160-p000/p000-s01.json": {
+      "png_sha256": "1b41b1b201cb4ab76df877ca455db6d6cb934bb0aaa11f98295c9b8e01be46f9",
+      "raw_sha256": "27a168d6d1cfc53aa4c6157588ccabcb7518655b690eba09094f4d1e5d9d71c3",
+      "raw_key_candidates": [],
+      "image_px": [
+        2380,
+        300
+      ],
+      "clef_box": [
+        31.5,
+        77.6,
+        73.9,
+        192.9
+      ],
+      "key_zone_x": [
+        77,
+        102
+      ],
+      "first_following_symbol": "barLine_single",
+      "first_following_x": 104.0,
+      "staff_groups": [
+        [
+          94,
+          98
+        ],
+        [
+          117,
+          121
+        ],
+        [
+          140,
+          144
+        ],
+        [
+          164,
+          167
+        ],
+        [
+          187,
+          191
+        ]
+      ],
+      "staff_band_y": [
+        94,
+        191
+      ],
+      "staff_antialias_exclusion_px": 3,
+      "nonstaff_dark_pixels_in_key_zone": 0,
+      "dark_pixel_sample": [],
+      "verified": true
+    }
+  },
+  "acceptance_claimed": false
+}

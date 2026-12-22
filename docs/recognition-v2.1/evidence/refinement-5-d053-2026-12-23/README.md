@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段至第十一段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第十二段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17**。
 
 ## 1. 本轮做到哪里
 
@@ -449,3 +449,44 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 调号在 `p000`/r160/多份真实输出仍为透明 fallback，跨页属性继承未做；固定独立真值逐字段评分、最终模拟器/iPad真实入口仍未做。累计仍关闭23、公开队列50；D-053仍唯一running，不能开始 #06。
 
 **下一轮仍只继续 D-053**：先处理同音高/跨小节可证延音线或跨系统属性/调号证据；所有不确定弧继续显式留证，不用猜端点、不改真值/期望/阈值。不得把本段圆滑线投影外推为整谱准确率或验收通过。
+
+## 17. 第十二段：首页面空调号像素证据与同页继承（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的“首页面调号只靠默认值”缺口，没有开始 #06，也没有改 raw 检测器、模型或阈值。**
+
+### 17.1 证据与保守边界
+
+- 真实首页 `p000` 第1系统与 `r160-lagrima` 第1页第1系统的 raw-adaptive 均没有 `keySig_*` 行；归一化系统图是 2380px 宽的 8 位灰度五线谱。谱号后、首个后续记谱符号/小节线前存在一段印刷区：`p000-s01` 为 x=80–101（首个后续符号是 x=103.4 的 `meterSig_2_4`），`r160-p000-s01` 为 x=77–102（首个后续符号是 x=104.0 的 `barLine_single`）。
+- 用独立像素审计逐一解码这两张真实归一化图：恰有5条贯穿≥80%宽度的长谱线；在两条谱线之间的 y 映射带内排除谱线及其±3px抗锯齿带后，上述键区内的非谱线暗像素均为 **0**。证据见 [p000-s01归一化图](artifacts/after-slice12/raw-evidence/p000-s01.normalized.png)、[p000原始raw](artifacts/after-slice12/raw-evidence/p000-s01.raw-adaptive.json)、[r160第1页原始raw](artifacts/after-slice12/raw-evidence/r160-p000-s01.raw-adaptive.json) 与 [独立审计](artifacts/after-slice12/audit-empty-key-slice.json) 中的 `opening_key_gap_probes`。
+- 只有同时满足：①整个作品第一页（`page_index=0`）的第一系统；②raw 无任何 `keySig_*` 候选；③有且仅有一个可定位谱号和一个可界定的后续记谱符号；④上述真实像素检验键区为空，才把“谱号后没有印刷升降号”作为**显式的空调号观测**，写 `fifths=0, mode=None`（0个升降号，**不猜大调/小调**），而不是默认占位。任一条件缺失都维持原 fallback，不宣称识别。
+- `p000-s02..s04` 与 `r160-p000-s02..s04` 没有另印调号；上一系统现已解析为0，所以由既有 carry 机制同页继承。`D-050 p002` 是第3页、`r160-p001` 是第2页；单看本页没有调号并不能区分“全曲空调号”与“继承前页非空调号”，因此它们保持显式 fallback，不以本节证据猜0。
+
+### 17.2 实现（窄门、只改调号来源标记与同页继承）
+
+- `semantic_producer.py` 新增 `KEY_EXPLICIT_ABSENCE_WARNING = key_signature_explicitly_absent_between_clef_and_first_music_symbol`、`explicit_empty_key_signature(image_path, raw_rows)` 和 `project_semantics(..., opening_key_absence_verified=False)`。像素检测只读取归一化图与raw几何；印刷的 `keySig_*` 仍永远优先于该标志；只有首页面第1系统且无印刷键候选时才可能置真。
+- 验证为真且没有印刷调号时，写 `{"fifths":0,"mode":None}`，受影响小节带显式缺席 warning，**不新增“未决”**，旧 `sem-key-fallback-001` 删除；`resolved_attribute_carry` 因此把0带到同页后续系统（后续系统改为 `key_signature_inherited_from_previous_detected_system` 和 `sem-key-inherited-001`）。
+- `worker.py` 把 `page_index=int(page_id[1:])` 传给语义 producer；首页第一系统的像素检查失败、图像缺失/尺寸异常、谱线几何不恰为5条或像素不空时全部回退旧 fallback。未改音高、时值、小节、声部、onset、tie/slur、raw行或权重。源码身份 `b9ab3687…a008f9` → **`d9ca4a800ffbd54469295b09269e9cd1da3b31419105612805b370214841082d`**，`lock.json` 与 App 常量同值；权重/params未变。Python新增3条（空键区验证后carry、印刷key覆盖标志、PNG像素探针正反例），总 **62/62**。
+
+### 17.3 真实结果与无回归
+
+- **`p000`**：`s01` 的 key 值仍是 `fifths=0`，但 warning 从 fallback 改为显式空键观测，`uncertainties` 由1→0；`s02..s04` 的 key 来源从 fallback 改为同页继承0（uncertainties各保持4/11/3，只是把 `sem-key-fallback-001` 换成 `sem-key-inherited-001`）。4份事件、小节数、attributes 值、时值、音高、slur等全部与第十一段逐项相同。
+- **`r160-p000`**：4份全部改为显式空键/同页继承0；`s01` 的 uncertainties 2→1，仅保留 `sem-time-fallback-001`；`s02..s04` 的 uncertainties 保持2，key 换成继承记录，time fallback 原样保留。`r160-p001` 4份与 `d050` 1份共5份真实输出逐字节不变，仍为 `sem-key-fallback-001`。
+- **无回归**：13/13真实输出的事件列表、音符/休止、时值、onset、声部、音高、bbox、confidence、tie/slur、小节 attributes 全与第十一段相同；只有上述8份的 key warning 与对应 uncertainty 来源字段变化。4次真实 `local-detect`（新身份）均退出0、stderr空，13份结果 SHA 与 stdout 一致、身份/权重/params绑定通过。
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **62/62 OK**（新增3条：验证后显式空键并carry、印刷key优先、真实PNG像素探针正反例） | [python-unittest.log](artifacts/after-slice12/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 885/885、CLI 28/28**（0失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL** | [gradle日志](artifacts/after-slice12/logs/gradle-app-cli.log)、[iOS编译日志](artifacts/after-slice12/logs/ios-simulator-compile.log)、[validation-summary.json](artifacts/after-slice12/validation-summary.json) |
+| 真实 p000 / D-050 / r160 | p000 4/4、D-050 1/1、r160 8/8系统；8份首页面及同页系统仅key provenance变化，5份逐字节同 | [p000目录](artifacts/after-slice12/p000/)、[D-050](artifacts/after-slice12/d050/p002-s01.json)、[r160-p000](artifacts/after-slice12/r160-p000/)、[r160-p001](artifacts/after-slice12/r160-p001/)、[日志目录](artifacts/after-slice12/logs/) |
+| 原始像素证据 | 两个首页开头的键区均0个非谱线暗像素；原始raw/归一化图哈希锁定；p000-s01两份与第十一段快照字节相同 | [raw证据](artifacts/after-slice12/raw-evidence/)、[独立审计](artifacts/after-slice12/audit-empty-key-slice.json) |
+| 严格 LineResult 1.1 schema | **13/13有效** | 同上审计 |
+| 独立审计 | `expectations_pass=true`（**16/16**），`acceptance_claimed=false`；独立PNG解码、像素键区、精确变更集、同页继承、未变5份、身份/权重/结果SHA全过 | [审计脚本](audit_d053_empty_key_slice.py)、[审计JSON](artifacts/after-slice12/audit-empty-key-slice.json) |
+
+### 17.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮只把**首页两套真实输入的空调号**由默认值改成有像素证据的观测，并验证同页继承；并非完整属性上下文：
+
+- 跨页调号/拍号/谱号继承未做：`r160-p001` 的4系统与 `D-050 p002`（第3页）仍为 fallback；真实“有印刷调号”的跨页变化/延续也没有本轮新证。`p000-s02` m3的 5/2 对继承2/4 冲突仍未裁决；同音高tie、跨小节/跨系统弧、多音弧、`p000-s04`长弧、其余tie/slur/tuplet组合仍未投影。
+- 固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做；累计仍关闭23、公开队列50；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B ≤10.0秒仍无同一最终包实测。
+
+**下一轮仍只继续 D-053**：先补跨页属性（至少让已解析的前页状态按真实页序进入下一页首系统；缺前页或乱序时仍保持 fallback），再处理剩余弧和固定真值/真实入口。不得把本轮空键像素证据外推为整谱准确率或验收通过。

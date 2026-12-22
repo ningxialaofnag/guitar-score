@@ -304,6 +304,7 @@ class DetectorWorker:
                     result_obj,
                     work_dir,
                     order=order,
+                    page_index=int(page_id[1:]),
                     detector_width=DETECTOR_WIDTH,
                     inherited_attributes=previous_attributes,
                 )

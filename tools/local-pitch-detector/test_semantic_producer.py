@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import copy
 import json
+from pathlib import Path
+import struct
+import tempfile
 import unittest
+import zlib
 
 import semantic_producer as producer
 
@@ -18,6 +22,28 @@ def raw(cls: str, x0: float, y0: float, x1: float, y1: float, *, conf: float = 0
             "dots": "<na>", "grace": "<na>", "voice_slot": "1", **attrs,
         }
     return row
+
+
+def gray_png(width: int, height: int, dark_pixels: set[tuple[int, int]]) -> bytes:
+    """Build a tiny grayscale PNG without adding an image library to tests."""
+    rows = []
+    for y in range(height):
+        rows.append(b"\x00" + bytes(
+            0 if (x, y) in dark_pixels else 255 for x in range(width)
+        ))
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(data)) + kind + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        )
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(b"".join(rows)))
+        + chunk(b"IEND", b"")
+    )
 
 
 def candidate(index: int, x: float, y: float, group: int, *, width: float = 20.0):
@@ -635,6 +661,68 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertEqual(carry["clef"], {"sign": "G", "line": 2, "octave_change": 0})
         self.assertIsNone(carry["key"])
         self.assertIsNone(carry["time"])
+
+    def test_verified_empty_opening_key_is_observed_zero_and_carries(self):
+        rows = [
+            raw("clef_G2", 10, 10, 30, 90),
+            raw("meterSig_4_4", 40, 10, 60, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_quarter", 100, 30, 120, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 110, 40)]), rows,
+            [candidate(0, 110, 40, 0)], width=W, height=H,
+            opening_key_absence_verified=True,
+        )
+        self.assertEqual(out["key"], {"fifths": 0, "mode": None})
+        warnings = out["measures"][0]["warnings"]
+        self.assertIn(producer.KEY_EXPLICIT_ABSENCE_WARNING, warnings)
+        self.assertNotIn(producer.KEY_FALLBACK_WARNING, warnings)
+        self.assertFalse(any(
+            u["id"] == "sem-key-fallback-001" for u in out["uncertainties"]
+        ))
+        self.assertEqual(
+            producer.resolved_attribute_carry(out)["key"],
+            {"fifths": 0, "mode": None},
+        )
+
+    def test_printed_key_still_overrides_verified_empty_flag(self):
+        rows = [
+            raw("clef_G2", 10, 10, 30, 90),
+            raw("keySig_2s", 35, 10, 50, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_quarter", 100, 30, 120, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 110, 40)]), rows,
+            [candidate(0, 110, 40, 0)], width=W, height=H,
+            opening_key_absence_verified=True,
+        )
+        self.assertEqual(out["key"], {"fifths": 2, "mode": None})
+        self.assertNotIn(
+            producer.KEY_EXPLICIT_ABSENCE_WARNING,
+            out["measures"][0]["warnings"],
+        )
+
+    def test_empty_key_pixel_probe_requires_blank_staff_zone_and_no_raw_key(self):
+        width, height = producer.DETECTOR_WIDTH, 60
+        staff = [(x, y) for y in (10, 20, 30, 40, 50) for x in range(width)]
+        rows = [
+            raw("clef_G2", 10, 10, 40, 50),
+            raw("note_quarter", 200, 20, 220, 30),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            clean = Path(tmp) / "clean.png"
+            clean.write_bytes(gray_png(width, height, set(staff)))
+            self.assertTrue(producer.explicit_empty_key_signature(clean, rows))
+
+            marked = Path(tmp) / "marked.png"
+            marked.write_bytes(gray_png(width, height, set(staff) | {(100, 25)}))
+            self.assertFalse(producer.explicit_empty_key_signature(marked, rows))
+
+            self.assertFalse(producer.explicit_empty_key_signature(
+                clean, rows + [raw("keySig_1s", 50, 10, 60, 50)],
+            ))
 
     def test_meter_changes_are_bound_to_their_own_measures(self):
         rows = [
