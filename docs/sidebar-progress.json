@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-23",
-  "note": "当前真实阶段：识别替代闭环 M1–M5 已完成并封存；第一次统一审计全部走完（主路径 A-P01–A-P20 + 入口专项 E-01–E-06）。最后 E-05「替换干净」部分通过：旧识别/旧配置入口符号 0、新运行时唯一接线、守卫 2/2；但既有 D-103 与新登记 D-105 的可见旧文案未修。现在进入精修 0「审计收口与缺陷登记造册」：逐条核实现态/分类/证据/优先级/验收，排出公开修复队列（每条一卡），尚未启动修复。之后严格一次只修一条、修一验一，新问题也登记处理。核心硬指标：识别准确率严格>99%、单页识别≤10.0秒；同一最终包达标后先上 iPad 实测，再功能审计与完善。",
+  "note": "精修 0 已完成：第一次统一审计后的缺陷登记造册与公开修复队列落盘、上板。D-001–D-106 共106条，已关闭19、进入公开修复队列54、归档不排修33；D-094曾遗失，已按历史原行恢复并登记D-106。当前唯一进行中：精修 #01 · D-098 真实两页原谱新识别失败（P0，todo改为running，尚未开始改码）。严格一次只修一条、修一验一，硬指标准确率严格>99%、单页≤10.0秒，未测达标不宣称。",
   "hardTargets": {
     "accuracy": ">99%",
     "singlePageSeconds": 10
@@ -40,14 +40,12 @@
       "title": "审计完成后 · 精修（准确率>99%、单页≤10秒）"
     }
   ],
-  "recentlyCompleted": "M1–M5 已封存。第一次统一审计主路径 A-P01–A-P20 与入口专项 E-01–E-06 全部走完；最后 E-05「替换干净」本轮部分通过（新登记 D-105，低，未修）。M5 同一封存包 0.2.0 (20261219)，可执行文件 122,925,664 B / SHA-256 789b37bb…40668f，未重建。只读审计 233 个生产 Kotlin 源、封存可执行包：旧识别/旧适配器/旧模型配置入口符号 0 条，recognizePickedFile 声明 1 + App 单页/队列 2 调用，NewRecognitionRuntime.recognize 仅 1 处，唯一实现 V21NewRecognitionEngine → 本机 copisteria/copista-28m+v12-geometry，身份/传输失败直接失败、无旧识别兜底；入口守卫 2/2（0.145s）。包内有新本地检测器身份，旧入口/旧配置标签不存在；但既有 D-103（中，未修）旧 DeepSeek Flash 云端模型/许可/可接其他兼容模型文案仍在关于页与包内。真界面 AP20/51 本基线 100.820 秒、0 失败：本轮新识别入队真实两页失败原谱，队列显示失败 2 页且均为新识别失败；返回打开同一原谱 → 整理页面 → 第1页右转90° → 保存成功，回执实读「页面已更新：现在共 2 页；旧识别队列任务已移除」，失败说明也写「旧识别不会兜底」（App.kt:3793-3796,3941,3971；LocalRecognitionHost.kt:86,91）——新登记 D-105。测后 AP20 Documents 对基线 diff 0、364/51/219/51/309、偏好 31aca3f7…、权限755、包SHA不变，产品源码0改动。",
+  "recentlyCompleted": "精修 0「审计收口与缺陷登记造册」完成：docs/DEFECTS.md共106行（D-001–D-106各一次）；D-093/D-095之间恢复D-094原行，并登记D-106（66b5d669误覆盖台账、非产品源码事故，已在本步恢复）。公开登记册 docs/recognition-v2.1/REFINEMENT-REGISTRY.md + refinement-registry.json：已关闭19、修复队列54（P0 5 / P1 39 / P2 7 / P3 3）、归档不排修33。队列优先真实入口无法出谱/崩溃、完整记谱字段、准确率与评测可信度，再用户界面与工程门禁。DSH任务看板已建54张精修队列卡，#01 D-098唯一running，其余53张todo；原泛化FIX-1占位已归档。只读校验15/15通过；从封存包提交a8c42d86至今 ios/app/src、tools/local-pitch-detector、core/recognition 改动0；本轮不改产品源码/模型/阈值/期望，未开始修复。硬指标仍无同一最终包达标实测。",
   "pending": [
-    "当前轮：精修 0「审计收口与缺陷登记造册」——逐条核实本轮与历史 D 条目当前仍可复现/已停止路线/工程门禁，写清证据、根因归属、影响、优先级、验收；排出每条一卡的公开修复队列。本步仍不改产品、不修缺陷。",
-    "统一审计已全部走完：主路径 A-P01–A-P20 与入口 E-01–E-06 均审并留证；A-P05（D-099）、A-P06（D-100）、A-P07/E-03（D-097/D-098）、A-P18（D-102 低但仍通过）、A-P19（D-103）、A-P20（D-104）、E-05（D-103+D-105）等按各段原文记通过/部分通过；D-096–D-105 未修。",
-    "审计收口后：先把全部问题登记造册并排出公开修复队列（任务看板每条一卡），之后严格一次只修一条、验收通过才下一条；修中发现新问题也登记、一并处理；全部完成才全量复查。",
-    "精修双硬指标：识别准确率严格 >99%、单页识别耗时 ≤10.0 秒（同一最终候选包、真实入口实测；最终 iPad 真机复测）。",
-    "已登记未修：D-096（读谱暂排不出指法）、D-097（识别失败露出内部 traceback/本机路径）、D-098（r160-lagrima.pdf 两页新识别失败）、D-099（原文件恢复后失败页重试仍失败）、D-100（补页保存后的真实页在整本重建识别失败，Pending 未消费）、D-101（自动翻页换页瞬间旧 0 秒倒计时，低）、D-102（删除生成指法谱后卡片约 6–7 秒才撤下，低）、D-103（关于与许可仍写已退出的 DeepSeek Flash 云端识谱模型与许可，中）、D-104（曲库冷启动约 6 秒先显示「还没有指法谱」误导空态，中）、D-105（当前新识别的任务在整理回执被称旧识别队列任务、失败说明写旧识别不会兜底，低）。",
-    "全部修完之后：全量统一复检 → 两条硬指标同版本同时通过 → 上 iPad 真机实测 → 功能审计审核与完善；不提前新增计划外功能。"
+    "当前唯一进行中：精修 #01 · D-098（P0）— 同一封存基线的真实两页 r160-lagrima.pdf 从真实入口走新识别两页皆失败；先查根因只修这一条，真实入口从开始到校对可用、保存、重开可读并通过回归后才标done，未过不开始 #2。",
+    "公开队列余53条均todo：#02 D-100 补页重建失败、#03 D-047 检测器越界、#04 D-050 扫描裁图无谱线、#05 D-053 缺完整记谱字段，随后准确率字段/评测、产品回执与看谱缺陷、工程门禁；完整顺序与验收见 REFINEMENT-REGISTRY.md。",
+    "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；M5当前适配器仅音高与变音观测，不是全字段识别，需先补D-053并全量实测。",
+    "精修全闭环后：全量统一复查→双硬指标同包同时通过→iPad真机实测→功能审计审核与完善；不新增计划外功能。"
   ],
   "cards": [
     {
@@ -266,9 +264,387 @@
     {
       "id": "FIX-0",
       "stage": "FIX",
+      "status": "done",
+      "title": "精修 0 · 审计收口与缺陷登记造册【完成】",
+      "detail": "D-001–D-106共106条，关闭19/队列54/归档33；D-094原行已恢复；公开登记册、JSON与只读校验15/15。"
+    },
+    {
+      "id": "FIX-D-098",
+      "stage": "FIX",
       "status": "doing",
-      "title": "精修 0 · 审计收口与缺陷登记造册",
-      "detail": "当前轮：第一次统一审计已全部走完（A-P01–A-P20 + E-01–E-06；E-05 部分通过，D-096–D-105 等未修）。现在逐条核实现态/分类/证据/根因归属/优先级/验收，写公开登记册并排出每条一卡的修复队列；本步仍不启动修复。"
+      "title": "精修 #01 · D-098 · 真实两页原谱新识别失败",
+      "detail": "队列第1，P0；验收见 REFINEMENT-REGISTRY.md。当前唯一进行中。"
+    },
+    {
+      "id": "FIX-D-100",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #02 · D-100 · 补页保存后整本重建失败",
+      "detail": "队列第2，P0；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-047",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #03 · D-047 · Leyenda检测器越界崩溃",
+      "detail": "队列第3，P0；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-050",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #04 · D-050 · 真实扫描裁图找不到谱线",
+      "detail": "队列第4，P0；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-053",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #05 · D-053 · 输出缺完整记谱字段",
+      "detail": "队列第5，P0；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-026",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #06 · D-026 · 严格对照器缺记谱语义",
+      "detail": "队列第6，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-016",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #07 · D-016 · 缺六线谱独立硬门",
+      "detail": "队列第7，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-054",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #08 · D-054 · 假小节边界错桶",
+      "detail": "队列第8，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-055",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #09 · D-055 · raw时值类别5处错",
+      "detail": "队列第9，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-056",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #10 · D-056 · raw附点漏53个真附点",
+      "detail": "队列第10，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-057",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #11 · D-057 · raw含11条假休止",
+      "detail": "队列第11，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-058",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #12 · D-058 · 三连音数字漏/假",
+      "detail": "队列第12，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-059",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #13 · D-059 · 弧线漏误且无tie/slur语义",
+      "detail": "队列第13，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-061",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #14 · D-061 · 跨列共享符干归属错",
+      "detail": "队列第14，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-062",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #15 · D-062 · 同位置双声部叠印被去重",
+      "detail": "队列第15，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-063",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #16 · D-063 · raw note漏位且多余",
+      "detail": "队列第16，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-064",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #17 · D-064 · raw叠印压成单声部",
+      "detail": "队列第17，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-065",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #18 · D-065 · 块状休止误称全小节休止",
+      "detail": "队列第18，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-066",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #19 · D-066 · raw含18条无支持符尾",
+      "detail": "队列第19，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-067",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #20 · D-067 · raw beam重复和局部层候选",
+      "detail": "队列第20，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-068",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #21 · D-068 · raw拍号多两条无依据",
+      "detail": "队列第21，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-069",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #22 · D-069 · 拍号框未包住分母字形",
+      "detail": "队列第22，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-070",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #23 · D-070 · ##n调号把2升号报成3个",
+      "detail": "队列第23，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-071",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #24 · D-071 · 末尾预告调号混作行首",
+      "detail": "队列第24，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-072",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #25 · D-072 · 调号框只覆盖字形局部",
+      "detail": "队列第25，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-073",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #26 · D-073 · 柱标虚线误报八度记号",
+      "detail": "队列第26，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-074",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #27 · D-074 · II柱标漏检且无正确类别",
+      "detail": "队列第27，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-075",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #28 · D-075 · 括号端点无父关联",
+      "detail": "队列第28，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-076",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #29 · D-076 · 数字1误报staccatissimo",
+      "detail": "队列第29，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-077",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #30 · D-077 · 斜线误报tenuto",
+      "detail": "队列第30，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-078",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #31 · D-078 · 圈4误报fermata",
+      "detail": "队列第31，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-079",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #32 · D-079 · raw flat 5条全是误报",
+      "detail": "队列第32，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-080",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #33 · D-080 · 重升号只中1/7且有假报",
+      "detail": "队列第33，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-081",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #34 · D-081 · 升号41/41真但多7条误报",
+      "detail": "队列第34，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-082",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #35 · D-082 · 还原号多1条数字4误报",
+      "detail": "队列第35，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-083",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #36 · D-083 · 21个真小节无框",
+      "detail": "队列第36，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-084",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #37 · D-084 · 小节框空/重复/跨多区间",
+      "detail": "队列第37，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-097",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #38 · D-097 · 失败回执露traceback和本机路径",
+      "detail": "队列第38，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-096",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #39 · D-096 · 真实识别稿部分音无指法",
+      "detail": "队列第39，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-099",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #40 · D-099 · 恢复原文件后重试仍用旧字节",
+      "detail": "队列第40，P2；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-104",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #41 · D-104 · 冷启动假空态约6秒",
+      "detail": "队列第41，P2；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-103",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #42 · D-103 · 关于页仍写退出的云端模型",
+      "detail": "队列第42，P2；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-101",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #43 · D-101 · 自动翻页换页瞬间旧0秒",
+      "detail": "队列第43，P3；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-102",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #44 · D-102 · 删除生成谱后撤卡延迟6–7秒",
+      "detail": "队列第44，P3；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-105",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #45 · D-105 · 当前新识别任务被称旧识别",
+      "detail": "队列第45，P3；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-092",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #46 · D-092 · score schema坏引用",
+      "detail": "队列第46，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-088",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #47 · D-088 · runner来源绑定缺口",
+      "detail": "队列第47，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-095",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #48 · D-095 · manifest精度/finalizer冲突",
+      "detail": "队列第48，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-093",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #49 · D-093 · 回读丢OMR来源证据",
+      "detail": "队列第49，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-094",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #50 · D-094 · PDF页哈希非页图",
+      "detail": "队列第50，P1；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-085",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #51 · D-085 · G0误计数据行",
+      "detail": "队列第51，P2；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-087",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #52 · D-087 · 检测器目录无写权",
+      "detail": "队列第52，P2；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-089",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #53 · D-089 · 证据JSON Map序不稳",
+      "detail": "队列第53，P2；验收见 REFINEMENT-REGISTRY.md。"
+    },
+    {
+      "id": "FIX-D-090",
+      "stage": "FIX",
+      "status": "todo",
+      "title": "精修 #54 · D-090 · iOS commonTest编译失败",
+      "detail": "队列第54，P2；验收见 REFINEMENT-REGISTRY.md。"
     },
     {
       "id": "FIX-A",
@@ -283,13 +659,6 @@
       "status": "todo",
       "title": "硬指标 B · 单页识别 ≤10 秒",
       "detail": "从开始识别到校对可用全链路计时；逐页最慢也须≤10.0秒，最终iPad真机复测。"
-    },
-    {
-      "id": "FIX-1",
-      "stage": "FIX",
-      "status": "todo",
-      "title": "精修执行 · 按台账一次只修一条、修一验一",
-      "detail": "当前条未验收不进入下一张；修中发现新问题也登记、纳入当前条或紧邻下一条处理。"
     },
     {
       "id": "FIX-2",

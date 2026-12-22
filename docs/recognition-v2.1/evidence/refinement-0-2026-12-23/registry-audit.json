@@ -1,0 +1,132 @@
+{
+  "schema_version": "refinement-registry-audit/1.0",
+  "date": "2026-12-23",
+  "ok": true,
+  "counts": {
+    "total": 106,
+    "closed": 19,
+    "archive": 33,
+    "queue": 54
+  },
+  "priority_counts": {
+    "P0": 5,
+    "P1": 39,
+    "P2": 7,
+    "P3": 3
+  },
+  "product_base": "a8c42d864cc60245f646d8a7535b6906df85548b",
+  "checks": [
+    {
+      "check": "ledger_ids_D001_D106_once",
+      "ok": true,
+      "detail": {
+        "count": 106,
+        "min": 1,
+        "max": 106
+      }
+    },
+    {
+      "check": "ledger_each_row_7_cells",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "D094_exact_original_row_restored",
+      "ok": true,
+      "detail": {
+        "chars": 913,
+        "source_commit": "375d6256"
+      }
+    },
+    {
+      "check": "D106_present_and_resolved",
+      "ok": true,
+      "detail": "ledger-accounting incident restored, not a product code fix"
+    },
+    {
+      "check": "registry_106_entries",
+      "ok": true,
+      "detail": {
+        "count": 106
+      }
+    },
+    {
+      "check": "classes_mutually_partition",
+      "ok": true,
+      "detail": {
+        "closed": 19,
+        "archive": 33,
+        "queue": 54
+      }
+    },
+    {
+      "check": "json_counts_match",
+      "ok": true,
+      "detail": {
+        "total": 106,
+        "closed": 19,
+        "archive": 33,
+        "queue": 54
+      }
+    },
+    {
+      "check": "queue_positions_1_to_54_unique",
+      "ok": true,
+      "detail": {
+        "count": 54,
+        "first_id": "D-098",
+        "last_id": "D-090"
+      }
+    },
+    {
+      "check": "first_queue_item_D098",
+      "ok": true,
+      "detail": "产品识别 · 原谱查看器新识别 `r160-lagrima.pdf` 两页均失败"
+    },
+    {
+      "check": "queue_entry_has_acceptance_owner_priority",
+      "ok": true,
+      "detail": 54
+    },
+    {
+      "check": "nonqueue_entries_have_disposition",
+      "ok": true,
+      "detail": 52
+    },
+    {
+      "check": "markdown_lists_all_ids",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "markdown_queue_has_54_rows",
+      "ok": true,
+      "detail": 54
+    },
+    {
+      "check": "product_sources_identical_to_frozen_product_commit",
+      "ok": true,
+      "detail": {
+        "base": "a8c42d864cc60245f646d8a7535b6906df85548b",
+        "changed": []
+      }
+    },
+    {
+      "check": "no_uncommitted_product_source_changes",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "sidebar_has_54_queue_cards",
+      "ok": true,
+      "detail": 54
+    },
+    {
+      "check": "sidebar_only_D098_doing",
+      "ok": true,
+      "detail": [
+        "FIX-D-098"
+      ]
+    }
+  ]
+}
