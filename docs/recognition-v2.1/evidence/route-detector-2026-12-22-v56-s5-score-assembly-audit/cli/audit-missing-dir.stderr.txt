@@ -1,0 +1,1 @@
+recognition-cli: --dir 不是目录：docs/recognition-v2.1/evidence/route-detector-2026-12-22-v56-s5-score-assembly-audit/does-not-exist

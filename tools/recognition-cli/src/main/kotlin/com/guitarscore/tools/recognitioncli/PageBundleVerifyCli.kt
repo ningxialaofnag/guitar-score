@@ -36,6 +36,17 @@ internal fun runVerifyPageBundle(args: Array<String>) {
     val dirPath = Path.of(dir ?: error("缺少 --dir\n${verifyUsage()}"))
     if (!dirPath.isDirectory()) error("--dir 不是目录：$dirPath")
     val root = expected ?: error("缺少 --expected-root\n${verifyUsage()}")
+    val r = verifyPageBundleDirectory(dirPath, root)
+    println(
+        "{\"ok\":true,\"bundle_sha256\":\"${root}\",\"page_index\":${r.manifest.pageIndex},\"page_id\":\"${r.manifest.pageId}\"," +
+            "\"systems\":${r.result.lines.size},\"calls\":${r.evidence.totals.calls}," +
+            "\"violations\":${r.evidence.violations.size},\"pending\":${r.evidence.pendingList.size}," +
+            "\"result_json_sha256\":\"${r.evidence.resultJsonSha256}\"}",
+    )
+}
+
+/** Recomputes everything from the four on-disk payloads; returns only an independently verified bundle. */
+internal fun verifyPageBundleDirectory(dirPath: Path, root: String): PageBundleVerificationResult.Verified {
     val expectedNames = RecognitionPageEvidenceBundle.ORDERED_NAMES
     val present = Files.list(dirPath).use { stream -> stream.map { it.fileName.toString() }.sorted().toList() }
     val expectedSorted = expectedNames.sorted()
@@ -57,16 +68,9 @@ internal fun runVerifyPageBundle(args: Array<String>) {
         checksumsSha256 = files[3].sha256,
         bundleSha256 = root,
     )
-    when (val r = RecognitionPageEvidenceBundleVerifier.verify(derived, root)) {
+    return when (val r = RecognitionPageEvidenceBundleVerifier.verify(derived, root)) {
         is PageBundleVerificationResult.Rejected -> error("页证据包校验失败：${r.code}: ${r.message}")
-        is PageBundleVerificationResult.Verified -> {
-            println(
-                "{\"ok\":true,\"bundle_sha256\":\"${root}\",\"page_index\":${r.manifest.pageIndex},\"page_id\":\"${r.manifest.pageId}\"," +
-                    "\"systems\":${r.result.lines.size},\"calls\":${r.evidence.totals.calls}," +
-                    "\"violations\":${r.evidence.violations.size},\"pending\":${r.evidence.pendingList.size}," +
-                    "\"result_json_sha256\":\"${r.evidence.resultJsonSha256}\"}",
-            )
-        }
+        is PageBundleVerificationResult.Verified -> r
     }
 }
 

@@ -1,0 +1,27 @@
+Date: 2026-12-22 (Asia/Shanghai)
+Input: docs/recognition-v2.1/evidence/route-detector-2026-12-22-v55-page-finalizer-bundle/bundle
+Expected external root: a9a2b97f86ee4d3baa56a407cbfd50a19bfb03ff7f947c91c492b6c2eef1e804
+Input is a synthetic two-line page bundle. This is not real recognition and not a Score.
+
+Commands (from repo root; JAVA_HOME set to JDK 21):
+./gradlew :core:recognition:jvmTest :tools:recognition-cli:test :core:recognition:compileKotlinJvm :core:recognition:compileKotlinIosArm64 :core:recognition:compileKotlinIosSimulatorArm64 :core:recognition:compileAndroidMain checkCoreDependencies :tools:recognition-cli:installDist --rerun-tasks --console=plain
+result: BUILD SUCCESSFUL
+
+tools/recognition-cli/build/install/recognition-cli/bin/recognition-cli score-assembly-audit --dir docs/recognition-v2.1/evidence/route-detector-2026-12-22-v55-page-finalizer-bundle/bundle --expected-root a9a2b97f86ee4d3baa56a407cbfd50a19bfb03ff7f947c91c492b6c2eef1e804
+
+Core JVM tests: 12 suites / 172 tests / 0 failures / 0 errors / 0 skipped (v55: 162; +8 ScoreAssemblyAuditTest, +2 assembler guard tests)
+Recognition CLI tests: 7 suites / 26 tests / 0 failures / 0 errors / 0 skipped (v55: 24; +2 ScoreAssemblyAuditCliTest)
+JVM/iOS arm64/iOS simulator arm64/Android main compile and checkCoreDependencies: passed
+Native/Android tests: NOT run; D-090 remains registered, so no three-platform test execution or native golden-byte claim.
+
+CLI positive audit: exit 0. Output is cli/audit-ok.stdout.txt; stderr empty.
+- pages=1, systems=2, measures=2, events=2, notes=2, rests=0
+- data_checks_passed=false, data_gaps=2: uncertain_event=1, unresolved_pending=1
+- policy_gaps=4, score_assembly_blocked=true, score_produced=false
+- The audit was read-only: CLI test compared all four bundle files before and after.
+
+CLI negative wrong root: exit 2; stderr bundle_root_mismatch; stdout empty (cli/audit-wrong-root.*).
+CLI missing directory: exit 2; stdout empty (cli/audit-missing-dir.*).
+
+Stored CLI output SHA-256: 2c95597117987cc95297fdc3cb5be73d0901194340ac7096cebab6539a8631bb
+Synthetic page bundle root: a9a2b97f86ee4d3baa56a407cbfd50a19bfb03ff7f947c91c492b6c2eef1e804 (unchanged; no new bundle or Score written)
