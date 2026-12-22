@@ -1,0 +1,366 @@
+{
+ "contract_observations": [
+  "LineResult.time is non-null; RecognitionEvent.voice is a required String; event duration/type/onset are nullable strings.",
+  "RecognitionEvent has no stem direction field and no direct beam/flag field; D-044 records the missing independent accidental-evidence, stem-direction and fingering-marker id/box fields.",
+  "RecognitionEvent.dots is Int, grace is Boolean, rest is Boolean, tie/slur/tuplet are nullable objects; Acceptance/Score assembly remains V21-501/D-053.",
+  "No RecognitionEvidence contract-shaped artifact is produced by this evidence-only matrix."
+ ],
+ "inputs": {
+  "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/contracts/RecognitionContracts.kt": "af37851ccf6879421c6f9b912a6f5fcd979bd704a1952e5d383c7b37d7c64137",
+  "docs/recognition-v2.1/V21-ROUTE-DECISION-BRIEF.md": "1687ddff13fb75ad8d654780f080e310d774913ad3ede464dad572029165425c",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v19-s5-access-review/s5-access-audit.json": "18b21c9af026f38c5f0ee292f9cd587f61c1e16dac8f946e64afee4d84371fbc",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v20-raw-field-inventory/raw-field-audit.json": "35967ac44bfce468d7a537b0750a05c0d0d7ce64054e84847357e706fab1f625",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v20-raw-field-inventory/raw-field-snapshot.json": "0c16a5c7b52dc61931337c41647274a1124bd4f2e0813db301635866598d331b",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v21-measure-boundary-audit/measure-feasibility-audit.json": "de167e3f2101bcadc3b0819aa5b8ffff44624719155a04fc38c286fad2f40192",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v22-rhythm-candidate-audit/sor-rhythm-truth-v22.json": "65c49dd00c7dcfd0c2cddd011c95f9d727862aea876b5dfd9cf952d341cc3a3d",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v23-notation-marks-audit/sor-notation-marks-truth-v23.json": "d6d5490c7c42676c412f84503d2022441fc5577fc66845749c243688d71a1adc",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v24-notation-association-audit/sor-notation-structure-truth-v24.json": "9586739c09c73c1a39e68dae21b062da62715a7459c7c9612a50bd1b50185c68",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v25-rhythm-reconciliation/rhythm-reconciliation-audit-v25.json": "adf240519d38ab2501d4bda6684ecd5aac97c03d4ebae3214048c40688608417",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v26-raw-v25-reconciliation/raw-v25-reconciliation.json": "9493d34a557733e3cc7adb78f48fd2d04a65614e36a59450049a2ac7f03ed4a8",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v27-beam-flag-audit/beam-flag-audit-v27.json": "407b4b1770bc1148e280c4be12007a94b1feb7d42a2ee62253b41e0618b9aedd",
+  "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v28-meter-signature-audit/meter-signature-audit-v28.json": "e98b5571df9e5ba5110ca7f67e5aacd4e264c9f0e516e5bb9207bc97b713c7c5"
+ },
+ "limits": [
+  "Six already-seen Sor pages or v19 broader bridge inventory only; no blind holdout or product accuracy claim.",
+  "This matrix synthesizes existing files; it does not rerun PDF extraction, detector, tests, model or bridge.",
+  "Status labels describe evidence readiness, not permission to modify contracts or ship a feature.",
+  "D-055–D-069 remain registered/unfixed; D-046–D-054 and D-051–D-053 remain as recorded."
+ ],
+ "remaining_minimal_nonblocked_work": [
+  "Key/clef raw 38 keySig + 35 clef_G2 candidates still need independent glyph/geometry truth before any LineAttributes bridge use.",
+  "Other raw classes not independently checked here (octave_8a 23, spanEnd_tr 18, spanEnd_tl 5, ending_1/2) remain candidates only.",
+  "Any new field/contract semantics for accidental glyph evidence, stem direction or fingering marker id/box requires Q-01/RFC, not this matrix.",
+  "S5/Score/Evidence assembly remains V21-501, blocked by Q-02 and V21-203 truth gaps; do not implement or fabricate here."
+ ],
+ "rows": [
+  {
+   "blockers": [
+    "D-063 raw漏/多行",
+    "音高子集不能当完整事件/Score",
+    "ID仍须系统命名空间化"
+   ],
+   "evidence": [
+    "v20",
+    "v21",
+    "v25",
+    "v26",
+    "v27",
+    "v19/D-053"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.id/step/alter/octave/bbox/confidence; LineResult.systemId/cropSha256",
+   "facts_from_evidence": "v20 raw有1105条note类行；v26按几何一一对应1095个v25位置，另有10条raw无位置、12个位置无raw；v12曾把35系统严格读为LineResult，但只是音高子集，且D-051–D-053未被本轮修复。",
+   "id": "note_identity_pitch_order",
+   "status": "existing_field_candidate_with_gaps"
+  },
+  {
+   "blockers": [
+    "D-054",
+    "边界不等于已装配真实小节",
+    "印刷小节号/反复/弱起未完成"
+   ],
+   "evidence": [
+    "v21",
+    "v23",
+    "v25",
+    "v26"
+   ],
+   "existing_line_result_carrier": "RecognitionMeasure.number/barlineEnd/attributes",
+   "facts_from_evidence": "v21独立PDF边界159组；v20 raw全量合并162组、多3条低置信假边界，按已有conf>=0.5诊断有159组但仍8空桶；v25逐小节账为151个局部物理小节，未填印刷小节号。",
+   "id": "physical_measure_boundary",
+   "status": "existing_field_candidate_with_gaps"
+  },
+  {
+   "blockers": [
+    "D-055类别差异",
+    "D-063漏/多行",
+    "D-064叠印双值压一",
+    "tick/onset/时值总和未证",
+    "17 grace不能当普通时值"
+   ],
+   "evidence": [
+    "v22",
+    "v23",
+    "v24",
+    "v25",
+    "v26"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.duration/type（均可空字符串）",
+   "facts_from_evidence": "v25把1090个普通位置分成1088个单一定值+2个叠印双值，另有17 grace；v26在1088个单值位置中得到1076个raw配对，其中1071个同类别、5个错类（D-055）、12个无raw行。v25全部151小节numeric tick为null。",
+   "id": "duration_type",
+   "status": "existing_field_candidate_with_gaps"
+  },
+  {
+   "blockers": [
+    "D-056 note属性漏53/167",
+    "dots_1需另做几何绑定",
+    "附点只给符号增量，不给tick"
+   ],
+   "evidence": [
+    "v22",
+    "v25",
+    "v26"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.dots（Int）",
+   "facts_from_evidence": "v25有171个音乐点：170连接167个音头（164单附点+3双附点），1未接音头；raw dots_1 171行中170行一一命中已接点，1行无匹配（conf.193）；raw note自带attrs.dots只覆盖114/167（漏53，D-056）。",
+   "id": "augmentation_dots",
+   "status": "existing_field_candidate_with_gaps"
+  },
+  {
+   "blockers": [
+    "D-057",
+    "D-065",
+    "4个块状休止无时值结论",
+    "休止不写tick/声部/onset"
+   ],
+   "evidence": [
+    "v23",
+    "v25",
+    "v26"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.kind='rest'/rest/duration",
+   "facts_from_evidence": "v25有85个可见休止字形=76一钩八分+5两钩十六分+4块状未判；raw rest 96行全部85真字形有匹配，但11行无字形支持（D-057），4条mRest_measure只配到块状未判字形（D-065）。",
+   "id": "rests",
+   "status": "existing_field_candidate_with_gaps"
+  },
+  {
+   "blockers": [
+    "raw类不能当普通拍值",
+    "表演时值/偷时/onset/tick未证",
+    "双头grace组语义有限"
+   ],
+   "evidence": [
+    "v25",
+    "v26"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.grace（Boolean）",
+   "facts_from_evidence": "v25有17个grace位置：16组（15单头+1双头共用梁）、17根短符干；raw这17行全有grace属性（15 unacc+2 acc），但raw普通类写成15个八分+2个十六分；表演时值/偷时/tick未证。",
+   "id": "grace",
+   "status": "existing_field_candidate_with_gaps"
+  },
+  {
+   "blockers": [
+    "Q-02/LineResult voice必填，但无独立声部真值",
+    "D-064叠印声部映射未证",
+    "不可用raw voice_slot冒充真值"
+   ],
+   "evidence": [
+    "v25",
+    "v26",
+    "D-044/Q-02"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.voice（必填String）",
+   "facts_from_evidence": "v25的629个音高列全部voice_identity=null；raw note 1105/1105有voice_slot（1/2/3/4=596/473/35/1），但无独立声部真值；两处叠印raw voice_slot=1不能分出两个声部。",
+   "id": "voice_identity",
+   "status": "blocked_no_independent_truth"
+  },
+  {
+   "blockers": [
+    "无tick真值",
+    "缺声部与拍组",
+    "未决语义齐全前必须保持null"
+   ],
+   "evidence": [
+    "v25",
+    "v26",
+    "v19/D-053"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.onset（可空字符串）",
+   "facts_from_evidence": "v25全部151小节single_numeric_measure_duration_tick=null、ticks_proven=false；没有声部/拍组/速度/连音比例/连音线语义，不能从符号类或附点增量生成事件onset/tick。",
+   "id": "onset_tick",
+   "status": "blocked_no_independent_truth"
+  },
+  {
+   "blockers": [
+    "无tie/slur独立语义标签",
+    "弧端点与音头只部分几何关联",
+    "跨小节/声部未证"
+   ],
+   "evidence": [
+    "v23",
+    "v24"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.tie/slur（可空对象）",
+   "facts_from_evidence": "v23有75个新月弧几何，v24有150个真实尖端；v24只证横向投影/端点，不证tie/slur语义、不证某弧连到哪些具体音高/声部，因此不能给RecognitionEvent.tie/slur填真值。",
+   "id": "tie_slur",
+   "status": "unresolved_semantics"
+  },
+  {
+   "blockers": [
+    "无独立比例/范围/onset真值",
+    "D-058 tupletNum漏/假行且tuplet_3非范围",
+    "组候选不能直接写actual/normal"
+   ],
+   "evidence": [
+    "v23",
+    "v24",
+    "v25",
+    "v26"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.tuplet（可空 Tuplet(actual,normal)）",
+   "facts_from_evidence": "v25有20个印刷数字3、20个候选组（17仅符梁+3括号内嵌符梁）在14小节；raw tupletNum 25行命中18/20数字，raw tuplet_3 8行与候选组范围无交叠；比例3:2、范围/起始、声部、tick均未证。",
+   "id": "tuplets",
+   "status": "unresolved_semantics"
+  },
+  {
+   "blockers": [
+    "D-044/Q-01字段缺口",
+    "不得私改冻结契约",
+    "当前只可作独立证据/规则研究"
+   ],
+   "evidence": [
+    "v22",
+    "v25",
+    "v26",
+    "D-044"
+   ],
+   "existing_line_result_carrier": "无（LineResult/RecognitionEvent无独立符干方向字段）",
+   "facts_from_evidence": "v25给出1088个普通单值位置的几何方向（up 583/down 505，含共享符干目标）；raw stem_dir有值637/637对、451个单值位置缺值；冻结RecognitionEvent无stem_dir字段。",
+   "id": "stem_direction",
+   "status": "blocked_contract_q01"
+  },
+  {
+   "blockers": [
+    "D-044/Q-01",
+    "印出来的字形与最终音高值语义不同",
+    "不改冻结契约"
+   ],
+   "evidence": [
+    "v20",
+    "D-044"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.alter（只能载最终值，不能替代印刷字形证据）",
+   "facts_from_evidence": "冻结字段alter可存最终半音变化，但没有显式印刷临时/还原号字形证据的独立字段/注册表；v20没有独立accidental evidence适配结论，D-044已登记缺显式临时/还原号独立证据。",
+   "id": "accidental_glyph_evidence",
+   "status": "blocked_contract_q01"
+  },
+  {
+   "blockers": [
+    "Q-01独立指法标记ID/框缺口",
+    "无独立指法检测能力",
+    "不能用误标类充当指法"
+   ],
+   "evidence": [
+    "v20",
+    "D-044",
+    "V21-ROUTE-DECISION-BRIEF"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.fingerLeft/fingerRight（仅字符串，无独立ID/框）",
+   "facts_from_evidence": "v20 40个raw类无独立fingering类；RecognitionEvent有fingerLeft/fingerRight字符串但没有独立指法标记框/ID；D-044登记缺独立指法标记ID/框，误标为accid_flat的指法数字不能当已识别指法。",
+   "id": "fingering",
+   "status": "blocked_contract_q01_and_missing_detector"
+  },
+  {
+   "blockers": [
+    "无文字检测类/独立真值",
+    "不能从类表缺席断言原谱无文字"
+   ],
+   "evidence": [
+    "v20"
+   ],
+   "existing_line_result_carrier": "RecognitionMeasure.texts: List<RecognitionText>",
+   "facts_from_evidence": "v20明确40个raw类里没有text/lyric/dynamic/tempo类（有奏法类但Sor批次没有dynam行）；v25/26/27/28没有给文字建立独立真值或检测路径。",
+   "id": "texts",
+   "status": "blocked_missing_detector"
+  },
+  {
+   "blockers": [
+    "D-068/D-069",
+    "33系统/149小节无自身印刷字对，继承/拍组/单位拍未证",
+    "不得据raw类名补拍号或tick"
+   ],
+   "evidence": [
+    "v25",
+    "v28"
+   ],
+   "existing_line_result_carrier": "LineResult.time / LineAttributes.time（TimeSignature beats,beatType必填）",
+   "facts_from_evidence": "v25仅p002-s01、p005-s01两对印刷3/8（2/151小节自身正前有；9小节所在系统有；149无自身正前字对；142在33个无字对系统）；raw meterSig 4行只有2行命中，2行无印刷字对支持，真框只覆盖局部（D-068/D-069）。",
+   "id": "meter_time",
+   "status": "partial_truth_semantics_unresolved"
+  },
+  {
+   "blockers": [
+    "本轮未做独立调号/谱号字形真值",
+    "多框/重复/多调号类未清理",
+    "不可由v20计数直接填入"
+   ],
+   "evidence": [
+    "v20",
+    "v21",
+    "v25"
+   ],
+   "existing_line_result_carrier": "LineResult.clef/key, RecognitionMeasure.attributes",
+   "facts_from_evidence": "v20 raw有35条clef_G2和38条keySig类候选；v21–v28没有为调号/谱号建立独立字形真值或逐系统一一对应；不能把类名计数直接写入LineAttributes。",
+   "id": "clef_key_attributes",
+   "status": "unverified"
+  },
+  {
+   "blockers": [
+    "D-066/D-067",
+    "不能直接当LineResult字段",
+    "层数/方向须回独立几何，不能凭raw"
+   ],
+   "evidence": [
+    "v24",
+    "v27"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent无beam/flag直接字段；只能作duration/type推理的中间证据",
+   "facts_from_evidence": "v27：v24独立符梁组件206/206都有raw行，但raw beam 219行多13行已覆盖组件的局部层残片；17/17真符尾都有raw行但raw flag 35行多18行（12行conf≥0.9）；raw beam/flag无attrs/层数/方向。",
+   "id": "beam_flag_intermediate",
+   "status": "intermediate_only"
+  },
+  {
+   "blockers": [
+    "v19事件ID碰撞",
+    "V21-501未开",
+    "引用重写未实现"
+   ],
+   "evidence": [
+    "v19/D-053"
+   ],
+   "existing_line_result_carrier": "RecognitionEvent.id / Uncertainty.eventId",
+   "facts_from_evidence": "v19清点103份唯一严格LineResult/4448事件：原始note_id每系统重启，按页+原始ID仍不唯一，需要S5命名空间化并重写引用；V21-501的ScoreAssembler生产实现=0。",
+   "id": "event_id_namespaces",
+   "status": "needs_s5_namespacing"
+  },
+  {
+   "blockers": [
+    "D-053/Q-02",
+    "无持久化接口定案",
+    "不得伪造证据/S5实现"
+   ],
+   "evidence": [
+    "v19/D-053",
+    "V21-ROUTE-DECISION-BRIEF"
+   ],
+   "existing_line_result_carrier": "LineResult不包含AcceptedPage/RecognitionEvidence；须另行生产证据树",
+   "facts_from_evidence": "v19：AcceptedPage必填RecognitionEvidence，但现有manifest页没有契约shape证据包（0份可构造AcceptedPage）；RecognitionEvidence由哪层/哪个持久化接口生产未定，S5不得以空calls/假哈希补证据。",
+   "id": "accepted_page_evidence",
+   "status": "blocked_contract_q02"
+  }
+ ],
+ "schema": "guitar-score.recognition.v29.field-adaptation-matrix/1",
+ "scope": "Read-only V21-203 field-adaptation handoff matrix synthesized from v19-v28 evidence and the current frozen RecognitionContracts.kt. It is not a contract change, implementation, Score, acceptance or product accuracy claim.",
+ "summary": {
+  "contract_or_truth_blocked_rows": 9,
+  "existing_line_result_field_candidate_rows": 6,
+  "line_result_score_evidence_pack_written": false,
+  "no_new_feature_or_contract_change": true,
+  "numeric_tick_claim": false,
+  "rows": 19,
+  "s5_score_assembler_implemented": false,
+  "status_counts": {
+   "blocked_contract_q01": 2,
+   "blocked_contract_q01_and_missing_detector": 1,
+   "blocked_contract_q02": 1,
+   "blocked_missing_detector": 1,
+   "blocked_no_independent_truth": 2,
+   "existing_field_candidate_with_gaps": 6,
+   "intermediate_only": 1,
+   "needs_s5_namespacing": 1,
+   "partial_truth_semantics_unresolved": 1,
+   "unresolved_semantics": 2,
+   "unverified": 1
+  },
+  "unverified_rows": 1
+ }
+}
