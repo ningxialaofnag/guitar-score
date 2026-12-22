@@ -1,0 +1,16 @@
+--- Xcode test outcomes
+[ap12-main-navigator-bookmarks-scroll.log]
+	 Executed 1 test, with 0 failures (0 unexpected) in 194.851 (194.852) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 194.851 (194.853) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 194.851 (194.854) seconds
+** TEST SUCCEEDED **
+[ap12-bottom-dots-isolation.log]
+	 Executed 1 test, with 0 failures (0 unexpected) in 122.549 (122.550) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 122.549 (122.551) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 122.549 (122.551) seconds
+** TEST SUCCEEDED **
+[ap12-delete-cleanup.log]
+	 Executed 1 test, with 0 failures (0 unexpected) in 157.848 (157.849) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 157.848 (157.850) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 157.848 (157.851) seconds
+** TEST SUCCEEDED **

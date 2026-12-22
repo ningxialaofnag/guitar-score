@@ -1,0 +1,9 @@
+After deleting AP10-three-pages then relaunching and opening the other book (157.848 s):
+com.guitarscore.reader.bookmarks = "GSB1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\n"
+  mx-book-cae87de2864ec2ba => page index 4 (displayed page 5), other book preserved
+com.guitarscore.reader.positions = "GSP1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\n"
+  mx-book-cae87de2864ec2ba => page index 4, other book preserved
+com.guitarscore.reader.scrollPreferences = "GSRS1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4 0 61\n"
+  mx-book-cae87de2864ec2ba page 4 (displayed 5), x=0 y=61, other book preserved
+mx-book-5ad764182df73197 absent from all three maps.
+Target before deletion had bookmark 1 (index 0), position 3 (index 2), and a scrolled page-3 entry. Other book had bookmark 5 (index 4), position 5 (index 4), and a scrolled page-5 entry.

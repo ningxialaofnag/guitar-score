@@ -1,0 +1,13 @@
+Deletion cleanup observed on the dedicated AP12 simulator after testAP12DeleteScoreClearsReaderStateKeepsOther.
+UI: long-press AP10-three-pages whole-book card -> delete menu -> confirmation title "删除这首指法谱？" with "将删除《AP10-three-pages》及其批注；原谱不受影响。" -> confirm. Whole-book card gone; kill/relaunch search still shows no generated-book card. The original PDF card for AP10-three-pages (3 页) remains visible in the library screenshot ap12-35 and 36.
+Expected reader-state purge:
+  GSB1, GSP1, GSRS1 each contain only mx-book-cae87de2864ec2ba; AP10 target id mx-book-5ad764182df73197 is absent from all three.
+  Screenshot proof after target deletion + relaunch: other book still opens at 第 5 / 11 页, with bookmark 5 listed and no bookmark 1 from target.
+Derived file check in App data Documents:
+  ABSENT  Library/mx-book-5ad764182df73197.musicxml   (deleted whole book)
+  PRESENT Originals/5ad764182df73197__AP10-three-pages.pdf  (original unaffected, as confirmation says)
+  PRESENT Library/mx-book-cae87de2864ec2ba.musicxml   (other book unaffected)
+  PRESENT Originals/cae87de2864ec2ba__爱的罗曼史.pdf
+  Remaining Bookshelf-derived page drafts rqp-5ad764182df73197-{0,1,2}.musicxml stay with the retained original (the same as previous APP20 baseline behavior: deleting score removes whole book/cache/audio, not original proofreading pages).
+  Originals/.links.tsv after delete has three romance links only; no target AP10 link.
+Documents file count before delete: 15 -> after delete: 14 (one whole-book mx file removed).

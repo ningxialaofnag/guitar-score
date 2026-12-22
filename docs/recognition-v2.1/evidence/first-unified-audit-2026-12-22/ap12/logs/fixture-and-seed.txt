@@ -1,0 +1,39 @@
+seed for A-P12 fresh simulator; copied unchanged from AP11 seed (real 11-page romance whole book + M5-audited AP10 six-page whole book); original bytes unchanged after last test
+--- source fixtures
+romance_reader_book_sha256=655ff85afd7e4c4a60e142bf716465e73fb597bef3a3a2a9d6fc55ce6aef6fe3
+romance_original_pdf_sha256=cae87de2864ec2bace1fdb85475dbb27ef35db1d34da4043b6748805c48f1ef3
+ap10_reader_book_sha256=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3
+ap10_original_pdf_sha256=5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e
+seed_preferences_sha256=31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+seed_preferences_bytes=1414
+--- seeded files (15)
+Documents/AudioTracks/bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh.audio
+Documents/Library/Cache/mx-book-cae87de2864ec2ba.fingering
+Documents/Library/mx-book-5ad764182df73197.musicxml
+Documents/Library/mx-book-cae87de2864ec2ba.musicxml
+Documents/Library/rqp-5ad764182df73197-0.musicxml
+Documents/Library/rqp-5ad764182df73197-1.musicxml
+Documents/Library/rqp-5ad764182df73197-2.musicxml
+Documents/Library/rqp-cae87de2864ec2ba-0.musicxml
+Documents/Library/rqp-cae87de2864ec2ba-1.musicxml
+Documents/Library/rqp-cae87de2864ec2ba-2.musicxml
+Documents/Originals/.links.tsv
+Documents/Originals/5ad764182df73197__AP10-three-pages.pdf
+Documents/Originals/cae87de2864ec2ba__爱的罗曼史.pdf
+Documents/R146_伴奏验收_28秒.wav
+Documents/爱的罗曼史.pdf
+--- seeded links
+cae87de2864ec2ba	mx-book-cae87de2864ec2ba
+cae87de2864ec2ba#1	mx-book-cae87de2864ec2ba
+cae87de2864ec2ba#2	mx-book-cae87de2864ec2ba
+5ad764182df73197	mx-book-5ad764182df73197
+5ad764182df73197#1	mx-book-5ad764182df73197
+5ad764182df73197#2	mx-book-5ad764182df73197
+--- seeded reader prefs
+  "com.guitarscore.reader.bookmarks" => "GSB1\n"
+  "com.guitarscore.reader.positions" => "GSP1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\n"
+  "com.guitarscore.reader.halfPageTurns" => false
+  "com.guitarscore.reader.zoomPreferences" => "GSZ1\n"
+  "com.guitarscore.reader.scrollPreferences" absent
+--- seed reset for each XCUITest
+Each test was run after shutting down the dedicated simulator, replacing its App Documents with seed/Documents and its App preferences with seed/com.guitarscore.app.plist, then booting. All clicks were via the installed M5 app UI; no product shortcut arguments beyond --skip-guide were used.

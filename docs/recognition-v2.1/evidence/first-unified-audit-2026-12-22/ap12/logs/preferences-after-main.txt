@@ -1,0 +1,9 @@
+After main test (194.851 s): app still on library after final back; no one edited prefs from host.
+com.guitarscore.reader.bookmarks = "GSB1\n"
+com.guitarscore.reader.positions = "GSP1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\n"
+  bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh => mx-book-cae87de2864ec2ba (0-based page 4 = page 5)
+com.guitarscore.reader.scrollPreferences = "GSRS1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 7 0 61\n"
+  mx-book-cae87de2864ec2ba page 7 (displayed 8) x=0 y=61
+com.guitarscore.reader.halfPageTurns = false
+com.guitarscore.reader.zoomPreferences = "GSZ1\n"
+Interpretation: after adding bookmarks 5/3/8, removing 3, relaunching to page 8 with scroll, removing page 8 and page 5, final state is empty bookmark map, page 5 reading position, and the scrolled page-8 entry persists in GSRS1. No source or expectations changed.

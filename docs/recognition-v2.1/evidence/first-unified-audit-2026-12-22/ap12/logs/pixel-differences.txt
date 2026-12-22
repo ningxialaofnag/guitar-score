@@ -1,0 +1,13 @@
+Threshold: any channel difference. Image size: 2064 x 2752.
+
+main bookmarks/scroll:
+ap12-10-hidden-page8-before-scroll.png vs ap12-11-hidden-page8-after-scroll.png | vertical drag scrolls page 8 | full=538052/5680128 (9.4725%) | crop top 120 px=538052/5432448 (9.9044%)
+ap12-11-hidden-page8-after-scroll.png vs ap12-12-relaunch-page8-scroll-hidden.png | kill/relaunch restores page 8 and scroll | full=0/5680128 (0.0%) | crop top 120 px=0/5432448 (0.0%)
+
+deletion-cleanup bookkeeping:
+ap12-30-target-page3-before-scroll.png vs ap12-31-target-page3-after-scroll.png | target AP10 page 3 scrolls before deletion | full=785990/5680128 (13.8375%) | crop top 120 px=785990/5432448 (14.4684%)
+ap12-32-other-page5-before-scroll.png vs ap12-33-other-page5-after-scroll.png | other romance page 5 scrolls before deletion | full=540100/5680128 (9.5086%) | crop top 120 px=540100/5432448 (9.9420%)
+ap12-33-other-page5-after-scroll.png vs ap12-38-other-scroll-retained-hidden.png | after target deletion + relaunch, other book's page 5 scroll and content | full=1382/5680128 (0.0243%, only top status-bar strip) | crop top 120 px=0/5432448 (0.0%)
+
+Screenshots: 37 files, all 2064 x 2752.
+Per test distinct SHA-256: main 18 of 19; dots 8 of 8; delete 9 of 10. Total distinct SHA-256 = 35 of 37.

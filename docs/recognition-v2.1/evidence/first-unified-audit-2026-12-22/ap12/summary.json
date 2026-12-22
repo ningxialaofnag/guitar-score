@@ -1,0 +1,70 @@
+{
+  "scheme": "AP12UITests",
+  "class": "R228AP12AuditTests",
+  "device": "GuitarScore-FirstAudit-AP12 (iPad Pro 13-inch (M5) 16GB, iPadOS 26.5 / 23F77)",
+  "device_udid": "CFCC6670-3A64-4544-B7F2-6730BC6F47B2",
+  "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "app_executable_bytes": 122925664,
+  "app_version": "0.2.0 (20261219)",
+  "tests": [
+    {
+      "name": "testAP12NavigatorBookmarksScrollAndRelaunch",
+      "seconds": 194.851,
+      "result": "passed",
+      "covers": "顶栏页码、底部页码 pill、工具第三入口；空态、加/删三条书签、点页和书签行跳转、删最后为空、返回曲库；第8页滚动后杀进程重开全屏0px，GSB1/GSP1/GSRS1正确落盘并移除"
+    },
+    {
+      "name": "testAP12BottomPageDotsAndPerScoreIsolation",
+      "seconds": 122.549,
+      "result": "passed",
+      "covers": "6页书底栏6个页点（当前点开面板、非当前点直接跳3/4/2），无第7点/x-y pill；有书签页点语义；另一本不继承；返回仍为第4页有书签"
+    },
+    {
+      "name": "testAP12DeleteScoreClearsReaderStateKeepsOther",
+      "seconds": 157.848,
+      "result": "passed",
+      "covers": "两本各造书签/续读/滚动；长按删目标并确认；目标卡重启后无幽灵；另一本滚动去顶0px、位置与书签保留；宿主三张状态表只清目标"
+    }
+  ],
+  "test_total_seconds": 475.248,
+  "test_failures": 0,
+  "screenshots": 37,
+  "distinct_screenshot_sha256": 35,
+  "new_defects": 0,
+  "reproduced_existing": [
+    "D-096：《爱的罗曼史》第5页提示9个音暂时排不出指法；AP10-three-pages第1页截图提示6个音暂时排不出指法；未修、不另编号"
+  ],
+  "reader_observations": {
+    "main_initial_page": "第 5 / 11 页",
+    "main_entries": ["top page label", "bottom page pill", "tools -> 页码与书签"],
+    "bookmarks_added_display_pages": [5, 3, 8],
+    "bookmark_removed_display_pages": [3, 8, 5],
+    "final_bookmarks_after_main_test": [],
+    "page_after_main_test": 5,
+    "relaunch_scroll_page": 8,
+    "scroll_drag_changed_pixels_full": 538052,
+    "scroll_drag_changed_percent_full": 9.4725,
+    "scroll_relaunch_changed_pixels_full": 0,
+    "scroll_relaunch_changed_pixels_excl_status_120": 0,
+    "gsb1_after_relaunch_before_removal": "页5、页8（索引4、7）",
+    "gsp1_after_main": "mx-book-cae87de2864ec2ba 4",
+    "gsrs1_after_main": "mx-book-cae87de2864ec2ba 7 0 61",
+    "six_page_dots": 6,
+    "no_seventh_dot_on_six_page_book": true,
+    "dots_direct_jumps_seen": ["1->3", "3->4", "4->2"],
+    "bookmark_after_dots_test": "AP10 page 4 (index 3)",
+    "cross_book_bookmark_leak": false,
+    "deletion_target": "mx-book-5ad764182df73197 (AP10-three-pages)",
+    "deletion_target_removed_from_GSB1_GSP1_GSRS1": true,
+    "other_book_retained": "mx-book-cae87de2864ec2ba bookmark5+position5+scroll page5 0 61",
+    "other_book_scroll_relaunch_changed_pixels_crop120": 0,
+    "target_whole_book_file_deleted": true,
+    "original_pdf_and_page_drafts_retained_as_original_unaffected": true
+  },
+  "boundaries": [
+    "浅色竖屏模拟器；预置两份已存整本审计夹具；不评分识别准确率",
+    "未另造 0 页（无总页）整本夹具；实测 6 页和 11 页清单只列实际页，6 页书无第7页点且无 x/y pill",
+    "未重验真机触感、横屏双页、原谱查看器的独立书签链",
+    "新登记0；D-097–D-100 未在本段重验或修改；D-096 再现未修"
+  ]
+}

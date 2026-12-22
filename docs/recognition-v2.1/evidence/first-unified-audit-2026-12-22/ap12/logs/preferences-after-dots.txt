@@ -1,0 +1,8 @@
+After bottom-dot / isolation test (122.549 s): app opened romance (no inherited bookmark), returned to AP10 on page 4.
+com.guitarscore.reader.bookmarks = "GSB1\nbXgtYm9vay01YWQ3NjQxODJkZjczMTk3 3\n"
+  bXgtYm9vay01YWQ3NjQxODJkZjczMTk3 => mx-book-5ad764182df73197 (0-based page 3 = displayed page 4)
+com.guitarscore.reader.positions = "GSP1\nbXgtYm9vay01YWQ3NjQxODJkZjczMTk3 3\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\n"
+  AP10 => page index 3 (displayed 4)
+  romance => page index 4 (displayed 5)
+com.guitarscore.reader.scrollPreferences = absent (no scroll performed in this test)
+Interpretation: GSB1 contains only the AP10 page-4 bookmark; opening romance on page 5 did not inherit it. GSP1 remains per-score.

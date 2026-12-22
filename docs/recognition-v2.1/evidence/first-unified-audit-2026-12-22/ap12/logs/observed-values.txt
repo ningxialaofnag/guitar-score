@@ -1,0 +1,17 @@
+--- ap12-main observed lines
+R228 NAV topLabel=页码与书签，第 5 / 11 页, 第 5 / 11 页
+R228 TEXT navigator-empty=爱的罗曼史 || 定弦 1=E 2=B 3=G 4=D 5=A 6=E || 9 个音暂时排不出指法，其余音已生成六线谱 || 第 5 / 11 页 || 页码与书签 || 点一页跳过去；书签记在这首谱上，下次打开还在。 || 页 || 当前第 5 / 11 页 || 书签 || 还没有书签。在看谱页点右上角的书签，就能把这一页记下来。 || 5 / 11 || 1 || 2 || 3 || 4 || 5 || 6 || 7 || 8 || 9 || 10 || 11
+R228 BTN navigator-empty=返回[on] || 给本页加书签[on] || 批注[on] || 工具[on] || 页码与书签，第 5 / 11 页, 第 5 / 11 页[on] || 第 5 / 11 页，打开页码与书签, 5 / 11[on] || 播放[on] || 关闭[on] || 跳到第 1 页, 1[on] || 跳到第 2 页, 2[on] || 跳到第 3 页, 3[on] || 跳到第 4 页, 4[on] || 跳到第 5 页，当前页, 5[on] || 跳到第 6 页, 6[on] || 跳到第 7 页, 7[on] || 跳到第 8 页, 8[on] || 跳到第 9 页, 9[on] || 跳到第 10 页, 10[on] || 跳到第 11 页, 11[on] || 从书签清单给本页加书签[on]
+R228 TEXT navigator-two-bookmarks=爱的罗曼史 || 定弦 1=E 2=B 3=G 4=D 5=A 6=E || 9 个音暂时排不出指法，其余音已生成六线谱 || 第 3 / 11 页 || 页码与书签 || 点一页跳过去；书签记在这首谱上，下次打开还在。 || 页 || 当前第 3 / 11 页 || 书签 || 3 / 11 || 1 || 2 || 3 || 4 || 5 || 6 || 7 || 8 || 9 || 10 || 11 || 第 3 页 · 当前 || 第 5 页
+R228 BTN navigator-two-bookmarks=返回[on] || 取消本页书签[on] || 批注[on] || 工具[on] || 页码与书签，第 3 / 11 页, 第 3 / 11 页[on] || 第 3 / 11 页，打开页码与书签, 3 / 11[on] || 播放[on] || 关闭[on] || 跳到第 1 页, 1[on] || 跳到第 2 页, 2[on] || 跳到第 3 页，当前页，有书签, 3[on] || 跳到第 4 页, 4[on] || 跳到第 5 页，有书签, 5[on] || 跳到第 6 页, 6[on] || 跳到第 7 页, 7[on] || 跳到第 8 页, 8[on] || 跳到第 9 页, 9[on] || 跳到第 10 页, 10[on] || 跳到第 11 页, 11[on] || 从书签清单取消本页书签[on] || 第 3 页，跳转, 第 3 页 · 当前[on] || 移除第 3 页书签[on] || 第 5 页，跳转, 第 5 页[on] || 移除第 5 页书签[on]
+R228 NAV bottomLabel=第 8 / 11 页，打开页码与书签, 8 / 11
+R228 AP12 MAIN DONE
+--- ap12-dots observed lines
+R228 AP12 DOTS DONE
+--- ap12-delete observed lines
+R228 TEXT after-delete-library=曲库 || 添加 || AP10-three-pages || 3 页
+R228 BTN after-delete-library=调音器[on] || 节拍器[on] || 曲目单[on] || 设置[on] || 添加[on] || 全部[on] || 指法谱[on] || 原谱[on] || 清除搜索[on] || 排序（当前：标题）[on] || 显示方式（当前：网格）[on] || AP10-three-pages, 3 页[on]
+R228 AP12 DELETE DONE
+--- host checks
+docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/ap12/logs/preferences-after-delete.txt:mx-book-5ad764182df73197 absent from all three maps.
+docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/ap12/logs/deletion-verification.txt:Documents file count before delete: 15 -> after delete: 14 (one whole-book mx file removed).
