@@ -1,0 +1,12 @@
+after-A 2026-12-23 02:03:13 CST
+documents_files=364
+com.guitarscore.setlists:
+GSSL1
+c2V0bGlzdC0x 56m65Y2V5qOA5p+l -
+c2V0bGlzdC0y 5pmo6Ze057uD5Lmg bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh
+c2V0bGlzdC0z 5ZGo5pyr5ryU5Ye6 bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh,b3JpZ2luYWw6Y2FlODdkZTI4NjRlYzJiYQ==
+decoded_setlists:
+  空单检查: []
+  晨间练习: ['mx-book-cae87de2864ec2ba']
+  周末演出: ['mx-book-cae87de2864ec2ba', 'original:cae87de2864ec2ba']
+preferences_sha256=8bb61710b0eb31f6153887499de5646102c337e17f4ba4fe2dfdd8ecb34aa004

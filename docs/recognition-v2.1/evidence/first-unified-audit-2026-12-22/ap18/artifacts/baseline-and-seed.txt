@@ -1,0 +1,11 @@
+Seed source: /private/tmp/r202-start (read-only source)
+Documents files: 364; originals PDF: 51; mx-book: 51; rqp: 219; link rows: 219; Library files: 309
+Baseline plist bytes: 1414
+Baseline plist SHA-256: 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+Data container: /Users/kevin/Library/Developer/CoreSimulator/Devices/5EFE6BE3-8317-498E-BCE4-4D8086E4B7C4/data/Containers/Data/Application/573AA91E-2A8E-4FC6-BEB2-500FF12CA4A9
+After final reset: Documents files 364; originals PDF 51; mx-book 51; rqp 219; link rows 219; Library 309
+After final reset plist SHA-256: 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+After final reset Documents diff to seed: 0 lines
+Test A starts from reset_seed.sh copy of the 51-book baseline; B continues the same run's on-disk setlists without reset. A second B rerun restores only the saved after-A plist to repeat the same sequence.
+A-P18 harness copied from R174/R202 A-P18 test and adapted only for this audit environment: current Xcode host/search-field focus, bounded waits for list load and delete completion, controlled slow drag to stop add-dialog fling inertia, class/print names. Assertions and product expectations unchanged.
+No product source/model/threshold changed.

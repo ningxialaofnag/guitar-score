@@ -1,0 +1,391 @@
+{
+  "segment": "第一次统一审计 A-P18 曲目单",
+  "date": "2026-12-23",
+  "result": "pass-with-new-low-severity-observation",
+  "app": "ios/build/GuitarScore-debug.app",
+  "appVersion": "0.2.0 (20261219)",
+  "appSha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "device": {
+    "name": "GuitarScore-FirstAudit-AP18",
+    "udid": "5EFE6BE3-8317-498E-BCE4-4D8086E4B7C4",
+    "type": "iPad Pro 13-inch (M5) 16GB",
+    "runtime": "iOS 26.5 (23F77)",
+    "orientation": "portrait",
+    "appearance": "light"
+  },
+  "seed": {
+    "source": "/private/tmp/r202-start",
+    "documentsFiles": 364,
+    "originalPdfs": 51,
+    "mxBooks": 51,
+    "proofPages": 219,
+    "links": 219,
+    "plistSha256": "31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49"
+  },
+  "tests": [
+    {
+      "id": "A",
+      "test": "testAP18A_CreateLongPressOpenReorderPersist",
+      "status": "passed",
+      "durationSeconds": 147.527,
+      "screenshots": 30,
+      "coverage": "空曲目单→新建空单/空详情/分层返回→指法谱与原谱长按加入→空名和同名拒绝→改名周末演出→同一单两种成员与计数→各回原单→调序→杀进程重开保持"
+    },
+    {
+      "id": "B",
+      "test": "testAP18B_RemoveReaddAndDeletionCleanup",
+      "status": "passed",
+      "durationSeconds": 121.661,
+      "screenshots": 15,
+      "coverage": "接A状态：移除指法谱→长列表滚动再加→追加顺序→重开同序→删指法谱清单成员保留原谱→晨间空/周末1首→删原谱清单成员与生成谱保留→两单空并重开仍空；记录 D-102 删除延迟"
+    }
+  ],
+  "totalDurationSeconds": 269.188,
+  "failures": 0,
+  "screenshots": 45,
+  "uniqueScreenshotSha256": 42,
+  "screenshotDimensions": [
+    [
+      2064,
+      2752
+    ]
+  ],
+  "rerun": {
+    "id": "B-rerun",
+    "status": "passed",
+    "durationSeconds": 127.551,
+    "note": "仅从保存的 after-A 偏好快照恢复同一前置状态，复跑 B；再次0失败，删除生成谱卡片消失 7.01s。"
+  },
+  "newDefects": [
+    "D-102（低）：从曲库删除生成的指法谱并确认后，指法谱卡在界面/无障碍树仍留约6–7秒才消失（两次分别6.10s、7.01s）；3秒截图仍同时见指法谱与原谱卡。随后清理与持久化正确、无数据丢失，原谱删除0.01s。未修。"
+  ],
+  "existingObservedNotFixed": [
+    "D-096 未在本段重测；D-097–D-101 保持未修。"
+  ],
+  "boundaries": [
+    "仅浅色竖屏 iPad Pro 13-inch (M5) 模拟器、M5同一最终包；未在真机验证。",
+    "本段测试的是曲目单及经由曲目单进入的打开/回退、从曲库删除后的成员清理；不是识别准确率或速度验收。",
+    "删除卡片消失时长为XCUITest确认后轮询测得，含模拟器/自动化开销；只说明本轮可见延迟与复现性，不定位根因。"
+  ],
+  "notes": [
+    "测试脚本沿用R174/R202断言和流程；适配当前Xcode输入框聚焦、重开/删除有界等待、添加弹窗滚动惯性停稳和命名；不改产品或期望。",
+    "首轮三次测试运行在断言前/固定等待处发现时序竞态，保留于 logs 的 initial-harness-* 日志，最终逐项在有界等待下通过；这些是测试等待适配，不另登记为产品缺陷。"
+  ],
+  "screenshotsList": [
+    {
+      "file": "ap18-01-library-start.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "498e38556cfb9f47ca8d519966cc22eca76bcaadac1f0ef045af0ecc1a030b58",
+      "bytes": 480822
+    },
+    {
+      "file": "ap18-02-empty-setlists.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "89832997323c145d4f987ea394cf55aaf0563510a2141b263f2a4b5b300d7f88",
+      "bytes": 127230
+    },
+    {
+      "file": "ap18-03-empty-detail.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "efc200bebc579fcb3aa7e6b08d8d144c397609d7ee4d3325da97b1447ea7fc36",
+      "bytes": 127070
+    },
+    {
+      "file": "ap18-04-home-after-empty-detail-back.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "cf380d746a97ef14329787be7aeda4ccb21dab2e8bbb9258535ac6b0ee018cdd",
+      "bytes": 126807
+    },
+    {
+      "file": "ap18-05-library-returned.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "cfe49faeb39efa25abe4d375008f2283b440ed530d9e104ba9f29ed3778b48f9",
+      "bytes": 480865
+    },
+    {
+      "file": "ap18-06-add-dialog-existing-empty-list.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ddf35debc4dea42290463b21a17fee7c224c86168b89ffdadff2cc1ceccf4e3d",
+      "bytes": 436414
+    },
+    {
+      "file": "ap18-07-empty-name-error.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "266f5180f46bfeb59d84f5120bceb3a2cd341ccf1032b0c67a625a07d9685f29",
+      "bytes": 442516
+    },
+    {
+      "file": "ap18-08-score-new-name.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "0f054d80e679025697e9787b4fce6a2d61dd33a53fb8fbaa1ecd2e78d5d0f727",
+      "bytes": 414842
+    },
+    {
+      "file": "ap18-09-score-created-notice.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "258d38d47604ba5dfa7ecc642e3c722b95382205d6f4b9ccccb1fc22c768f3ba",
+      "bytes": 492183
+    },
+    {
+      "file": "ap18-10-original-add-dialog.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "cb3cdd356eafc8369db485793792439a1ddb018fa18765edb50604c0b7db001c",
+      "bytes": 436106
+    },
+    {
+      "file": "ap18-11-duplicate-name-error.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "63b8e04e0f1c2d9d1e69fece87c0ba62a950101eb21d1dc2281c2b215160778f",
+      "bytes": 417247
+    },
+    {
+      "file": "ap18-12-distinct-name.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "ec3bea1ad40738d9911479431b4255e45128ae05471a2adaf1e5efd80f994563",
+      "bytes": 414325
+    },
+    {
+      "file": "ap18-13-original-created-notice.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "4ce74440615f20ab6659d13c9c814155e3c02b01e7f32eb4593bb7801b8cdf20",
+      "bytes": 491943
+    },
+    {
+      "file": "ap18-14-add-to-existing-choice.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "4a7fdb7b34675c002659ee0206253165d644089b8468748f7c34c869e0bc0bdc",
+      "bytes": 438107
+    },
+    {
+      "file": "ap18-15-added-existing-notice.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a13e3ef1648aaee39303d6d1c475f616c43d5d7f2abd61dbdb670aed0c710587",
+      "bytes": 485760
+    },
+    {
+      "file": "ap18-16-home-three-lists-counts.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "bb6db39c6f5e2bf5dd1ed4042e5972a4dd5aee3f7dfd100b9c709de63ee2a2c4",
+      "bytes": 143733
+    },
+    {
+      "file": "ap18-17-mixed-detail.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "653bea0fb4328f9928ed9a233bee8dfd9647e5d4021376b8532e0505288bbbea",
+      "bytes": 144558
+    },
+    {
+      "file": "ap18-18-original-opened-from-detail.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e8b891cac913cc0487342ddee621b213850e995519d11d56122701227e412505",
+      "bytes": 1798645
+    },
+    {
+      "file": "ap18-19-original-reader-chrome.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "751a65bf891bf4409b581def699280e072bb2f05fc0d33ea7cb0d84d33fe390b",
+      "bytes": 1581748
+    },
+    {
+      "file": "ap18-20-detail-after-original-back.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "653bea0fb4328f9928ed9a233bee8dfd9647e5d4021376b8532e0505288bbbea",
+      "bytes": 144558
+    },
+    {
+      "file": "ap18-21-score-reader-from-detail.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "fcf192fbcadaf307469130b4dde93cd67a77d6c5d7b84da3fd6e0571e849bc25",
+      "bytes": 252722
+    },
+    {
+      "file": "ap18-22-detail-after-score-back.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "653bea0fb4328f9928ed9a233bee8dfd9647e5d4021376b8532e0505288bbbea",
+      "bytes": 144558
+    },
+    {
+      "file": "ap18-23-edit-order.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "c1a412eb2e494cfaff3ec406f5dc3d0c7ad15a71558d21ddfdcd2f6d5411aca8",
+      "bytes": 152759
+    },
+    {
+      "file": "ap18-24-after-first-row-moved-down.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b6c1529e4c9bd8f06ba7877d252925048584760e95cd59eeef241690a46c23aa",
+      "bytes": 152746
+    },
+    {
+      "file": "ap18-25-reordered-detail.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "4cdb4dd33a3f40069af5e61d032aa97394fb3892f04ca5a9efe8b0e4deed72ef",
+      "bytes": 144552
+    },
+    {
+      "file": "ap18-26-home-after-relaunch.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "d5e369ef7fb3980ce9ee7c4b3ea529a108b118d72071be486c3b22df3dec4e97",
+      "bytes": 143733
+    },
+    {
+      "file": "ap18-27-reordered-detail-after-relaunch.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9d9211fbf247f48596f0225dba9b5d99a5ec36e249c966df2c89c5188e83f481",
+      "bytes": 144544
+    },
+    {
+      "file": "ap18-28-edit-after-remove-score.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9f6b7ec5791965caaceb21527b96874991a6a6788e33c62cfd07c46cd9c1a8e7",
+      "bytes": 120825
+    },
+    {
+      "file": "ap18-29-detail-one-original-after-remove.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b56286ec5fe6d20d8b4a8fa33c7625c7dfbb494d471ac4d1cf2384c861b3b770",
+      "bytes": 119069
+    },
+    {
+      "file": "ap18-30-add-dialog-after-remove.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "115ef8b501eb56bad22c4d8fa34b32a058327ac54d82ef1ade089c3288174d96",
+      "bytes": 234861
+    },
+    {
+      "file": "ap18-31-add-dialog-after-readd.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "7e118dbabfe38b0d175d70d99dbd4d6238e72831592d8100d3ac376af32bb304",
+      "bytes": 263553
+    },
+    {
+      "file": "ap18-32-after-readd-detail.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "aa52aa933685048a23cff5f3a1bc0370408e6b41e4f08e37b2d5b021122e8120",
+      "bytes": 144556
+    },
+    {
+      "file": "ap18-33-readd-order-after-relaunch.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9ffde809622743c75f6a6dcd1bed972fda03385f6bcc70d6f8461ef0bfb0c9c6",
+      "bytes": 144841
+    },
+    {
+      "file": "ap18-34-library-after-score-deleted.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "f44bc9bb4d94509d14839f8ce9a8627a0adbdd448dfdb96ef4518ad7fb4ad23b",
+      "bytes": 406834
+    },
+    {
+      "file": "ap18-35-home-after-score-deleted.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "5e6ba02ddd6488a3e290e85622fdac70f3544888d5b05c026aa70f00e8df4593",
+      "bytes": 146984
+    },
+    {
+      "file": "ap18-36-weekend-original-survives-score-delete.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "5b6772d82f276553269c6d185de5d3aa64c512bc15dce42298b654cfc59fa296",
+      "bytes": 119330
+    },
+    {
+      "file": "ap18-37-library-after-original-deleted.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "91f9b7adf006ffe935b1091558d0ab2e74830f3b969afd8505397ac2d66d1f2c",
+      "bytes": 126799
+    },
+    {
+      "file": "ap18-38-home-after-both-deleted.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "dd403213c20054b1735fca5e1e99520d2885f8dc213d629ab7dc0a23ff8db7d4",
+      "bytes": 150429
+    },
+    {
+      "file": "ap18-39-weekend-empty-after-both-deleted.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "842470bb1356cc1a387db6e48de152569b9af8db27c35610f2516c4e9fe39c28",
+      "bytes": 126795
+    },
+    {
+      "file": "ap18-40-home-after-deletion-relaunch.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "dd403213c20054b1735fca5e1e99520d2885f8dc213d629ab7dc0a23ff8db7d4",
+      "bytes": 150429
+    },
+    {
+      "file": "ap18-delete-original-confirm.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "e36093434de7e945f3aab350958259304ca3c770f5f4c88bd8c8e79cfaecea18",
+      "bytes": 385334
+    },
+    {
+      "file": "ap18-delete-score-confirm.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9f0688f1f5cf3d74be09967bc735f2650cd492b9b77213a72b7ac4b2c10a9601",
+      "bytes": 436061
+    },
+    {
+      "file": "ap18-longpress-original-menu.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "b331bd76b00c1c9adf22ee77c8bba5c0ddf10cb5f34f0f09b318fdc91efc16c8",
+      "bytes": 426241
+    },
+    {
+      "file": "ap18-longpress-score-menu-2.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "4d4e6f3a2323f90ad80979c68ab32de7f93360cdf4c9a87ff0c795ae0d19e22e",
+      "bytes": 428396
+    },
+    {
+      "file": "ap18-longpress-score-menu.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8da4d952e52d489e23c107ca0d338ad74c47386d02bf4bb2abdfecaebe2bbb18",
+      "bytes": 428410
+    }
+  ]
+}

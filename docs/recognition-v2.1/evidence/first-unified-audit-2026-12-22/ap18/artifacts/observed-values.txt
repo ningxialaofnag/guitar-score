@@ -1,0 +1,15 @@
+## A · 曲目单 a（147.527 s）
+R174-P18a initial member rows: ["1, 爱的罗曼史, 原谱 · 3 页", "2, 爱的罗曼史, 未知作曲家"]
+R174-P18a reordered rows: ["1, 爱的罗曼史, 未知作曲家", "2, 爱的罗曼史, 原谱 · 3 页"]
+R174-P18a DONE; Test Case passed (147.527 seconds), 0 failures
+## B · 曲目单 b（121.661 s）
+after remove: ["1, 爱的罗曼史, 原谱 · 3 页"]
+after readd: ["1, 爱的罗曼史, 原谱 · 3 页", "2, 爱的罗曼史, 未知作曲家"]
+AP18 delete 爱的罗曼史, 未知作曲家 gone after 6.10s
+AP18 delete 爱的罗曼史, 3 页 gone after 0.01s
+R174-P18b DONE; Test Case passed (121.661 seconds), 0 failures
+## B 复跑（127.551 s）
+after readd: ["1, 爱的罗曼史, 原谱 · 3 页", "2, 爱的罗曼史, 未知作曲家"]
+AP18 delete 爱的罗曼史, 未知作曲家 gone after 7.01s
+AP18 delete 爱的罗曼史, 3 页 gone after 0.01s
+R174-P18b DONE; Test Case passed (127.551 seconds), 0 failures

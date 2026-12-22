@@ -1,0 +1,3 @@
+sha256=31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+com.guitarscore.library.recent='GSR1\nscore:mx-book-cae87de2864ec2ba\noriginal:cae87de2864ec2ba\n'
+com.guitarscore.reader.positions='GSP1\nbXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4\n'
