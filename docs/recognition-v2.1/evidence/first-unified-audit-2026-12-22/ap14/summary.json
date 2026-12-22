@@ -1,0 +1,60 @@
+{
+  "segment": "第一次统一审计 · 第 17 段 A-P14 批注（笔 / 橡皮 / 墨色 / 笔粗 / 撤销 / 清页）",
+  "planSource": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md -> 第一次统一审计并集中列缺陷台账",
+  "device": "GuitarScore-FirstAudit-AP14 (iPad Pro 13-inch (M5) 16GB, iPadOS 26.5 / 23F77), portrait light, new dedicated simulator",
+  "device_udid": "8A126029-CCD5-45C1-9A5A-88CDE032CFFC",
+  "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "app_executable_bytes": 122925664,
+  "app_version": "0.2.0 (20261219)",
+  "seed": "AP13 evidence seed copied byte-for-byte; 15 Documents files; empty Documents/Annotations; GSP1 page index 4 (displayed page 5 / 11); GSF1 R bjEtMjYtMQ== i; ink brown / pen width medium",
+  "test_total_seconds": 263.536,
+  "test_failures": 0,
+  "tests": [
+    {
+      "name": "R230AP14AuditTests/testAP14A_TopBarInkWidthUndoEraserClearPersist",
+      "seconds": 100.140,
+      "result": "passed",
+      "screenshots": 18,
+      "covers": "顶栏批注入口、空态撤销/重做/清页禁用、四色三档全列与种子选中深棕中；朱红粗与靛蓝细各落一笔、再切回深棕中不改旧笔；两次撤销/两次重做；橡皮擦一笔仍留另一笔并撤销恢复；清本页确认写明 2 条笔迹且清除后无法撤销，取消保留、确认清空且撤销/重做禁用；重画朱红粗+靛蓝细两笔、完成回读谱、杀进程重开加载且朱红粗仍选中、新会话撤销重做禁用；宿主 .msa 两笔 ARGB/宽度正确"
+    },
+    {
+      "name": "R230AP14AuditTests/testAP14B_LongPressPageTurnHistoryAndPerPagePersist",
+      "seconds": 92.718,
+      "result": "passed",
+      "screenshots": 11,
+      "covers": "轻点中间收起控件后谱面长按0.9秒进批注（仍第5/11页；空历史三键禁）；第5页落一笔、切橡皮；真实页码清单翻到第6页后撤销/重做/清页禁用且工具切回笔；第6页落一笔；回第5页历史仍空但原笔迹仍在；完成、杀进程重开、再次长按进入加载第5页已存笔迹，再翻第6页也加载已存笔迹；宿主 .msa 两笔分别 pageIndex 4 与 5"
+    },
+    {
+      "name": "R230AP14FailureTests/testAP14C_WriteFailureHonestInMemoryAndRelaunch",
+      "seconds": 70.679,
+      "result": "passed",
+      "screenshots": 5,
+      "covers": "宿主将 Documents/Annotations 换成同名73B普通文件；落笔后实测「批注未保存」，等待2秒、换朱红仍显示；撤销/清除仍可点；完成后再进入内存稿与红字仍在；杀进程重开批注为空、撤销/重做/清页禁用、不伪报落盘；宿主确认注入文件字节与SHA-256未变"
+    }
+  ],
+  "screenshots": 34,
+  "distinct_screenshot_sha256": 33,
+  "screenshot_dimensions": "2064x2752 all 34",
+  "new_defects": 0,
+  "reproduced_existing": [
+    "D-096：多张 A-P14 截图仍见《爱的罗曼史》第 5/6 页文案『9 个音暂时排不出指法，其余音已生成六线谱』；未修、不另编号。"
+  ],
+  "observations": {
+    "A_null_state": "undo=false redo=false clear=false; 深棕/中 已选；四色三档按钮全存在",
+    "A_final_msa": "6,928 B / 180 lines; stroke1 pageIndex=4 ARGB=#FFB3261E(朱红) width=4.2 points=74; stroke2 pageIndex=4 ARGB=#FF1D5FA8(靛蓝) width=1.8 points=100",
+    "A_preferences_after": "annotation.ink=red; annotation.penWidth=bold; GSP1 index4; GSF1 unchanged baseline R",
+    "A_relaunch": "undo=false redo=false clear=true red=true bold=true",
+    "B_page_turn_5_to_6": "page=第 6 / 11 页 undo=false redo=false clear=false pen=true",
+    "B_final_msa": "6,989 B / 185 lines; stroke1 pageIndex=4(display5) ARGB=#FF7A5C3E(深棕) width=2.6 points=79; stroke2 pageIndex=5(display6) ARGB=#FF7A5C3E(深棕) width=2.6 points=100",
+    "B_preferences_after": "annotation.ink=brown; annotation.penWidth=medium; GSP1 index5; GSF1 unchanged baseline R",
+    "C_injected_path": "Documents/Annotations is a regular file of 73 bytes; SHA-256 b2a3dc909695eef39299239a44aaa08b5efde84189ed0928f552e2220a34ba02",
+    "C_after_draw": "saveFailed=true undo=true clear=true",
+    "C_relaunch": "clear=false undo=false redo=false failed=false; injected path still the same regular file, same 73 bytes and SHA-256, no .msa created"
+  },
+  "boundaries": [
+    "浅色竖屏、iPad Pro 13-inch (M5) 模拟器；预置 AP12 已有两份整本夹具，只使用其中《爱的罗曼史》，不冒充本轮重新识别，不评分识别准确率",
+    "只检查并留证，未改产品源码、模型、阈值、验收期望；包仍为 M5 同一最终包",
+    "D-096 仅随既有夹具在多张截图再现，未修、不另编号；D-097–D-100 本段未重验、保持未修",
+    "A-P14 按历史主路径清单审的是看谱/指法谱批注（顶栏与长按入口、.msa、四色三档、橡皮、撤销/重做、清本页、写盘失败）；未把原谱查看器的独立手写批注另当本路径通过项，未改原谱"
+  ]
+}

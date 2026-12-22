@@ -1,0 +1,33 @@
+R230-AP14-A blank undo=false redo=false clear=false ink=墨色 深棕:true,墨色 墨黑:false,墨色 靛蓝:false,墨色 朱红:false widths=笔粗 细:false,笔粗 中:true,笔粗 粗:false
+R230-AP14-A first stroke undo=true redo=false clear=true
+R230-AP14-A relaunch undo=false redo=false clear=true red=true bold=true
+R230-AP14-A DONE
+R230-AP14-B after flip5to6 page=第 6 / 11 页 undo=false redo=false clear=false pen=true
+R230-AP14-B DONE
+R230-AP14-C after draw saveFailed=true undo=true clear=true notice=false
+R230-AP14-C relaunch clear=false undo=false redo=false failed=false
+R230-AP14-C DONE
+
+A 最终落盘 Annotations/mx-book-cae87de2864ec2ba.msa（6,928 B / 180 行；清掉后重画的两笔）
+  MSA1
+  score mx-book-cae87de2864ec2ba
+  stroke 1 pageIndex=4(显示第5页) system=15 glyph=s15-g12 string_line event=-1 ARGB=#FFB3261E(朱红) width=4.2 points=74
+  stroke 2 pageIndex=4(显示第5页) system=16 glyph=s16-g33 notehead event=591 ARGB=#FF1D5FA8(靛蓝) width=1.8 points=100
+  偏好 annotation.ink=red；annotation.penWidth=bold；GSP1 仍索引 4；GSF1 仍基线一行 R
+
+B 最终落盘 Annotations/mx-book-cae87de2864ec2ba.msa（6,989 B / 185 行；两页各一笔）
+  MSA1
+  score mx-book-cae87de2864ec2ba
+  stroke 1 pageIndex=4(显示第5页) system=15 glyph=s15-g12 string_line event=-1 ARGB=#FF7A5C3E(深棕) width=2.6 points=79
+  stroke 2 pageIndex=5(显示第6页) system=18 glyph=s18-g12 string_line event=-1 ARGB=#FF7A5C3E(深棕) width=2.6 points=100
+  偏好 annotation.ink=brown；annotation.penWidth=medium；GSP1 索引 5；GSF1 仍基线一行 R
+  翻到第6页时界面实测 undo=false redo=false clear=false pen=true（历史清空、输入切回笔）
+
+C 写盘失败注入：
+  Documents/Annotations 为同名 73 B 普通文本文件，注入时 SHA-256=b2a3dc909695eef39299239a44aaa08b5efde84189ed0928f552e2220a34ba02
+  落笔后界面实测「批注未保存」；撤销/清除仍可点，等待 2 秒并换墨色后错误仍在
+  完成后再进入：内存稿仍在、红字仍在
+  杀进程重开后：清除/撤销/重做全禁用、无「批注未保存」；不伪报落盘
+  测后该路径仍是同名普通文件 73 B，SHA-256 仍为 b2a3dc909695eef39299239a44aaa08b5efde84189ed0928f552e2220a34ba02；未生成任何 .msa
+
+已有现象（不新增编号）：A/B/C 多张截图仍见《爱的罗曼史》第 5/6 页 D-096 文案「9 个音暂时排不出指法，其余音已生成六线谱」，未修。

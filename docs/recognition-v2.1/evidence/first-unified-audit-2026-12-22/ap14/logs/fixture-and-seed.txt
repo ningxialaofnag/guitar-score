@@ -1,0 +1,13 @@
+夹具：逐字节复制 AP13 的 AP12 原创整本种子到 /private/tmp/ipad-uitest-ap14/seed
+  共 15 个 Documents 文件
+  Documents/Annotations 为空目录
+  目标整本：Library/mx-book-cae87de2864ec2ba.musicxml
+    281,519 B；SHA-256 655ff85afd7e4c4a60e142bf716465e73fb597bef3a3a2a9d6fc55ce6aef6fe3
+  种子偏好：SHA-256 31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+    com.guitarscore.reader.positions：GSP1 / bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4 → 第 5 / 11 页
+    com.guitarscore.fingering.edit.mx-book-cae87de2864ec2ba：GSF1 / R bjEtMjYtMQ== i
+    com.guitarscore.annotation.ink=brown（深棕）；penWidth=medium（中）；level=performance
+  每例跑前：关机状态恢复同一份 15 文件 Documents + 同一份偏好，互不污染
+  A/B 两例为正常可写 Documents/Annotations 目录
+  C 例在重置种子后，由宿主把 Documents/Annotations 空目录替换为同名 73 B 普通文本文件，生成真实写盘失败；未改产品代码
+  全部入口、选择墨色/笔粗、绘画、橡皮、撤销/重做、清除、翻页、完成、杀进程重开都经真实界面

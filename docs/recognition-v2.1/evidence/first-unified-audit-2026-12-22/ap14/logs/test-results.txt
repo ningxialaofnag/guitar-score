@@ -1,0 +1,4 @@
+R230AP14AuditTests/testAP14A_TopBarInkWidthUndoEraserClearPersist  passed  100.139614 s  18 screenshots
+R230AP14AuditTests/testAP14B_LongPressPageTurnHistoryAndPerPagePersist  passed   92.718135 s  11 screenshots
+R230AP14FailureTests/testAP14C_WriteFailureHonestInMemoryAndRelaunch     passed   70.678608 s   5 screenshots
+TOTAL: 3 tests, 3 passed, 0 failed; 100.139614 + 92.718135 + 70.678608 = 263.536357 s; 34 screenshots, 33 distinct SHA-256, all 2064x2752

@@ -1,0 +1,36 @@
+{
+  "com.guitarscore.annotation.ink" => "red"
+  "com.guitarscore.annotation.level" => "performance"
+  "com.guitarscore.annotation.penWidth" => "bold"
+  "com.guitarscore.appearance" => "system"
+  "com.guitarscore.fingering.edit.mx-book-cae87de2864ec2ba" => "GSF1
+R bjEtMjYtMQ== i
+"
+  "com.guitarscore.keep.awake" => false
+  "com.guitarscore.library.recent" => "GSR1
+score:mx-book-cae87de2864ec2ba
+original:cae87de2864ec2ba
+"
+  "com.guitarscore.metronome.scores" => "GSMS1
+bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh GS-METRO-v1;bpm=96;beats=3;subdivision=1;accent=1
+"
+  "com.guitarscore.metronome.spec" => "GS-METRO-v1;bpm=96;beats=3;subdivision=1;accent=1"
+  "com.guitarscore.playback.loop" => false
+  "com.guitarscore.playback.loopMode" => "off"
+  "com.guitarscore.playback.speed" => 1
+  "com.guitarscore.practice.strictness" => "standard"
+  "com.guitarscore.reader.audioTracks" => "GSA1
+bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh	UjE0Nl/kvLTlpY/pqozmlLZfMjjnp5Iud2F2	0:0,1:2998,2:4787,3:6584,4:8362
+"
+  "com.guitarscore.reader.bookmarks" => "GSB1
+"
+  "com.guitarscore.reader.halfPageTurns" => false
+  "com.guitarscore.reader.positions" => "GSP1
+bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4
+"
+  "com.guitarscore.reader.zoomPreferences" => "GSZ1
+"
+  "com.guitarscore.tab.rhythm" => false
+  "com.guitarscore.translation.mode" => "original"
+  "com.guitarscore.tuner.preferences" => "GS-TUNER-v1;a4=440;lock=0"
+}

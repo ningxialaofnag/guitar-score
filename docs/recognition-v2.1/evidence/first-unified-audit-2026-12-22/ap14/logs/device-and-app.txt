@@ -1,0 +1,19 @@
+第一次统一审计 · 第 17 段 A-P14「批注」
+测试日期：2026-12-23 00:05–00:12 CST
+
+被测包：ios/build/GuitarScore-debug.app（M5 封存的同一最终包，未重构建）
+  CFBundleShortVersionString=0.2.0
+  CFBundleVersion=20261219
+  executable=GuitarScore，122,925,664 B
+  SHA-256=789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f
+
+设备：新建专用模拟器 GuitarScore-FirstAudit-AP14
+  Device Type=iPad Pro 13-inch (M5) 16GB
+  Runtime=iOS 26.5 (23F77)
+  UDID=8A126029-CCD5-45C1-9A5A-88CDE032CFFC
+  浅色竖屏
+  新装后只以 --skip-guide 启动；没有注入打开参数或改产品源码
+
+测试工程：/private/tmp/ipad-uitest-ap14（临时审计工程，不入产品包）
+测试 bundle：com.guitarscore.uitest.ap14
+测试宿主：com.guitarscore.uitesthost.ap14
