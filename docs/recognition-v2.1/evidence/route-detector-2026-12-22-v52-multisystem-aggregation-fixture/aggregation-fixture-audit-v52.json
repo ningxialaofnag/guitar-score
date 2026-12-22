@@ -1,0 +1,201 @@
+{
+  "audit": "V21-203/S5-Q-02 v52 synthetic two-system aggregation fixture and hand-expectation audit",
+  "date": "2026-12-22",
+  "mode": "read-only; synthetic design data only; no finalizer/page bundle implemented or invoked; no real recognition/evidence/Score produced",
+  "inputs": {
+    "fixture": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v52-multisystem-aggregation-fixture/multisystem-aggregation-fixture-v52.json",
+    "fixture_sha256": "337c6e2ae7caa8b8455d6e3d10cf3ed4f0c04aaad0c5e4300be99d55468c26c0",
+    "builder": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v52-multisystem-aggregation-fixture/build_multisystem_fixture_v52.py",
+    "builder_sha256": "e97ce607997854a54872fc77dd83bf9249a0f37928bcb2096205835e92779e44",
+    "harness": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v52-multisystem-aggregation-fixture/ParseFixtureLines.java",
+    "harness_sha256": "26d11ba23f34139820a354a89f12f251bfa81f53d8b67bdf23471886b05c6c76",
+    "line_result_1_1_schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+    "page_manifest_schema_sha256": "f52c69fee0ac78bf2753246b118dec6fc6414eb08700b1ec855fdd8a10c71722",
+    "evidence_schema_sha256": "861535df59373f608d972a7854b35732b8952c770664d907396698c86a4bdd75",
+    "violation_schema_sha256": "97ef1a3db0ae7abbf463ea4899910fb79de2e0d8d23330078e8ad8c9797bec01",
+    "jsonschema_version": "4.26.0",
+    "classpath_jars": {
+      "annotations-23.0.0.jar": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
+      "commons-logging-1.3.5.jar": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
+      "contracts-jvm-0.1.0-SNAPSHOT.jar": "3d7e21e638bc91fea7b4b71e1040b4e37de5a65b332b6cc32e10f10770945bd9",
+      "fontbox-3.0.5.jar": "e8a62be2df27a0d44191b6669c0b18df6efe5271232db8dcb8745d5d9774755b",
+      "kotlin-stdlib-2.4.10.jar": "4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df",
+      "kotlinx-coroutines-core-jvm-1.10.2.jar": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd",
+      "model-jvm-0.1.0-SNAPSHOT.jar": "d58310807ea0761adc239dfd878411b7f65ca7bc3f6aeb552d6cf665fabc346d",
+      "pdfbox-3.0.5.jar": "f0e5d3a1e573c707e4fbcc2ee8e42ea8ca1d5261bdcb3a05a08d2118553c1e5a",
+      "pdfbox-io-3.0.5.jar": "6df3f3b4db4fd55ef502847ea4e4ebc58e28908800e86eab031345efe219b705",
+      "recognition-cli-0.1.0-SNAPSHOT.jar": "21a11cb6f42f246a505a0ce6cb35b12037621f5ae1aa1a59f154ccc3b20971ec",
+      "recognition-jvm-0.1.0-SNAPSHOT.jar": "e7438ec019982d7c594c8f5237ae18416a7570eb0f1d2c231220074fff652f32"
+    }
+  },
+  "schema_checks": {
+    "validator": "Draft 2020-12 jsonschema (test-only external dependency)",
+    "page_manifest_valid": true,
+    "line_results_valid": {
+      "p000-s01": true,
+      "p000-s02": true
+    },
+    "violation_objects_valid": true,
+    "aggregate_calls_corrections_pending_totals_fragments_valid": true,
+    "complete_evidence_wrapper_validated": false,
+    "why_not_complete_wrapper": "result_json_sha256/canonical result bytes are intentionally pending Q-02-G3/A0; a fake hash is not inserted"
+  },
+  "kmp_line_fixture_parse": {
+    "using": "installed KMP LineResultParser.INSTANCE.parse(json, maxChars=1000000); strict JSON/version decode",
+    "repetitions": 2,
+    "stdout_identical": true,
+    "rows": [
+      {
+        "systemId": "p000-s01",
+        "schemaVersion": "recognition.line_result/1.1",
+        "cropSha256": "fb644eb26aa47c04a9addff0049b7a2f0a51a5920aada227f5e1a77b823b2f31",
+        "eventIds": [
+          "s01-n1"
+        ],
+        "uncertaintyIds": [
+          "s01-u1"
+        ],
+        "observationIds": [
+          "s01-obs-1"
+        ],
+        "observationKinds": [
+          "accidental"
+        ]
+      },
+      {
+        "systemId": "p000-s02",
+        "schemaVersion": "recognition.line_result/1.1",
+        "cropSha256": "8d44cb9220e28f6240b50ee7ac2648f416f9299692894d5b40e07ce018480e5a",
+        "eventIds": [
+          "s02-n1"
+        ],
+        "uncertaintyIds": [
+          "s02-u1"
+        ],
+        "observationIds": [],
+        "observationKinds": []
+      }
+    ],
+    "both_lines_strictly_parsed": true,
+    "scope": "Only proves the two synthetic LineResult 1.1 inputs are parser-usable and their observation/uncertainty ids are retained on parse; it does not test a page result serializer or finalizer."
+  },
+  "independent_expected_checks": {
+    "orderedCallsViolationsCorrectionsPendingMatchStoredGolden": true,
+    "allKnownTotalsMatch": true,
+    "oneUnknownCostTotalNullAndTokensStillKnown": true,
+    "explicitKnownZeroCostPreserved": true,
+    "wallMsExplicitNotSumOfCallLatency": true,
+    "sumCallLatencyMs": 1000,
+    "scenarios": [
+      {
+        "scenario": "all_known",
+        "callOrder": [
+          "attempt-s01-review",
+          "attempt-s01-final",
+          "attempt-s02-review",
+          "attempt-s02-final"
+        ],
+        "callCount": 4,
+        "violationIds": [
+          "s01-violation-1",
+          "s02-violation-1"
+        ],
+        "correctionIds": [
+          "s02-corr-1"
+        ],
+        "pendingIds": [
+          "s01-pending-1",
+          "s02-pending-1"
+        ],
+        "totals": {
+          "wall_ms": 1250,
+          "calls": 4,
+          "token_in": 100,
+          "token_out": 50,
+          "cost_usd": 0.06
+        },
+        "zeroCostCallPreserved": true,
+        "costAllKnown": true
+      },
+      {
+        "scenario": "one_unknown",
+        "callOrder": [
+          "attempt-s01-review",
+          "attempt-s01-final",
+          "attempt-s02-review",
+          "attempt-s02-final"
+        ],
+        "callCount": 4,
+        "violationIds": [
+          "s01-violation-1",
+          "s02-violation-1"
+        ],
+        "correctionIds": [
+          "s02-corr-1"
+        ],
+        "pendingIds": [
+          "s01-pending-1",
+          "s02-pending-1"
+        ],
+        "totals": {
+          "wall_ms": 1250,
+          "calls": 4,
+          "token_in": 100,
+          "token_out": 50,
+          "cost_usd": null
+        },
+        "zeroCostCallPreserved": true,
+        "costAllKnown": false
+      }
+    ]
+  },
+  "identityAndOpenBoundary": {
+    "expectedPageIdentity": {
+      "page_index": 0,
+      "page_id": "p000",
+      "source_hash": "3ffeaaffcc3872681781f50f1ae866b6d7bb08f9f6dae36f0b9c001cf4ee2692",
+      "preprocess_version": "SYNTHETIC-FIXTURE-PREPROCESS/1",
+      "cache_policy_version": "SYNTHETIC-FIXTURE-CACHE-POLICY/1",
+      "schema_version": "recognition.evidence/1.0",
+      "stage_timings": []
+    },
+    "unresolvedFields": {
+      "result_json_sha256": "NOT SET: canonical multi-line page result encoding is not approved/defined (AC-21); these leaves are not a complete RecognitionEvidence or bundle",
+      "result_bytes": "NOT SET",
+      "bundle_fingerprint": "NOT SET: page-level bundle API/fingerprint policy not approved (AC-22)"
+    },
+    "openPolicyQuestions": [
+      {
+        "id": "POL-01",
+        "question": "Canonical multi-line page result JSON shape/version, field order/string escaping and hash: AC-21 cannot have a golden SHA-256 yet; no schema/format is invented here.",
+        "owner": "user Q-02-G3 then A0"
+      },
+      {
+        "id": "POL-02",
+        "question": "Page evidence stage_timings: who supplies them and in what order? Outcome.ledger has calls but no separate stage timings. Fixture passes explicit empty list only as a stub, not as final policy.",
+        "owner": "Q-02-G3/A0"
+      },
+      {
+        "id": "POL-03",
+        "question": "Confirm page totals.wall_ms is the explicitly measured page wall clock (fixture 1250, not sum call latency 1000) and its field/API input; proposal direction says caller supplies actual wall clock.",
+        "owner": "Q-02-G3/A0"
+      },
+      {
+        "id": "POL-04",
+        "question": "Zero-call page total cost: existing per-line toRecognitionEvidence uses null for empty calls, but page-level case is not specified. Fixture always has four calls and does not decide this.",
+        "owner": "Q-02-G3/A0"
+      },
+      {
+        "id": "POL-05",
+        "question": "Cross-system duplicate violation/correction/pending ids: fixture uses unique ids and requires no silent dedupe; whether finalizer rejects duplicates or preserves with another identity policy is not decided.",
+        "owner": "Q-02-G3/A0"
+      },
+      {
+        "id": "POL-06",
+        "question": "Q-06 remains unresolved: examples are unresolved after S4; finalizer must preserve given active violations/pending and not reinterpret them as resolved/false-positive.",
+        "owner": "user Q-06 (fixture only preserves inputs)"
+      }
+    ]
+  },
+  "conclusion": "Two parser-usable synthetic 1.1 lines and two logically projected outcomes yield hand-checked ordered aggregation leaves: 4 calls, violations [s01-violation-1,s02-violation-1], correction [s02-corr-1], pending [s01-pending-1,s02-pending-1]. All-known cost $0.06; one unknown cost remains null while calls=4/tokens=100/50. No finalizer was run; result hash, stage_timings policy, zero-call cost and bundle are not defined by this fixture."
+}
