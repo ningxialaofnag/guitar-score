@@ -12,6 +12,8 @@
 | [`schema/line-result-1.1.schema.json`](schema/line-result-1.1.schema.json) | Q-01 追加的 `LineResult 1.1`：在完整 1.0 字段上增加 `observations` | 8 类严格 `oneOf`（accidental/stem/finger_left/finger_right/barre/volta/tuplet_group/octave_shift）；1.0 文件与字节不改；严格 JSON/引用校验由解析器与 S3 执行 |
 | [`schema/violation.schema.json`](schema/violation.schema.json) | S3 规则报警/路由 | `code=R-01…R-13`；`severity=error/warning`；证据 expected/actual |
 | [`schema/recognition-evidence.schema.json`](schema/recognition-evidence.schema.json) | S1–S5 证据包：调用、耗时、Violation、自动修正审计、待人工 | 每次调用必留 `reasoning_effort`、`prompt_hash`、`cache_key`、token/耗时；修正含 before/after/reason |
+| [`schema/page-result.schema.json`](schema/page-result.schema.json) | Q-02-G3 追加的 `recognition.page_result/1.0`：页身份/来源/原始 manifest 哈希 + 按 manifest 顺序的完整行 | `lines` 至少一行，每行严格是既有 LineResult 1.0 或 1.1；不改动既有行/manifest 契约 |
+| [`schema/page-evidence-bundle.schema.json`](schema/page-evidence-bundle.schema.json) | Q-02-G3 追加的 `recognition.page_evidence_bundle/1` 四文件页包的 `checksums.json` | 恰三 payload：manifest.json/result.json/evidence.json；字段为 name/bytes/sha256；根哈希不写入包内，由外部可信处记录 |
 
 ## 通用约定
 
@@ -85,3 +87,29 @@ PY
 - **O-06 引用主体**：`event_ids` 引用必须在本行存在且不重复。`accidental/stem/finger_left/finger_right/barre/octave_shift` 非空引用只能指向 `kind=note`；`tuplet_group`/`volta` 可引用 `note` 或 `rest`。`finger_left` 值仅 `"1".."4"`、`finger_right` 仅 `"p/i/m/a"`，`barre` 可空字段的 `null` 只是未知，不是正面证据。
 - **O-05 生命周期**：S4 尚未允许修改/删除 observation；在保守策略下，删除被 observation 引用的 event 或被 note-only 观察引用的 note→rest 替换必须被拒绝/回滚，不能输出悬空引用。任何新增 observation 白名单补丁须另行评审并留审计。
 - **一致性**：JSON Schema 只做结构/范围；唯一 observation id、event_ids 存在/重复/主体类型、1.0 不接受 observations 由严格解析器与 S3 复验共同保证；S4 缓存与证据指纹必须覆盖 observations。
+
+## 页结果与页证据包（Q-02-G3，2026-12-22 用户明确授权继续推进后落）
+
+本节只新增版本化页层；`line-result*`、`page-manifest`、`violation`、`recognition-evidence` 既有 schema 的字段/版本/字节均不改，`Score`/旧单行三文件 bundle 不改。实现入口在 `core/recognition/.../page/`。
+
+### C1 `recognition.page_result/1.0`
+
+- 根字段与顺序固定：`schema_version,page_index,page_id,source_hash,preprocess_version,manifest_sha256,lines`；`additionalProperties:false`；`lines` 非空，每项是完整 `LineResult 1.0` 或 `1.1`（1.1 保留 `observations`/`uncertainties`）。行内字段序与既有 schema 一致（具体由 `PageLineCanonicalJson` 固定）；`manifest_sha256` 是原始 manifest JSON 的 UTF-8 字节 SHA-256，`lines` 必须按原始 manifest 的 systems 顺序。
+- **规范字节**：紧凑 UTF-8，无 BOM、空白、尾随换行；字符串只做必要转义，合法非 ASCII 原样 UTF-8，拒绝孤立代理项；整数值有限浮点（安全范围内）写整数，其余写 Kotlin `Double.toString()` 最短往返十进制，`-0.0` 写 `0`。`result_json_sha256` 只覆盖规范 result.json 的实际字节。空白、键重排、`0.90` 等等价数字拼写不是规范字节，`decodeCanonical` 拒绝。
+- `RecognitionPageResultJson.encode/sha256/decode/decodeCanonical`；严格解码复用 `LineResultParser`，并额外拒绝页结果重复 `system_id`。页结果本身不声称是 `AcceptedPage`、`Score` 或产品验收。
+
+### B1 `recognition.page_evidence_bundle/1`
+
+- 恰好四文件、固定顺序：`manifest.json`（S1 原始 manifest 文本，不重排）、`result.json`（上面的规范页结果）、`evidence.json`（唯一一份页级 `recognition.evidence/1.0`，按 manifest 顺序聚合行且保留原顺序）、`checksums.json`（schema 见上表）。
+- `checksums.json` 规范文本字段序固定：`schema_version`，`files` 数组依次为 manifest.json/result.json/evidence.json 的 `{name,bytes,sha256}`；`bytes`/`sha256` 都是该 payload 实际 UTF-8 字节数/哈希。包根 `bundle_sha256 = SHA-256("recognition.page_evidence_bundle/1\n" + 按固定顺序四文件 "name:sha256\n" 拼接)`，**不写入包内**，由外部可信处保存；不是签名，不证明来源真实性。
+- `evidence.json` 仍是既有 `recognition.evidence/1.0` schema；为保证新页包确定性，`RecognitionPageEvidenceJson` 固定字段序、规范化 `before/after` 任意对象（键排序、整数→Long、有限 Double）并拒绝非字符串键/非有限数/孤立代理项，然后严格解码/重编码验字节。旧单行 `RecognitionEvidenceJson` 不改，D-089 仍登记未修；本页层不依赖旧 encoder，所以不受其 Map 顺序漂移影响（测试同时证明旧 encoder 仍有 D-089）。
+
+### 页 finalizer 的 A0 定稿口径（仅页层）
+
+- **AC-17 空页**：`systems=[]` 且 `no_staff=true`、`quality.status="skipped"` → `Skipped(reason="no_staff_page")`；其它空页/非 pass 页 → `Rejected`，不产成功页/bundle。`pass` 与 `no_staff=true` 冲突拒绝。
+- **POL-03 页墙钟**：`PageFinalizationRequest.pageWallMs` 必须由调用方显式给出且 ≥0；只写 `totals.wall_ms`，绝不由 `calls[].latency_ms` 求和。`0` 合法但只是调用方显式给的数字，不证明真实测量。
+- **POL-02 阶段计时**：`stageTimings` 只复制调用方显式提供的页级列表（`s1/s2/s3/s4/s5/render/network/parse`，latency≥0）；`[]` 只表示未提供，不拿 calls 推算。
+- **POL-04 费用**：`calls` 为空 → 总费用已知 `0.0`；任一条 `cost_usd=null` → 总费用 `null`；否则为各调用费用之和（显式 0.0 保留）。token 和/调用数程序核对。
+- **POL-05 重复 id**：页级 `attempt_id`、`violation.id`、`correction_id`、`pending.id` 任一重复整页拒绝，绝不静默去重/改写。`system_id`/order 重复、跨页/错顺序/缺/多 outcomes、错 crop/身份、失败行、非法 LineResult、证据页号/系统越界均整页拒绝，不拼局部成功。
+- `PageFinalizationOutcome=Accepted/Skipped/Rejected`；仅 Accepted 携带规范 `RecognitionPageResult`、`resultJson`、去重后唯一的 `RecognitionEvidence`、`evidenceJson`。S4 `S4VerificationOutcome.toPageLineOutcome()` 只映射既有 line/calls/violations/corrections/pending，不解释 Q-06。
+- `RecognitionPageEvidenceBundleBuilder.build(manifestJson, accepted)` 重算实际字节并自检；`RecognitionPageEvidenceBundleVerifier.verify(bundle, expectedBundleSha256)` 先验文件集/逐文件哈希/checksums/外部根，再严格解析 manifest/result/evidence 并核对页身份、来源、预处理版本、manifest 哈希、crop、观测/证据绑定、result hash、totals、ID 唯一性与系统范围。不看 runner 断点/completed。`recognition-cli verify-page-bundle --dir <目录> --expected-root <sha>` 从磁盘字节独立重算。

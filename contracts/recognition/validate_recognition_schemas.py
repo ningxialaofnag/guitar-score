@@ -26,6 +26,8 @@ EXPECTED = {
     "page-manifest.schema.json",
     "line-result.schema.json",
     "line-result-1.1.schema.json",
+    "page-result.schema.json",
+    "page-evidence-bundle.schema.json",
     "violation.schema.json",
     "recognition-evidence.schema.json",
 }
@@ -68,7 +70,7 @@ def walk(node, name: str, path: str = "$") -> None:
             if node.get("additionalProperties") is not False:
                 fail(f"{name}: {path} must set additionalProperties:false")
         ref = node.get("$ref")
-        if isinstance(ref, str) and not ref.startswith(("http://", "https://", "#")):
+        if isinstance(ref, str) and not ref.startswith(("http://", "https://", "#", "urn:")):
             target = ref.split("#", 1)[0]
             if not (ROOT / target).is_file():
                 fail(f"{name}: {path} $ref points to missing {target}")
@@ -162,6 +164,32 @@ def check_sentinels(docs: dict[str, dict]) -> None:
     need(corr, {"correction_id", "round", "trigger", "event_id", "measure", "bbox_in_page", "before", "after", "reason", "evidence_crop_sha256", "model_id", "reasoning_effort", "applied_at", "revalidation_passed"}, "evidence correction")
     pending = ev.get("$defs", {}).get("pending", {})
     need(pending, {"id", "kind", "measure", "bbox_in_page", "reason", "detail"}, "evidence pending")
+
+    pr = docs.get("page-result.schema.json", {})
+    need(pr, {"schema_version", "page_index", "page_id", "source_hash", "preprocess_version", "manifest_sha256", "lines"}, "page-result root")
+    if pr.get("properties", {}).get("schema_version", {}).get("const") != "recognition.page_result/1.0":
+        fail("page-result: schema_version const mismatch")
+    if pr.get("properties", {}).get("lines", {}).get("minItems") != 1:
+        fail("page-result: lines must require at least one line")
+    line_refs = [x.get("$ref") for x in pr.get("properties", {}).get("lines", {}).get("items", {}).get("oneOf", []) if isinstance(x, dict)]
+    if set(line_refs) != {
+        "urn:guitar-score:recognition:schema:line-result:1.0",
+        "urn:guitar-score:recognition:schema:line-result:1.1",
+    }:
+        fail("page-result: lines must accept complete LineResult 1.0 or 1.1 only")
+
+    pb = docs.get("page-evidence-bundle.schema.json", {})
+    need(pb, {"schema_version", "files"}, "page-evidence-bundle root")
+    if pb.get("properties", {}).get("schema_version", {}).get("const") != "recognition.page_evidence_bundle/1":
+        fail("page-evidence-bundle: schema_version const mismatch")
+    files_schema = pb.get("properties", {}).get("files", {})
+    if files_schema.get("minItems") != 3 or files_schema.get("maxItems") != 3:
+        fail("page-evidence-bundle: files must have exactly three payload entries")
+    entry = pb.get("$defs", {}).get("entry", {})
+    need(entry, {"name", "bytes", "sha256"}, "page-evidence-bundle entry")
+    names = entry.get("properties", {}).get("name", {}).get("enum", [])
+    if names != ["manifest.json", "result.json", "evidence.json"]:
+        fail("page-evidence-bundle: files enum/order mismatch")
 
 
 def main() -> int:
