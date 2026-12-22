@@ -27,13 +27,17 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 十项变异中 1 项正例通过、9 项负例全部按预期拒绝：旧版本+observations、缺 observations、accidental 缺 event_ids、stem 非法方向、左右手 value 互换、柱标弦号越界、观察项额外字段、tuplet_group 空 event_ids。JSON Schema 不校验 `event_ids` 是否存在；自定义引用检查对悬空 id 的负例实测能抓到（报告单独记 true）。
 - 生成草案 SHA-256 `b3a65065e0a91f9839c05474f4f769373a50a532ac67575129a7f4f4f8fe1720`；报告 SHA-256 `e52ebcc782e9b1f79529fc76512853f83ecd77a214c74ff413849c7a65c0263d`；脚本 SHA-256 `419e07c4b0dbd304da03e2a7e579a1076af63b4354e92f6d286b9f35c6b31a0d`（同一工作区重复运行报告字节同）。
 
+## G0 实跑
+
+在提交 `5dcb2cf` 后跑 `JAVA_HOME=/Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home ROLE=A0 VISUAL_SKIP=1 bash _ci/g0.sh`：KMP 目标编译、写权边界、依赖方向、core 无平台依赖、契约快照未变、提交格式六项通过；视觉按 `VISUAL_SKIP=1` 跳过。总门禁未过：提交信息未带 `T-XXXX`（本方案沿用既有 V21 文档提交格式，未伪造卡号），以及改动规模报 9 文件/1670 行——后者把本应豁免的 1104 行 `.schema.json` 数据也计入，已登记 D-085（未修）。这两项不改变上述 schema 校验事实。
+
 ## 边界与未做
 
 - 没改 `contracts/`、`.snapshot`、KMP DTO/解析器/S3/S4/S5、任何 `LineResult`/Score/RecognitionEvidence、阈值、检测器、桥接、模型、产品开关；未向外部发总结。
 - 草案 1.1 的 schema 仅是方案验证：**没有用户/A0 批准**，也未由消费方签；`observations` 的字段命名/是否取该方案仍待 Q-01，不能直接进实现或产品。
 - schema 草案不声称解决精度/泛化/阈值：v20–v35 的 D-054–D-084 全部仍是只登记未修，40 类候选的覆盖率不等于正确率；草案 1.1 也不让未证实的 raw 值变成真值，未来填充必须带 `confidence` 与不确定性、不推造 tick/voice/语义。
 - Q-02 提案不改 `Score` 或现有接口；`AcceptedPage` 无证据可构造、`ScoreAssembler` 无实现、`RecognitionEvidenceBundleBuilder` 只有单行版本等 D-053 缺口保持未修。未生成 Score/MusicXML/AcceptedPage/RecognitionEvidence 包。
-- 本轮无新增 D 编号；D-046–D-084 保持未修。
+- v37 本体无识别缺陷；G0 校验运行时发现并登记 **D-085**（`_ci/g0.sh` DATA_GLOB 过度转义把数据文件计入代码行数；本轮不修）。D-046–D-084 保持未修。
 
 ## 下一步（取决于用户 Q-01/Q-02）
 
