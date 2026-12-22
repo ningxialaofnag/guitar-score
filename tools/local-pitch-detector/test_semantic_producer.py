@@ -10,8 +10,8 @@ import semantic_producer as producer
 W, H = 1000.0, 100.0
 
 
-def raw(cls: str, x0: float, y0: float, x1: float, y1: float, **attrs):
-    row = {"cls": cls, "conf": 0.99, "xyxy": [x0, y0, x1, y1]}
+def raw(cls: str, x0: float, y0: float, x1: float, y1: float, *, conf: float = 0.99, **attrs):
+    row = {"cls": cls, "conf": conf, "xyxy": [x0, y0, x1, y1]}
     if attrs:
         row["attrs"] = {
             "dots": "<na>", "grace": "<na>", "voice_slot": "1", **attrs,
@@ -168,6 +168,107 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertEqual(out["time"], {"beats": 3, "beat_type": 8})
         self.assertTrue(any("derived_from_uniform" in w for w in out["measures"][0]["warnings"]))
         self.assertTrue(any(u["id"] == "sem-time-derived-001" for u in out["uncertainties"]))
+
+    def test_high_confidence_rest_is_projected_and_advances_onset(self):
+        rows = [
+            raw("clef_G2", 10, 10, 30, 90),
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("keySig_0s", 40, 10, 55, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("rest_eighth", 90, 30, 106, 50, conf=0.94, voice_slot="1"),
+            raw("note_eighth", 260, 30, 280, 50, voice_slot="1"),
+            raw("note_quarter", 560, 30, 580, 50, voice_slot="1"),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 270, 40), event("n002", 570, 40)]),
+            rows,
+            [candidate(0, 270, 40, 1), candidate(1, 570, 40, 2)],
+            width=W, height=H,
+        )
+        events = out["measures"][0]["events"]
+        self.assertEqual([e["id"] for e in events], ["r001", "n001", "n002"])
+        rest = events[0]
+        self.assertEqual(rest["kind"], "rest")
+        self.assertEqual((rest["step"], rest["alter"], rest["octave"]), (None, None, None))
+        self.assertTrue(rest["rest"])
+        self.assertFalse(rest["grace"])
+        self.assertEqual(rest["type"], "eighth")
+        self.assertEqual(rest["duration"], "1/2")
+        self.assertEqual(rest["onset"], "0")
+        self.assertEqual(rest["voice"], "1")
+        self.assertEqual(rest["confidence"], 0.94)
+        self.assertEqual([e["onset"] for e in events], ["0", "1/2", "1"])
+        self.assertIn("rest_projected_from_high_confidence_raw_rows", out["measures"][0]["warnings"])
+        self.assertEqual(out["uncertainties"], [])
+
+    def test_low_confidence_rest_is_not_projected_and_stays_visible(self):
+        rows = [
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("rest_eighth", 90, 30, 106, 50, conf=0.138),
+            raw("note_eighth", 260, 30, 280, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 270, 40)]),
+            rows, [candidate(0, 270, 40, 1)], width=W, height=H,
+        )
+        events = out["measures"][0]["events"]
+        self.assertEqual([e["id"] for e in events], ["n001"])
+        self.assertEqual(events[0]["onset"], "0")
+        low = [u for u in out["uncertainties"] if u["id"] == "sem-rest-low-confidence-001"]
+        self.assertEqual(len(low), 1)
+        self.assertEqual(low[0]["kind"], "ambiguous")
+        self.assertIn("below the existing v12 0.50 gate", low[0]["reason"])
+        self.assertNotIn("rest_projected_from_high_confidence_raw_rows", out["measures"][0]["warnings"])
+
+    def test_rest_sharing_note_column_does_not_advance_clock_twice(self):
+        rows = [
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("rest_eighth", 90, 60, 106, 80, conf=0.97, voice_slot="2"),
+            raw("note_eighth", 90, 30, 110, 50, voice_slot="1"),
+            raw("note_eighth", 250, 30, 270, 50, voice_slot="1"),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 100, 40), event("n002", 260, 40)]),
+            rows,
+            [candidate(0, 100, 40, 0), candidate(1, 260, 40, 1)],
+            width=W, height=H,
+        )
+        events = out["measures"][0]["events"]
+        self.assertEqual([e["id"] for e in events], ["n001", "r001", "n002"])
+        self.assertEqual([e["onset"] for e in events], ["0", "0", "1/2"])
+        self.assertEqual([e["voice"] for e in events], ["1", "2", "1"])
+        self.assertEqual(events[1]["bbox"], [0.09, 0.6, 0.106, 0.8])
+
+    def test_low_conf_rest_reclassified_as_note_is_not_reported_again(self):
+        rows = [
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("rest_half", 100, 30, 120, 50, conf=0.2),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 110, 40)]),
+            rows, [candidate(0, 110, 40, 0)], width=W, height=H,
+        )
+        self.assertEqual([e["id"] for e in out["measures"][0]["events"]], ["n001"])
+        self.assertFalse(any("raw rest" in u["reason"] for u in out["uncertainties"]))
+
+    def test_high_confidence_unsupported_mrest_is_not_asserted_as_rest(self):
+        rows = [
+            raw("meterSig_4_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("mRest_measure", 100, 30, 125, 50, conf=0.97),
+            raw("note_quarter", 260, 30, 280, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 270, 40)]),
+            rows, [candidate(0, 270, 40, 1)], width=W, height=H,
+        )
+        self.assertEqual([e["id"] for e in out["measures"][0]["events"]], ["n001"])
+        unsupported = [u for u in out["uncertainties"] if u["id"] == "sem-rest-unsupported-001"]
+        self.assertEqual(len(unsupported), 1)
+        self.assertEqual(unsupported[0]["kind"], "missing_evidence")
 
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]

@@ -2,11 +2,11 @@
 
 > **本页从 2026-12-22 起是新计划的进度总览。**权威执行文件是 [识别替代 · 产品闭环计划](recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md)。
 >
-> 用户已定：先把已验证的新识别替换进软件现有识别入口并做成端到端可用闭环（M1–M5，已完成封存）。随后完成第一次统一审计并登记造册；审计已结束，[精修登记册与公开队列](recognition-v2.1/REFINEMENT-REGISTRY.md)初始为 D-001–D-106 共106条（关闭19/公开队列54/归档33）。现在按 [识别精修计划](recognition-v2.1/REFINEMENT-PLAN.md) 严格一次只修一条、验收通过才下一条；**截至精修4：D-098、D-100、D-047、D-050 已验收关闭，关闭23/剩余公开队列50；当前 #05 D-053 唯一进行中，首段已改码（raw 语义投影 + App 真实字段适配）但尚未验收**。精修硬指标：**识别准确率严格 >99%、单页识别耗时 ≤10.0 秒**；全部达标后先上 iPad 实测，再做功能审计与完善。旧 v2.1 阶段任务卡、v81–v90 校核/契约/证据支线和旧研究路线不自动执行；“不重做准确率验证”仅限 M1–M5 替代期，不适用于审计后的精修。
+> 用户已定：先把已验证的新识别替换进软件现有识别入口并做成端到端可用闭环（M1–M5，已完成封存）。随后完成第一次统一审计并登记造册；审计已结束，[精修登记册与公开队列](recognition-v2.1/REFINEMENT-REGISTRY.md)初始为 D-001–D-106 共106条（关闭19/公开队列54/归档33）。现在按 [识别精修计划](recognition-v2.1/REFINEMENT-PLAN.md) 严格一次只修一条、验收通过才下一条；**截至精修5第二段：D-098、D-100、D-047、D-050 已验收关闭，关闭23/剩余公开队列50；当前 #05 D-053 唯一进行中，首段+休止符第二段已改码（raw 语义投影 + App 真实字段适配 + 高置信休止符）但尚未验收**。精修硬指标：**识别准确率严格 >99%、单页识别耗时 ≤10.0 秒**；全部达标后先上 iPad 实测，再做功能审计与完善。旧 v2.1 阶段任务卡、v81–v90 校核/契约/证据支线和旧研究路线不自动执行；“不重做准确率验证”仅限 M1–M5 替代期，不适用于审计后的精修。
 
 ## 1. 一句话现状
 
-产品识别运行时已经切到新识别（本机检测器 `copisteria/copista-28m+v12-geometry`，经本机宿主承载），旧识别入口/配置已删；M1–M5 已封存，第一次统一审计的 20 条主路径与 6 项入口专项已全部走完（通过/部分通过如实记录，不等于可交付）。精修 0 已完成逐号造册（D-094 原行恢复、台账事故登记 D-106）；**精修 #01 D-098、#02 D-100 已在模拟器真实入口验收通过，#03 D-047 已按 Leyenda p1 600dpi 本机宿主/CLI路径验收通过，#04 D-050 已按 scan72 p3 真实扫描裁图本机宿主/CLI路径验收通过**：真实两页可识别、校对保存、重开；真实补页后的整本重建完成；Leyenda 整页5/5系统且 s02–s05 逐字节不变；scan72 p3 裁图由无谱线变42事件且 D-098 两页8/8同哈希。当前已关闭 **23**、剩余公开队列 **50**、归档33；**#05 D-053 唯一进行中：首段已实施，LineResult 已有真实小节/时值/声部/onset，App 按这些字段产 Score；但拍号/调号 fallback、休止/连线/tie/slur/tuplet producer 与固定真值评分未完成，未验收**。硬指标**尚未**有同一最终包达标实测。完整状态见 [登记册](recognition-v2.1/REFINEMENT-REGISTRY.md)、[精修0证据](recognition-v2.1/evidence/refinement-0-2026-12-23/README.md)、[精修1证据](recognition-v2.1/evidence/refinement-1-d098-2026-12-23/README.md) 与 [精修2证据](recognition-v2.1/evidence/refinement-2-d100-2026-12-23/README.md)、[精修3证据](recognition-v2.1/evidence/refinement-3-d047-2026-12-23/README.md)及 [精修4证据](recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md)。
+产品识别运行时已经切到新识别（本机检测器 `copisteria/copista-28m+v12-geometry`，经本机宿主承载），旧识别入口/配置已删；M1–M5 已封存，第一次统一审计的 20 条主路径与 6 项入口专项已全部走完（通过/部分通过如实记录，不等于可交付）。精修 0 已完成逐号造册（D-094 原行恢复、台账事故登记 D-106）；**精修 #01 D-098、#02 D-100 已在模拟器真实入口验收通过，#03 D-047 已按 Leyenda p1 600dpi 本机宿主/CLI路径验收通过，#04 D-050 已按 scan72 p3 真实扫描裁图本机宿主/CLI路径验收通过**：真实两页可识别、校对保存、重开；真实补页后的整本重建完成；Leyenda 整页5/5系统且 s02–s05 逐字节不变；scan72 p3 裁图由无谱线变42事件且 D-098 两页8/8同哈希。当前已关闭 **23**、剩余公开队列 **50**、归档33；**#05 D-053 唯一进行中：首段已实施，LineResult 已有真实小节/时值/声部/onset，App 按这些字段产 Score；第二段已按 0.50 门槛投影高置信 raw rest，Sor 真实 p004-s01 的 53 音符+1 个四分之一休止进入 App Score；但拍号/调号 fallback、p001-s01 的 1 条缺时值+45 条 onset=null、tie/slur/tuplet producer 与固定真值评分未完成，未验收**。硬指标**尚未**有同一最终包达标实测。完整状态见 [登记册](recognition-v2.1/REFINEMENT-REGISTRY.md)、[精修0证据](recognition-v2.1/evidence/refinement-0-2026-12-23/README.md)、[精修1证据](recognition-v2.1/evidence/refinement-1-d098-2026-12-23/README.md) 与 [精修2证据](recognition-v2.1/evidence/refinement-2-d100-2026-12-23/README.md)、[精修3证据](recognition-v2.1/evidence/refinement-3-d047-2026-12-23/README.md)及 [精修4证据](recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md)、[精修5证据](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md)。
 
 ## 2. 新计划：五步，只按顺序做当前一步
 
@@ -20,9 +20,9 @@
 
 ## 3. 现在 / 下一步
 
-- **现在**：M1–M5 已封存；第一次统一审计 A-P01–A-P20 + E-01–E-06 全部走完；精修0登记造册完成；**#01 D-098、#02 D-100、#03 D-047、#04 D-050 已验收关闭，#05 D-053 首段已改码但尚未验收**；当前关闭23、剩余公开队列50、归档33。
+- **现在**：M1–M5 已封存；第一次统一审计 A-P01–A-P20 + E-01–E-06 全部走完；精修0登记造册完成；**#01 D-098、#02 D-100、#03 D-047、#04 D-050 已验收关闭，#05 D-053 首段+休止符第二段已改码但尚未验收**；当前关闭23、剩余公开队列50、归档33。
 - **上一轮完成**：**精修 #04 · D-050**：scan72 p3 `p002-s01` 真实扫描裁图修复前退出2（`cannot find five regularly spaced staff lines`），修后同路径退出0、1/1系统42事件/1小节/0不确定，严格LineResult 1.1 schema 0错、裁图/模型/源码身份绑定通过；`r160-lagrima` 两页8/8系统147事件且8/8结果哈希与D-098旧宿主结果相同；旧98/D-098 8/D-100 6共112个真实裁图网格全部不变，只有D-050由拒绝变为`(186.0,338.0)`。只增加同一墨迹带内既有绝对90%覆盖率下限兜底，线距/拟合/评分守卫未变；未改模型权重/后处理阈值/音高/置信度/真值。Python27/27、App JVM882/882、CLI28/28；重建CLI再次输出同哈希。本轮只修此条；G-A/G-B与真机仍未宣称达标。
-- **下一步（唯一进行中）**：继续 **#05 D-053（P0）**：首段已把 raw note/小节框/候选 group 投影为 LineResult 时值/类型/onset/声部/小节，并让 App 按这些字段生成 Score/MusicXML；尚未完成真实拍号/调号、休止、tie/slur/tuplet producer、固定真值逐字段评分和真实模拟器入口验收。通过前不开始 #06 D-026；详见 [精修5首段记录](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md)。
+- **下一步（唯一进行中）**：继续 **#05 D-053（P0）**：首段已把 raw note/小节框/候选 group 投影为 LineResult 时值/类型/onset/声部/小节，并让 App 按这些字段生成 Score/MusicXML；第二段已补高置信 raw 休止符投影（Sor 真实 p004-s01 已进入 App Score，仍因拍号 fallback 报第2小节时长不符）。尚未完成真实拍号/调号、tie/slur/tuplet producer、当前真实匹配置信缺口、固定真值逐字段评分和真实模拟器入口验收。通过前不开始 #06 D-026；详见 [精修5记录](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md)。
 
 ## 4. 已停止的旧计划
 
@@ -85,4 +85,12 @@
 - **计划出处**：`REFINEMENT-PLAN.md` §1 第 4 步；队列第 5 条 D-053。
 - **本轮完成的首段**：新增 `semantic_producer.py` 把 v12 raw note 行/measure 框/候选 group 投影为 LineResult 的时值、类型、附点、声部、onset 和小节；`worker.py` 接入并把源身份锁同步为 `fe6b406f…d470897b`。`NewRecognitionAdapter.kt` 不再按 4 音切小节/全四分/补休止，按真实字段生成 MusicXML/Score；关键字段缺失时 fail-closed，属性 fallback 写成 warning/uncertainty。
 - **实测**：D-050 真实裁图 before 1 个合成小节 / 42 事件 duration/type/onset 全 null / voice unspecified → after 6 小节 / 42 事件全部 `1/2`+`eighth`+有 onset / voice=1；音高 ID/bbox 不变。r160 两页 8 系统 after 32 小节 / 147 事件全部有 rhythm，pitch 身份 8/8 与旧结果不变。严格 LineResult 1.1 schema 10/10 通过。Python 33/33、App JVM 883/883、CLI 28/28。
-- **未验收（不得写 done）**：r160 key 8/8 fallback、time 7/8 fallback + 1/8 由时值合计派生；休止、tie/slur/tuplet producer 未完成；没有固定独立真值逐字段评分；未走最终模拟器/iPad 入口。D-053 仍 running，G-A/G-B 仍未同一最终包达标。证据：[精修5首段](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md)。
+- **未验收（首段结束时；休止部分已由 §13 第二段补充）**：r160 key 8/8 fallback、time 7/8 fallback + 1/8 由时值合计派生；首段时休止、tie/slur/tuplet producer 未完成；没有固定独立真值逐字段评分；未走最终模拟器/iPad 入口。D-053 仍 running，G-A/G-B 仍未同一最终包达标。证据：[精修5记录](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md)。
+
+## 13. 精修 5 第二段实施记录（D-053 休止符，2026-12-23，进行中未验收）
+
+- **计划出处**：`REFINEMENT-PLAN.md` §1 第 4 步；当前唯一队列条目 #05 D-053。
+- **本轮完成（仍只一条）**：`semantic_producer.py` 按 v12 既有 `conf >= 0.50` 门槛，把明确 raw `rest_*` 行投影为 `kind=rest` 事件（真实类型/时值/声部/onset/bbox/置信度），低置信与不支持 `mRest_measure` 等只留 uncertainty、已重分类成音符的 raw rest 不重复报告；同列异声部休止不重复推进时钟。源码身份同步为 `85eeb3b6…f971607a`（App 同值；模型/权重/参数哈希不变）。
+- **实测**：D-050 真实扫描裁图的低置信 rest (conf=.138) 不被投影，输出仍 42 音符/6 小节，音高按 ID 与原基线不变，新增一条 `sem-rest-low-confidence-001`；r160 两页 8/8 系统 147 音符/32 小节与首段逐字节相等。Sor 真实 `p004-s01` 得 53 音符 + 1 个四分之一休止（`id=r001`、voice=2、onset=5/4、conf=.999），54/54 有 duration/type/onset；App JVM 真实输入测试装配后休止 `onset_tick=600`、`duration_tick=480`、音高为 null，同时仍如实报第2小节 `MEASURE_DURATION_MISMATCH`（4/4 fallback 未验收）。Sor `p001-s01` 投影到 2 个休止，但仍有 1 条缺时值+45 条 onset=null，不冒充通过。
+- **验证**：Python **38/38**、App JVM **884/884**、CLI **28/28**、iOS 模拟器目标编译通过；严格 LineResult 1.1 schema **14/14**；独立审计 `acceptance_claimed=false`。详见 [精修5记录 §7](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md) 与 [审计 JSON](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/audit-rest-slice.json)。
+- **仍不能关闭**：key/time 仍 fallback/派生；tie/slur/tuplet 与块状/整小节休止未完成；真实样本仍缺时值/onset；固定独立真值逐字段评分与最终模拟器/iPad 未做。累计关闭仍 23、剩余公开队列 50，G-A/G-B 未达标。

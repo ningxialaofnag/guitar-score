@@ -25,6 +25,7 @@ from typing import Any
 
 LINE_RESULT_10 = "recognition.line_result/1.0"
 DETECTOR_WIDTH = 2380
+REST_CONFIDENCE_MIN = 0.5
 _TYPE_TO_FRACTION = {
     # LineResult rational durations use the frozen convention quarter = 1
     # (the same convention as music21 degrees and RecognitionRuleValidator).
@@ -240,12 +241,59 @@ def _raw_rests(raw_rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], lis
     out = []
     for row in raw_rows:
         cls = str(row.get("cls", ""))
-        m = _RAW_NOTE.fullmatch(cls)
-        if m and m.group(1) == "rest":
+        # Include unsupported rest-like detector classes (for example
+        # mRest_measure or rest_block) so the caller can record them as
+        # missing evidence instead of silently pretending they do not exist.
+        if cls.startswith("rest_") or cls.startswith("mRest_"):
             box = _box(row.get("xyxy"))
             if box is not None:
                 out.append((row, box))
     return out
+
+
+def _normalized_box(box: list[float], width: float, height: float) -> list[float] | None:
+    """Convert a raw pixel box to a strict LineResult box, clipping crop edges."""
+    x0, y0 = max(0.0, box[0]), max(0.0, box[1])
+    x1, y1 = min(width, box[2]), min(height, box[3])
+    if x1 <= x0 or y1 <= y0:
+        return None
+    return [
+        round(x0 / width, 6), round(y0 / height, 6),
+        round(x1 / width, 6), round(y1 / height, 6),
+    ]
+
+
+def _rest_event(
+    event_id: str,
+    raw_type: str,
+    duration: Fraction,
+    dots: int,
+    grace: bool,
+    voice: str,
+    bbox: list[float],
+    confidence: float,
+) -> dict[str, Any]:
+    """Build only the frozen event shape; pitch/relationship fields stay null."""
+    return {
+        "id": event_id, "kind": "rest", "step": None, "alter": None, "octave": None,
+        "duration": _rational(duration), "type": raw_type, "dots": dots,
+        "rest": True, "grace": grace, "voice": voice, "staff": 1, "onset": None,
+        "tie": None, "slur": None, "tuplet": None, "notehead": None,
+        "finger_left": None, "finger_right": None, "tech": None,
+        "bbox": bbox, "confidence": confidence,
+    }
+
+
+def _overlaps_final_candidate(box: list[float], candidate_boxes: list[list[float]]) -> bool:
+    """A raw rest later reclassified as a note must not also become a rest event."""
+    cx, cy = (box[0] + box[2]) * 0.5, (box[1] + box[3]) * 0.5
+    for candidate in candidate_boxes:
+        if _iou(box, candidate) >= 0.5:
+            return True
+        c2x, c2y = (candidate[0] + candidate[2]) * 0.5, (candidate[1] + candidate[3]) * 0.5
+        if math.hypot(cx - c2x, cy - c2y) <= 3.0:
+            return True
+    return False
 
 
 def _match_raw_note(
@@ -322,6 +370,11 @@ def project_semantics(
         used.add(raw_index)
         mapped.append(raw_notes[raw_index][0])
 
+    candidate_boxes = [
+        box for candidate in candidates
+        if isinstance((box := _box(candidate.get("bbox"))), list)
+    ]
+
     # Measures: prefer detector's measure frames.  Barlines are a geometry
     # fallback only when no frame exists.  A single frame-less bucket is never
     # presented as a detected measure number.
@@ -380,25 +433,129 @@ def project_semantics(
             out_event["voice"] = "unassigned"
         events_by_measure[mi].append((cx, cy, index, out_event, candidate))
 
+    # Rests are projected only from explicit raw rest rows with the v12
+    # confidence gate and a supported duration.  Rows below the gate remain
+    # visible as uncertainties; low-confidence boxes recovered as notes by
+    # v12 are skipped entirely (they already have a pitch event above).
+    accepted_rests = 0
+    ordered_rests = sorted(
+        _raw_rests(raw_rows),
+        key=lambda pair: (pair[1][0], pair[1][1], pair[1][2], pair[1][3]),
+    )
+    for raw_index, (rest_row, rest_box) in enumerate(ordered_rests):
+        if _overlaps_final_candidate(rest_box, candidate_boxes):
+            continue
+        cls = str(rest_row.get("cls", "rest"))
+        conf = _finite(rest_row.get("conf"))
+        if conf is None or not (0.0 <= conf <= 1.0):
+            extra_uncertainties.append({
+                "id": f"sem-rest-missing-confidence-{raw_index + 1:03d}",
+                "measure": None, "event_id": None, "bbox": None,
+                "reason": f"raw rest {cls} has no valid detector confidence; not asserted",
+                "kind": "missing_evidence",
+            })
+            continue
+        if conf < REST_CONFIDENCE_MIN:
+            extra_uncertainties.append({
+                "id": f"sem-rest-low-confidence-{raw_index + 1:03d}",
+                "measure": None, "event_id": None, "bbox": None,
+                "reason": (
+                    f"raw rest {cls} confidence {conf:.3f} is below the existing "
+                    f"v12 {REST_CONFIDENCE_MIN:.2f} gate; not projected as a rest"
+                ),
+                "kind": "ambiguous",
+            })
+            continue
+        raw_type, duration, rest_dots, rest_grace = _raw_duration(rest_row)
+        if raw_type is None or duration is None:
+            extra_uncertainties.append({
+                "id": f"sem-rest-unsupported-{raw_index + 1:03d}",
+                "measure": None, "event_id": None, "bbox": None,
+                "reason": f"raw rest class {cls} has no supported duration semantics; not asserted",
+                "kind": "missing_evidence",
+            })
+            continue
+        cx, cy = (rest_box[0] + rest_box[2]) * 0.5, (rest_box[1] + rest_box[3]) * 0.5
+        containing = [
+            i for i, box in enumerate(measure_boxes)
+            if box[0] - 2.0 <= cx <= box[2] + 2.0
+        ]
+        if not containing:
+            extra_uncertainties.append({
+                "id": f"sem-rest-outside-measure-{raw_index + 1:03d}",
+                "measure": None, "event_id": None, "bbox": None,
+                "reason": f"raw rest {cls} lies outside every detected measure frame; not asserted",
+                "kind": "missing_evidence",
+            })
+            continue
+        mi = min(containing, key=lambda i: (measure_boxes[i][2] - measure_boxes[i][0], i))
+        norm_box = _normalized_box(rest_box, width, height)
+        if norm_box is None:
+            extra_uncertainties.append({
+                "id": f"sem-rest-outside-crop-{raw_index + 1:03d}",
+                "measure": mi + 1, "event_id": None, "bbox": None,
+                "reason": f"raw rest {cls} has no visible area inside the crop; not asserted",
+                "kind": "missing_evidence",
+            })
+            continue
+        accepted_rests += 1
+        voice = _voice_of(rest_row)
+        rest_event = _rest_event(
+            f"r{accepted_rests:03d}", raw_type, duration, rest_dots, rest_grace,
+            voice or "unassigned", norm_box, conf,
+        )
+        if voice is None:
+            extra_uncertainties.append({
+                "id": f"sem-rest-voice-{accepted_rests:03d}",
+                "measure": mi + 1, "event_id": rest_event["id"], "bbox": norm_box,
+                "reason": "raw rest row has no voice slot",
+                "kind": "missing_evidence",
+            })
+        events_by_measure[mi].append((cx, cy, len(old_events) + raw_index, rest_event, None))
+
     # Onsets: v12's candidate group is the detector's same-onset column.
     # Only groups with a concrete duration advance the clock.  A missing
     # duration leaves onset null rather than fabricating a default value.
     measure_events: list[list[dict[str, Any]]] = []
     for mi, entries in enumerate(events_by_measure):
         entries.sort(key=lambda item: (item[0], item[1], item[2]))
-        # Build onset by group using candidate.group where available; fall back
-        # to x-column clustering only when the detector supplied no group.
-        buckets: list[tuple[float, list[tuple[float, float, int, dict[str, Any], dict[str, Any]]]]] = []
+        # Build onset by candidate.group.  A rest has no group; it shares a
+        # column only when its x is within 8 detector pixels of a note group
+        # (so another voice's simultaneous rest does not advance the clock
+        # twice).  Otherwise it is its own ordered onset column.
+        group_x: dict[int, list[float]] = {}
         for entry in entries:
-            group = entry[4].get("group")
+            candidate = entry[4]
+            group = candidate.get("group") if isinstance(candidate, dict) else None
+            if isinstance(group, int) and not isinstance(group, bool):
+                group_x.setdefault(group, []).append(entry[0])
+        group_centers = {g: sum(xs) / len(xs) for g, xs in group_x.items()}
+        bucket_map: dict[tuple[int, float], list[tuple[float, float, int, dict[str, Any], dict[str, Any]]]] = {}
+        for entry in entries:
+            candidate = entry[4]
+            group = candidate.get("group") if isinstance(candidate, dict) else None
             if isinstance(group, int) and not isinstance(group, bool):
                 key = (0, float(group))
-            else:
+            elif isinstance(candidate, dict):
                 key = (1, round(entry[0], 1))
-            if buckets and buckets[-1][0] == key:
-                buckets[-1][1].append(entry)
             else:
-                buckets.append((key, [entry]))
+                nearest = min(
+                    group_centers.items(),
+                    key=lambda pair: (abs(pair[1] - entry[0]), pair[0]),
+                    default=None,
+                )
+                if nearest is not None and abs(nearest[1] - entry[0]) <= 8.0:
+                    key = (0, float(nearest[0]))
+                else:
+                    key = (1, round(entry[0], 1))
+            bucket_map.setdefault(key, []).append(entry)
+        buckets: list[tuple[float, list[tuple[float, float, int, dict[str, Any], dict[str, Any]]]]] = []
+        for key, bucket_entries in bucket_map.items():
+            if key[0] == 0:
+                column_x = group_centers[int(key[1])]
+            else:
+                column_x = sum(entry[0] for entry in bucket_entries) / len(bucket_entries)
+            buckets.append((column_x, bucket_entries))
         buckets.sort(key=lambda pair: pair[0])
         cursor: Fraction | None = Fraction(0)
         ordered: list[dict[str, Any]] = []
@@ -470,6 +627,8 @@ def project_semantics(
     for mi, box in enumerate(measure_boxes):
         ordered = measure_events[mi]
         m_warnings = ["v12_raw_field_projection", "rhythm_semantics_detector_candidates"]
+        if any(e.get("kind") == "rest" for e in ordered):
+            m_warnings.append("rest_projected_from_high_confidence_raw_rows")
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
         if derived_time:

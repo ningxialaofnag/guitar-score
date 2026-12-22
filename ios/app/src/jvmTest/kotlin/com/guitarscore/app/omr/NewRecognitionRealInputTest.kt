@@ -138,6 +138,41 @@ class NewRecognitionRealInputTest {
         assertTrue(proof.score.measures.flatMap { it.voices }.flatMap { it.events }.any { it.onset_tick == 0L })
     }
 
+    @Test
+    fun realRestProjectionCarriesQuarterRestIntoProofreadingScore() {
+        val line = realSorRestLine()
+        val sourceEvents = line.measures.flatMap { it.events }
+        assertEquals(54, sourceEvents.size)
+        assertEquals(53, sourceEvents.count { it.kind == "note" })
+        val sourceRest = sourceEvents.single { it.kind == "rest" }
+        assertEquals("quarter", sourceRest.type)
+        assertEquals("1", sourceRest.duration)
+        assertEquals("5/4", sourceRest.onset)
+        assertEquals("2", sourceRest.voice)
+        assertEquals(0.999, sourceRest.confidence, 0.0001)
+        val page = RasterPage(
+            page_id = "p004#p1", width_px = 4958, height_px = 7016, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0, elapsedMs = 321,
+            rawAssetSha256 = "d".repeat(64), width = 4958, height = 7016, title = "Sor p004",
+        ).page
+        assertEquals(53, proof.recognized_notes.size)
+        assertEquals(2, proof.score.measures.size)
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(54, scoreEvents.size)
+        val rest = scoreEvents.single { it.is_rest }
+        assertEquals(600, rest.onset_tick)
+        assertEquals(480, rest.duration_tick)
+        assertTrue(rest.pitch_name == null && rest.pitch_midi == null)
+        val blocking = proofreadingIssues(proof.score).filter { it.severity == IssueSeverity.ERROR }
+        // The real rest itself round-trips; only the still-unverified meter
+        // fallback leaves measure 2 shorter than the retained 4/4 default.
+        assertEquals(listOf("MEASURE_DURATION_MISMATCH"), blocking.map { it.code })
+        assertEquals(listOf(1), blocking.map { it.measure_index })
+    }
+
     private fun realNewRecognitionLines(): List<LineResult> {
         val dir = File(
             repoRoot(),
@@ -159,5 +194,14 @@ class NewRecognitionRealInputTest {
         ).map { name ->
             LineResultParser.parse(File(dir, name).readText()) as LineResult
         }
+    }
+
+    private fun realSorRestLine(): LineResult {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice2/sor-p004/p004-s01.json",
+        )
+        return LineResultParser.parse(file.readText()) as LineResult
     }
 }

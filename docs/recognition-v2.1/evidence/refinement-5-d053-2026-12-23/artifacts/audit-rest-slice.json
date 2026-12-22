@@ -1,0 +1,287 @@
+{
+  "acceptance_claimed": false,
+  "d050": {
+    "after_notes": 42,
+    "after_rests": 0,
+    "all_duration_type_onset_present": true,
+    "baseline_notes": 42,
+    "low_confidence_rest_kept_out": true,
+    "low_confidence_rest_uncertainty": [
+      {
+        "bbox": null,
+        "event_id": null,
+        "id": "sem-rest-low-confidence-001",
+        "kind": "ambiguous",
+        "measure": null,
+        "reason": "raw rest rest_eighth confidence 0.138 is below the existing v12 0.50 gate; not projected as a rest"
+      }
+    ],
+    "measures": 6,
+    "pitch_identity_unchanged": true
+  },
+  "identity_matches_lock": true,
+  "r160": {
+    "all_exact_equal_to_previous_after_slice": true,
+    "events": 147,
+    "measures": 32,
+    "notes": 147,
+    "per_system": {
+      "p000-s01.json": {
+        "events": 19,
+        "exactly_equal_to_previous_after_slice": true,
+        "measures": 4,
+        "missing_duration": 0,
+        "missing_onset": 0,
+        "notes": 19,
+        "rests": 0
+      },
+      "p000-s02.json": {
+        "events": 17,
+        "exactly_equal_to_previous_after_slice": true,
+        "measures": 4,
+        "missing_duration": 0,
+        "missing_onset": 0,
+        "notes": 17,
+        "rests": 0
+      },
+      "p000-s03.json": {
+        "events": 17,
+        "exactly_equal_to_previous_after_slice": true,
+        "measures": 4,
+        "missing_duration": 0,
+        "missing_onset": 0,
+        "notes": 17,
+        "rests": 0
+      },
+      "p000-s04.json": {
+        "events": 19,
+        "exactly_equal_to_previous_after_slice": true,
+        "measures": 4,
+        "missing_duration": 0,
+        "missing_onset": 0,
+        "notes": 19,
+        "rests": 0
+      },
+      "p001-s01.json": {
+        "events": 20,
+        "exactly_equal_to_previous_after_slice": true,
+        "measures": 4,
+        "missing_duration": 0,
+        "missing_onset": 0,
+        "notes": 20,
+        "rests": 0
+      },
+      "p001-s02.json": {
+        "events": 17,
+        "exactly_equal_to_previous_after_slice": true,
+        "measures": 4,
+        "missing_duration": 0,
+        "missing_onset": 0,
+        "notes": 17,
+        "rests": 0
+      },
+      "p001-s03.json": {
+        "events": 19,
+        "exactly_equal_to_previous_after_slice": true,
+        "measures": 4,
+        "missing_duration": 0,
+        "missing_onset": 0,
+        "notes": 19,
+        "rests": 0
+      },
+      "p001-s04.json": {
+        "events": 19,
+        "exactly_equal_to_previous_after_slice": true,
+        "measures": 4,
+        "missing_duration": 0,
+        "missing_onset": 0,
+        "notes": 19,
+        "rests": 0
+      }
+    },
+    "rests": 0,
+    "systems": 8
+  },
+  "remaining_for_D053": [
+    "r160 key signature still not observed in 8/8 systems; line default retained and flagged",
+    "r160 time signature still not observed; 7 retained line default and 1 derived from durations, both flagged",
+    "sor p004-s01 real quarter rest round-trips through App JVM but measure 2 is still blocked by unverified 4/4 fallback",
+    "sor p001-s01 projects two high-confidence rests but still has 1 missing duration and 45 null onsets from unmatched raw note rows",
+    "mRest_measure/block rests are deliberately not asserted; tie/slur/tuplet producers still missing",
+    "no fixed-independent-truth full-field score yet",
+    "not run through final simulator/iPad product entry yet"
+  ],
+  "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+  "scope": "D-053 raw-rest projection slice; not closure, not G-A/G-B, not iPad",
+  "sor_p001_s01_partial_sample": {
+    "all_duration_type_onset_present": false,
+    "events": 65,
+    "missing_duration": 1,
+    "missing_onset": 45,
+    "notes": 63,
+    "rests": [
+      {
+        "bbox": [
+          0.112857,
+          0.101119,
+          0.120126,
+          0.210448
+        ],
+        "confidence": 0.971,
+        "dots": 0,
+        "duration": "1/2",
+        "grace": false,
+        "id": "r001",
+        "kind": "rest",
+        "onset": "2",
+        "type": "eighth",
+        "voice": "1"
+      },
+      {
+        "bbox": [
+          0.12895,
+          0.104851,
+          0.137857,
+          0.258209
+        ],
+        "confidence": 0.998,
+        "dots": 0,
+        "duration": "1/4",
+        "grace": false,
+        "id": "r002",
+        "kind": "rest",
+        "onset": "5/2",
+        "type": "16th",
+        "voice": "1"
+      }
+    ],
+    "uncertainty_ids": [
+      "u002",
+      "u019",
+      "u020",
+      "u025",
+      "u030",
+      "u035",
+      "sem-missing-001",
+      "sem-rest-low-confidence-001",
+      "sem-time-fallback-001",
+      "sem-key-fallback-001"
+    ]
+  },
+  "sor_p004_s01_real_rest": {
+    "all_duration_type_onset_present": true,
+    "app_jvm_observed_blocking_issue": "MEASURE_DURATION_MISMATCH on measure 2 because the time default is still unverified",
+    "app_jvm_real_input_test": "realRestProjectionCarriesQuarterRestIntoProofreadingScore",
+    "events": 54,
+    "key": {
+      "fifths": 0,
+      "mode": null
+    },
+    "key_fallback": true,
+    "measure_warning_flag": true,
+    "measures": 2,
+    "notes": 53,
+    "pitch_identity_unchanged_from_v13": true,
+    "rests": [
+      {
+        "bbox": [
+          0.289034,
+          0.451916,
+          0.295588,
+          0.604878
+        ],
+        "confidence": 0.999,
+        "dots": 0,
+        "duration": "1",
+        "grace": false,
+        "id": "r001",
+        "kind": "rest",
+        "onset": "5/4",
+        "type": "quarter",
+        "voice": "2"
+      }
+    ],
+    "time": {
+      "beat_type": 4,
+      "beats": 4
+    },
+    "time_fallback": true
+  },
+  "source_identity": "85eeb3b61812c639b94e91d25708af6f0609aa215f3983db3315ae17f971607a",
+  "strict_schema": {
+    "per_result": [
+      {
+        "errors": 0,
+        "system_id": "p002-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p004-s01",
+        "valid": true
+      }
+    ],
+    "total": 14,
+    "valid": 14
+  }
+}
