@@ -128,7 +128,7 @@
 
 | 方向 | 候选 | 状态 |
 |---|---|---|
-| 乐谱识别 | **homr 1.0.0**：谱表检测/去透视、staff relations、transformer encoder/decoder 等 6 个 ONNX 模型 + Kotlin 移植管线 | **已采用**（ADR-030，取代 ADR-004/011 的主引擎结论）；oemer 降为参照实现。iOS/Android 已用 ONNX Runtime 接入，iPad 真机清晰页 4.14 s、真实扫描页 8.10 s。许可为 AGPL-3.0 附 app permission，权重 CC BY-SA 4.0，见 `core/omr/LICENSE-HOMR.md` |
+| 乐谱识别 | **DeepSeek Flash（DeepSeek-V4.1-Flash，多模态）**：纯 Kotlin 预处理，初识→独立盲读→差异校准→最高推理终审→独立复核→程序硬校验；模型经用户配置的 API 调用，层可替换 | **R213 产品主链路**；旧端上 OMR 引擎与推理运行时已退出产品运行链与发行包。模型以 MIT License 发布、不随包分发权重，详见 [README 许可与合规](../README.md#许可与合规) 与 [依赖与许可登记表](deps.md)；按页实测见 [R213](quality/R213.md) |
 | 乐谱渲染 | **Compose Multiplatform（Skia）自绘**：布局引擎 + SMuFL(Bravura) 符号 | 已定（ADR-002）。实测整页 7.04 ms / 滚动 59.7 fps / 重排 8.15 ms，比 WebView+VexFlow 快 2.2–3.2 倍 |
 | 音频分析 | 概率 YIN（端上）/ CREPE（云端）/ Basic Pitch（起音与转录） | **概率 YIN 已落地**（T-0503）；真机声学回环 5/5 次检出，采集→回调 7.8 ms（ADR-005） |
 | 指法算法 | 候选枚举、动态规划、束搜索、和弦与横按模板 | 古典吉他声部/保留音/右手/换把/伸展规则**自研**，不照搬流行吉他权重 |
