@@ -35,6 +35,7 @@ fun main(rawArgs: Array<String>) {
         when (rawArgs.firstOrNull()) {
             "score-pitch" -> runScorePitch(rawArgs.drop(1).toTypedArray())
             "replay-baseline" -> runReplayBaseline(rawArgs.drop(1).toTypedArray())
+            "verify-page-bundle" -> runVerifyPageBundle(rawArgs.drop(1).toTypedArray())
             "pitch-prompt" -> runPitchPromptDump(rawArgs.drop(1).toTypedArray())
             "local-detect" -> runLocalDetect(rawArgs.drop(1).toTypedArray())
             "prepare" -> run(rawArgs.drop(1).toTypedArray())

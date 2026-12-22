@@ -1,0 +1,2 @@
+positive exit=0
+wrong-root exit=2

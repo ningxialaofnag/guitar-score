@@ -1,0 +1,17 @@
+{
+  "schema_version": "recognition.page_manifest/1.0",
+  "page_index": 0,
+  "page_id": "p000",
+  "preprocess_version": "v21-s1-0.2",
+  "render_dpi": 600.0,
+  "source": {"file_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "width_px": 2480, "height_px": 3508, "dpi": 600.0},
+  "systems": [
+    {"system_id":"p000-s01","order":1,"bbox_in_page":[10,20,1000,200],"crop_ref":"crops/p000-s01.png","crop_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","crop_size_px":[990,180],"transform":{"offset_x":10.0,"offset_y":20.0,"scale_x":1.0,"scale_y":1.0,"rotation_deg":0.0,"perspective":null},"line_spacing_px":12.0},
+    {"system_id":"p000-s02","order":2,"bbox_in_page":[10,220,1000,400],"crop_ref":"crops/p000-s02.png","crop_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","crop_size_px":[990,180],"transform":{"offset_x":10.0,"offset_y":220.0,"scale_x":1.0,"scale_y":1.0,"rotation_deg":0.0,"perspective":null},"line_spacing_px":12.0}
+  ],
+  "no_staff": false,
+  "quality": {"status": "pass", "checks": []},
+  "warnings": [],
+  "stage_versions": [],
+  "original_preserved": true
+}
