@@ -1,0 +1,250 @@
+{
+  "audit": "V21-203/S5-Q-02 v53 page result encoding and page bundle options",
+  "status": "read-only decision brief; candidate shapes are not contracts and are not implemented",
+  "plan_source": "IMPLEMENTATION-PLAN V21-203 v52 next item; AC-21/AC-22; POL-01; Q-02-G3 still pending",
+  "scope": {
+    "modified_product_or_kmp_or_contracts": false,
+    "page_result_encoder_implemented": false,
+    "page_finalizer_implemented_or_called": false,
+    "page_bundle_implemented_or_called": false,
+    "real_recognition_or_model_calls": 0,
+    "new_d_warranting": "D-089 (existing single-line evidence encoder map-order sensitivity; registered not fixed)"
+  },
+  "inputs": {
+    "v52_fixture": {
+      "path": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v52-multisystem-aggregation-fixture/multisystem-aggregation-fixture-v52.json",
+      "sha256": "337c6e2ae7caa8b8455d6e3d10cf3ed4f0c04aaad0c5e4300be99d55468c26c0"
+    },
+    "existing_evidence_encoder": {
+      "path": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionEvidenceJson.kt",
+      "sha256": "ff5d564ecf513ef86e25720fee691dc7612e1f58c568bf830945671977458945"
+    },
+    "frozen_evidence_schema": {
+      "path": "contracts/recognition/schema/recognition-evidence.schema.json",
+      "sha256": "861535df59373f608d972a7854b35732b8952c770664d907396698c86a4bdd75"
+    },
+    "installed_recognition_cli_jar": {
+      "path": "tools/recognition-cli/build/install/recognition-cli/lib/recognition-cli-0.1.0-SNAPSHOT.jar",
+      "sha256": "21a11cb6f42f246a505a0ce6cb35b12037621f5ae1aa1a59f154ccc3b20971ec"
+    },
+    "installed_recognition_impl_jar": {
+      "path": "tools/recognition-cli/build/install/recognition-cli/lib/recognition-jvm-0.1.0-SNAPSHOT.jar",
+      "sha256": "e7438ec019982d7c594c8f5237ae18416a7570eb0f1d2c231220074fff652f32"
+    },
+    "probe_source": {
+      "path": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v53-page-encoding-bundle-options/ProbeEvidenceEncoders.java",
+      "sha256": "186b578117aa335be55b247c8a4f23116638bec81570f2110171e8b283554311"
+    }
+  },
+  "existing_surface": {
+    "contract_schema_files": [
+      "line-result-1.1.schema.json",
+      "line-result.schema.json",
+      "page-manifest.schema.json",
+      "recognition-evidence.schema.json",
+      "violation.schema.json"
+    ],
+    "page_result_schema_present": false,
+    "page_symbol_occurrences_in_core_main": {
+      "RecognitionPageFinalizer": 0,
+      "RecognitionPageEvidenceAssembler": 0,
+      "RecognitionPageResultJson": 0,
+      "RecognitionPageBundleBuilder": 0
+    },
+    "bundle_builder_single_line_parameter_anchor": {
+      "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionEvidenceJson.kt",
+      "lines": [
+        242
+      ],
+      "fact": "RecognitionEvidenceBundleBuilder.build accepts RecognitionEvidence + one LineResult + optional resultJson; it computes lineResultFingerprint(line)."
+    },
+    "arbitrary_object_writer_anchor": {
+      "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionEvidenceJson.kt",
+      "lines": [
+        168
+      ],
+      "fact": "writeAny iterates a Map in its iteration order; correction before/after schema allows object."
+    },
+    "evidence_schema_correction_before_after_allow_object": true
+  },
+  "dynamic_probe_existing_single_line_kmp": {
+    "executed": true,
+    "jvm_runs": 2,
+    "two_fresh_jvm_outputs_byte_equal": true,
+    "synthetic_only": true,
+    "cases": {
+      "MAP_INSERTION_ORDER": {
+        "beforeMapEquals": "true",
+        "dtoEquals": "true",
+        "encodedEqual": "false",
+        "ascendingLen": "747",
+        "descendingLen": "747",
+        "ascendingSha256": "5b80fbca717c2d42eec160ae2535b5db54a379c43d7cea96f205ad25fce9bc63",
+        "descendingSha256": "d030a9fe7054d546b02c410b19d4d4a30e2f0ba52ba70e1dc9d8833ba3c8e727"
+      },
+      "OPAQUE_RESULT_ACCEPTED": {
+        "resultText": "{}",
+        "resultSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "line1SystemId": "p000-s01",
+        "line2SystemId": "p000-s02",
+        "line1Accepted": "true",
+        "line2Accepted": "true",
+        "lineFingerprintsDiffer": "true",
+        "fileNames": "evidence.json,result.json,checksums.json",
+        "evidenceActuallyContainsLine1Id": "false",
+        "evidenceActuallyContainsLine1EventId": "false",
+        "resultIsLineSerialization": "false (opaque {})"
+      },
+      "HASH_MISMATCH_REJECTED": {
+        "rejected": "true",
+        "exceptionClass": "java.lang.IllegalArgumentException",
+        "lineFingerprintComputedEvenWhenResultOpaque": "true",
+        "bundleShaDependsOnLineFingerprint": "true"
+      }
+    },
+    "interpretation": [
+      "MAP_INSERTION_ORDER: two equal Kotlin DTOs (before maps equal, evidence DTO equals=true) encode to different bytes solely from nested Map insertion order. The existing S4 construction uses linkedMapOf/associateWith and is currently stable; this probe synthetically attacks the public encoder's arbitrary before/after input, not a real result.",
+      "OPAQUE_RESULT_ACCEPTED: the existing single-line builder accepts result text {} with matching declared hash for both distinct parsed lines; it checks hash agreement and computes a line fingerprint from a separately supplied line, but does not parse result or compare it to the line.",
+      "HASH_MISMATCH_REJECTED: a declared hash not equal to supplied result text is rejected with IllegalArgumentException. This is the check that does exist."
+    ]
+  },
+  "illustrative_candidate_NOT_CONTRACT": {
+    "synthetic_only": true,
+    "not_contract": true,
+    "implemented": false,
+    "candidate_schema_version": "recognition.page_result/1.0",
+    "envelope_field_order": [
+      "schema_version",
+      "page_index",
+      "page_id",
+      "source_hash",
+      "preprocess_version",
+      "manifest_sha256",
+      "lines"
+    ],
+    "manifest_compact_bytes_sha256": "8fc762ac4e565be606dc964f8ef9412301754b560d050850763ff4f0bf50060d",
+    "result_utf8_bytes_length": 2702,
+    "result_sha256": "b206eb8bd8e00c6528718e26a803e5b2a56e4a77d46e51195f92238e26afa500",
+    "result_text": "{\"schema_version\":\"recognition.page_result/1.0\",\"page_index\":0,\"page_id\":\"p000\",\"source_hash\":\"3ffeaaffcc3872681781f50f1ae866b6d7bb08f9f6dae36f0b9c001cf4ee2692\",\"preprocess_version\":\"SYNTHETIC-FIXTURE-PREPROCESS/1\",\"manifest_sha256\":\"8fc762ac4e565be606dc964f8ef9412301754b560d050850763ff4f0bf50060d\",\"lines\":[{\"schema_version\":\"recognition.line_result/1.1\",\"system_id\":\"p000-s01\",\"crop_sha256\":\"fb644eb26aa47c04a9addff0049b7a2f0a51a5920aada227f5e1a77b823b2f31\",\"model_id\":\"SYNTHETIC-FIXTURE-NOT-A-MODEL\",\"model_version\":\"fixture-1\",\"prompt_version\":\"SYNTHETIC-FIXTURE-PROMPT/1\",\"coordinate_space\":\"line_crop_normalized\",\"clef\":{\"sign\":\"G\",\"line\":2,\"octave_change\":0},\"key\":{\"fifths\":0,\"mode\":\"major\"},\"time\":{\"beats\":4,\"beat_type\":4},\"measures\":[{\"number\":1,\"barline_end\":\"single\",\"attributes\":null,\"events\":[{\"id\":\"s01-n1\",\"kind\":\"note\",\"step\":\"C\",\"alter\":0,\"octave\":4,\"duration\":\"1\",\"type\":\"quarter\",\"dots\":0,\"rest\":false,\"grace\":false,\"voice\":\"v1\",\"staff\":1,\"onset\":\"0\",\"tie\":null,\"slur\":null,\"tuplet\":null,\"notehead\":null,\"finger_left\":null,\"finger_right\":null,\"tech\":null,\"bbox\":[0.2,0.2,0.3,0.4],\"confidence\":0.9}],\"texts\":[],\"unknown_symbols\":[],\"warnings\":[\"SYNTHETIC FIXTURE ONLY: not read from an image and not a recognized score\"]}],\"uncertainties\":[{\"id\":\"s01-u1\",\"measure\":1,\"event_id\":\"s01-n1\",\"bbox\":[0.2,0.2,0.3,0.4],\"reason\":\"SYNTHETIC FIXTURE uncertainty; not a model observation\",\"kind\":\"model_reported\"}],\"observations\":[{\"id\":\"s01-obs-1\",\"kind\":\"accidental\",\"bbox\":[0.11,0.2,0.17,0.32],\"confidence\":0.9,\"event_ids\":[\"s01-n1\"],\"glyph\":\"sharp\"}]},{\"schema_version\":\"recognition.line_result/1.1\",\"system_id\":\"p000-s02\",\"crop_sha256\":\"8d44cb9220e28f6240b50ee7ac2648f416f9299692894d5b40e07ce018480e5a\",\"model_id\":\"SYNTHETIC-FIXTURE-NOT-A-MODEL\",\"model_version\":\"fixture-1\",\"prompt_version\":\"SYNTHETIC-FIXTURE-PROMPT/1\",\"coordinate_space\":\"line_crop_normalized\",\"clef\":{\"sign\":\"G\",\"line\":2,\"octave_change\":0},\"key\":{\"fifths\":0,\"mode\":\"major\"},\"time\":{\"beats\":4,\"beat_type\":4},\"measures\":[{\"number\":1,\"barline_end\":\"single\",\"attributes\":null,\"events\":[{\"id\":\"s02-n1\",\"kind\":\"note\",\"step\":\"G\",\"alter\":0,\"octave\":4,\"duration\":\"1\",\"type\":\"quarter\",\"dots\":0,\"rest\":false,\"grace\":false,\"voice\":\"v1\",\"staff\":1,\"onset\":\"0\",\"tie\":null,\"slur\":null,\"tuplet\":null,\"notehead\":null,\"finger_left\":null,\"finger_right\":null,\"tech\":null,\"bbox\":[0.2,0.2,0.3,0.4],\"confidence\":0.9}],\"texts\":[],\"unknown_symbols\":[],\"warnings\":[\"SYNTHETIC FIXTURE ONLY: not read from an image and not a recognized score\"]}],\"uncertainties\":[{\"id\":\"s02-u1\",\"measure\":1,\"event_id\":\"s02-n1\",\"bbox\":[0.2,0.2,0.3,0.4],\"reason\":\"SYNTHETIC FIXTURE uncertainty; not a model observation\",\"kind\":\"model_reported\"}],\"observations\":[]}]}",
+    "python_json_roundtrip_equal": true,
+    "note": "Python compact JSON preserving the v52 fixture's nested key order is used ONLY to illustrate envelope bytes and hashing. It is not a KMP canonical codec. The exact nested LineResult 1.0/1.1 field order, scalar/string rules and strict decoder are still for A0 to fix in a contract before implementation.",
+    "lexical_sensitivity": {
+      "repeatSameConstruction": {
+        "bytesEqual": true,
+        "sha256": "b206eb8bd8e00c6528718e26a803e5b2a56e4a77d46e51195f92238e26afa500"
+      },
+      "prettyPrintedSameValue": {
+        "bytesEqual": false,
+        "sha256": "5519aa195b37508bd6825de585ed17e8d65b28f1b4f0682d1585ea31d2914ab1"
+      },
+      "trailingNewline": {
+        "bytesEqual": false,
+        "sha256": "3e927cd04d237193becc3d7ee5d903a67e1fccb19944046036b9a4addffe4383"
+      },
+      "utf8BomPrefix": {
+        "bytesEqual": false,
+        "sha256": "792f50a63eeb822ac20a62ac455007b415045ba0fd67706c49e8b2560154f76d"
+      },
+      "number0_9Spelled0_900": {
+        "bytesEqual": false,
+        "sha256": "8625dc49f68bbacb905b5c6bf1bb7225ac92caa54c6797bb684f499de20f6d87",
+        "parsedJsonEqual": true
+      }
+    },
+    "semantic_sensitivity": {
+      "observationGlyphSharpToNatural": {
+        "bytesEqual": false,
+        "sha256": "fab1eb01a2c640aa6a759bc79bc03d7076def6abe3f4eef3737b85bc86d844d9",
+        "shaChanged": true
+      },
+      "eventConfidence0_9To0_8": {
+        "bytesEqual": false,
+        "sha256": "f19eeb134597561d4099b49a49b0725b8b2c161ceba6ec6d4193bb063f98efe6",
+        "shaChanged": true
+      },
+      "linesReversed": {
+        "bytesEqual": false,
+        "sha256": "c091f817fd68f8ab66d92f4359cd6b2a569dde44639cc2571c53124b56a7b796",
+        "shaChanged": true
+      },
+      "oneLineDropped": {
+        "bytesEqual": false,
+        "sha256": "edf47b6ab8370ba28997d75ded1c96587318acdd63397dca8428bc70d5a3d8de",
+        "shaChanged": true
+      },
+      "duplicateExtraLine": {
+        "bytesEqual": false,
+        "sha256": "762533f8de42048ce007600a431d28e28008d8f9f6338851b04afaa83d97de62",
+        "shaChanged": true
+      }
+    },
+    "manifest_membership": {
+      "manifest_line_ids": [
+        "p000-s01",
+        "p000-s02"
+      ],
+      "result_line_ids": [
+        "p000-s01",
+        "p000-s02"
+      ],
+      "ordered_exact_match": true,
+      "note": "A candidate result is expected to contain every manifest system exactly once in order; reversed/dropped/extra variants above are negative acceptance examples, not successful encodings."
+    }
+  },
+  "policy_recommendations_not_approved": {
+    "POL-01_encoding": {
+      "recommended": "C1 typed fixed-field-order compact UTF-8 JSON of a page envelope + per-line canonical 1.0/1.1 LineResult DTOs; SHA-256 over exact bytes; no BOM/trailing newline/insignificant whitespace.",
+      "alternatives_rejected_now": [
+        "embed caller-provided pretty JSON",
+        "generic JCS/canonical map serializer",
+        "reuse lineResultFingerprint as result hash"
+      ],
+      "still_for_A0": "publish exact nested field order/scalar/string rules and implement strict decoder; cross-target byte goldens; do not claim AC-21 executed by this illustration."
+    },
+    "manifest_binding": {
+      "recommended": "page result includes manifest_sha256; page bundle includes exact manifest.json bytes; compare result fields and line membership/order to parsed manifest.",
+      "why": "evidence.page_id/source_hash/preprocess_version and calls alone do not prove which manifest bytes/order/crops were accepted."
+    },
+    "page_bundle": {
+      "recommended": "distinct recognition.page_evidence_bundle/1 with exactly manifest.json, result.json, evidence.json, checksums.json; versioned checksums hashes the three payload files; bundle_sha256 computed over version+ordered file names+hashes including checksums.json.",
+      "compatibility": "leave existing single-line recognition.evidence_bundle/1 builder unchanged and do not add line_fingerprint to the page bundle.",
+      "still_for_A0": "choose final checksum field names/version string and add pure verifier; raw crop bytes stay outside minimal bundle."
+    },
+    "evidence_canonicalization": {
+      "recommended": "decide whether evidence.json is canonical and how correction before/after object keys are ordered; D-089 demonstrates existing encoder alone does not canonicalize equal maps.",
+      "constraint": "do not silently change frozen evidence schema; if canonical evidence bytes are required, A0 revisits encoder behavior as its own tracked item after closure, not as part of this read-only round."
+    },
+    "pol_02_to_06": "still open; finalizer only consumes explicit measured inputs and preserves given ledger/pending semantics; no fabricated zero/unknown defaults or reinterpretation of Q-06."
+  },
+  "planned_acceptance_not_executed": {
+    "note": "These are candidate conditions for AC-21/AC-22 after Q-02 approval and A0 contract; none is counted as executed in v53. Only the 3 existing-KMP probe cases above executed.",
+    "ENC": [
+      "ENC-01 two independently constructed equal synthetic pages produce identical compact bytes and SHA-256.",
+      "ENC-02 stored bytes reparse to equal typed page DTO and re-encode to identical bytes; semantic loss or noncanonical bytes rejected.",
+      "ENC-03 both LineResult 1.1 observations present and 1.0 lines without observations round-trip per their own version.",
+      "ENC-04 any event/uncertainty/observation/null/array-order change changes result SHA; null is not omitted or changed to empty string.",
+      "ENC-05 pretty whitespace, CRLF, trailing newline, BOM, key reordering and equivalent number spellings are not accepted as canonical stored result bytes.",
+      "ENC-06 unknown fields/missing required/wrong line schema/1.0 with observations are rejected.",
+      "ENC-07 lone surrogate or non-finite number if representable is rejected, not lossy-replaced.",
+      "ENC-08 JVM/iOS/Android common tests pin identical UTF-8 bytes for non-ASCII, escapes, nulls and boundary numeric values."
+    ],
+    "BND": [
+      "BND-01 valid synthetic page bundle builds with exact four names/version; checksums/payload hashes and bundle_sha256 recompute.",
+      "BND-02 changing result/evidence/manifest bytes or checksum alone is rejected on verify.",
+      "BND-03 semantic tamper with matching internal hash changes the expected external bundle_sha256; no signature/authenticity claim without an external trusted anchor.",
+      "BND-04 line order/membership, missing/failed/extra line, cross-page line or wrong crop hash is rejected.",
+      "BND-05 result/evidence/manifest disagree on page index/id/source/preprocess/manifest/result hash is rejected.",
+      "BND-06 extra/duplicate/traversal filename, missing file or wrong bundle version is rejected.",
+      "BND-07 result is ready only after strict typed parsing and canonical-byte equality; opaque JSON matching a declared hash is insufficient.",
+      "BND-08 no result file when result hash null; a page is not built from partial/failed outcomes or a runner completed flag alone.",
+      "BND-09 unknown cost remains null and given unresolved pending/observations remain present; only provider-issued stage timings/wall time are copied.",
+      "BND-10 independent helper in audit recomputes the whole hash chain from stored bytes; manifest/result/evidence round-trip equality checked."
+    ]
+  },
+  "limits": [
+    "No recognition accuracy, latency, K1-K6, S5 completion or finalizer acceptance is claimed.",
+    "The v52 fixture lines are synthetic and their warnings say they were not read from an image; candidate example is not a real page result.",
+    "No complete illustrative RecognitionEvidence or evidence bundle is fabricated; POL-02..06 and Q-06 remain unresolved.",
+    "D-089 is a synthetic probe of the public single-line evidence encoder; current S4 linkedMap calls were not shown to produce unstable bytes and no real data is shown corrupted."
+  ]
+}
