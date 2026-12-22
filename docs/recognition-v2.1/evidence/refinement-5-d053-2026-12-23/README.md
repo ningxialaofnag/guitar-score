@@ -845,3 +845,28 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **仍未关闭 D-053**：本轮只补上“已裁定字段有固定真值且能逐字段记分”的空档，没有新增已人工裁定的节奏、声部、休止或连音真值；多音/和弦弧、低/长/开口弧、其余 tie/slur/tuplet，以及真实 p000 的时值/声部/连音准确性、最终模拟器/iPad 整本入口都仍缺。累计关闭仍 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒无同一最终包实测，未宣称达标。未新增独立缺陷编号；这项测试覆盖限制留在 D-053 当前条。
 
 **下一轮仍只继续 D-053**：在固定真值中补一项仍未裁定的记谱字段（优先时值/符尾与声部，须用独立原图/谱面校读，不能用模型输出当期望），再对同一真实 p000 运行并记录真实误差；同时继续查找未被当前窄门覆盖的多音/和弦弧与长/低/开口弧。不开始 #06。
+
+## 29. 第二十四段：p000-s01 节奏/声部的图像盲读固定真值与真实逐字段评分（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：为 `p000-s01` 建立独立于识别输出的节奏/声部固定真值，并对当前同一真实身份输出逐字段评分。没有开始 #06，没有改产品源码、模型权重、阈值、冻结契约或期望。**
+
+### 29.1 真值来源与盲读隔离
+
+- 唯一谱面来源是既有真实归一化系统图 [p000-s01.normalized.png](artifacts/after-slice11/raw-evidence/p000-s01.normalized.png)，2380×243，SHA-256 `2eb7d34bfbe55fc160f3cfa0abb470b1e5a6bd1d246dd24460b69909fff804ba`。一名单独盲读者只拿到这张印刷五线谱图，不拿识别输出、旧真值、代码、README 或任何其他系统；先只看图逐小节记录节奏/声部，再写固定标注 [blind-rhythm-p000-s01.json](artifacts/after-slice24/blind-rhythm-p000-s01.json)（SHA-256 `2be1525ec62056c1ff82c447cfd45fba3fa7ef09a4c84f46d9a39630f5ae716e`）。这是一次**独立于识别输出的模型盲读**，不是外部署名的人类听写，真值文档明确 `human_signature_claimed=false`。
+- 图中清楚印有 **3 小节、2/4 拍**。每小节是同一节奏型两遍：**4 个 32nd（每组三道符梁）＋1 个 eighth（单条符尾）**。全系统 **30 个有音高符头**，每小节 10 个；没有附点、倚音、连音数字/括号、休止符，只有一条声部。逐音时值为 `1/8 × 4, 1/2` 重复两次；每小节 `onset` 为 `0, 1/8, 1/4, 3/8, 1/2, 1, 9/8, 5/4, 11/8, 3/2`，每小节总量恰为 2 个四分音符、与印刷 2/4 相符。
+- 新增 [build_d053_s01_rhythm_truth.py](build_d053_s01_rhythm_truth.py) 与固定真值 [truth-p000-s01-rhythm.json](truth-p000-s01-rhythm.json)（SHA-256 `a15576e5f494c058b9caae9d8c6fc41ce50461adfa8c2f7f79fbac9dc2842f30`）。构建器只读上段已固定且哈希为 `e3701873…830d` 的 [truth-p000-fields.json](truth-p000-fields.json)（只取其 30 个音高/印刷小节/系统划分）和本轮图像盲读；严格校验源图、盲读、旧真值三者哈希，逐小节核对时值算术、总量与序号，未读任何识别结果。
+- 本轮裁定字段限于：系统顺序、音序、音高、印刷小节、`type`、`duration`、`dots`、`onset`、`voice`、`grace`、`tuplet`、该系统印刷 2/4 的 `beats/beat_type` 与无印刷休止。`tie/slur/bbox/confidence/notehead/finger/tech/clef/key/time 其它子字段/barline_end` 仍不裁定；**只覆盖 `p000-s01` 的 30 音，`p000-s02` 34 音、`p000-s03` 48 音、`p000-s04` 61 音（余 143 音）的节奏/声部真值仍未裁定**。
+
+### 29.2 评分与真实结果
+
+- 新增 [score_d053_s01_rhythm_truth.py](score_d053_s01_rhythm_truth.py)：只评该系统明示字段；以稳定音高编辑距离对齐后，音高/小节任一错、漏、多都留在 30 音分母并让该音全部节奏字段不计正确；`duration`/`onset` 按有理数等价比较（如 `2/16==1/8`），不同字段不互相掩盖；候选 `uncertainties` 仅统计、绝不排除。报告明确 `scope=…p000_s01_only…`、`full_field_accuracy_claim=false`、`acceptance_claimed=false`、`GA_G_B_claimed=false`，并列出未裁定的其余三个系统。
+- 当前真实结果用第十五/十九/二十二段同源 `b3aadd62…bde5ed` 的 [p000-s01.json](artifacts/after-slice22/results/p000/p000-s01.json)（SHA-256 `9748e6c7…9779`）：**30 个候选音符、3 小节、0 休止、0 uncertainty**。真值 30 音全部命中：`pitch_exact=30/30`、`measure_exact=30/30`、`type/duration/dots/onset/voice/grace/tuplet` 全是 **30/30**，七项同时逐音精确 **30/30**，印刷 `time.beats=2/beat_type=4` 与无休止也一致。机器评分见 [field-score-p000-s01-rhythm.json](artifacts/after-slice24/field-score-p000-s01-rhythm.json)（SHA-256 `85ab4e35…2e0c`）。这只证明本系统本轮已裁定字段正确，**不是 173 音整页节奏准确率，更不是整本准确率或 G-A 通过**。
+- 新增 12 个纯评分器单测 [test_score_d053_s01_rhythm_truth.py](test_score_d053_s01_rhythm_truth.py) 全通过：30 音正例；错 `type`、`duration`、`onset`、`voice`、`grace`、`dots`、`tuplet` 分别计数；有理数等价；uncertainty 保留分母；错音高不能靠正确节奏掩盖；漏音仍留 30 分母；多休止/错拍号单列。见 [scorer-unit-tests.log](artifacts/after-slice24/scorer-unit-tests.log)。
+- [audit_d053_s01_rhythm_truth_slice.py](audit_d053_s01_rhythm_truth_slice.py) 不导入构建器/评分器，直接重读源图、盲读标注、旧固定真值、新真值、真实输出和报告并独立复算：**20/20** 通过，确认 30×7 真值逐项来自盲读、时值算术自洽、源图上/盲读/旧真值/新真值哈希绑定、候选仍绑定当前身份锁与 worker、报告计数等于独立复算、范围与未裁定字段没有夸大。见 [audit-rhythm-truth-slice.json](artifacts/after-slice24/audit-rhythm-truth-slice.json) 与 [validation-summary.json](artifacts/after-slice24/validation-summary.json)。
+
+### 29.3 本轮边界与仍未关闭
+
+- **产品源码、权重、阈值、契约、期望零改动**，因此未重跑真实识别、Python 产品套件、App JVM、CLI 或 iOS 编译；只实跑本段新增的 12 个评分器单测和 20 项独立审计。源码身份仍 `b3aadd62…bde5ed`，权重/params 哈希不变。复用的是同一最终身份的真实输出并重新独立评分，不冒充本轮重跑产品。
+- **D-053 仍不能关闭**：节奏/声部固定真值目前只覆盖 `p000-s01` 的 30 音；另外 143 音的时值/onset/声部等未裁定，不能给整页节奏准确率。多音/和弦弧、低/长/开口弧、其余 tie/slur/tuplet、真实同音高 tie 正例，以及最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号；本项覆盖限制继续记在 D-053 当前条。
+
+**下一轮仍只继续 D-053**：用同一“仅给印刷图、先冻结盲读、再对真实输出逐字段评分”的方法覆盖 `p000-s02` 的 34 音（重点独立核对双符尾/单符尾、16 分与 32 分、拍号继承和声部），若出现真实误差仍先记录证据、不把识别值当期望；随后再到 `p000-s03/s04`。不开始 #06。

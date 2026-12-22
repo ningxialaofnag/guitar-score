@@ -1,0 +1,116 @@
+{
+  "schema": "d053-independent-audit/1.0",
+  "slice": "after-slice24-s01-blind-rhythm-truth",
+  "source_identity": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "truth_file_sha256": "a15576e5f494c058b9caae9d8c6fc41ce50461adfa8c2f7f79fbac9dc2842f30",
+  "candidate_sha256": "9748e6c7d5d294b3e2386047b56ec39ad5e42f4919a26e7f0ffced8ad6ab9779",
+  "expectation_count": 20,
+  "expectations_pass": true,
+  "passed_count": 20,
+  "failed": [],
+  "acceptance_claimed": false,
+  "full_field_accuracy_claim": false,
+  "GA_G_B_claimed": false,
+  "checks": [
+    {
+      "id": "printed_system_image_hash",
+      "passed": true,
+      "detail": "sha256=2eb7d34bfbe55fc160f3cfa0abb470b1e5a6bd1d246dd24460b69909fff804ba"
+    },
+    {
+      "id": "blind_annotation_hash",
+      "passed": true,
+      "detail": "sha256=2be1525ec62056c1ff82c447cfd45fba3fa7ef09a4c84f46d9a39630f5ae716e"
+    },
+    {
+      "id": "earlier_pitch_measure_truth_unchanged",
+      "passed": true,
+      "detail": "sha256=e370187316a30fb23455017b4ee357b10a04f41f56181abc97e84926a329830d"
+    },
+    {
+      "id": "new_rhythm_truth_hash",
+      "passed": true,
+      "detail": "sha256=a15576e5f494c058b9caae9d8c6fc41ce50461adfa8c2f7f79fbac9dc2842f30"
+    },
+    {
+      "id": "truth_provenance_binds_image_blind_and_base_truth",
+      "passed": true,
+      "detail": "source image, blind annotation and base truth are all hash-bound; not a human signature"
+    },
+    {
+      "id": "blind_annotation_has_no_prediction_or_other_system_material",
+      "passed": true,
+      "detail": "blind file contains only image meter and marked rhythm values, no candidate ids/pitches/metrics"
+    },
+    {
+      "id": "truth_covers_exactly_30_s01_notes_and_keeps_other_systems_open",
+      "passed": true,
+      "detail": "one system / 30 notes; s02-s04 explicitly outside this rhythm truth"
+    },
+    {
+      "id": "truth_pitch_order_and_printed_measure_are_copied_from_fixed_base",
+      "passed": true,
+      "detail": "all 30 pitch tokens and printed measures match the earlier fixed truth exactly"
+    },
+    {
+      "id": "blind_rhythm_arithmetic_is_self_consistent",
+      "passed": true,
+      "detail": "6 groups of four 32nds + six eighths; each bar sums to 2 quarter units under printed 2/4"
+    },
+    {
+      "id": "truth_rhythm_values_come_from_blind_file_not_candidate",
+      "passed": true,
+      "detail": "all 30 x 7 truth rhythm values equal the frozen blind image read"
+    },
+    {
+      "id": "candidate_is_real_current_identity_result",
+      "passed": true,
+      "detail": "source_identity=b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed; result metadata matches lock and worker identity"
+    },
+    {
+      "id": "report_hashes_and_system_identity_match_surviving_files",
+      "passed": true,
+      "detail": "candidate_sha256=9748e6c7d5d294b3e2386047b56ec39ad5e42f4919a26e7f0ffced8ad6ab9779"
+    },
+    {
+      "id": "independent_recount_covers_all_30_notes_without_exclusion",
+      "passed": true,
+      "detail": "candidate_notes=30 candidate_rests=0 uncertainties=0"
+    },
+    {
+      "id": "independent_pitch_and_measure_identity_30_exact",
+      "passed": true,
+      "detail": "pitch_exact=30/30 measure_exact=30/30"
+    },
+    {
+      "id": "independent_type_duration_dots_exact_30_each",
+      "passed": true,
+      "detail": "type=30/30 / duration=30/30 / dots=30/30"
+    },
+    {
+      "id": "independent_onset_voice_grace_tuplet_exact_30_each",
+      "passed": true,
+      "detail": "onset=30/30 / voice=30/30 / grace=30/30 / tuplet=30/30"
+    },
+    {
+      "id": "independent_all_seven_rhythm_fields_jointly_exact_30",
+      "passed": true,
+      "detail": "30/30 notes simultaneously correct on type,duration,dots,onset,voice,grace,tuplet"
+    },
+    {
+      "id": "saved_summary_matches_independent_recount",
+      "passed": true,
+      "detail": "report counts exactly equal the direct independent 30-note recount"
+    },
+    {
+      "id": "meter_and_no_rest_are_exact",
+      "passed": true,
+      "detail": "printed 2/4 and absent rests both match at top-level/system scope"
+    },
+    {
+      "id": "score_does_not_claim_full_score_G-A_or_acceptance",
+      "passed": true,
+      "detail": "single-system, seven-field blind-image score only; other three systems and G-A/G-B remain open"
+    }
+  ]
+}
