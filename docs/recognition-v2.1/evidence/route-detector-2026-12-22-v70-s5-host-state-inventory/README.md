@@ -4,8 +4,8 @@
 
 ## 内容
 
-- `audit_s5_host_state_v70.py`：只读 stdlib 审计脚本，SHA-256 `8e3215391d536652c921490bda12109510927ad40dbea951310b907de9115f7f`。
-- `s5-host-state-v70-audit.json`：脚本输出（单行 JSON），SHA-256 `4d9f33458f58055c32b83259f3089bf14abe8b3adbdad69d749b92e9dc119c13`。
+- `audit_s5_host_state_v70.py`：只读 stdlib 审计脚本，SHA-256 `4aec194874404b0b4d6e082921e0a455eddadea69791b528c77fae5fcbc33bec`。
+- `s5-host-state-v70-audit.json`：脚本输出（单行 JSON），SHA-256 `c0ef58b982e48505e98d073977a1d3f479a9eecb610da2e204e671e017f3be26`。
 
 ## 怎么跑
 
@@ -30,4 +30,4 @@ python3 docs/recognition-v2.1/evidence/route-detector-2026-12-22-v70-s5-host-sta
 
 ## 边界
 
-本轮未调用模型、未联网、未跑新识别、未写真实 `AcceptedPage`/证据包/Score；未修改 KMP、产品、契约、规则、模型或存储；未重跑 Gradle，新增 KMP 测试 0。只做只读盘点、登记 D-094 并准备下一轮 K-A；不宣称真实识别准确率、速度或 K1–K6。
+本轮未调用模型、未联网、未跑新识别、未写真实 `AcceptedPage`/证据包/Score；未修改 KMP、产品、契约、规则、模型或存储；未执行单元测试任务，新增 KMP 测试 0。提交门 G0 只做 KMP 目标编译与边界/规模等检查（视觉回归按 `VISUAL_SKIP=1` 跳过），不代表跑过单元测试。只做只读盘点、登记 D-094 并准备下一轮 K-A；不宣称真实识别准确率、速度或 K1–K6。

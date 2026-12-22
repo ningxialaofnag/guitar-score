@@ -673,7 +673,7 @@ def main() -> None:
         "source_anchors": anchors,
         "unchanged_source_sha256": hashes,
         "new_kmp_tests_executed": 0,
-        "gradle_rerun": False,
+        "unit_tests_rerun": False,
         "acceptance_scope": "read-only host inventory; 0/4 v69 inputs are admissible as a complete handoff; no real recognition/accuracy/speed/K1-K6",
     }
     print(json.dumps(report, ensure_ascii=False, sort_keys=True, separators=(",", ":")))

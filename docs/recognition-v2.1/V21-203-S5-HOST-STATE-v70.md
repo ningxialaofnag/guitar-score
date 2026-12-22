@@ -76,6 +76,6 @@ assetSha = sha256Hex(file.bytes)
 ## 8. 验证、边界与下一轮
 
 - 本轮证据：[v70 README](evidence/route-detector-2026-12-22-v70-s5-host-state-inventory/README.md) 与 `audit_s5_host_state_v70.py`。脚本从源码重读六个节点、v69 四个参数+snapshot 缺口、18 项 context、九个空凭据、v68/v67 锚点，并断言产品/CLI 对 `S5ProductCandidateEntry`、`S5ProductContextAdapter`、`S5UpstreamCandidateEntry` 及产品对页 finalizer/bundle 的调用均为 **0**；核对 22 个源文件与冻结契约的 SHA-256 未变，v69 报告/审计/脚本三哈希未变。
-- 两个不同工作目录运行脚本，stdout 逐字节一致并等于已存审计 JSON。**本轮未改/新增 KMP 或产品代码、未重跑 Gradle、新增 KMP 测试 0**；不把 v69 的 25 套件/311 条或三端编译当本轮新执行。
+- 两个不同工作目录运行脚本，stdout 逐字节一致并等于已存审计 JSON。**本轮未改/新增 KMP 或产品代码、未执行单元测试任务、新增 KMP 测试 0**；提交门 G0 另做 KMP 目标编译与边界/规模等检查（不代表单测），不把 v69 的 25 套件/311 条或三端编译当本轮新执行。
 - **新登记 D-094（未修）**；D-093、D-092、D-090 及 D-046–D-094 中其余问题仍按台账保持未修。未联网、未调模型、未写真实识别结果、未实现产品接线；不宣称真实识别准确率、速度或 K1–K6。
 - **下一轮 v71（不等确认）**：按 §7 实现 **K-A 同快照交接绑定守卫**（纯 KMP，内部合成测试，不改冻结契约/不接产品），并证明缺快照、错页 id/哈希、乱序重复或整谱 revision 不一致时不出候选，全部一致时才交既有 v69 组合门禁。真实页行捕获、页包持久化与产品接入仍按 P0–P5 留待后续，不急绕 D-093/D-094。
