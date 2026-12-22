@@ -1,0 +1,147 @@
+{
+  "schema": "d053-independent-audit/1.0",
+  "slice": "after-slice26-s03-blind-rhythm-truth",
+  "source_identity": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "truth_file_sha256": "69f5a65cfdccebf9a7a2f0c11f087e62168691e684347fd0ba04ecad7667c000",
+  "candidate_sha256": "298af2666e87639ac335d2ae0e5d0fd41f69686743cfa4e01866f46bc4cd633e",
+  "report_sha256": "d3abe0587169d05b119cc0eb19e5f661e300115322ea662313034e1725578bab",
+  "expectation_count": 26,
+  "expectations_pass": true,
+  "passed_count": 26,
+  "failed": [],
+  "acceptance_claimed": false,
+  "full_field_accuracy_claim": false,
+  "GA_G_B_claimed": false,
+  "checks": [
+    {
+      "id": "printed_system_image_hash",
+      "passed": true,
+      "detail": "sha256=40530e170c18143fd5da9e0e5380fcaa99395bb4365a8b5a4ea4656bb8f3b1dc"
+    },
+    {
+      "id": "blind_annotation_hash",
+      "passed": true,
+      "detail": "sha256=73c1a0fb5adc786820dd319e326e291b96638cad824ecce8053fcd64b6455d8c"
+    },
+    {
+      "id": "earlier_pitch_measure_truth_unchanged",
+      "passed": true,
+      "detail": "sha256=e370187316a30fb23455017b4ee357b10a04f41f56181abc97e84926a329830d"
+    },
+    {
+      "id": "previously_fixed_s01_rhythm_truth_unchanged",
+      "passed": true,
+      "detail": "sha256=a15576e5f494c058b9caae9d8c6fc41ce50461adfa8c2f7f79fbac9dc2842f30"
+    },
+    {
+      "id": "previously_fixed_s02_rhythm_truth_unchanged",
+      "passed": true,
+      "detail": "sha256=8a10e18a0b3ce4df25b86cffd8a2713efea794c808771065e99a234da7a6cfd1"
+    },
+    {
+      "id": "new_rhythm_truth_hash",
+      "passed": true,
+      "detail": "sha256=69f5a65cfdccebf9a7a2f0c11f087e62168691e684347fd0ba04ecad7667c000"
+    },
+    {
+      "id": "saved_score_report_hash",
+      "passed": true,
+      "detail": "sha256=d3abe0587169d05b119cc0eb19e5f661e300115322ea662313034e1725578bab"
+    },
+    {
+      "id": "truth_provenance_binds_image_blind_and_earlier_truths",
+      "passed": true,
+      "detail": "source image, blind annotation, base truth and earlier s01/s02 truths are hash-bound; not a human signature"
+    },
+    {
+      "id": "blind_annotation_has_only_image_read_material_and_no_predictions",
+      "passed": true,
+      "detail": "blind file contains only printed-image rhythm/voice/meter evidence; no pitch, bbox, candidate id or confidence"
+    },
+    {
+      "id": "blind_meter_evidence_distinguishes_visible_changes_from_absent_first_signature",
+      "passed": true,
+      "detail": "m1 prints no signature; m2 visibly 3/4, m3 visibly 2/4; no rests or uncertainty"
+    },
+    {
+      "id": "truth_covers_exactly_48_s03_notes_and_keeps_only_s04_open",
+      "passed": true,
+      "detail": "one system / 48 notes; s01 and s02 already fixed separately; only s04 remains outside"
+    },
+    {
+      "id": "truth_pitch_order_and_printed_measures_match_fixed_base_exactly",
+      "passed": true,
+      "detail": "all 48 pitch tokens and printed measure assignments match the earlier fixed truth exactly"
+    },
+    {
+      "id": "blind_rhythm_voice_clock_arithmetic_and_effective_meter_self_consistent",
+      "passed": true,
+      "detail": "m1 12 triplet-16ths in voice 1; m2 15 triplet-16ths + 4 32nds in voice 1; m3 16 32nds in voice 1 + 1 half in voice 2; per-voice clocks total 2/3/2"
+    },
+    {
+      "id": "truth_effective_meter_assignment_records_visible_changes_and_inheritance",
+      "passed": true,
+      "detail": "m1 effective 2/4 is explicitly inherited; m2/m3 effective 3/4 and 2/4 are visibly printed"
+    },
+    {
+      "id": "truth_rhythm_tuplet_voice_values_come_from_blind_file_not_candidate",
+      "passed": true,
+      "detail": "all 48 x 7 truth rhythm values equal the frozen blind image read; tuplet num/den maps to actual/normal"
+    },
+    {
+      "id": "candidate_is_real_current_identity_result",
+      "passed": true,
+      "detail": "source_identity=b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed; result metadata matches lock and worker identity"
+    },
+    {
+      "id": "report_hashes_and_system_identity_match_surviving_files",
+      "passed": true,
+      "detail": "candidate_sha256=298af2666e87639ac335d2ae0e5d0fd41f69686743cfa4e01866f46bc4cd633e"
+    },
+    {
+      "id": "independent_candidate_inventory_covers_all_48_notes_and_keeps_11_uncertainties",
+      "passed": true,
+      "detail": "candidate_notes=48 candidate_rests=0 uncertainties=11"
+    },
+    {
+      "id": "independent_pitch_and_measure_identity_48_exact",
+      "passed": true,
+      "detail": "pitch_exact=48/48 measure_exact=48/48"
+    },
+    {
+      "id": "independent_type_duration_dots_exact_48_each",
+      "passed": true,
+      "detail": "type=48/48 / duration=48/48 / dots=48/48"
+    },
+    {
+      "id": "independent_onset_voice_grace_tuplet_exact_48_each",
+      "passed": true,
+      "detail": "onset=48/48 / voice=48/48 / grace=48/48 / tuplet=48/48"
+    },
+    {
+      "id": "independent_all_seven_rhythm_fields_jointly_exact_48",
+      "passed": true,
+      "detail": "48/48 notes simultaneously correct on type,duration,dots,onset,voice,grace,tuplet"
+    },
+    {
+      "id": "saved_summary_matches_independent_48_note_recount",
+      "passed": true,
+      "detail": "report counts exactly equal the direct independent 48-note recount"
+    },
+    {
+      "id": "system_initial_and_all_three_effective_meters_are_exact",
+      "passed": true,
+      "detail": "top-level 2/4 plus per-measure 2/4,3/4,2/4 match independently derived effective meters"
+    },
+    {
+      "id": "no_rest_events_are_exact",
+      "passed": true,
+      "detail": "truth and candidate both have zero rest events"
+    },
+    {
+      "id": "score_does_not_claim_full_score_G-A_or_acceptance",
+      "passed": true,
+      "detail": "single-system rhythm/voice/meter blind-image score only; s04 (61 notes), remaining curves and G-A/G-B remain open"
+    }
+  ]
+}

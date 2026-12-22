@@ -896,3 +896,33 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：节奏/声部固定真值目前只覆盖 `p000-s01` 与 `p000-s02` 的 64 音；另 109 音（s03/s04）的时值/onset/声部等未裁定，不能给整页节奏准确率。多音/和弦弧、低/长/开口弧、其余 tie/slur/tuplet、真实同音高 tie 正例，以及最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号；本项覆盖限制继续记在 D-053 当前条。
 
 **下一轮仍只继续 D-053**：用同一“仅给印刷图、先冻结盲读、再对真实输出逐字段评分”的方法覆盖 `p000-s03` 的 48 音（独立核对三连音数字/括号、各组时值和声部、拍号继承），若出现真实误差仍先记录证据、不把识别值当期望；随后再到 `p000-s04`。不开始 #06。
+
+## 31. 第二十六段：p000-s03 节奏/声部/换拍盲读固定真值与真实逐字段评分（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：为 `p000-s03` 建立独立于识别输出的节奏/声部/有效拍号固定真值，并对同一真实身份输出逐字段评分。没有开始 #06，没有改产品源码、模型权重、阈值、冻结契约或期望。**
+
+### 31.1 真值来源、盲读隔离与有效拍号边界
+
+- 唯一谱面来源是真实归一化系统图 [p000-s03.normalized.png](artifacts/after-slice26/raw-evidence/p000-s03.normalized.png)，2380×284，SHA-256 `40530e170c18143fd5da9e0e5380fcaa99395bb4365a8b5a4ea4656bb8f3b1dc`；与此前保存的 [page-01-sys3.png](artifacts/after-slice9/raw-evidence/page-01-sys3.png) 逐字节相同。一名单独盲读者只拿到复制到隔离输入目录的唯一图 [p000-s03.png](artifacts/after-slice26/blind-input/p000-s03.png)，不拿识别输出、旧真值、代码、README 或任何其他系统；先只看图逐小节记符头/符干/符尾/符梁/连音括号/休止/声部/拍号，并冻结标注 [blind-rhythm-p000-s03.json](artifacts/after-slice26/blind-input/blind-rhythm-p000-s03.json)（SHA-256 `73c1a0fb5adc786820dd319e326e291b96638cad824ecce8053fcd64b6455d8c`）。这是**独立于识别输出的模型盲读**，不是外部署名的人类听写，真值明确 `human_signature_claimed=false`。
+- 盲读结果为 **3 小节、48 个有音高符头、无休止/附点/倚音/不确定**：
+  - m1（印小节号 7）：12 音、声部 1；**4 组十六分三连音**（每组三个 16th，印“3”并有括号，两道符梁），每音 `duration=1/6`，四个 onset 组分别从 `0,1/2,1,3/2` 开始，合计 2 个四分音符。
+  - m2（印小节号 8）：19 音、声部 1；**5 组十六分三连音（15 音）＋1 组 4 个三十二分音符（无连音）**，连音组 15 音各 `duration=1/6`、间插 4 个 32nd 各 `duration=1/8`，合计 3 个四分音符。
+  - m3（印小节号 9）：17 音、**双声部**；声部 1 为 16 个连续 32nd（onset `0,1/8,…,15/8`、各 `duration=1/8`），声部 2 为同在小节开头进入的 **1 个二分音符**（`onset=0,duration=2`）；两声部分别独立计时，合计各为 2 个四分音符，不把同时发声的两个声部时值相加。盲读编号按“小节内从左到右、同列从上到下”，因此 `global_index=31` 是声部 1 开头、`32` 是声部 2 二分音符、`33` 起继续声部 1，不是按声部整段重排。
+- 拍号证据按小节写明：**m1 在本裁图没有可见拍号；m2 小节线后清楚印 3/4；m3 小节线后清楚印 2/4**。盲读顶层 `meter` 据实记录首个可见拍号为 3/4（`visible_in_crop=true`），但系统起始有效拍号不是把首个可见拍号回套给 m1：m1 的 2/4 仅继承自已独立盲读并冻结的 `p000-s01` 印刷 2/4 与 `p000-s02` 页面上下文（`a15576e5…2f30`、`8a10e18a…6cfd1`），真值明确标成 `effective_meter_inherited_from_previously_fixed_page_context`；只有 m2/m3 标成 `visible_printed_time_signature_in_this_crop`，不声称 m1 的拍号在图中出现。
+- 新增 [build_d053_s03_rhythm_truth.py](build_d053_s03_rhythm_truth.py) 与固定真值 [truth-p000-s03-rhythm.json](truth-p000-s03-rhythm.json)（SHA-256 `69f5a65cfdccebf9a7a2f0c11f087e62168691e684347fd0ba04ecad7667c000`，schema 1.3）。构建器严格绑定源图、盲读、旧固定 `truth-p000-fields.json`（`e3701873…830d`）与 s01/s02 真值哈希，只并入旧真值的 48 音 pitch/印刷小节/系统划分；盲读的 `tuplet={num:3,den:2}` 映射成产品字段 `{"actual":3,"normal":2}`。builder 只用 `fractions.Fraction` 核对每个 type/dots/tuplet 推导 duration、每声部独立 onset 时钟、每小节总时值与有效拍号相符，不读任何识别结果。
+- 本段裁定字段限于音序、音高、印刷小节、`type/duration/dots/onset/voice/grace/tuplet`、可见无休止、以及逐小节有效拍号和系统初始拍号；`tie/slur/notehead/finger/tech/bbox/confidence/clef/key/barline_end` 仍未裁定。至本段，p000 四系统中 s01（30 音）、s02（34 音）、s03（48 音）共 **112/173 音**有节奏/声部固定真值；**仅 s04（61 音）仍未裁定**。
+
+### 31.2 评分与真实结果
+
+- 新增 [score_d053_s03_rhythm_truth.py](score_d053_s03_rhythm_truth.py)（report schema 1.2）。只评该系统明示字段；沿用稳定音高编辑距离对齐，音高/小节任一错、漏、多都留在 48 音分母；`duration/onset` 按有理数等价，字段独立；候选 `uncertainties` 仅统计、绝不排除。有效拍号分开记录系统初始顶值、三个小节的 `attributes.time` 与联合标志，任何一个错都不会被其它拍号正确掩盖；m1 的继承来源与 m2/m3 的可见来源在报告逐条保留。报告明确 `scope=blind_image_adjudicated_rhythm_voice_and_effective_meter_fields_for_p000_s03_only_not_full_score_not_G-A`、`full_field_accuracy_claim=false`、`acceptance_claimed=false`、`GA_G_B_claimed=false`。
+- 首次本地运行暴露新增离线评分器自身的一个缺陷：`tuplet` 字段把 `None` 与 `None` 误判为不匹配，导致 21 个本应无连音的音被少算、初跑 `tuplet_exact=27/48`。核对真值与候选均为空后只修评分器为“双方均 None 才等价”，重新实跑得 48/48；并新增 `test_null_tuplets_and_triplet_tuplets_are_both_exact_on_same_run` 锁定此回归。该问题在新增评分工具内、未改任何产品代码或真值，也未作为产品缺陷编号登记。
+- 当前真实结果仍用同一源码身份 `b3aadd62…bde5ed` 的 [p000-s03.json](artifacts/after-slice22/results/p000/p000-s03.json)（SHA-256 `298af2666e87639ac335d2ae0e5d0fd41f69686743cfa4e01866f46bc4cd633e`）：**48 个候选音符、3 小节、0 休止、11 条 uncertainty**。真值 48 音全部命中：`pitch_exact=48/48`、`measure_exact=48/48`、`type/duration/dots/onset/voice/grace/tuplet` 各 **48/48**，七项节奏字段联合 **48/48**；48 个候选中 27 个十六分三连音、4 个无连音 32nd、16 个声部 1 的 32nd 和 1 个声部 2 的 half，声部 1 共 47 音、声部 2 共 1 音。三小节有效拍号依次 **2/4、3/4、2/4**、顶层初始拍号 **2/4** 均与真值一致；无休止也一致。11 条候选 uncertainty 全部仍计入 48 音分母，不因已裁定字段全中而排除。机器评分见 [field-score-p000-s03-rhythm.json](artifacts/after-slice26/field-score-p000-s03-rhythm.json)（SHA-256 `d3abe058…8bab`）。这只证明 `p000-s03` 本段已裁定字段正确，**不是 173 音整页节奏准确率，更不是整本准确率或 G-A 通过**。
+- 新增 15 个纯评分器单测 [test_score_d053_s03_rhythm_truth.py](test_score_d053_s03_rhythm_truth.py) 全通过：48 音正例与全部七个节奏字段；错 `type`、`duration`、`onset`、`voice`、`grace`、`dots`、`tuplet` 分别计数；空 tuplet 与三连音 tuplet 同跑均精确；有理数等价；uncertainty 保留分母；错音高不能靠正确节奏掩盖；漏音仍留 48 分母；额外休止单列；单小节错拍号与顶层初始错拍号分开计数；只覆盖 s03、保留 s04 未裁定并否认 G-A/验收。见 [scorer-unit-tests.log](artifacts/after-slice26/scorer-unit-tests.log)（15/15；SHA-256 `621ae340…ae9c`）。
+- [audit_d053_s03_rhythm_truth_slice.py](audit_d053_s03_rhythm_truth_slice.py) 不导入构建器/评分器，直接重读唯一源图、盲读标注、旧固定真值、s01/s02 真值、新真值、真实输出和报告并独立复算：**26/26** 通过。核验盲读文件只有印刷图节奏/声部/拍号证据（无音高/box/候选 id/置信度泄漏）、m1 无可见拍号且只作明示继承、m2/m3 3/4 与 2/4 可见、48×7 真值与三连音映射逐项来自盲读、每声部独立时钟与各小节总时长自洽、候选身份锁及 worker、11 条 uncertainty 与 0 休止仍计入、48/48 字段数字由审计独立重算、三小节拍号与初始拍号、报告哈希绑定和范围声明未夸大。见 [audit-rhythm-truth-slice.json](artifacts/after-slice26/audit-rhythm-truth-slice.json)（SHA-256 `94329b32…8f68`）和 [validation-summary.json](artifacts/after-slice26/validation-summary.json)；本目录校验桶 [SHA256SUMS](artifacts/after-slice26/SHA256SUMS) 全部通过。
+
+### 31.3 本轮边界与仍未关闭
+
+- **产品源码、权重、阈值、契约、期望零改动**，因此未重跑真实识别、Python 产品套件、App JVM、CLI 或 iOS 编译；只实跑本段新增的 15 个评分器单测和 26 项独立审计。源码身份仍 `b3aadd62…bde5ed`，权重/params 哈希不变。复用的是同一最终身份的真实输出并重新独立评分，不冒充本轮重跑产品。
+- **D-053 仍不能关闭**：节奏/声部固定真值目前只覆盖 `p000-s01/s02/s03` 的 112 音；s04 的 61 音时值/onset/声部/换拍等未裁定，不能给整页节奏准确率。多音/和弦弧、低/长/开口弧、其余 tie/slur/tuplet（此次仅产品已产出的三连音已裁定字段核对，非全部连音/弧线正确性）、真实同音高 tie 正例，以及最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号；本项覆盖限制继续记在 D-053 当前条。
+
+**下一轮仍只继续 D-053**：用同一“仅给印刷图、先冻结盲读、再对真实输出逐字段评分”的方法覆盖 `p000-s04` 的 61 音，重点独立核对双声部/多声部时钟、三连音与短音组、附点或休止（如有）及拍号继承；若出现真实误差仍先记录证据、不把识别值当期望。不开始 #06。

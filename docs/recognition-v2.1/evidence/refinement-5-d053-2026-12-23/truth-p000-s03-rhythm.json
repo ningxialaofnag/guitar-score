@@ -1,0 +1,852 @@
+{
+  "schema": "recognition-field-truth/1.3",
+  "scope": "blind_image_adjudicated_pitched_note_rhythm_voice_p000_s03_only_visible_meter_changes_and_inherited_first_measure",
+  "page_number": 1,
+  "adjudicated_systems": [
+    "p000-s03"
+  ],
+  "previously_adjudicated_rhythm_system_ids": [
+    "p000-s01",
+    "p000-s02"
+  ],
+  "rhythm_not_adjudicated_system_ids": [
+    "p000-s04"
+  ],
+  "adjudication_kind": "separate_blind_visual_read_from_printed_image_only",
+  "human_signature_claimed": false,
+  "source_image": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice26/raw-evidence/p000-s03.normalized.png",
+  "source_image_sha256": "40530e170c18143fd5da9e0e5380fcaa99395bb4365a8b5a4ea4656bb8f3b1dc",
+  "blind_annotation_file": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice26/blind-input/blind-rhythm-p000-s03.json",
+  "blind_annotation_sha256": "73c1a0fb5adc786820dd319e326e291b96638cad824ecce8053fcd64b6455d8c",
+  "base_truth_file_sha256": "e370187316a30fb23455017b4ee357b10a04f41f56181abc97e84926a329830d",
+  "previous_s01_rhythm_truth_file_sha256": "a15576e5f494c058b9caae9d8c6fc41ce50461adfa8c2f7f79fbac9dc2842f30",
+  "previous_s02_rhythm_truth_file_sha256": "8a10e18a0b3ce4df25b86cffd8a2713efea794c808771065e99a234da7a6cfd1",
+  "reference_transcription_sha256": "f106c86ed48bf1bc1ded39d8e27a9b48aad2cdef4cb69d9d0b3181868eb7049c",
+  "final_notes_sha256": "8c137bb118313982e0f5cd3cc4bb8c93768edc145ccbf24bd9b77d572e32b069",
+  "pitch_truth_file_sha256": "4c9ab54adb1d78dc6170ff5bdc54d8945e4373faeaed59a75f4eb51bfa08fc49",
+  "meter_visible_in_crop": true,
+  "visible_printed_meters": [
+    {
+      "ordinal": 2,
+      "beats": 3,
+      "beat_type": 4
+    },
+    {
+      "ordinal": 3,
+      "beats": 2,
+      "beat_type": 4
+    }
+  ],
+  "system_initial_meter": {
+    "beats": 2,
+    "beat_type": 4
+  },
+  "system_final_meter": {
+    "beats": 2,
+    "beat_type": 4
+  },
+  "system_initial_meter_source": "m1 has no visible signature in the s03 crop; its effective 2/4 meter is inherited from the independently blind-read printed 2/4 in p000-s01 and the separately fixed p000-s02 page context, not claimed as printed here",
+  "printed_measure_numbers_visible": [
+    7
+  ],
+  "adjudicated_fields": [
+    "system_order",
+    "pitched_note_order",
+    "pitch_step_alter_octave",
+    "printed_measure_assignment",
+    "type",
+    "duration",
+    "dots",
+    "onset",
+    "voice",
+    "grace",
+    "tuplet",
+    "visible_rest_absence",
+    "effective_measure_meter_assignment_with_visible_changes_and_explicit_inherited_first_measure"
+  ],
+  "not_adjudicated_fields": [
+    "tie",
+    "slur",
+    "notehead",
+    "finger_left",
+    "finger_right",
+    "tech",
+    "bbox",
+    "confidence",
+    "clef",
+    "key",
+    "barline_end"
+  ],
+  "systems": [
+    {
+      "system_id": "p000-s03",
+      "page_number": 1,
+      "order_in_page": 3,
+      "printed_measures": [
+        "7",
+        "8",
+        "9"
+      ],
+      "measures": [
+        {
+          "ordinal": 1,
+          "printed_measure": "7",
+          "printed_time_signature": null,
+          "effective_meter": {
+            "beats": 2,
+            "beat_type": 4
+          },
+          "effective_meter_source": "effective_meter_inherited_from_previously_fixed_page_context",
+          "note_global_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "visible_rest_events": [],
+          "total_duration": "2",
+          "uncertainty": []
+        },
+        {
+          "ordinal": 2,
+          "printed_measure": "8",
+          "printed_time_signature": {
+            "numerator": 3,
+            "denominator": 4
+          },
+          "effective_meter": {
+            "beats": 3,
+            "beat_type": 4
+          },
+          "effective_meter_source": "visible_printed_time_signature_in_this_crop",
+          "note_global_indices": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30
+          ],
+          "visible_rest_events": [],
+          "total_duration": "3",
+          "uncertainty": []
+        },
+        {
+          "ordinal": 3,
+          "printed_measure": "9",
+          "printed_time_signature": {
+            "numerator": 2,
+            "denominator": 4
+          },
+          "effective_meter": {
+            "beats": 2,
+            "beat_type": 4
+          },
+          "effective_meter_source": "visible_printed_time_signature_in_this_crop",
+          "note_global_indices": [
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "visible_rest_events": [],
+          "total_duration": "2",
+          "uncertainty": []
+        }
+      ],
+      "notes": [
+        {
+          "index": 0,
+          "pitch": "C6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "0",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 1,
+          "pitch": "C6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "1/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 2,
+          "pitch": "C6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "1/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 3,
+          "pitch": "D6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "1/2",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 4,
+          "pitch": "D6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "2/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 5,
+          "pitch": "D6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "5/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 6,
+          "pitch": "D6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "1",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 7,
+          "pitch": "D6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "7/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 8,
+          "pitch": "D6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "4/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 9,
+          "pitch": "C6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "3/2",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 10,
+          "pitch": "C6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "5/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 11,
+          "pitch": "C6",
+          "printed_measure": "7",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "11/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 12,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "0",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 13,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "1/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 14,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "1/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 15,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "1/2",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 16,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "2/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 17,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "5/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 18,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "1",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 19,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "7/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 20,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "4/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 21,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "3/2",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 22,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "5/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 23,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "11/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 24,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "2",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 25,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "17/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 26,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "9/4",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 27,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "19/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 28,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "5/2",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 29,
+          "pitch": "E6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "8/3",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 30,
+          "pitch": "C6",
+          "printed_measure": "8",
+          "type": "16th",
+          "duration": "1/6",
+          "dots": 0,
+          "onset": "17/6",
+          "voice": "1",
+          "grace": false,
+          "tuplet": {
+            "actual": 3,
+            "normal": 2
+          }
+        },
+        {
+          "index": 31,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "0",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 32,
+          "pitch": "A3",
+          "printed_measure": "9",
+          "type": "half",
+          "duration": "2",
+          "dots": 0,
+          "onset": "0",
+          "voice": "2",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 33,
+          "pitch": "C6",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "1/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 34,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "1/4",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 35,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "3/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 36,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "1/2",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 37,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "5/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 38,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "3/4",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 39,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "7/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 40,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "1",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 41,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "9/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 42,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "5/4",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 43,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "11/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 44,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "3/2",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 45,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "13/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 46,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "7/4",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        },
+        {
+          "index": 47,
+          "pitch": "A5",
+          "printed_measure": "9",
+          "type": "32nd",
+          "duration": "1/8",
+          "dots": 0,
+          "onset": "15/8",
+          "voice": "1",
+          "grace": false,
+          "tuplet": null
+        }
+      ]
+    }
+  ]
+}

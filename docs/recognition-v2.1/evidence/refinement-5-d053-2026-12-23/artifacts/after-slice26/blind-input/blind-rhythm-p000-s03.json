@@ -1,0 +1,611 @@
+{
+  "source_image_sha256": "40530e170c18143fd5da9e0e5380fcaa99395bb4365a8b5a4ea4656bb8f3b1dc",
+  "measure_count": 3,
+  "printed_measure_numbers_visible": [
+    7
+  ],
+  "note_count": 48,
+  "meter": {
+    "numerator": 3,
+    "denominator": 4,
+    "visible_in_crop": true,
+    "note": "图中未显示第7小节起始拍号；首处可见拍号3/4印在第7小节后的小节线右侧（第8小节开头），其后在第8小节后的小节线右侧又印有2/4（第9小节开头）。顶部字段填写首个可见拍号。"
+  },
+  "voice_note": "单声部小节均记为声部\"1\"。第9小节上方声部\"1\"为连续16个三十二分音符；谱表下方另有独立的空符头带符干二分音符，记为下方声部\"2\"，与声部\"1\"同时在小节开头进入并持续整小节。global_index按小节、声部内onset先后排列；同时事件先列主声部\"1\"，再列下方声部\"2\"。",
+  "measures": [
+    {
+      "ordinal": 1,
+      "printed_time_signature": null,
+      "notes": [
+        {
+          "global_index": 0,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "0"
+        },
+        {
+          "global_index": 1,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "1/6"
+        },
+        {
+          "global_index": 2,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "1/3"
+        },
+        {
+          "global_index": 3,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "1/2"
+        },
+        {
+          "global_index": 4,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "2/3"
+        },
+        {
+          "global_index": 5,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "5/6"
+        },
+        {
+          "global_index": 6,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "1"
+        },
+        {
+          "global_index": 7,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "7/6"
+        },
+        {
+          "global_index": 8,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "4/3"
+        },
+        {
+          "global_index": 9,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "3/2"
+        },
+        {
+          "global_index": 10,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "5/3"
+        },
+        {
+          "global_index": 11,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "11/6"
+        }
+      ],
+      "rests": [],
+      "total_duration": "2",
+      "uncertainty": []
+    },
+    {
+      "ordinal": 2,
+      "printed_time_signature": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "notes": [
+        {
+          "global_index": 12,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "0"
+        },
+        {
+          "global_index": 13,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "1/6"
+        },
+        {
+          "global_index": 14,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "1/3"
+        },
+        {
+          "global_index": 15,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "1/2"
+        },
+        {
+          "global_index": 16,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "2/3"
+        },
+        {
+          "global_index": 17,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "5/6"
+        },
+        {
+          "global_index": 18,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "1"
+        },
+        {
+          "global_index": 19,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "7/6"
+        },
+        {
+          "global_index": 20,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "4/3"
+        },
+        {
+          "global_index": 21,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "3/2"
+        },
+        {
+          "global_index": 22,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "5/3"
+        },
+        {
+          "global_index": 23,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "11/6"
+        },
+        {
+          "global_index": 24,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "2"
+        },
+        {
+          "global_index": 25,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "17/8"
+        },
+        {
+          "global_index": 26,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "9/4"
+        },
+        {
+          "global_index": 27,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "19/8"
+        },
+        {
+          "global_index": 28,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "5/2"
+        },
+        {
+          "global_index": 29,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "8/3"
+        },
+        {
+          "global_index": 30,
+          "type": "16th",
+          "dots": 0,
+          "grace": false,
+          "tuplet": {
+            "num": 3,
+            "den": 2
+          },
+          "voice": "1",
+          "duration": "1/6",
+          "onset": "17/6"
+        }
+      ],
+      "rests": [],
+      "total_duration": "3",
+      "uncertainty": []
+    },
+    {
+      "ordinal": 3,
+      "printed_time_signature": {
+        "numerator": 2,
+        "denominator": 4
+      },
+      "notes": [
+        {
+          "global_index": 31,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "0"
+        },
+        {
+          "global_index": 32,
+          "type": "half",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "2",
+          "duration": "2",
+          "onset": "0"
+        },
+        {
+          "global_index": 33,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/8"
+        },
+        {
+          "global_index": 34,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/4"
+        },
+        {
+          "global_index": 35,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/8"
+        },
+        {
+          "global_index": 36,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1/2"
+        },
+        {
+          "global_index": 37,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "5/8"
+        },
+        {
+          "global_index": 38,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/4"
+        },
+        {
+          "global_index": 39,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "7/8"
+        },
+        {
+          "global_index": 40,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "1"
+        },
+        {
+          "global_index": 41,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "9/8"
+        },
+        {
+          "global_index": 42,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "5/4"
+        },
+        {
+          "global_index": 43,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "11/8"
+        },
+        {
+          "global_index": 44,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "3/2"
+        },
+        {
+          "global_index": 45,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "13/8"
+        },
+        {
+          "global_index": 46,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "7/4"
+        },
+        {
+          "global_index": 47,
+          "type": "32nd",
+          "dots": 0,
+          "grace": false,
+          "tuplet": null,
+          "voice": "1",
+          "duration": "1/8",
+          "onset": "15/8"
+        }
+      ],
+      "rests": [],
+      "total_duration": "2",
+      "uncertainty": []
+    }
+  ]
+}
