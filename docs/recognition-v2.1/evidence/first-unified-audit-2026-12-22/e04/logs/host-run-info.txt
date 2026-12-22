@@ -1,0 +1,6 @@
+previous_pid=41473
+41473 52:01 /Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home/bin/java -Dfile.encoding=UTF-8 -Xmx2g -classpath /Users/kevin/看谱软件/guitar-score/tools/recognition-cli/build/install/recognition-cli/lib/recognition-cli-0.1.0-SNAPSHOT.jar:/Users/kevin/看谱软件/guitar-score/tools/recognition-cli/build/install/re
+current_pid=44713
+
+failure_flow_previous_pid=44713
+failure_flow_current_pid=48966

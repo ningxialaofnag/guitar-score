@@ -1,0 +1,2 @@
+122925664 ios/build/GuitarScore-debug.app/GuitarScore
+122925664 /Users/kevin/Library/Developer/CoreSimulator/Devices/D1E9BB64-A6F9-42BD-A817-0C1FBD8B0C26/data/Containers/Bundle/Application/5E0F981F-A394-4F50-9437-BA1A2CDFEB2A/GuitarScore-debug.app/GuitarScore

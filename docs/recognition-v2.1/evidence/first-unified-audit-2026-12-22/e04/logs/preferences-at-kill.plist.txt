@@ -1,0 +1,4 @@
+{
+  "com.guitarscore.recognition.pending" => "GSQ1
+NWFkNzY0MTgyZGY3MzE5Nw== dGhyZWUtcGFnZXMtb21yLXBhZ2UucGRm 2 3 R -"
+}

@@ -1,0 +1,637 @@
+{
+  "schema": "guitar-score-first-unified-audit/segment-6",
+  "date": "2026-12-22",
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md",
+  "phase": "第一次统一审计（只检查、集中登记；不改产品、不修缺陷）",
+  "path": "E-04 识别队列 · 整本",
+  "device": {
+    "name": "GuitarScore-FirstAudit-E04",
+    "model": "iPad Pro 13-inch (M5) 16GB",
+    "os": "iOS 26.5 (23F77)",
+    "udid": "D1E9BB64-A6F9-42BD-A817-0C1FBD8B0C26",
+    "dedicated": true
+  },
+  "app": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "source_commit": "a8c42d86",
+    "executable_bytes": 122925664,
+    "executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "unchanged_before_and_after": true
+  },
+  "host": {
+    "protocol_version": "local-recognition-host/1.0",
+    "base_url": "http://127.0.0.1:18788",
+    "identity": {
+      "protocol_version": "local-pitch-detector/1.0",
+      "model_id": "copisteria/copista-28m+v12-geometry",
+      "model_version": "v12",
+      "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+      "source_sha256": "9d63f20659d474f8b07bb5254078942a54986904505474e2d8079b857a2d243c",
+      "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+      "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+      "device": "cpu"
+    },
+    "runs": [
+      {
+        "flow": "whole_book_and_resume",
+        "pid": 44713,
+        "restarted_uncached_before_flow": true
+      },
+      {
+        "flow": "failure_retry_cancel_remove",
+        "pid": 48966,
+        "restarted_uncached_before_flow": true
+      }
+    ]
+  },
+  "inputs": {
+    "whole_book_pdf": {
+      "path": "fixtures/three-pages-omr-page.pdf",
+      "bytes": 1185621,
+      "sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e",
+      "pages": 3,
+      "meaning": "同一张真实排印页重复 3 页的接线/持久化样本；不是三张不同页或准确率样本"
+    },
+    "failure_pdf": {
+      "path": "fixtures/r160-lagrima.pdf",
+      "bytes": 441615,
+      "sha256": "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442",
+      "pages": 2,
+      "meaning": "A-P03/E-03 同一真实 2 页失败样本，用于失败、重试、运行中取消与移除"
+    }
+  },
+  "tests": [
+    {
+      "name": "R219E04AuditTests.testE04WholePDFQueuesNewDetectorCancelsQueuedPageAndKillsDuringRetry",
+      "status": "passed",
+      "seconds": 121.745,
+      "coverage": [
+        "真实 Files 选择器整本 PDF 入队 3 页",
+        "逐页新识别本地检测器行进度",
+        "第 1 页完成→第 2 页运行、第 3 页等待",
+        "取消排队第 3 页；已取消可重试/移除",
+        "前两页已识别但整本未合并，无打开整本入口",
+        "重试被取消页，新识别读取第 1/6 行，运行中硬终止 App"
+      ]
+    },
+    {
+      "name": "R219E04AuditTests.testE04OrdinaryRelaunchResumesOnlyMissingPageMergesAndOpens",
+      "status": "passed",
+      "seconds": 54.346,
+      "coverage": [
+        "仅 --skip-guide 普通重开自动显示队列条",
+        "恢复队列只有第 3/3 页，不重跑已完成第 1/2 页",
+        "第 3 页续跑完成并自动合成本 3 页整本",
+        "队列显示已生成指法谱与合并提示",
+        "从队列打开整本看谱真实第 1/6 页"
+      ]
+    },
+    {
+      "name": "R219E04AuditTests.testE04FailureRetryRunningCancelThenRemove",
+      "status": "passed",
+      "seconds": 71.689,
+      "coverage": [
+        "真实 2 页失败样本整本入队",
+        "两页失败终态，重试/移除按钮可用",
+        "失败重试进入运行并再次走新识别后失败",
+        "再次重试后运行中取消→已取消",
+        "移除已取消行与失败行后队列空且无残留",
+        "返回曲库并普通重开无队列鬼影"
+      ]
+    }
+  ],
+  "summary": {
+    "ui_test_cases": 3,
+    "passed": 3,
+    "failed": 0,
+    "total_ui_test_seconds": 247.78,
+    "screenshots": 27,
+    "unique_screenshot_sha256": 24,
+    "new_product_defects": 0,
+    "existing_issues_reproduced": [
+      "D-096",
+      "D-097",
+      "D-098"
+    ],
+    "product_source_changed": false
+  },
+  "observations": {
+    "kill_state": {
+      "host_documents_hashes_file": "logs/host-state-at-kill.txt",
+      "page_caches_present": [
+        0,
+        1
+      ],
+      "page_cache_count": 2,
+      "merged_book_absent": true,
+      "preferences_pending_queue": "GSQ1 仅第 3/3 页状态 R；见 logs/preferences-at-kill.plist.txt"
+    },
+    "resume_state": {
+      "restored_rows": [
+        "第 3/3 页"
+      ],
+      "cached_pages_not_requeued": [
+        0,
+        1
+      ],
+      "restored_bar_before_complete": "识别中 1/1 页 · 43%",
+      "restored_progress": "新识别：本地检测器读取第 2/6 行 · 43%",
+      "final_summary": "已完成 1 页",
+      "final_message": "这本 3 页已合成一份整本指法谱，可在曲库中打开。",
+      "reader_page": "第 1 / 6 页"
+    },
+    "whole_book_artifacts": {
+      "pages_complete": 3,
+      "merged_book": {
+        "path": "artifacts/after-merge/merged-book.musicxml",
+        "bytes": 100730,
+        "sha256": "fa93fd13b869204b48bfcc991e2e4855e8f7619b4d165092184dd4e6a67fdf9f",
+        "measures": 114,
+        "pitched_notes": 450,
+        "rest_placeholders": 6,
+        "all_note_elements": 456,
+        "new_page_prints": 2
+      },
+      "page_caches": [
+        {
+          "path": "artifacts/page-caches/rqp-5ad764182df73197-0.musicxml",
+          "bytes": 34013,
+          "sha256": "6c6b529ca18e8e11e9a71891619b6f9b913db3caf3cd2f000211dac4141728e4",
+          "measures": 38,
+          "pitched_notes": 150,
+          "rest_placeholders": 2,
+          "all_note_elements": 152,
+          "new_page_prints": 0
+        },
+        {
+          "path": "artifacts/page-caches/rqp-5ad764182df73197-1.musicxml",
+          "bytes": 34013,
+          "sha256": "770f11df4da17751c45479f6948000acf2c992d34db94ef36b8e2bf21672b134",
+          "measures": 38,
+          "pitched_notes": 150,
+          "rest_placeholders": 2,
+          "all_note_elements": 152,
+          "new_page_prints": 0
+        },
+        {
+          "path": "artifacts/page-caches/rqp-5ad764182df73197-2.musicxml",
+          "bytes": 34013,
+          "sha256": "2bde790bdb27431e2edd7e5e291ede92234544a8af6396139e361990f2977a9f",
+          "measures": 38,
+          "pitched_notes": 150,
+          "rest_placeholders": 2,
+          "all_note_elements": 152,
+          "new_page_prints": 0
+        }
+      ],
+      "links": {
+        "path": "artifacts/after-merge/original-links.tsv",
+        "bytes": 129,
+        "sha256": "2dd261b144e50f804f1d56a5cba5eac1d9082a29d3395151cddb588d5f75a45e"
+      },
+      "saved_original": {
+        "path": "artifacts/after-merge/saved-original.pdf",
+        "bytes": 1185621,
+        "sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e"
+      },
+      "matches_m5_before_edit_hashes": true,
+      "known_d096_on_open": "6 个音暂时排不出指法，其余音已生成六线谱（整本三页复现；未修）"
+    },
+    "failure_flow": {
+      "initial_failure_summary": "失败 2 页",
+      "failure_rows_error_mentions_new_detector": "两行均以新识别在 p000-s01 / p001-s01 行失败开头；无旧识别兜底",
+      "retry_enters_running_summary": "识别中 1 页 · 失败 1 页",
+      "retry_duration_to_failed_seconds": 4.507,
+      "retry_final_summary": "失败 2 页",
+      "running_cancel_summary": "失败 1 页 · 已取消 1 页",
+      "after_remove_all_summary": "还没有识别任务",
+      "after_relaunch_queue_bar_absent": true,
+      "traceback_visible": true,
+      "traceback_note": "失败行原样显示 HTTP 422/INFERENCE_FAILED/Python traceback/本机绝对路径，是 D-097 同一用户面缺陷在队列路径复现，不另开编号；两页仍失败是 D-098 同一样本在队列路径复现"
+    },
+    "cleanup_state": {
+      "documents_files_after_remove": [
+        "Documents/Originals/ecb663a88b1ba20a__r160-lagrima.pdf",
+        "Documents/E04-queue-fixtures/r160-lagrima.pdf"
+      ],
+      "library_musicxml_files": 0,
+      "preferences": {},
+      "note": "见 logs/host-state-after-failure-cleanup.txt、preferences-after-failure-cleanup.plist.txt"
+    }
+  },
+  "harness_notes": [
+    "所有产品步骤走真实界面；仅启动参数 --skip-guide。没有使用 --recognize-originals/--queue/--queue-cancel-page 等验收钩子。",
+    "主链首次正式跑前的临时测试断言把完整摘要“已完成 2 页 · 已取消 1 页”当精确匹配而误报；日志不是产品失败。改成包含匹配后，重置应用为新容器并重启宿主清缓存，同一断言目标通过。",
+    "主链重复尝试时发现宿主对已识别页有进程内缓存，使第 1/2 页几秒完成，初始“等待 2 页”窗口很短；正式记录改为重启宿主得到未缓存流程，并在全新应用容器一次通过。宿主缓存不影响产品结论。",
+    "失败流第一次脚本在失败重试期间错误地在看到另一失败行时就停止等待新识别进度；已改为只观察当前运行态，并放宽为“看到运行摘要+最终再次失败”，正式通过。该脚本修正未改产品源码或识别路径。",
+    "测试运行期间重启过宿主两次以清除进程内缓存/恢复独立运行；均为同一冻结 CLI/同一身份哈希，见 host-identity.json 与 host-identity-failure-flow.json。",
+    "两轮结束后最终模拟器的 failure-flow 容器只有 r160 原谱与夹具，Library 为空、偏好为空；主链产物已归档在 artifacts/。"
+  ],
+  "screenshots": [
+    {
+      "path": "screens/e04-00-library-with-fixture-only.png",
+      "bytes": 136228,
+      "sha256": "a4304c0989632a67c9b0413bb76cb42556df0b65812fdf09993cb91dc44ba763",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-01-recognition-import-sources.png",
+      "bytes": 191879,
+      "sha256": "3835813c7ff4191014d337c9e86c1ecf9c1fe012dadd032c674d6e7d6c05a4aa",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-02-system-file-picker.png",
+      "bytes": 382863,
+      "sha256": "6771f291b4a5117d1fc3751f93bb2199d6802bd71b4a786543df93a73d2ef220",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-03-library-queue-bar.png",
+      "bytes": 239664,
+      "sha256": "c13929a075514ab36c37b5a7706ed4ee3d8ff7fbcc15410d9d1535439e6a1af7",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-04-whole-pdf-enqueued-notice.png",
+      "bytes": 239786,
+      "sha256": "68b6550e3646e50a397bed74418e3bb8f874adba17db76bfb7471ce99c394bb0",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-05-page1-new-detector-running.png",
+      "bytes": 199830,
+      "sha256": "a55c9bcb05326a8e294e8132c242ac0bbc58960a07606e3d6af45af4892854fe",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-06-page1-done-page2-running.png",
+      "bytes": 208905,
+      "sha256": "d0bbfee8ec2c4068e201cbd30dd87ced0e2b2d88e82a0a15b9808810778ebc93",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-07-queued-page3-cancelled-page2-running.png",
+      "bytes": 206910,
+      "sha256": "7c1a8caf0d4883c8c98d54591e1317c7ff7e94054acb975874d378d2fe3fceba",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-08-two-pages-done-one-cancelled-no-book.png",
+      "bytes": 219030,
+      "sha256": "3769f38d22f4c6aae4d8d7a753ca69dcbb55fc4056fef5dd5230d3e9faae88e1",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-09-page3-retried-new-detector-running.png",
+      "bytes": 226719,
+      "sha256": "ed474fd31d55b0a72d8fec70b5f5a55588fb2d365673a1d4f94516063add7126",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-10-before-hard-terminate-page3-running.png",
+      "bytes": 226719,
+      "sha256": "ed474fd31d55b0a72d8fec70b5f5a55588fb2d365673a1d4f94516063add7126",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-11-ordinary-relaunch-restored-queue-bar.png",
+      "bytes": 222842,
+      "sha256": "9bb6e7a9f6d8d3daaf8b6309c1967097ad4f7e6b5cc0ac253f1dcf60e208c04c",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-12-restored-queue-only-page3.png",
+      "bytes": 144836,
+      "sha256": "be4c22f163340004d158e3c6d7c420f6edd663b573b42e11bcd1ba54362847e3",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-13-resumed-page-completes-whole-book-merged.png",
+      "bytes": 155608,
+      "sha256": "b353f7f6aa4ec641a315d21053d1e25206ef9f43ed19caf5230d1797880e6e97",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-14-whole-book-merged-open-reader.png",
+      "bytes": 283246,
+      "sha256": "0e74c825397128b384fa91f28fcc83e307310b83df00b7ebdc178e3f586b0dfc",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-20-clean-library-failure-flow.png",
+      "bytes": 135680,
+      "sha256": "ba8dc4cb2979a629dc391e7388fdebeb114b76453f8cce6ca3f0c1a77a648223",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-21-failing-pdf-enqueued-notice.png",
+      "bytes": 278761,
+      "sha256": "90d8a9fae29aaf3892f21f5cc072e76ca3da5768aeaa89608e3372b0c8437dc8",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-22-both-pages-failed-retry-remove.png",
+      "bytes": 576240,
+      "sha256": "638297ead418c5bbfa21d1048ba042349b691f2980a72e0388c9b8a3c4d4e38f",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-23-failed-row-retried-running.png",
+      "bytes": 370427,
+      "sha256": "41f3ceb43e138701b3b8fb863672ac3be8c337dcc2f71e30d16ea46a29989ff6",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-24-retry-failed-again.png",
+      "bytes": 576240,
+      "sha256": "638297ead418c5bbfa21d1048ba042349b691f2980a72e0388c9b8a3c4d4e38f",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-26-running-row-cancelled-and-other-failed.png",
+      "bytes": 369502,
+      "sha256": "c849958f9cda973bf32bcec83ff238318fc7646f62eff8d0e78b77e22dbcf8c4",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-27-queue-empty-after-removing-failed-rows.png",
+      "bytes": 136484,
+      "sha256": "3918fd3cea0d4b46ff1279b95ecca7958b3da88e9672ce5a5429b1ff303b6b9f",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-28-library-no-queue-ghost.png",
+      "bytes": 270588,
+      "sha256": "3932a06038e72a44e49efd82e2f05307ef382a06afec8354f98f0263fdaa9219",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-29-relaunch-after-cleanup-no-ghost.png",
+      "bytes": 257236,
+      "sha256": "3627d095512fcccc1d346b27925ee6921fa4e9eff4cf0836b4ad29ab4fd667b3",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-failure-01-recognition-import-sources.png",
+      "bytes": 191395,
+      "sha256": "d0bc76974034b3912177820757df92df2a5791cc53ee5ab9ec6f08d547a5fe89",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-failure-02-system-file-picker.png",
+      "bytes": 382161,
+      "sha256": "f814ae3810e088720c202e80ba65263c3afcfb7dd435446b694548d8aab1fe09",
+      "pixels": [
+        2064,
+        2752
+      ]
+    },
+    {
+      "path": "screens/e04-failure-03-library-queue-bar.png",
+      "bytes": 278761,
+      "sha256": "90d8a9fae29aaf3892f21f5cc072e76ca3da5768aeaa89608e3372b0c8437dc8",
+      "pixels": [
+        2064,
+        2752
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "path": "logs/app-data-container-failure-flow.txt",
+      "bytes": 160,
+      "sha256": "cc67af7642b29559525db3370ac8f695915249ee0a6ec15a7d3fcc47df95e9e6"
+    },
+    {
+      "path": "logs/app-data-container-whole-book-flow.txt",
+      "bytes": 160,
+      "sha256": "01baaad8f1f6a866d03bbfe1867532eba8db7be5c5857f4cfc23038593c02e0d"
+    },
+    {
+      "path": "logs/app-data-container.txt",
+      "bytes": 160,
+      "sha256": "cc67af7642b29559525db3370ac8f695915249ee0a6ec15a7d3fcc47df95e9e6"
+    },
+    {
+      "path": "logs/app-executable-bytes.txt",
+      "bytes": 260,
+      "sha256": "00a3a1e69b5446fd6ae4c0fff8931fd5873ed5cb5dce9890cf822f1576dde236"
+    },
+    {
+      "path": "logs/app-executable-sha256-after.txt",
+      "bytes": 262,
+      "sha256": "dc208fbf445d46f03d3d6bd9f3e7fd37e29981874ecdac64c1f65c43de520c7f"
+    },
+    {
+      "path": "logs/app-executable-sha256-failure-flow.txt",
+      "bytes": 262,
+      "sha256": "a0e4edbd681425db6ee467417835c33fb22cc5a7cb6b1c034dcfd7c3a91b4bb5"
+    },
+    {
+      "path": "logs/app-executable-sha256.txt",
+      "bytes": 372,
+      "sha256": "e2efef87fc3644d9a8310ac350a4078292879e2438e5a8016916da4710d0d6cc"
+    },
+    {
+      "path": "logs/e04-A-pass.log",
+      "bytes": 248238,
+      "sha256": "bd1dd59ec0ab264a9fd92f9a4155623031c9c8d0862a8edf037b367242a72138"
+    },
+    {
+      "path": "logs/e04-B-pass.log",
+      "bytes": 72006,
+      "sha256": "38d5b7a269cd401d4e00ab3ab284c95c656bf956aed938390f4af77578cd8b84"
+    },
+    {
+      "path": "logs/e04-C-pass.log",
+      "bytes": 51717,
+      "sha256": "c7404ca827e894a47f118ac37f72cd59057f95e33d5deae3eee41cef1ae3a174"
+    },
+    {
+      "path": "logs/e04-test-build.log",
+      "bytes": 26395,
+      "sha256": "b188c068f01b6bacb32f3dcb5276b8587c55ac0865dfa670729034d37a99742c"
+    },
+    {
+      "path": "logs/host-before-failure-flow.txt",
+      "bytes": 112,
+      "sha256": "a23d4c3c365934180da6a99ab23932d124911c0eaffa60ec4ae1df978d155f0a"
+    },
+    {
+      "path": "logs/host-before.txt",
+      "bytes": 232,
+      "sha256": "7983ba9ab74da8301d1970953a10e59362cea1d690068d0630a829bbba0983b7"
+    },
+    {
+      "path": "logs/host-command.txt",
+      "bytes": 284,
+      "sha256": "6888b1af66a9c7352cc6cc32f6b9c1e1927bde3d7f2bb732cf94cfb7d43700a5"
+    },
+    {
+      "path": "logs/host-file-details-after-merge-open.txt",
+      "bytes": 693,
+      "sha256": "6237211b9ddfa6fcfc7eb928091c88c1dc8c09f070a733c0209b977337b6c9f8"
+    },
+    {
+      "path": "logs/host-identity-failure-flow.json",
+      "bytes": 434,
+      "sha256": "43aa58c70a932abf186399386647f16c938e2c568e46acd835ff634c1800b833"
+    },
+    {
+      "path": "logs/host-identity.json",
+      "bytes": 434,
+      "sha256": "43aa58c70a932abf186399386647f16c938e2c568e46acd835ff634c1800b833"
+    },
+    {
+      "path": "logs/host-run-info.txt",
+      "bytes": 418,
+      "sha256": "a42f76ad3372a2e0e1dac83e5cfa8f16bf905606cba1639b0dff3c20b32abdf9"
+    },
+    {
+      "path": "logs/host-state-after-failure-cleanup.txt",
+      "bytes": 233,
+      "sha256": "9992878ce507b7720a10a47428c23972daa0925814c3cd3c2f4568127de6218b"
+    },
+    {
+      "path": "logs/host-state-after-merge-open.txt",
+      "bytes": 1049,
+      "sha256": "470ff5c8c260e070e641b0bf0349ed34b9df3920d4a1ca1ffdafc8ffe8ada1c3"
+    },
+    {
+      "path": "logs/host-state-at-kill.txt",
+      "bytes": 593,
+      "sha256": "4be1641380d3454881e485f0b762cc7be0a591eeabcd7902687ea406c1fbe7f9"
+    },
+    {
+      "path": "logs/host-stderr-failure-flow.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/host-stdout-failure-flow.log",
+      "bytes": 206,
+      "sha256": "85e505fd455666e3c1bd42609f2d1067a96fcf87d1b48be8bedffe53fc4401ca"
+    },
+    {
+      "path": "logs/host-tree-after-failure-cleanup.txt",
+      "bytes": 178,
+      "sha256": "26e4a2b230ffb87382a5532a81c5b820f0137ee733125d4b2cefc4d7691260c1"
+    },
+    {
+      "path": "logs/installed-app-executable-path.txt",
+      "bytes": 196,
+      "sha256": "cee42bc52a27f30b25918b8f08e5096ad5c0e2a0cce09d98076c234e55c9027d"
+    },
+    {
+      "path": "logs/library-state-at-kill.txt",
+      "bytes": 152,
+      "sha256": "dd0ca6d93c872e7f0f48b247d9ec26c89f811d851b1d615ee65eb2ba5f8217d3"
+    },
+    {
+      "path": "logs/preferences-after-failure-cleanup.plist.txt",
+      "bytes": 4,
+      "sha256": "d914176fd50bd7f565700006a31aa97b79d3ad17cee20c8e5ff2061d5cb74817"
+    },
+    {
+      "path": "logs/preferences-after-merge-open.plist.txt",
+      "bytes": 164,
+      "sha256": "cc8c3a51a8923afd773b23f1d121e3bd0f697d32d43c7f5e7dab2d95c3654b7e"
+    },
+    {
+      "path": "logs/preferences-at-kill.plist.txt",
+      "bytes": 120,
+      "sha256": "95f78a76296e7dd728e22db781fc0fb060505e085b469abc4f9ec67fe8f0d9cf"
+    },
+    {
+      "path": "logs/preferences-before.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/simulator-boot.txt",
+      "bytes": 4654,
+      "sha256": "a693ad18495f62acdceab7ece2f5be86595512e190d96b7f2257b6315379c587"
+    },
+    {
+      "path": "logs/simulator-udid.txt",
+      "bytes": 37,
+      "sha256": "3d91d708541c98ab9c12042d237a90eb06062f073456c17477750231c56d37c8"
+    }
+  ]
+}

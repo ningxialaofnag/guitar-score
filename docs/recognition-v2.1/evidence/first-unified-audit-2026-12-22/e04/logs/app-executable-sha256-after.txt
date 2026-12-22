@@ -1,0 +1,1 @@
+789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f  /Users/kevin/Library/Developer/CoreSimulator/Devices/D1E9BB64-A6F9-42BD-A817-0C1FBD8B0C26/data/Containers/Bundle/Application/57B67E84-523D-4272-8E96-0CCF76075C37/GuitarScore-debug.app/GuitarScore
