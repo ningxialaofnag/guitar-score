@@ -1,0 +1,10 @@
+# M4 生产识别入口替换守卫（E-05 本轮重跑）
+cwd=/Users/kevin/看谱软件/guitar-score
+command=JAVA_HOME=/Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home ./gradlew :ios:app:jvmTest --tests com.guitarscore.app.omr.RecognitionEntryReplacementGuardTest --rerun-tasks --console=plain
+<testsuite name="RecognitionEntryReplacementGuardTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-22T19:08:15.215Z" hostname="kevindeMacBook-Pro.local" time="0.145">
+  <testcase name="everyRecognitionPageCallFunnelsIntoNewRecognitionRuntime[jvm]" classname="com.guitarscore.app.omr.RecognitionEntryReplacementGuardTest" time="0.102"/>
+  <testcase name="productionHasNoLegacyRecognitionOrOldModelConfigEntry[jvm]" classname="com.guitarscore.app.omr.RecognitionEntryReplacementGuardTest" time="0.04"/>
+BUILD SUCCESSFUL in 26s
+50 actionable tasks: 50 executed
+guard_tests=2 skipped=0 failures=0 errors=0
+product_source_changed_by_this_round=no

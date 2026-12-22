@@ -1,0 +1,268 @@
+{
+  "schema": "guitar-score-first-unified-audit/e05/1",
+  "plan": "docs/recognition-v2.1/FIRST-UNIFIED-AUDIT.md E-05",
+  "phase": "第一次统一审计（只读）",
+  "scope": {
+    "production_source_sets": [
+      "commonMain",
+      "iosMain",
+      "androidMain",
+      "jvmMain"
+    ],
+    "production_kotlin_files": 233,
+    "app": "ios/build/GuitarScore-debug.app",
+    "bundle_version": "0.2.0 (20261219)",
+    "executable": "ios/build/GuitarScore-debug.app/GuitarScore",
+    "executable_bytes": 122925664,
+    "executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "expected_m5_binary_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "matches_m5_sealed_binary": true
+  },
+  "source_invariants": {
+    "legacy_identifier_occurrences": {
+      "recognizeWithLlm": [],
+      "LlmOmrAdapter": [],
+      "LlmRecognitionEngine": [],
+      "ModelProviderScreen": [],
+      "llm-provider.json": [],
+      "GUITAR_SCORE_LLM_CONFIG": [],
+      "--model-config": [],
+      "识别模型与 API Key": []
+    },
+    "legacy_identifier_clear": true,
+    "recognition_entry_occurrences_including_declaration": [
+      {
+        "path": "ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt",
+        "line": 1276,
+        "match": "recognizePickedFile(",
+        "text": "val model = recognizePickedFile("
+      },
+      {
+        "path": "ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt",
+        "line": 1518,
+        "match": "recognizePickedFile(",
+        "text": "val model = recognizePickedFile("
+      },
+      {
+        "path": "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/OmrProofreading.kt",
+        "line": 4241,
+        "match": "recognizePickedFile(",
+        "text": "suspend fun recognizePickedFile("
+      }
+    ],
+    "recognition_entry_call_count_excluding_declaration": 2,
+    "new_runtime_call_occurrences": [
+      {
+        "path": "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/OmrProofreading.kt",
+        "line": 4271,
+        "match": "NewRecognitionRuntime.recognize(",
+        "text": "val draft = NewRecognitionRuntime.recognize("
+      }
+    ],
+    "new_runtime_install_occurrences_in_production": [],
+    "new_engine_implementation_occurrences": [
+      {
+        "path": "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/V21NewRecognitionEngine.kt",
+        "line": 20,
+        "match": "class V21NewRecognitionEngine(\n    private val client: LocalRecognitionSystemClient = LocalRecognitionHostClient(),\n) : NewRecognitionEngine"
+      }
+    ],
+    "new_engine_default_init_occurrences": [
+      {
+        "path": "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/NewRecognitionRuntime.kt",
+        "line": 28,
+        "match": "V21NewRecognitionEngine()",
+        "text": "private var engine: NewRecognitionEngine? = V21NewRecognitionEngine()"
+      }
+    ],
+    "host_override_env_occurrences": [
+      {
+        "path": "ios/app/src/androidMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHostConfig.android.kt",
+        "line": 4,
+        "text": "System.getenv(\"GUITAR_SCORE_RECOGNITION_HOST\")?.trim()?.takeIf { it.isNotEmpty() }"
+      },
+      {
+        "path": "ios/app/src/iosMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHostConfig.ios.kt",
+        "line": 6,
+        "text": "(NSProcessInfo.processInfo.environment[\"GUITAR_SCORE_RECOGNITION_HOST\"] as? String)?.trim()"
+      },
+      {
+        "path": "ios/app/src/jvmMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHostConfig.jvm.kt",
+        "line": 4,
+        "text": "System.getenv(\"GUITAR_SCORE_RECOGNITION_HOST\")?.trim()?.takeIf { it.isNotEmpty() }"
+      }
+    ],
+    "only_recognition_entry_funnels_into_new_runtime": true
+  },
+  "non_entry_dead_code_boundary": {
+    "path": "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/RecognitionModelHttpTransport.kt",
+    "other_production_references": [],
+    "executable_marker": {
+      "utf8": {
+        "count": 0,
+        "first_offset": null
+      },
+      "utf16le": {
+        "count": 0,
+        "first_offset": null
+      }
+    },
+    "note": "该历史实验传输只在自身声明，未被产品入口实例化；不把未调用类当作旧识别调用、配置入口或兜底。"
+  },
+  "bundle_scan": {
+    "legacy_entry_identifiers": {
+      "recognizeWithLlm": {
+        "utf8": {
+          "count": 0,
+          "first_offset": null
+        },
+        "utf16le": {
+          "count": 0,
+          "first_offset": null
+        }
+      },
+      "LlmOmrAdapter": {
+        "utf8": {
+          "count": 0,
+          "first_offset": null
+        },
+        "utf16le": {
+          "count": 0,
+          "first_offset": null
+        }
+      },
+      "LlmRecognitionEngine": {
+        "utf8": {
+          "count": 0,
+          "first_offset": null
+        },
+        "utf16le": {
+          "count": 0,
+          "first_offset": null
+        }
+      },
+      "ModelProviderScreen": {
+        "utf8": {
+          "count": 0,
+          "first_offset": null
+        },
+        "utf16le": {
+          "count": 0,
+          "first_offset": null
+        }
+      },
+      "llm-provider.json": {
+        "utf8": {
+          "count": 0,
+          "first_offset": null
+        },
+        "utf16le": {
+          "count": 0,
+          "first_offset": null
+        }
+      },
+      "GUITAR_SCORE_LLM_CONFIG": {
+        "utf8": {
+          "count": 0,
+          "first_offset": null
+        },
+        "utf16le": {
+          "count": 0,
+          "first_offset": null
+        }
+      },
+      "--model-config": {
+        "utf8": {
+          "count": 0,
+          "first_offset": null
+        },
+        "utf16le": {
+          "count": 0,
+          "first_offset": null
+        }
+      },
+      "识别模型与 API Key": {
+        "utf8": {
+          "count": 0,
+          "first_offset": null
+        },
+        "utf16le": {
+          "count": 0,
+          "first_offset": null
+        }
+      }
+    },
+    "old_model_visible": {
+      "DeepSeek Flash · 识谱模型": {
+        "count": 1,
+        "first_offset": 63189330
+      },
+      "本应用默认通过 DeepSeek API 调用多模态模型 DeepSeek-V4.1-Flash": {
+        "count": 1,
+        "first_offset": 63189394
+      },
+      "也可在设置中接入其他兼容模型": {
+        "count": 1,
+        "first_offset": 63189690
+      },
+      "DeepSeek 模型许可": {
+        "count": 1,
+        "first_offset": 63190178
+      }
+    },
+    "old_recognition_wording": {
+      "旧识别队列任务已移除": {
+        "count": 1,
+        "first_offset": 63271780
+      },
+      "旧识别不会兜底": {
+        "count": 1,
+        "first_offset": 63564294
+      }
+    },
+    "new_runtime_markers": {
+      "新识别：已验证本地检测器": {
+        "count": 1,
+        "first_offset": 63567106
+      },
+      "新识别：本地检测器读取第 ": {
+        "count": 1,
+        "first_offset": 63566962
+      },
+      "新识别：校正、裁切、分行": {
+        "count": 1,
+        "first_offset": 63421042
+      },
+      "copisteria/copista-28m+v12-geometry": {
+        "count": 1,
+        "first_offset": 63565042
+      },
+      "no-llm-prompt/v2.3-v12-s1-adapter": {
+        "count": 1,
+        "first_offset": 63565170
+      }
+    }
+  },
+  "checks": {
+    "new_runtime_is_only_wired_entry": true,
+    "legacy_entry_or_config_symbols_absent_from_bundle": true,
+    "new_local_detector_identity_visible_in_bundle": true,
+    "visible_copy_clean": false
+  },
+  "old_model_visible": true,
+  "old_recognition_wording_visible": true,
+  "findings": [
+    {
+      "id": "D-103",
+      "relation": "existing_from_AP19_reproduced_in_M5_bundle_scan",
+      "summary": "关于与许可仍宣称已退出的 DeepSeek Flash 云端模型及可接其他兼容模型。"
+    },
+    {
+      "id": "D-105",
+      "relation": "new_in_E05",
+      "summary": "新识别任务失败后整理同一原谱，保存回执仍写旧识别队列任务已移除；失败说明也写旧识别不会兜底。"
+    }
+  ],
+  "conclusion": "partial_pass",
+  "conclusion_zh": "部分通过：入口接线与新本地运行时干净；包内仍有既有 D-103 旧模型文案和 E-05 新登记 D-105 旧识别措辞。"
+}

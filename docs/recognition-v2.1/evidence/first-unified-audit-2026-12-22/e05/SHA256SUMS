@@ -1,0 +1,13 @@
+d3f3cfe1f6102622baab59a82f97191313eda50fea2b5c7186540af9c63a0dc6  ./README.md
+f79c30df1c70176c0ce526669e71034a3d62dd05deacef678b21161351f512dc  ./artifacts/e05-d105-observation.txt
+d87142b73bd0c796f7c88e7394e6e14ed6fa87bffb68a8045043882fe90fb218  ./artifacts/e05-device-and-app.txt
+4ea205cfa77d1f98a23a0d134f1d39e3d74db4c47b182966eaf2d408833ee0ce  ./artifacts/e05-guard-test-summary.txt
+8006fa6f525c6584a1f1fda6971e913ea40b1a8169215926f29176d0a6bb39d1  ./artifacts/e05-reset-final.txt
+f615657bf2725737f795d5e126117e86cef2c7e9150b824d64437c3ec4663541  ./artifacts/e05-source-audit.json
+5b70b924850848999f8f6fd64c75d3ab06614339318a443ae19f4ffefea85603  ./audit_e05.py
+9ae1a53123c99c592a4a048a85435b78e448c85515e43fbf07081fbb424c4981  ./logs/e05-d105.log
+2335a45930a516d834a56a6b92c26971eff7f3e5316ddff8057805f01aff4c1c  ./screens/e05-d105-03-current-new-recognizer-queue-both-failed.png
+a96bbab57a8c2984c0ddf8e16a7568143dee8f3a6f892b7c42f02f725d93a8d4  ./screens/e05-d105-06-save-receipt-still-says-old-recognition-queue.png
+49e1a288877c69e27658ef25db3d08f0f5c21e99d887f2fc93af49876da7f017  ./test/HostApp.swift
+6455b841340ec9a482d6458a7fd38be2700fe8fb59537ccafa79f0854b8a7642  ./test/R232E05AuditTests.swift
+3581b461113c754cd9c29c3da47db76bf3e968debe129dc6c748b68fc00c88fe  ./test/project.yml

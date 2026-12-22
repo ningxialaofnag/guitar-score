@@ -1,0 +1,9 @@
+# E-05 测试后基线恢复与边界
+RESET data=/Users/kevin/Library/Developer/CoreSimulator/Devices/8DDAC5D8-91DE-4AB1-9239-31A512450556/data/Containers/Data/Application/38946BFF-B8C2-4AE1-91C5-A5B1EBC95153 docs=364 pdf=51 rqp=219 books=51 library=309
+31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49  /Users/kevin/Library/Developer/CoreSimulator/Devices/8DDAC5D8-91DE-4AB1-9239-31A512450556/data/Containers/Data/Application/38946BFF-B8C2-4AE1-91C5-A5B1EBC95153/Library/Preferences/com.guitarscore.app.plist
+31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49  /private/tmp/r202-start/com.guitarscore.app.plist
+documents_diff_lines=0
+documents_files=364
+789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f  ios/build/GuitarScore-debug.app/GuitarScore
+mode=drwxr-xr-x
+mode=drwxr-xr-x

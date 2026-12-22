@@ -1,0 +1,11 @@
+# D-105 真界面观察（M5 同一封存包，AP20 模拟器）
+fixture=r160-lagrima.pdf (441,615 B; 2 页真实失败原谱，已知 D-098，仅用于确认队列任务属于当前新识别)
+E05 ENQUEUE=已加入后台识别队列：r160-lagrima.pdf 2 页，原乐谱已归档。
+E05 SUMMARY both pages failed under current local recognizer=失败 2 页
+E05 ORIGINAL_CARD=r160-lagrima, 2 页
+E05_D105_RECEIPT=原谱页面, 页面已更新：现在共 2 页；旧识别队列任务已移除, 正在渲染第 1 页…
+E05_D105_RECEIPT=原谱页面, 页面已更新：现在共 2 页；旧识别队列任务已移除, 正在渲染第 1 页…
+queue_label_both_rows=新识别在 p000-s01 / p001-s01 行失败；新识别：本机识别宿主返回失败
+receipt=原谱页面, 页面已更新：现在共 2 页；旧识别队列任务已移除, 正在渲染第 1 页…
+xctest=Executed 1 test, with 0 failures; test duration 100.820 s
+meaning=两条任务都是本轮从当前入口新建、显示新识别失败；随后整理同一原谱把页1右转并保存，回执仍称它们为旧识别队列任务。
