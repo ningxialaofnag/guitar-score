@@ -30,3 +30,7 @@ dependencies {
     implementation("org.apache.pdfbox:pdfbox:3.0.5")
     testImplementation(kotlin("test-junit"))
 }
+
+tasks.test {
+    systemProperty("guitarScore.repoRoot", rootProject.projectDir.absolutePath)
+}

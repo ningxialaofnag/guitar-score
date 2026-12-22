@@ -30,9 +30,13 @@ private data class CliArgs(
 )
 
 fun main(rawArgs: Array<String>) {
-    val args = if (rawArgs.firstOrNull() == "prepare") rawArgs.drop(1).toTypedArray() else rawArgs
     try {
-        run(args)
+        when (rawArgs.firstOrNull()) {
+            "score-pitch" -> runScorePitch(rawArgs.drop(1).toTypedArray())
+            "pitch-prompt" -> runPitchPromptDump(rawArgs.drop(1).toTypedArray())
+            "prepare" -> run(rawArgs.drop(1).toTypedArray())
+            else -> run(rawArgs)
+        }
     } catch (e: Exception) {
         System.err.println("recognition-cli: ${e.message ?: e::class.simpleName}")
         kotlin.system.exitProcess(2)

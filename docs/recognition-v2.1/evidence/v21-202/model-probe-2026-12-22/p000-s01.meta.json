@@ -1,0 +1,31 @@
+{
+  "system_id": "p000-s01",
+  "model": "deepseek-flash",
+  "prompt_version": "v21-s2-pitch-1.0.0",
+  "prompt_digest": "2b3994a01ff91b8ebfb27df32311e3b805740296612b86a6223f413992eb7ad0",
+  "wall_s": 9.368,
+  "model_calls": 1,
+  "tool_rounds": 0,
+  "parse_retries": 0,
+  "input_tokens": 2262,
+  "output_tokens": 2574,
+  "calls": [
+    {
+      "idx": 1,
+      "kind": "initial",
+      "latency_s": 9.357,
+      "curl_s": 9.345,
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 2262,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1792,
+        "output_tokens": 2574,
+        "service_tier": "standard"
+      },
+      "content_types": [
+        "text"
+      ]
+    }
+  ]
+}
