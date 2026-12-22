@@ -720,7 +720,7 @@
       "disposition": "进入公开修复队列，按验收通过才关闭",
       "queue_position": 5,
       "repair_status": "running",
-      "repair_note": "精修 #05 唯一 running，第三段（跨系统谱号/调号/拍号继承）已实施但仍未验收：真实 p000 s01观察2/4→s02继承2/4、s03观察3/4→s04继承3/4；D-050 与 r160 8/8 回归不变；key 仍 fallback、s02第3小节时值7/4、s03缺时值/onset、跨页上下文/tie/slur/tuplet/固定真值评分/最终入口仍未完成。"
+      "repair_note": "精修 #05 第十七段（已实施未验收）：曲线端点先横向12px再要求纵向±8px同谱带；p000-s04 m3低音A3长弧raw91横向误计17个A5，纵向只剩n046（A3 half/voice2/onset0/duration2收小节末2），曲线右端2428.3越过最后小节右框2400.3与图宽2380，是右边界开口弧；同源下一页真实p001-s01左入弧只接n001（A3 half/onset0）。两端只把sem-curve-unresolved-001的event_id/measure/reason写准，仍不写tie/slur；21份真实输出20/21与第十六段逐字节同，仅p000-s04两条不确定字段变化；4次local-detect13/13+有序host8/8 stderr空/SHA绑定；schema21/21、独立审计27/27、acceptance_claimed=false；源码身份28d1cc91…faac50→6a0852c29bcf2c58d4336a3f25ee87542d54fee1becb2ef87419b7d0abf817b8，锁/App同值、权重/params未变；Python70/70、App JVM887/887、CLI29/29、iOS模拟器目标编译通过。仍缺跨页弧成对装配、多音弧、其余tie/slur/tuplet、真实同音高tie正例、固定独立真值逐字段、最终模拟器/iPad；D-053未验收，累计关闭23/公开队列50，G-A/G-B未达标。"
     },
     {
       "id": "D-054",

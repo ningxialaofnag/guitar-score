@@ -622,3 +622,38 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 仍未用固定独立真值对时值/小节归属/声部/连音等逐字段评分；最终模拟器/iPad 真实入口验收未做。累计仍关闭 **23**、公开队列 **50**；D-053 仍是唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。
 
 **下一轮仍只继续 D-053**：沿真实样本的跨小节/跨系统弧、多音弧、`s04` 长弧与其余 tie/slur/tuplet 逐项取得独立证据并保守投影；继续保留无证据时的显式未决，随后做固定独立真值逐字段评分与最终模拟器/iPad入口。不开始 #06。
+
+## 22. 第十七段：曲线端点须同谱带，跨页开口弧只留证不硬投影（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 中曲线端点的几何判定与 `p000-s04` 长弧的未决证据；没有开始 #06，也没有改 raw 检测器、模型、权重、阈值、拍号或契约。**
+
+### 22.1 根因与独立原图/双页复核
+
+- 旧 `_project_curves` 只在**横向**用 12px 容差找交点，不看曲线与音符是否在同一谱带。`p000-s04` m3 的唯一 raw curve（索引91，conf `.389`，xyxy `[1695.4,134.8,2428.3,157.4]`）是低音区 A3 的弧，却从 17 个高音 A5 的音头下方穿过；旧输出因此说“horizontally admits 17 events”。归一化图 2380×216 上，这 17 个事件的 y 区间分为低音 `n046` 的 124.6–141.8 和高音 A5 的约 21.5–38.1，高音离弧顶有约 96.7px，绝不可能都是端点。
+- 独立复算：横向容差内确有 **17** 个事件；再要求与曲线共享印刷纵向带（±8px；真实 D-050 端点距曲线最近 5.6px）后，**只剩 `n046`**。它是 `A3 half`、`voice=2`、onset `0`、duration `2`，在完整 m3 的逐声部时钟中恰收于该小节末尾 `2`；曲线右端 `2428.3` 已越过小节右边框 `2400.3` 和裁图宽度 `2380`，是**离开本系统的右边界开口弧**。几何与节奏事实见 [独立审计](artifacts/after-slice17/audit-vertical-curve-slice.json) 与 [raw-adaptive](artifacts/after-slice17/raw-evidence/p000-s04.raw-adaptive.json)、[归一化图](artifacts/after-slice17/raw-evidence/p000-s04.normalized.png)。
+- 同一首曲的下一页真实 `p001-s01`（同源 manifest file_hash，真实裁图 4885×551）在左端有另一条 raw curve（`[103.2,128.7,170.6,138.8]`）；对当前真实结果独立复算，横向/纵向都只接一个事件 `n001`（`A3 half`，onset `0`）。它与上一页 `n046` 同音名/八度/时值，构成可见的跨页 A3 延音候选；但本段只据此把**开口弧端点**说清，不把单页里缺另一端的弧硬写成 tie/slur，避免产生无终点的 `TIE_UNTERMINATED` 或猜测型连音。
+- 真实 `p001-s01` 单独输入（没有前页）仍没有前页上下文，调号/拍号照旧走显式 fallback；本段不伪造跨页关系。若以后把两端放在同一完整 Score 中，仍须逐项校验同音高、声部、边界时值和真实入口的整本装配。
+
+### 22.2 实现（只收窄端点证据，不写关系字段）
+
+- `semantic_producer.py` 新增 `_CURVE_ENDPOINT_Y_TOLERANCE = 8.0`、`_curve_vertically_admits_event` 与 `_complete_measure_end`。`_project_curves` 先从横向候选中再筛纵向同谱带候选：高音区音头不再被低音区长弧误计为端点；只有纵向命中仍恰好 2 个时才进入原 slur/tie 校验，原规则、置信度、音高、时值、voice、onset、bbox 全不变。
+- 当纵向只剩 **1 个** 合法音符端点且满足边界条件时，不改写任何 `tie/slur` 字段，只把原 `sem-curve-unresolved-*` 的 `event_id` 指向该端点、`measure` 指向所在小节并把 reason 写清：
+  - **右边界开口**（最后小节、完整小节时钟收于该音、曲线右端越过最后小节右框）：`p000-s04` 的 `sem-curve-unresolved-001` 现在 `measure=3,event_id=n046`，说明它垂直接 `n046`、音收小节末、离开右边界、续音在裁图外，**仍不写成 tie/slur**；
+  - **左边界开口**（首小节、onset 0、曲线从左进入且只接该音）：`p001-s01` 单独跑时 `sem-curve-unresolved-001` 指向 `n001`，说明前音/关系在裁图外，**仍不写成 tie/slur**。
+- 其余多命中/零命中的 reason 也改为“vertically proximate events”，避免继续用错误的横向 17 事件说法。源码身份 `28d1cc91…faac50` → **`6a0852c29bcf2c58d4336a3f25ee87542d54fee1becb2ef87419b7d0abf817b8`**；`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值，权重/params 未变。Python **69/69 → 70/70**（新增：低音弧横穿高音区时只保留纵向端点；左右开口弧留证且不写关系；原一命中反例仍过）；App JVM **887/887**、CLI **29/29**、iOS 模拟器目标编译 **BUILD SUCCESSFUL**。
+
+### 22.3 真实结果与无回归
+
+- 同一新身份重跑4次真实 `local-detect`（p000 4、D-050 1、r160 p000 4、r160 p001 4）共 **13/13** 系统，以及一个持久 `local-host` 按真实页序 r160 p0004→p0014 共 **8/8** 系统：均退出/成功、stderr 空，结果 SHA 与 stdout/汇总一致，身份/权重/params 绑定通过。
+- **21份真实输出中 20/21 与第十六段逐字节相同**，唯一变化是 `p000/p000-s04.json`，且只有2条路径：`uncertainties[0].event_id`（`null→"n046"`）和 `uncertainties[0].reason`；其余小节、61个事件（含所有音高/时值/onset/voice/bbox/confidence）、`tie=null/slur=null`、原 `measure=3/bbox/kind` 及另两条继承 uncertainty **逐项不变**。`p000-s04` 的 raw 原件与归一化图均与第十一段快照逐字节相同。
+- 另取同一真实 `p001-s01` 单页输入在改码前后各跑一次：只有 `uncertainties[9].event_id(null→n001)` 与 reason 变化，全部事件/小节/属性不变，`tie/slur` 仍全 `null`。它是补充真实探针，不冒充固定真值，也不把 21 份回归数改成22。
+- 严格 LineResult 1.1 schema **21/21**；[独立审计](artifacts/after-slice17/audit-vertical-curve-slice.json) **27/27**，独立复算横向17→纵向1、低音 A3 小节末、p001 入左曲线、精确 diff、20份未变、身份/锁定/构建全过，`acceptance_claimed=false`。见 [after-slice17](artifacts/after-slice17/)、[验证汇总](artifacts/after-slice17/validation-summary.json)、[Python 日志](artifacts/after-slice17/logs/python-unittest.log)。
+
+### 22.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本段纠正了一个会误导端点的横向误计并把跨页 A3 的两端证据独立锁定，但**没有新增真实 tie/slur**：
+
+- `p000-s04` 的右边界 A3 开口弧与 `p001-s01` 左边界 A3 入弧仍各是单页内证据；同一最终 Score 内如何把跨系统/跨页 start/stop 成对装配、既不产生悬挂校验错也不猜类型，尚未完成。跨小节/跨系统弧、多音弧、其余 tie/slur/tuplet 组合仍未投影；真实21份输出 tie 仍全 null，真实同音高 tie 正例仍0（仅合成单测）。
+- 固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做；单页没有前页时调号/拍号仍透明 fallback。累计仍关闭 **23**、公开队列 **50**；D-053 仍是唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。
+
+**下一轮仍只继续 D-053**：先为跨系统/跨页弧设计成对、可回滚的装配路径（或先取另一个真实可证弧字段，不再把单侧弧硬写成关系）；随后其它 tie/slur/tuplet、固定独立真值逐字段评分与最终模拟器/iPad入口。不开始 #06。

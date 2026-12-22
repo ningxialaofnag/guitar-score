@@ -1,0 +1,231 @@
+{
+  "scope": "D-053 in-progress slice 17: raw curve endpoints must share the printed vertical band; p000-s04 m3's low curve no longer claims 17 horizontal events and now names only n046 (A3 half, ends the last measure) as an open right-boundary curve; p001-s01's single real p001 crop likewise names incoming n001. Neither open end is asserted as a tie/slur because the other side is outside its crop. No note/rhythm/relationship field changed. Still running, not D-053 acceptance.",
+  "expectations_pass": true,
+  "expectation_count": 27,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "app_identity_constant_matches_lock_once": true,
+    "all_single_runs_have_empty_stderr": true,
+    "all_single_runs_match_lock_identity": true,
+    "all_single_result_hashes_match_stdout": true,
+    "single_runs_recognized_4_1_4_4_systems": true,
+    "ordered_host_stderr_empty": true,
+    "ordered_host_identity_matches_lock": true,
+    "ordered_host_recognized_exact_physical_order": true,
+    "all_ordered_result_hashes_match_summary": true,
+    "only_p000_s04_changed_among_21_real_outputs": true,
+    "strict_schema_21_of_21": true,
+    "s04_exact_changed_paths_only": true,
+    "s04_measures_and_every_event_exactly_unchanged": true,
+    "s04_other_uncertainties_exactly_unchanged": true,
+    "s04_curve_uncertainty_same_identity_measure_bbox_kind": true,
+    "s04_open_curve_now_names_only_n046_without_17_event_claim": true,
+    "s04_n046_is_A3_half_voice2_start0_end2_at_measure_end": true,
+    "s04_curve_geometry_recomputed_horizontal17_vertical_only_n046": true,
+    "s04_raw_and_normalized_exactly_unchanged": true,
+    "p001_probe_old_identity_bound": true,
+    "p001_only_curve_uncertainty_event_id_and_reason_changed": true,
+    "p001_entering_curve_has_one_vertically_admitted_onset_zero_endpoint": true,
+    "tests_and_compile_recorded": true
+  },
+  "schema_valid": 21,
+  "schema_total": 21,
+  "schema_errors": [],
+  "source_identity_old": "28d1cc914c721f6314c329c893f0f18335ee5754f2b35144623c578c40faac50",
+  "source_identity_new": "6a0852c29bcf2c58d4336a3f25ee87542d54fee1becb2ef87419b7d0abf817b8",
+  "single_run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1,
+      "expected_systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    }
+  },
+  "changed_real_outputs": [
+    "p000/p000-s04.json"
+  ],
+  "unchanged_real_outputs": 20,
+  "p000_s04_curve_geometry": {
+    "raw_row": 91,
+    "curve_xyxy": [
+      1695.4,
+      134.8,
+      2428.3,
+      157.4
+    ],
+    "normalized_size": [
+      2380,
+      216
+    ],
+    "measure_right_x": 2400.3,
+    "horizontal_admitted_event_ids": [
+      "n045",
+      "n046",
+      "n047",
+      "n048",
+      "n049",
+      "n050",
+      "n051",
+      "n052",
+      "n053",
+      "n054",
+      "n055",
+      "n056",
+      "n057",
+      "n058",
+      "n059",
+      "n060",
+      "n061"
+    ],
+    "vertical_admitted_event_ids": [
+      "n046"
+    ],
+    "vertical_tolerance_px": 8.0,
+    "measure_end_quarters": "2",
+    "only_endpoint": {
+      "id": "n046",
+      "kind": "note",
+      "step": "A",
+      "alter": 0,
+      "octave": 3,
+      "duration": "2",
+      "type": "half",
+      "dots": 0,
+      "rest": false,
+      "grace": false,
+      "voice": "2",
+      "staff": 1,
+      "onset": "0",
+      "tie": null,
+      "slur": null,
+      "tuplet": null,
+      "notehead": null,
+      "finger_left": null,
+      "finger_right": null,
+      "tech": null,
+      "bbox": [
+        0.726387,
+        0.576852,
+        0.735672,
+        0.656481
+      ],
+      "confidence": 0.994
+    }
+  },
+  "p000_s04_uncertainty_before": {
+    "id": "sem-curve-unresolved-001",
+    "measure": 3,
+    "event_id": null,
+    "bbox": [
+      0.712353,
+      0.624074,
+      1.0,
+      0.728704
+    ],
+    "reason": "raw curve horizontally admits 17 events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+    "kind": "missing_evidence"
+  },
+  "p000_s04_uncertainty_after": {
+    "id": "sem-curve-unresolved-001",
+    "measure": 3,
+    "event_id": "n046",
+    "bbox": [
+      0.712353,
+      0.624074,
+      1.0,
+      0.728704
+    ],
+    "reason": "raw curve vertically attaches to one pitched note n046 that reaches the end of the last measure and leaves the system at the right boundary; its continuation is outside this crop, so this open-ended curve remains unprojected; the raw curve is not asserted as a slur or tie",
+    "kind": "missing_evidence"
+  },
+  "p001_s01_curve_geometry": {
+    "curve_xyxy": [
+      103.2,
+      128.7,
+      170.6,
+      138.8
+    ],
+    "normalized_size": [
+      2380,
+      268
+    ],
+    "horizontal_admitted_event_ids": [
+      "n001"
+    ],
+    "vertical_admitted_event_ids": [
+      "n001"
+    ],
+    "uncertainty_before": {
+      "id": "sem-curve-unresolved-001",
+      "measure": 1,
+      "event_id": null,
+      "bbox": [
+        0.043361,
+        0.480224,
+        0.071681,
+        0.51791
+      ],
+      "reason": "raw curve horizontally admits 1 events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    },
+    "uncertainty_after": {
+      "id": "sem-curve-unresolved-001",
+      "measure": 1,
+      "event_id": "n001",
+      "bbox": [
+        0.043361,
+        0.480224,
+        0.071681,
+        0.51791
+      ],
+      "reason": "raw curve enters the first measure from the left and vertically attaches to one pitched note n001 at onset 0; its preceding note/relationship is outside this crop, so this open-ended curve remains unprojected; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    }
+  },
+  "validation_checks": {
+    "app_tests_887": true,
+    "cli_tests_29": true,
+    "python_tests_70": true,
+    "ios_compile": true
+  },
+  "ordered_host": {
+    "systems_recognized": 8,
+    "elapsed_ms": 28188.691,
+    "system_order": [
+      "p000-s01",
+      "p000-s02",
+      "p000-s03",
+      "p000-s04",
+      "p001-s01",
+      "p001-s02",
+      "p001-s03",
+      "p001-s04"
+    ]
+  },
+  "acceptance_claimed": false
+}

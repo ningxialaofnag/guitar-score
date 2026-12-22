@@ -1,0 +1,70 @@
+{
+  "protocol_version": "local-pitch-detector/1.0",
+  "model_id": "copisteria/copista-28m+v12-geometry",
+  "model_version": "v12",
+  "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+  "source_sha256": "6a0852c29bcf2c58d4336a3f25ee87542d54fee1becb2ef87419b7d0abf817b8",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "device": "cpu",
+  "systems_recognized": 8,
+  "elapsed_ms": 28188.691,
+  "systems": [
+    {
+      "system_id": "p000-s01",
+      "events": 19,
+      "measures": 4,
+      "uncertainties": 1,
+      "result_sha256": "213b392a288beadf9cafe5fd4bd4397890fdfa45a163bd0c0333f55b8b305e30"
+    },
+    {
+      "system_id": "p000-s02",
+      "events": 17,
+      "measures": 4,
+      "uncertainties": 2,
+      "result_sha256": "27abddea85cbf90df47b8d4009f1063661bede125df8d64ea7d66aa93d9a59d1"
+    },
+    {
+      "system_id": "p000-s03",
+      "events": 17,
+      "measures": 4,
+      "uncertainties": 2,
+      "result_sha256": "1c88471efcf2166e0d0b78382de6dcec96c69924c935745ffa60255294ff9801"
+    },
+    {
+      "system_id": "p000-s04",
+      "events": 19,
+      "measures": 4,
+      "uncertainties": 2,
+      "result_sha256": "30b4cf9f1a97691e7a1364801ff5866ebd52c0ddbcb95e7706ce3c2ddb6894e8"
+    },
+    {
+      "system_id": "p001-s01",
+      "events": 20,
+      "measures": 4,
+      "uncertainties": 2,
+      "result_sha256": "3e1a89759e1acafe873a5190861a461b89dd6a3f3244a6023d48ef773950a8f5"
+    },
+    {
+      "system_id": "p001-s02",
+      "events": 17,
+      "measures": 4,
+      "uncertainties": 2,
+      "result_sha256": "5bdb16fc2cea0a6fe6abc6f5073aec485512679402c6eabad9bc04229bb2fce0"
+    },
+    {
+      "system_id": "p001-s03",
+      "events": 19,
+      "measures": 4,
+      "uncertainties": 2,
+      "result_sha256": "09da4744fee83770e42db0d686be4b5e4e0fa8745a9bbf9bf56bc5f967e0dfaa"
+    },
+    {
+      "system_id": "p001-s04",
+      "events": 19,
+      "measures": 4,
+      "uncertainties": 2,
+      "result_sha256": "536e2ff82841e667fcf18f731844aa4f63e8c5bfee1c66c0166c0378a3dff0ea"
+    }
+  ]
+}

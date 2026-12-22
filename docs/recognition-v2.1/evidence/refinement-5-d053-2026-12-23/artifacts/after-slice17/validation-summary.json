@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 887,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 70,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "6a0852c29bcf2c58d4336a3f25ee87542d54fee1becb2ef87419b7d0abf817b8",
+  "recorded_at": "2026-12-23T06:32:00+08:00",
+  "scope": "D-053 seventeenth slice: curve endpoints require vertical staff-band proximity (not horizontal overlap alone); p000-s04 m3 open right-boundary curve names its sole low A3 endpoint n046 but remains unprojected; p001-s01 single incoming left curve names n001 similarly; no relationship fields fabricated; still running, not acceptance",
+  "acceptance_claimed": false
+}

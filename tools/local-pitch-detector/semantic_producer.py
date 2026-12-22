@@ -64,6 +64,13 @@ _TUPLE_BEAM_X_TOLERANCE = 16.0
 # candidate endpoint; candidates that admit more than two adjacent note events
 # are rejected rather than choosing the closest pair.
 _CURVE_ENDPOINT_X_TOLERANCE = 12.0
+# A slur/tie can sit just above or below its notehead boxes (for example the
+# real D-050 curve ends 5.6 detector pixels above the target note box).  A
+# curve at a different staff/ledger height is not an endpoint merely because
+# it passes over that column horizontally.  This small vertical tolerance
+# keeps observed endpoint geometry while excluding unrelated upper notes from
+# a long curve attached to a low voice.
+_CURVE_ENDPOINT_Y_TOLERANCE = 8.0
 _TYPE_TO_FRACTION = {
     # LineResult rational durations use the frozen convention quarter = 1
     # (the same convention as music21 degrees and RecognitionRuleValidator).
@@ -1165,6 +1172,39 @@ def _curves_overlap(a: list[float], b: list[float]) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
+def _curve_vertically_admits_event(
+    curve: list[float], event: dict[str, Any], height: float,
+) -> bool:
+    """Whether the curve shares the event's printed vertical band."""
+    box = _box(event.get("bbox"))
+    if box is None:
+        return False
+    y0, y1 = box[1] * height, box[3] * height
+    return (
+        y1 >= curve[1] - _CURVE_ENDPOINT_Y_TOLERANCE
+        and y0 <= curve[3] + _CURVE_ENDPOINT_Y_TOLERANCE
+    )
+
+
+def _complete_measure_end(events: list[dict[str, Any]]) -> Fraction | None:
+    """Return the completed measure clock only when every non-grace event is known."""
+    ends: list[Fraction] = []
+    for event in events:
+        if event.get("grace"):
+            continue
+        onset, duration = event.get("onset"), event.get("duration")
+        if not isinstance(onset, str) or not isinstance(duration, str):
+            return None
+        try:
+            start, length = Fraction(onset), Fraction(duration)
+        except (ValueError, ZeroDivisionError):
+            return None
+        if start < 0 or length <= 0:
+            return None
+        ends.append(start + length)
+    return max(ends) if ends else None
+
+
 def _unique_curve_owner_from_pixels(
     image_path: Path | None,
     raw_rows: list[dict[str, Any]],
@@ -1393,17 +1433,93 @@ def _project_curves(
             curve = curves[cluster[0]]
         lo = curve[0] - _CURVE_ENDPOINT_X_TOLERANCE
         hi = curve[2] + _CURVE_ENDPOINT_X_TOLERANCE
-        hits = [item for item in flat if item[3] < hi and item[4] > lo]
+        horizontally_admitted = [item for item in flat if item[3] < hi and item[4] > lo]
+        # Horizontal overlap alone would make a long curve in a low voice
+        # appear to span every upper-staff note it passes beneath.  An endpoint
+        # must also lie in the printed vertical band of the curve.
+        hits = [
+            item for item in horizontally_admitted
+            if _curve_vertically_admits_event(curve, item[2], height)
+        ]
         hits.sort(key=lambda item: (item[5], item[0], item[1]))
 
         reason: str | None = None
         same_pitch = False
         start = stop = None
+        unresolved_measure = measure_of(curve)
+        unresolved_event_id: str | None = None
         if len(hits) != 2:
-            reason = (
-                f"raw curve horizontally admits {len(hits)} events, not exactly "
-                "two adjacent printed note columns"
-            )
+            if len(hits) == 1:
+                item = hits[0]
+                single = item[2]
+                single_box = _box(single.get("bbox"))
+                single_onset = single.get("onset")
+                single_duration = single.get("duration")
+                single_identity = (
+                    single.get("kind") == "note"
+                    and not single.get("rest") and not single.get("grace")
+                    and single.get("step") is not None
+                    and single.get("octave") is not None
+                    and isinstance(single.get("voice"), str)
+                    and single.get("voice") not in ("", "unassigned", "unspecified")
+                    and isinstance(single_onset, str)
+                    and isinstance(single_duration, str)
+                    and isinstance(single.get("type"), str)
+                    and single_box is not None
+                )
+                if single_identity:
+                    try:
+                        single_onset_value = Fraction(single_onset)
+                        single_duration_value = Fraction(single_duration)
+                    except (ValueError, ZeroDivisionError):
+                        single_onset_value = single_duration_value = Fraction(-1)
+                    single_identity = (
+                        single_onset_value >= 0 and single_duration_value > 0
+                    )
+                if single_identity:
+                    mi = item[0]
+                    x0 = single_box[0] * width
+                    x1 = single_box[2] * width
+                    if (
+                        mi == len(measure_events) - 1
+                        and curve[2] >= measure_boxes[mi][2]
+                        and curve[0] < x1 and curve[2] > x1
+                    ):
+                        measure_end = _complete_measure_end(measure_events[mi])
+                        if (
+                            measure_end is not None
+                            and single_onset_value + single_duration_value == measure_end
+                        ):
+                            unresolved_measure = mi + 1
+                            unresolved_event_id = single.get("id")
+                            reason = (
+                                "raw curve vertically attaches to one pitched note "
+                                f"{unresolved_event_id} that reaches the end of the last "
+                                "measure and leaves the system at the right boundary; "
+                                "its continuation is outside this crop, so this "
+                                "open-ended curve remains unprojected"
+                            )
+                    elif (
+                        mi == 0
+                        and curve[0] < x0 and curve[2] <= x1 + _CURVE_ENDPOINT_X_TOLERANCE
+                    ):
+                        # Entering from the left alone cannot identify the
+                        # preceding note.  Keep it unresolved, but name the
+                        # single onset-zero endpoint and the missing side.
+                        if single_onset_value == 0:
+                            unresolved_measure = mi + 1
+                            unresolved_event_id = single.get("id")
+                            reason = (
+                                "raw curve enters the first measure from the left and "
+                                f"vertically attaches to one pitched note {unresolved_event_id} "
+                                "at onset 0; its preceding note/relationship is outside "
+                                "this crop, so this open-ended curve remains unprojected"
+                            )
+            if reason is None:
+                reason = (
+                    f"raw curve admits {len(hits)} vertically proximate events, not exactly "
+                    "two adjacent printed note columns"
+                )
         else:
             start, stop = hits
             se, te = start[2], stop[2]
@@ -1486,8 +1602,8 @@ def _project_curves(
             unresolved_no += 1
             extra_uncertainties.append({
                 "id": f"sem-curve-unresolved-{unresolved_no:03d}",
-                "measure": measure_of(curve),
-                "event_id": None,
+                "measure": unresolved_measure,
+                "event_id": unresolved_event_id,
                 "bbox": _normalized_box(curve, width, height),
                 "reason": reason + "; the raw curve is not asserted as a slur or tie",
                 "kind": "missing_evidence",

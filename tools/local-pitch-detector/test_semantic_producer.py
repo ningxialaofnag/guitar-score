@@ -1135,6 +1135,52 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
         self.assertIn("share one concrete voice", json.dumps(out["uncertainties"]))
 
+    def test_curve_endpoints_require_vertical_band_and_open_end_is_named_not_projected(self):
+        # A low-staff curve passes beneath two unrelated upper-staff notes.
+        # Only the vertically proximate low note can be an endpoint; reaching
+        # the system's right boundary is reported as an open one-sided
+        # observation, never guessed as a tie or slur.
+        upper_one = event("n001", 250, 40)
+        upper_two = event("n002", 500, 40)
+        lower = event("n003", 900, 90)
+        for item, onset, voice in (
+            (upper_one, "0", "1"), (upper_two, "1/2", "1"), (lower, "1/2", "2"),
+        ):
+            item.update(
+                step="A", octave=3 if item is lower else 5,
+                duration="1/2", type="eighth", onset=onset, voice=voice,
+            )
+        curve = raw("curve", 230, 80, 1005, 94, conf=0.39)
+        uncertainties = []
+        slurs, ties, pixel_resolved = producer._project_curves(
+            [[upper_one, upper_two, lower]], [curve], [[0, 20, 1000, 95]],
+            W, H, uncertainties,
+        )
+        self.assertEqual((slurs, ties, pixel_resolved), (set(), set(), set()))
+        self.assertTrue(all(e["tie"] is None and e["slur"] is None for e in (upper_one, upper_two, lower)))
+        self.assertEqual(len(uncertainties), 1)
+        self.assertEqual(uncertainties[0]["event_id"], "n003")
+        self.assertEqual(uncertainties[0]["measure"], 1)
+        self.assertIn("vertically attaches to one pitched note n003", uncertainties[0]["reason"])
+        self.assertIn("open-ended curve remains unprojected", uncertainties[0]["reason"])
+
+        # The same one-sided evidence at the left boundary names the onset-zero
+        # note but still cannot assert what lies before this crop.
+        first = event("n001", 100, 90)
+        first.update(step="A", octave=3, duration="1/2", type="eighth", onset="0", voice="2")
+        incoming = raw("curve", 80, 80, 110, 94, conf=0.98)
+        uncertainties = []
+        slurs, ties, pixel_resolved = producer._project_curves(
+            [[first]], [incoming], [[0, 20, 1000, 95]], W, H, uncertainties,
+        )
+        self.assertEqual((slurs, ties, pixel_resolved), (set(), set(), set()))
+        self.assertIsNone(first["tie"])
+        self.assertIsNone(first["slur"])
+        self.assertEqual(len(uncertainties), 1)
+        self.assertEqual(uncertainties[0]["event_id"], "n001")
+        self.assertIn("enters the first measure from the left", uncertainties[0]["reason"])
+        self.assertIn("open-ended curve remains unprojected", uncertainties[0]["reason"])
+
     def test_overlapping_curve_fragment_resolves_only_from_unique_connected_arc_pixel_evidence(self):
         width, height = float(producer.DETECTOR_WIDTH), 120.0
 
