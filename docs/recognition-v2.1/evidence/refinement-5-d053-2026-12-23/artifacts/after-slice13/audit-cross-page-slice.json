@@ -1,0 +1,101 @@
+{
+  "scope": "D-053 in-progress slice 13: one persistent local-host carries the resolved key signature from the last r160 p000 system into p001 first system and following systems on that page; no predecessor keeps fallback; still running, not acceptance",
+  "expectations_pass": true,
+  "expectation_count": 17,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "all_single_runs_have_empty_stderr": true,
+    "all_single_runs_match_lock_identity": true,
+    "all_single_result_hashes_match_stdout": true,
+    "single_runs_recognized_4_1_4_4_systems": true,
+    "single_page_13_outputs_byte_identical_to_slice12": true,
+    "ordered_host_stderr_empty": true,
+    "ordered_host_identity_matches_lock": true,
+    "ordered_host_recognized_exact_physical_order": true,
+    "all_ordered_result_hashes_match_summary": true,
+    "ordered_p000_four_outputs_byte_identical_to_slice12": true,
+    "only_p001_key_provenance_changed_to_inherited": true,
+    "single_page_r160_p001_without_predecessor_remains_fallback": true,
+    "strict_schema_21_of_21": true
+  },
+  "schema_valid": 21,
+  "schema_total": 21,
+  "schema_errors": [],
+  "source_identity_old": "d9ca4a800ffbd54469295b09269e9cd1da3b31419105612805b370214841082d",
+  "source_identity_new": "86d335947c1a41023007ba667d701f78dba0dc3c4a287ebba345a12f40fa98eb",
+  "single_run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1,
+      "expected_systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4,
+      "expected_systems": 4
+    }
+  },
+  "single_unchanged": {
+    "p000/p000-s01.json": true,
+    "p000/p000-s02.json": true,
+    "p000/p000-s03.json": true,
+    "p000/p000-s04.json": true,
+    "d050/p002-s01.json": true,
+    "r160-p000/p000-s01.json": true,
+    "r160-p000/p000-s02.json": true,
+    "r160-p000/p000-s03.json": true,
+    "r160-p000/p000-s04.json": true,
+    "r160-p001/p001-s01.json": true,
+    "r160-p001/p001-s02.json": true,
+    "r160-p001/p001-s03.json": true,
+    "r160-p001/p001-s04.json": true
+  },
+  "ordered_p000_unchanged": {
+    "p000-s01": true,
+    "p000-s02": true,
+    "p000-s03": true,
+    "p000-s04": true
+  },
+  "p001_provenance_only": {
+    "p001-s01": true,
+    "p001-s02": true,
+    "p001-s03": true,
+    "p001-s04": true
+  },
+  "ordered_host": {
+    "systems_recognized": 8,
+    "elapsed_ms": 29714.28,
+    "system_order": [
+      "p000-s01",
+      "p000-s02",
+      "p000-s03",
+      "p000-s04",
+      "p001-s01",
+      "p001-s02",
+      "p001-s03",
+      "p001-s04"
+    ]
+  },
+  "acceptance_claimed": false
+}

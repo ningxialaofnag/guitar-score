@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 885,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 65,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "86d335947c1a41023007ba667d701f78dba0dc3c4a287ebba345a12f40fa98eb",
+  "recorded_at": "2026-12-23T05:51:30+08:00",
+  "scope": "D-053 thirteenth slice: persistent local-host carries resolved key signature across ordered r160 pages; single-page/no-predecessor remains explicit fallback; still running, not acceptance",
+  "acceptance_claimed": false
+}

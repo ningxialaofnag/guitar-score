@@ -490,3 +490,44 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做；累计仍关闭23、公开队列50；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B ≤10.0秒仍无同一最终包实测。
 
 **下一轮仍只继续 D-053**：先补跨页属性（至少让已解析的前页状态按真实页序进入下一页首系统；缺前页或乱序时仍保持 fallback），再处理剩余弧和固定真值/真实入口。不得把本轮空键像素证据外推为整谱准确率或验收通过。
+
+## 18. 第十三段：持久本机宿主的跨页属性上下文（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的“跨页属性继承”缺口，没有开始 #06，也没有改 raw 检测器、模型或阈值。**
+
+### 18.1 根因与保守边界
+
+- 旧 `worker.py` 的 `_attribute_carry` 只按 `(page_id, order)` 查**同页** `order-1`；每页首系统 `order=1` 永远拿不到上下文，所以即使前页的调号/拍号/谱号已经解析，下一页首系统仍落回 fallback。`LocalDetectorSystemRecognizer` 的缓存又只覆盖当前系统自己的输入，前页重识别后不会清掉后页旧结果。
+- 现按 `(page_index, order)` 保存语义 producer 的 `resolved_attribute_carry`（fallback 和由统一时值派生的 time 仍为 `None`，不写入已解析值）：`order>1` 只取同页**恰好前一条**；`order=1` 且 `page_index>0` 只取紧邻前页已记录的最后一个系统。只有同一个 worker 已按真实物理顺序处理过前一条/前一页才命中；无前页、跳页或乱序请求都无上下文，继续原显式 fallback。
+- 任一系统重识别后，worker 删除同页该 `order` 及以后、和后续所有页的 carry，必须由后续真实请求按物理顺序重建。JVM 宿主缓存只在**实际调用 worker 成功**后，同样失效“当前系统/同页后续/后续页”的缓存项；纯缓存命中不改变上下文，保留既有缓存行为（输入变化仍 miss）。
+
+### 18.2 实现（窄门、只接通上下文与失效）
+
+- `worker.py` 的 carry 键由字符串 page_id 改为 `(page_index, order)`；新增 `_inherited_attributes(page_index, order)` 与 `_remember_attribute_carry(...)`，`recognize()` 统一走这两个入口。没有改变 `semantic_producer.project_semantics` 的继承/覆盖规则：本页印刷属性仍优先，fallback/derived 仍不继承。
+- `LocalDetectorSystemRecognizer.kt` 缓存值增加 `systemId`；仅新 worker 结果进入缓存时，按 `pNNN-sNN` 物理序清除同页该行以后及后续页条目，防止旧前页上下文通过下游缓存命中绕过 worker；缓存容量/LRU/失败不缓存不变。
+- 身份同步：源码 `d9ca4a80…1082d` → **`86d335947c1a41023007ba667d701f78dba0dc3c4a287ebba345a12f40fa98eb`**，`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值；权重/params 未变。Python 新增3条（仅紧邻前页、同/后页失效、`recognize` 实际传递并重建下游），CLI 新增1条（缓存命中不失效、新结果失效下游）；Python **65/65**、App JVM **885/885**、CLI **29/29**。
+
+### 18.3 真实结果与无回归
+
+- **同一持久 worker 的真实页序**：重建 `recognition-cli local-host` 后，一个持续运行的宿主进程按真实页序接收 `r160-lagrima` 的 `p000-s01…s04`，随后 `p001-s01…s04`（8次本机 HTTP 请求、未改 S1 manifest/裁图）。8/8 结果严格解析、结果 SHA 与响应/crop/manifest 绑定一致、stderr 为空；新源码身份与锁/响应相同。证据见 [有序宿主汇总](artifacts/after-slice13/ordered-host/summary.json)、[宿主 stderr](artifacts/after-slice13/logs/host-sequence.stderr) 与 [有序宿主日志](artifacts/after-slice13/logs/host-sequence.stdout)。
+- **单页入口无回归**：同一新身份仍各用独立 `local-detect` 跑 p000 4、D-050 p002 1、r160 两页单页各4，共13/13 输出与第十二段**逐字节相同**；有序宿主的前页 p000 4/4 也与第十二段逐字节相同。没有前页的单跑 `r160-p001` 仍全部是 `key_signature_not_observed...` fallback，证明不会凭空的“翻页”猜继承。
+- **跨页实际变化只在 p001 调号来源**：有序宿主 p001 4/4 都由 fallback 改 `key_signature_inherited_from_previous_detected_system`；`p001-s01` 继承 p000-s04 的 `{fifths:0,mode:null}`，`p001-s02…s04` 在同页继续继承。每个 p001 小节恰换一条 key warning；对应 `sem-key-fallback-001` 的 id/reason 改为 `sem-key-inherited-001`；事件、音高、时值、onset、声部、小节 attributes、tie/slur、bbox/confidence 全部逐项不变。真实样本调号数值恰为0，所以数值不变的是**来源**由默认变成已解析前页继承；没有把 fallback 当识别，也没有改任何音高/属性数值。拍号仍是 `p001-s01` derived 5/4、其余 fallback（前页 time 未解析为 None，不继承）；谱号都是本页 observed，因此本组真实样本没有额外的跨页拍号/谱号数值变化；机制用全 clef/key/time 的单测覆盖，不宣称这组样本已证明它们。
+- **D-050 p002** 仍是单独第3页请求、该 worker 内无 p001/p000 上下文，继续显式 fallback；没有为了让它“通过”而伪造前页或猜全曲空调号。
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **65/65 OK**（新增3条：仅紧邻前页、同页/后页 carry 失效、实际 `recognize` 传递并重建） | [python-unittest.log](artifacts/after-slice13/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 885/885、CLI 29/29**（CLI 新增缓存上下文失效回归）；`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL** | [gradle-app-cli.log](artifacts/after-slice13/logs/gradle-app-cli.log)、[iOS编译](artifacts/after-slice13/logs/ios-simulator-compile.log)、[validation-summary.json](artifacts/after-slice13/validation-summary.json) |
+| 单页真实 p000 / D-050 / r160 | p000 4/4、D-050 1/1、r160 8/8；13/13 与第十二段逐字节相同 | [p000](artifacts/after-slice13/p000/)、[D-050](artifacts/after-slice13/d050/p002-s01.json)、[r160单页](artifacts/after-slice13/r160-p000/)、[r160单页p001](artifacts/after-slice13/r160-p001/) |
+| 有序真实 local-host | 8/8系统、顺序 `p000-s01..s04→p001-s01..s04`、stderr空；p000 4/4逐字节同，p001 4/4仅key provenance变 | [有序宿主](artifacts/after-slice13/ordered-host/summary.json)、[有序p001](artifacts/after-slice13/ordered-host/r160-p001/)、[运行器](run_d053_cross_page_host.py) |
+| 严格 LineResult 1.1 schema | **21/21 有效**（单页13 + 有序宿主8） | 独立审计 |
+| 独立审计 | `expectations_pass=true`（**17/17**），`acceptance_claimed=false`；复核单页无回归、有序8份哈希、只改 p001 key provenance、无前页仍 fallback、锁身份/权重/params | [审计脚本](audit_d053_cross_page_slice.py)、[审计JSON](artifacts/after-slice13/audit-cross-page-slice.json) |
+
+### 18.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮只补齐**持久本机宿主、真实物理页序**下的跨页属性上下文与缓存失效；不再把跨页继承列为未做，但不等于 D-053 整条已修完：
+
+- 其余记谱语义仍未完成：`p000-s02` m3 的 5/2 对继承2/4冲突仍未裁决；同音高 tie、跨小节/跨系统弧、多音弧、`p000-s04` 长弧、其余 tie/slur/tuplet 组合仍未投影；D-050 p002 在该单页运行中没有真实前页上下文，仍 fallback，未以伪造上下文补值。
+- 固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做；累计仍关闭23、公开队列50；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B ≤10.0秒仍无同一最终包完整实测；本轮宿主8系统的墙钟耗时只是验收台记录，不是单页端到端 G-B 测量。
+
+**下一轮仍只继续 D-053**：继续剩余弧线/连音语义与固定真值、最终入口；不能把有序宿主8/8或任意子集计数当成整谱准确率或验收通过。

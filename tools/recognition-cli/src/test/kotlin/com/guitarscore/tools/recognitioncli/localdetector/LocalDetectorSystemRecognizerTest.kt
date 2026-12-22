@@ -152,7 +152,9 @@ class LocalDetectorSystemRecognizerTest {
             recognizer.recognizeLocal(testRequest(preprocessVersion = "v21-s1-0.3"))
             recognizer.recognizeLocal(testRequest(lineSpacingPx = 11.0))
             assertEquals(3, transport.calls)
-            assertEquals(3, recognizer.cacheSize())
+            // Different inputs still miss, but a new recognition invalidates
+            // older context-dependent entries for the same system as well.
+            assertEquals(1, recognizer.cacheSize())
         }
     }
 
@@ -169,6 +171,40 @@ class LocalDetectorSystemRecognizerTest {
             assertEquals(2, transport.calls)
             recognizer.recognizeLocal(a)
             assertEquals(3, transport.calls)
+        }
+    }
+
+    @Test
+    fun recomputingEarlierSystemEvictsSameAndLaterContextButCacheHitsDoNot() {
+        val transport = FakeLocalDetectorTransport(respond = { invocation ->
+            val json = lineResultJson(systemId = invocation.systemId, cropSha = invocation.cropSha256)
+            LocalDetectorResponse(testIdentity(), json, json.sha256Hex())
+        })
+        LocalDetectorSystemRecognizer(testIdentity(), transport, cacheCapacity = 8).use { recognizer ->
+            val first = testRequest(systemId = "p000-s01", crop = testCrop(seed = 1))
+            val samePageLater = testRequest(systemId = "p000-s02", crop = testCrop(seed = 2))
+            val nextPage = testRequest(systemId = "p001-s01", crop = testCrop(seed = 3))
+            recognizer.recognizeLocal(first)
+            recognizer.recognizeLocal(samePageLater)
+            recognizer.recognizeLocal(nextPage)
+            assertEquals(3, transport.calls)
+            recognizer.recognizeLocal(nextPage)
+            recognizer.recognizeLocal(first)
+            assertEquals(3, transport.calls, "pure cache hits must not invalidate downstream context")
+            assertEquals(3, recognizer.cacheSize())
+
+            val recomputedFirst = testRequest(
+                systemId = "p000-s01",
+                crop = testCrop(seed = 1),
+                preprocessVersion = "v21-s1-0.3",
+            )
+            recognizer.recognizeLocal(recomputedFirst)
+            assertEquals(4, transport.calls)
+            assertEquals(1, recognizer.cacheSize())
+            recognizer.recognizeLocal(samePageLater)
+            assertEquals(5, transport.calls)
+            recognizer.recognizeLocal(nextPage)
+            assertEquals(6, transport.calls)
         }
     }
 

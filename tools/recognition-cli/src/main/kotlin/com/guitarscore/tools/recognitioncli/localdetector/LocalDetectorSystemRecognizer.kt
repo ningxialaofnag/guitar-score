@@ -14,6 +14,13 @@ data class LocalDetectorRecognition(
     val lineResultJson: String,
 )
 
+private val LOCAL_SYSTEM_ID = Regex("""^p(\d{3})-s(\d{2})$""")
+
+private fun systemOrderOrNull(systemId: String): Pair<Int, Int>? {
+    val match = LOCAL_SYSTEM_ID.matchEntire(systemId) ?: return null
+    return match.groupValues[1].toInt() to match.groupValues[2].toInt()
+}
+
 /**
  * v2.3 本地符号检测的 **JVM 宿主组件** 边界，不是会调 LLM 的 AgentSystemRecognizer。
  *
@@ -35,7 +42,12 @@ class LocalDetectorSystemRecognizer(
     private val transport: LocalDetectorTransport,
     private val cacheCapacity: Int = DEFAULT_CACHE_CAPACITY,
 ) : SystemRecognizer, AutoCloseable {
-    private val cache = object : LinkedHashMap<String, LocalDetectorRecognition>(16, 0.75f, true) {}
+    private data class CachedRecognition(
+        val systemId: String,
+        val recognition: LocalDetectorRecognition,
+    )
+
+    private val cache = object : LinkedHashMap<String, CachedRecognition>(16, 0.75f, true) {}
 
     init {
         require(cacheCapacity >= 0) { "cacheCapacity 不能为负" }
@@ -69,14 +81,30 @@ class LocalDetectorSystemRecognizer(
         val invocation = admittedInvocation(request)
         val key = LocalDetectorCacheKeys.keyFor(expectedIdentity, invocation)
         synchronized(cache) {
-            cache[key]?.let { return it }
+            cache[key]?.let { return it.recognition }
         }
 
         val response = transport.recognize(invocation)
         val recognition = validateResponse(response, invocation)
         if (cacheCapacity > 0) {
             synchronized(cache) {
-                cache[key] = recognition
+                // The worker carries recognized clef/key/time from the
+                // immediately preceding physical system.  Recomputing a
+                // system therefore invalidates cached results for that system
+                // and every later system; otherwise a downstream cache hit
+                // could bypass the worker and retain context from the old
+                // predecessor.  Pure cache hits above do not change context.
+                val current = systemOrderOrNull(invocation.systemId)
+                if (current != null) {
+                    cache.entries.removeIf { entry ->
+                        val cached = systemOrderOrNull(entry.value.systemId)
+                        cached != null && (
+                            cached.first > current.first ||
+                                (cached.first == current.first && cached.second >= current.second)
+                            )
+                    }
+                }
+                cache[key] = CachedRecognition(invocation.systemId, recognition)
                 while (cache.size > cacheCapacity) {
                     val eldest = cache.entries.iterator()
                     eldest.next()

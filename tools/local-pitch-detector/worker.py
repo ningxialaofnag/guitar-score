@@ -85,9 +85,12 @@ class DetectorWorker:
         self.request_timeout_s = request_timeout_s
         self._identity: dict[str, Any] | None = None
         # Detector-recognized clef/key/time from the immediately preceding
-        # physical system, keyed by (page_id, order).  A fallback line default
-        # is never stored here (see semantic_producer.resolved_attribute_carry).
-        self._attribute_carry: dict[tuple[str, int], dict[str, Any]] = {}
+        # physical system, keyed by (page_index, order).  A fallback line
+        # default is never stored here (see
+        # semantic_producer.resolved_attribute_carry).  The final system of
+        # page N is the predecessor of the first system of page N+1 only when
+        # both were processed by this same worker in physical order.
+        self._attribute_carry: dict[tuple[int, int], dict[str, Any]] = {}
         default_copisteria = (Path.home() / "Documents/musvit-eval/copisteria").resolve()
         if require_default_copisteria and self.copisteria != default_copisteria:
             raise WorkerError(
@@ -297,7 +300,7 @@ class DetectorWorker:
                 work_dir / "detector-raw" / "raw-adaptive" / f"page-01-sys{order}.json"
             ).is_file()
             previous_attributes = (
-                self._attribute_carry.get((page_id, order - 1)) if raw_evidence and order > 1 else None
+                self._inherited_attributes(int(page_id[1:]), order) if raw_evidence else None
             )
             try:
                 result_obj = semantic_producer.enrich_from_detector_files(
@@ -312,12 +315,12 @@ class DetectorWorker:
                 raise WorkerError("OUTPUT_INVALID", f"semantic producer failed: {exc}") from exc
             if raw_evidence:
                 # Re-recognizing a system invalidates any later cached-in-this-
-                # process context for the same page; it must be rebuilt by the
-                # caller in physical order rather than reusing stale attributes.
-                for key in [k for k in self._attribute_carry if k[0] == page_id and k[1] >= order]:
-                    del self._attribute_carry[key]
-                self._attribute_carry[(page_id, order)] = semantic_producer.resolved_attribute_carry(
-                    result_obj
+                # process context for the same system/page and every later
+                # page; downstream context must be rebuilt in physical order
+                # rather than reusing stale attributes.
+                self._remember_attribute_carry(
+                    int(page_id[1:]), order,
+                    semantic_producer.resolved_attribute_carry(result_obj),
                 )
             try:
                 result_obj = observation_producer.enrich_from_detector_files(
@@ -338,6 +341,38 @@ class DetectorWorker:
             }
         finally:
             shutil.rmtree(temp_root, ignore_errors=True)
+
+    def _inherited_attributes(self, page_index: int, order: int) -> dict[str, Any] | None:
+        """Return only the immediately preceding physical system's state.
+
+        Same-page inheritance requires the exact previous order.  The first
+        system of a later page uses the last recorded system of the immediately
+        preceding page; a missing page or a skipped/gapped first page therefore
+        yields no context and the semantic producer keeps its explicit fallback.
+        """
+        if order > 1:
+            return self._attribute_carry.get((page_index, order - 1))
+        if page_index <= 0:
+            return None
+        prior_orders = [
+            prior_order
+            for prior_page, prior_order in self._attribute_carry
+            if prior_page == page_index - 1
+        ]
+        if not prior_orders:
+            return None
+        return self._attribute_carry[(page_index - 1, max(prior_orders))]
+
+    def _remember_attribute_carry(
+        self, page_index: int, order: int, attributes: dict[str, Any],
+    ) -> None:
+        """Store resolved context and discard every now-stale downstream entry."""
+        for key in [
+            key for key in self._attribute_carry
+            if key[0] > page_index or (key[0] == page_index and key[1] >= order)
+        ]:
+            del self._attribute_carry[key]
+        self._attribute_carry[(page_index, order)] = attributes
 
 
 def _require_str(params: dict[str, Any], key: str) -> str:

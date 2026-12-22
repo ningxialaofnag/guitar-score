@@ -38,6 +38,11 @@ FAKE_ADAPTER = textwrap.dedent(
     if mode == "fail":
         print("synthetic detector failure", file=__import__("sys").stderr)
         raise SystemExit(7)
+    if os.environ.get("FAKE_ADAPTER_RAW") == "1":
+        for item in m["systems"]:
+            raw = args.work_dir / "detector-raw" / "raw-adaptive" / f"page-01-sys{item['order']}.json"
+            raw.parent.mkdir(parents=True, exist_ok=True)
+            raw.write_text("[]\n", encoding="utf-8")
     template = {
         "schema_version": "recognition.line_result/1.0",
         "system_id": sid,
@@ -197,6 +202,75 @@ class WorkerTests(unittest.TestCase):
                 os.environ.pop("FAKE_ADAPTER_MODE", None)
             else:
                 os.environ["FAKE_ADAPTER_MODE"] = old
+
+    def test_cross_page_carry_uses_only_the_immediately_preceding_page(self):
+        page0_last = {"clef": None, "key": {"fifths": 2, "mode": None}, "time": None}
+        self.worker._attribute_carry[(0, 4)] = page0_last
+        self.assertEqual(self.worker._inherited_attributes(1, 1), page0_last)
+        self.assertIsNone(self.worker._inherited_attributes(2, 1))
+        self.assertIsNone(self.worker._inherited_attributes(0, 1))
+        self.assertIsNone(self.worker._inherited_attributes(1, 2))
+        page0_newer = {"clef": None, "key": {"fifths": -2, "mode": None}, "time": None}
+        self.worker._attribute_carry[(0, 5)] = page0_newer
+        self.assertEqual(self.worker._inherited_attributes(1, 1), page0_newer)
+
+    def test_remembering_a_system_invalidates_same_and_later_context(self):
+        for key in ((0, 1), (0, 2), (0, 4), (1, 1), (1, 4), (2, 1)):
+            self.worker._attribute_carry[key] = {"marker": str(key)}
+        replacement = {"clef": None, "key": {"fifths": 1, "mode": None}, "time": None}
+        self.worker._remember_attribute_carry(1, 2, replacement)
+        self.assertEqual(
+            sorted(self.worker._attribute_carry),
+            [(0, 1), (0, 2), (0, 4), (1, 1), (1, 2)],
+        )
+        self.assertEqual(self.worker._attribute_carry[(1, 2)], replacement)
+
+    def test_cross_page_recognition_passes_carry_and_rebuilds_invalidated_downstream(self):
+        import os
+        old = os.environ.get("FAKE_ADAPTER_RAW")
+        os.environ["FAKE_ADAPTER_RAW"] = "1"
+        calls = []
+        states = {
+            "p000-s01": {"clef": None, "key": {"fifths": 2, "mode": None}, "time": None},
+            "p001-s01": {"clef": None, "key": {"fifths": -1, "mode": None}, "time": None},
+        }
+        originals = (
+            worker.semantic_producer.enrich_from_detector_files,
+            worker.semantic_producer.resolved_attribute_carry,
+            worker.observation_producer.enrich_from_detector_files,
+        )
+
+        def semantic_stub(obj, work_dir, **kwargs):
+            calls.append((
+                obj["system_id"], kwargs["page_index"], kwargs["order"],
+                kwargs["inherited_attributes"],
+            ))
+            return {**obj, "schema_version": "recognition.line_result/1.1", "observations": []}
+
+        worker.semantic_producer.enrich_from_detector_files = semantic_stub
+        worker.semantic_producer.resolved_attribute_carry = lambda obj: states[obj["system_id"]]
+        worker.observation_producer.enrich_from_detector_files = lambda obj, work_dir, **kwargs: obj
+        try:
+            self.worker.recognize(self.params(system_id="p000-s01"))
+            self.worker.recognize(self.params(system_id="p001-s01"))
+            self.assertEqual(calls[-1][0:3], ("p001-s01", 1, 1))
+            self.assertEqual(calls[-1][3], states["p000-s01"])
+
+            states["p000-s01"] = {
+                "clef": None, "key": {"fifths": -2, "mode": None}, "time": None,
+            }
+            self.worker.recognize(self.params(system_id="p000-s01"))
+            self.assertFalse(any(key[0] == 1 for key in self.worker._attribute_carry))
+            self.worker.recognize(self.params(system_id="p001-s01"))
+            self.assertEqual(calls[-1][3], states["p000-s01"])
+        finally:
+            worker.semantic_producer.enrich_from_detector_files = originals[0]
+            worker.semantic_producer.resolved_attribute_carry = originals[1]
+            worker.observation_producer.enrich_from_detector_files = originals[2]
+            if old is None:
+                os.environ.pop("FAKE_ADAPTER_RAW", None)
+            else:
+                os.environ["FAKE_ADAPTER_RAW"] = old
 
 
 if __name__ == "__main__":
