@@ -1,0 +1,3 @@
+REMOVED 23:15:13 book_exists=no backup_exists=yes
+RESTORED 23:15:18 book_sha256=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3
+RC=0 removed=1 restored=1

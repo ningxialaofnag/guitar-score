@@ -1,0 +1,5 @@
+M5 最终包、AP10 专用模拟器；三页可识别 PDF（同一真实页 ×3，SHA-256 5ad76418…ed0e），只经系统 Files 选入。
+1) PARTIAL_SAVED（23:12:22）：仅原谱查看器第 1/3 页单独识别并保存。Library 模式 755，rqp=1，mx-book=0，普通 mx-* 分数=0，.links.tsv 尚不存在。UI 只显示「本页已保存」禁用，不显示「打开曲谱」。rqp-5ad764182df73197-0=5f8ba4d9aa65603acf4a5bc37d9a3f1a0de9fd00a16cc6e4f0c84c6ad620270d。
+2) QUEUE_COMPLETE（23:13:02）：整本 PDF 再经队列，3 页已完成并合并。Library: rqp=3，mx-book=1，普通 mx-* 分数=0；.links.tsv 三条（5ad764182df73197 / #1 / #2）全指向 mx-book-5ad764182df73197。rqp-…-0/1/2 分别 5f8ba4d9… / af674196… / e7a366c1…，mx-book 9b59289f…。队列 UI 三行「已生成指法谱」及「这本 3 页已合成一份整本指法谱，可在曲库中打开」；打开看谱第 1/6 页。
+3) AFTER_RESAVE（23:13:51）：从缓存读回第 1/3 页，把第一音改全音符（1 处需要确认→确认保留），保存到乐谱。Library: rqp=3，mx-book=1，普通 mx-* 分数=0；.links.tsv 与上一步逐字节同哈希 2dd261b1…，仍三条同指 mx-book-5ad764182df73197（同一 id 无新卡）。只有 rqp-…-0 与 mx-book、fingering cache 变化：rqp-0 ecaf26ad…，mx-book 1bc2cdba…；rqp-1/2 哈希不变 af674196… / e7a366c1…。曲库搜索仅 1 张生成谱卡 `AP10-three-pages, 未知作曲家` + 1 张原谱卡 `AP10-three-pages, 3 页`；元素/整本无新增 mx- 分页卡。
+4) B 缺失整本：宿主在卡已显示后把 mx-book 移走（book_exists=no backup_exists=yes），点卡显示「这首谱暂时打不开」、加载失败原因「这份曲谱的文件已不在曲库里，可能已被移动或删除。请返回曲库，重新导入原文件。」，重试与返回曲库按钮存在；文件恢复（sha256=1bc2cd…）后点重试重新进入 `第 1/6 页`。

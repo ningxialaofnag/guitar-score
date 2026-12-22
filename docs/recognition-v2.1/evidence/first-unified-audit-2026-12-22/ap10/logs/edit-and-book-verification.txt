@@ -1,0 +1,20 @@
+mx-book-5ad764182df73197.musicxml
+  bytes=100725 sha256=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3
+  measures=114
+  measure1 first notes=[{'step': 'E', 'octave': '5', 'duration': '1920', 'type': 'whole'}, {'step': 'E', 'octave': '3', 'duration': '480', 'type': 'quarter'}, {'step': 'B', 'octave': '4', 'duration': '480', 'type': 'quarter'}, {'step': 'G', 'octave': '4', 'duration': '480', 'type': 'quarter'}]
+rqp-5ad764182df73197-0.musicxml
+  bytes=34008 sha256=ecaf26adb9a6685186307142cc3a749e639ed54cea5a54d17cb5346e10ab0210
+  measures=38
+  measure1 first notes=[{'step': 'E', 'octave': '5', 'duration': '1920', 'type': 'whole'}, {'step': 'E', 'octave': '3', 'duration': '480', 'type': 'quarter'}, {'step': 'B', 'octave': '4', 'duration': '480', 'type': 'quarter'}, {'step': 'G', 'octave': '4', 'duration': '480', 'type': 'quarter'}]
+rqp-5ad764182df73197-1.musicxml
+  bytes=34009 sha256=af6741964b7302bb2fe93a08e179e2e785cb4359ecdd0b1729d0ea10036567d1
+  measures=38
+  measure1 first notes=[{'step': 'E', 'octave': '5', 'duration': '480', 'type': 'quarter'}, {'step': 'E', 'octave': '3', 'duration': '480', 'type': 'quarter'}, {'step': 'B', 'octave': '4', 'duration': '480', 'type': 'quarter'}, {'step': 'G', 'octave': '4', 'duration': '480', 'type': 'quarter'}]
+rqp-5ad764182df73197-2.musicxml
+  bytes=34009 sha256=e7a366c1b688478616f55dd00ff6bbd5a4a6cbe57181cf9c072174ad10eda3c4
+  measures=38
+  measure1 first notes=[{'step': 'E', 'octave': '5', 'duration': '480', 'type': 'quarter'}, {'step': 'E', 'octave': '3', 'duration': '480', 'type': 'quarter'}, {'step': 'B', 'octave': '4', 'duration': '480', 'type': 'quarter'}, {'step': 'G', 'octave': '4', 'duration': '480', 'type': 'quarter'}]
+original-links.tsv
+5ad764182df73197	mx-book-5ad764182df73197
+5ad764182df73197#1	mx-book-5ad764182df73197
+5ad764182df73197#2	mx-book-5ad764182df73197

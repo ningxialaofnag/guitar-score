@@ -1,0 +1,37 @@
+name: IPadUITestAP10
+options:
+  minimumXcodeGenVersion: 2.40.0
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  UITestHost:
+    type: application
+    platform: iOS
+    sources:
+      - Host
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.guitarscore.uitesthost.ap10
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      SWIFT_VERSION: "5.0"
+  AP10UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests
+    dependencies:
+      - target: UITestHost
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.guitarscore.uitest.ap10
+      TEST_TARGET_NAME: UITestHost
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: "5.0"
+schemes:
+  AP10UITests:
+    build:
+      targets:
+        UITestHost: all
+        AP10UITests: [test]
+    test:
+      targets:
+        - AP10UITests

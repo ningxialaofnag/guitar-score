@@ -1,0 +1,55 @@
+{
+  "scheme": "AP10UITests",
+  "class": "R226AP10AuditTests",
+  "fixture": "docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/ap08/fixtures/three-pages-omr-page.pdf",
+  "fixture_sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e",
+  "device": "GuitarScore-FirstAudit-AP10 (iPad Pro 13-inch (M5) 16GB, iPadOS 26.5 / 23F77)",
+  "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "tests": [
+    {
+      "name": "testAP10PartialSaveThenWholeBookMergeOpenAndReSaveSameBook",
+      "seconds": 186.829,
+      "result": "passed",
+      "covers": "原谱查看器只识别保存第1/3页→只有「本页已保存」无整本；再整本PDF入队3页完成并合并→打开第1/6页；从缓存读回第1/3页改第一音全音符确认保存→同一mx-book对象、同3条link、仅一个生成谱卡"
+    },
+    {
+      "name": "testAP10MissingWholeBookLoadFailureRetryAndBack",
+      "seconds": 38.428,
+      "result": "passed",
+      "covers": "整本卡显示后移走文件→白话加载失败卡「重试/返回曲库」；恢复文件后重试→重新打开第1/6页"
+    }
+  ],
+  "test_total_seconds": 225.257,
+  "test_failures": 0,
+  "screenshots": 13,
+  "new_defects": 0,
+  "reproduced_existing": [
+    "D-096：单页校对时「2 个音无指法」提示"
+  ],
+  "host_milestones": {
+    "partial_saved": {
+      "rqp": 1,
+      "book": 0,
+      "links": null
+    },
+    "queue_complete": {
+      "rqp": 3,
+      "book": 1,
+      "links_lines": 3,
+      "same_book": "mx-book-5ad764182df73197"
+    },
+    "after_resave": {
+      "rqp": 3,
+      "book": 1,
+      "links_lines": 3,
+      "links_sha256": "2dd261b144e50f804f1d56a5cba5eac1d9082a29d3395151cddb588d5f75a45e",
+      "book_sha256": "1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3",
+      "generated_cards": 1
+    }
+  },
+  "boundaries": [
+    "浅色竖屏；三页 PDF 为同一真实排印页的整本队列夹具，不评分准确率",
+    "只验证读取期整本文件缺失的失败卡；未注入损坏XML",
+    "仅核对生成谱卡计数/同一 id；未测试重命名/清空缓存等管理动作（属 A-P20）"
+  ]
+}

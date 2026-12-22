@@ -1,0 +1,17 @@
+Documents after A-P10 fault test (book restored and reopened):
+5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e  /Users/kevin/Library/Developer/CoreSimulator/Devices/5F55FD50-4D15-4ED8-A8F5-76169CDAD10B/data/Containers/Data/Application/D1AC1DB1-CD4F-4436-AA2C-EDC74B4F4887/Documents/AP10-fixtures/AP10-three-pages.pdf
+  bytes=1185621 mode=-rw-r--r-- mtime=Dec 22 23:11:05 2026
+0595139734920c3b757d1751f4e0411f7b6586b9bf2ed1abc668761cdb60c45c  /Users/kevin/Library/Developer/CoreSimulator/Devices/5F55FD50-4D15-4ED8-A8F5-76169CDAD10B/data/Containers/Data/Application/D1AC1DB1-CD4F-4436-AA2C-EDC74B4F4887/Documents/Library/Cache/mx-book-5ad764182df73197.fingering
+  bytes=98240 mode=-rw-r--r-- mtime=Dec 22 23:13:50 2026
+1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3  /Users/kevin/Library/Developer/CoreSimulator/Devices/5F55FD50-4D15-4ED8-A8F5-76169CDAD10B/data/Containers/Data/Application/D1AC1DB1-CD4F-4436-AA2C-EDC74B4F4887/Documents/Library/mx-book-5ad764182df73197.musicxml
+  bytes=100725 mode=-rw-r--r-- mtime=Dec 22 23:13:49 2026
+ecaf26adb9a6685186307142cc3a749e639ed54cea5a54d17cb5346e10ab0210  /Users/kevin/Library/Developer/CoreSimulator/Devices/5F55FD50-4D15-4ED8-A8F5-76169CDAD10B/data/Containers/Data/Application/D1AC1DB1-CD4F-4436-AA2C-EDC74B4F4887/Documents/Library/rqp-5ad764182df73197-0.musicxml
+  bytes=34008 mode=-rw-r--r-- mtime=Dec 22 23:13:49 2026
+af6741964b7302bb2fe93a08e179e2e785cb4359ecdd0b1729d0ea10036567d1  /Users/kevin/Library/Developer/CoreSimulator/Devices/5F55FD50-4D15-4ED8-A8F5-76169CDAD10B/data/Containers/Data/Application/D1AC1DB1-CD4F-4436-AA2C-EDC74B4F4887/Documents/Library/rqp-5ad764182df73197-1.musicxml
+  bytes=34009 mode=-rw-r--r-- mtime=Dec 22 23:12:55 2026
+e7a366c1b688478616f55dd00ff6bbd5a4a6cbe57181cf9c072174ad10eda3c4  /Users/kevin/Library/Developer/CoreSimulator/Devices/5F55FD50-4D15-4ED8-A8F5-76169CDAD10B/data/Containers/Data/Application/D1AC1DB1-CD4F-4436-AA2C-EDC74B4F4887/Documents/Library/rqp-5ad764182df73197-2.musicxml
+  bytes=34009 mode=-rw-r--r-- mtime=Dec 22 23:12:59 2026
+2dd261b144e50f804f1d56a5cba5eac1d9082a29d3395151cddb588d5f75a45e  /Users/kevin/Library/Developer/CoreSimulator/Devices/5F55FD50-4D15-4ED8-A8F5-76169CDAD10B/data/Containers/Data/Application/D1AC1DB1-CD4F-4436-AA2C-EDC74B4F4887/Documents/Originals/.links.tsv
+  bytes=129 mode=-rw-r--r-- mtime=Dec 22 23:13:00 2026
+5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e  /Users/kevin/Library/Developer/CoreSimulator/Devices/5F55FD50-4D15-4ED8-A8F5-76169CDAD10B/data/Containers/Data/Application/D1AC1DB1-CD4F-4436-AA2C-EDC74B4F4887/Documents/Originals/5ad764182df73197__AP10-three-pages.pdf
+  bytes=1185621 mode=-rw-r--r-- mtime=Dec 22 23:12:46 2026
