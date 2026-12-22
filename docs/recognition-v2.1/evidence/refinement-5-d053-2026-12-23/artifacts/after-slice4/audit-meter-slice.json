@@ -1,0 +1,235 @@
+{
+  "acceptance_claimed": false,
+  "d050_unchanged_from_slice3": true,
+  "identity_matches_lock": true,
+  "p000_regression": {
+    "s01_exact_equal_to_slice3": true,
+    "s02_exact_equal_to_slice3": true,
+    "s03_event_count": 49,
+    "s03_events_exact_equal_to_slice3": true,
+    "s04_event_count": 61,
+    "s04_events_exact_equal_to_slice3": true
+  },
+  "p000_s02_measure3_still_unfit": {
+    "measure_total_max_quarters_from_onsets": [
+      "2",
+      "2",
+      "7/4"
+    ],
+    "time": {
+      "beat_type": 4,
+      "beats": 2
+    }
+  },
+  "p000_s03_meter_change": {
+    "events_unchanged_from_slice3": true,
+    "measure_attributes_time": [
+      {
+        "beat_type": 4,
+        "beats": 2
+      },
+      {
+        "beat_type": 4,
+        "beats": 3
+      },
+      {
+        "beat_type": 4,
+        "beats": 2
+      }
+    ],
+    "measure_total_max_quarters_from_onsets": [
+      "5/8",
+      "1/8",
+      "31/8"
+    ],
+    "measure_warnings": [
+      [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "rest_projected_from_high_confidence_raw_rows",
+        "time_signature_inherited_from_previous_detected_system",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ],
+      [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ],
+      [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    ],
+    "still_missing_duration": 8,
+    "still_missing_onset": 29,
+    "time_uncertainty_ids": [
+      "sem-time-inherited-001"
+    ],
+    "top_level_time": {
+      "beat_type": 4,
+      "beats": 2
+    }
+  },
+  "p000_s04_inherits_final_meter": {
+    "events_unchanged_from_slice3": true,
+    "measure_attributes_time": [
+      {
+        "beat_type": 4,
+        "beats": 2
+      },
+      null,
+      null
+    ],
+    "measure_total_max_quarters_from_onsets": [
+      "29/8",
+      "19/4",
+      "31/8"
+    ],
+    "measure_warnings": [
+      [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ],
+      [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ],
+      [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    ],
+    "time_uncertainty_ids": [
+      "sem-time-inherited-001"
+    ],
+    "top_level_time": {
+      "beat_type": 4,
+      "beats": 2
+    }
+  },
+  "r160_unchanged_from_slice3": {
+    "all_exact_equal_to_slice3": true,
+    "per_system": {
+      "p000-s01.json": true,
+      "p000-s02.json": true,
+      "p000-s03.json": true,
+      "p000-s04.json": true,
+      "p001-s01.json": true,
+      "p001-s02.json": true,
+      "p001-s03.json": true,
+      "p001-s04.json": true
+    },
+    "systems": 8
+  },
+  "raw_sys3_meters": [
+    {
+      "cls": "meterSig_3_4",
+      "conf": 0.992,
+      "xyxy": [
+        653.0,
+        130.0,
+        671.5,
+        191.5
+      ]
+    },
+    {
+      "cls": "meterSig_2_4",
+      "conf": 0.892,
+      "xyxy": [
+        1621.6,
+        129.8,
+        1640.8,
+        191.4
+      ]
+    }
+  ],
+  "remaining_blockers": [
+    "p000-s02 measure 3 detected durations still sum to 7/4 against the inherited 2/4",
+    "p000-s03 still has missing durations/onsets; p000-s04 totals still include 29/8, 19/4, 31/8 quarter lengths",
+    "tuplet numerals/groups are not yet projected and per-voice clocks are not yet independent",
+    "key signature remains a flagged line default across p000 (no printed key signature detected)",
+    "no context across pages when a page starts with an unprinted attribute",
+    "tie/slur/tuplet producer and fixed independent-truth scoring remain open"
+  ],
+  "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+  "scope": "D-053 measure-specific in-system meter changes; not closure, not G-A/G-B, not iPad",
+  "source_identity": "22a6edec9e559560bd6c21c51b6e62e3db65be7a00c97cb8583ef507549c62af",
+  "strict_schema": {
+    "per_result": [
+      {
+        "errors": 0,
+        "system_id": "p000-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p002-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s04",
+        "valid": true
+      }
+    ],
+    "total": 13,
+    "valid": 13
+  }
+}

@@ -373,6 +373,89 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertIsNone(carry["key"])
         self.assertIsNone(carry["time"])
 
+    def test_meter_changes_are_bound_to_their_own_measures(self):
+        rows = [
+            raw("measure", 0, 20, 400, 95),
+            raw("measure", 402, 20, 800, 95),
+            raw("measure", 802, 20, 1200, 95),
+            raw("meterSig_3_4", 403, 10, 421, 90),
+            raw("meterSig_2_4", 803, 10, 821, 90),
+            raw("note_quarter", 90, 30, 110, 50),
+            raw("note_quarter", 490, 30, 510, 50),
+            raw("note_quarter", 890, 30, 910, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 100, 40), event("n002", 500, 40), event("n003", 900, 40)]),
+            rows,
+            [candidate(0, 100, 40, 0), candidate(1, 500, 40, 1), candidate(2, 900, 40, 2)],
+            width=W, height=H,
+            inherited_attributes={"time": {"beats": 2, "beat_type": 4}},
+        )
+        self.assertEqual(out["time"], {"beats": 2, "beat_type": 4})
+        self.assertEqual(
+            [m["attributes"]["time"] for m in out["measures"]],
+            [
+                {"beats": 2, "beat_type": 4},
+                {"beats": 3, "beat_type": 4},
+                {"beats": 2, "beat_type": 4},
+            ],
+        )
+        first, second, third = out["measures"]
+        self.assertIn(producer.TIME_INHERITED_WARNING, first["warnings"])
+        self.assertNotIn(producer.TIME_FALLBACK_WARNING, first["warnings"])
+        self.assertNotIn(producer.TIME_INHERITED_WARNING, second["warnings"])
+        self.assertNotIn(producer.TIME_INHERITED_WARNING, third["warnings"])
+        time_uncertainties = [
+            u["id"] for u in out["uncertainties"]
+            if u["id"].startswith("sem-time-")
+        ]
+        self.assertEqual(time_uncertainties, ["sem-time-inherited-001"])
+        self.assertEqual(producer.resolved_attribute_carry(out)["time"], {"beats": 2, "beat_type": 4})
+
+    def test_final_in_system_meter_is_carried_even_without_its_own_attributes_block(self):
+        rows = [
+            raw("measure", 0, 20, 400, 95),
+            raw("measure", 402, 20, 800, 95),
+            raw("measure", 802, 20, 1200, 95),
+            raw("meterSig_3_4", 403, 10, 421, 90),
+            raw("note_quarter", 90, 30, 110, 50),
+            raw("note_quarter", 490, 30, 510, 50),
+            raw("note_quarter", 890, 30, 910, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 100, 40), event("n002", 500, 40), event("n003", 900, 40)]),
+            rows,
+            [candidate(0, 100, 40, 0), candidate(1, 500, 40, 1), candidate(2, 900, 40, 2)],
+            width=W, height=H,
+            inherited_attributes={"time": {"beats": 2, "beat_type": 4}},
+        )
+        self.assertEqual(
+            [m["attributes"]["time"] if m["attributes"] else None for m in out["measures"]],
+            [{"beats": 2, "beat_type": 4}, {"beats": 3, "beat_type": 4}, None],
+        )
+        self.assertEqual(producer.resolved_attribute_carry(out)["time"], {"beats": 3, "beat_type": 4})
+
+    def test_later_printed_meter_does_not_backfill_an_unknown_opening_measure(self):
+        rows = [
+            raw("measure", 0, 20, 400, 95),
+            raw("measure", 402, 20, 800, 95),
+            raw("meterSig_3_4", 403, 10, 421, 90),
+            raw("note_quarter", 90, 30, 110, 50),
+            raw("note_quarter", 490, 30, 510, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 100, 40), event("n002", 500, 40)]),
+            rows,
+            [candidate(0, 100, 40, 0), candidate(1, 500, 40, 1)],
+            width=W, height=H,
+        )
+        self.assertEqual(out["time"], {"beats": 4, "beat_type": 4})
+        self.assertIn(producer.TIME_FALLBACK_WARNING, out["measures"][0]["warnings"])
+        self.assertNotIn(producer.TIME_DERIVED_WARNING, out["measures"][0]["warnings"])
+        self.assertEqual(out["measures"][1]["attributes"]["time"], {"beats": 3, "beat_type": 4})
+        self.assertNotIn(producer.TIME_FALLBACK_WARNING, out["measures"][1]["warnings"])
+        self.assertEqual(producer.resolved_attribute_carry(out)["time"], {"beats": 3, "beat_type": 4})
+
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]
         with self.assertRaises(producer.ProducerError):

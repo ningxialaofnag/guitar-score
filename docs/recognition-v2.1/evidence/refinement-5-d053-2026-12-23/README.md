@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段 + 休止符第二段 + 属性继承第三段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段 + 休止符第二段 + 属性继承第三段 + 小节内换拍第四段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9**。
 
 ## 1. 本轮做到哪里
 
@@ -155,3 +155,34 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 | 独立审计 | `acceptance_claimed=false`；身份锁匹配 | [audit-attribute-slice.json](artifacts/after-slice3/audit-attribute-slice.json) |
 
 仍不能关闭 D-053：真实 p000 四系统的 key 仍全部无印刷证据/fallback；p000-s02 第 3 小节节奏、s03 缺时值/onset、s04 小节时值还不对；跨**页**上下文未做（API 逐页），首个系统无印刷属性仍只能 fallback；`tie/slur/tuplet` producer、固定独立真值逐字段评分、最终模拟器/iPad 入口未做；G-A >99% / G-B ≤10.0 秒仍无同一最终包实测。下一轮仍只继续 D-053。
+
+## 9. 第四段：按小节绑定谱内换拍（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的“同一系统内拍号变化”缺口，没有开始 #06。**
+
+### 9.1 根因与实现
+
+- 真实 `p000-s03` 在原归一化谱图里同时印有 **m2 开头 3/4、m3 开头 2/4**；本系统开头 m1 无新印拍号，应沿用前系统最后的 2/4。旧 `_top_attributes` 只取最左一条 `meterSig`，把 **3/4 套到整行三个小节**，并让 s04 继承这个错误的 3/4。这是“同一系统内换拍被当成整行单一拍号”的归因错误，不是时值应被凑成 2/4。
+- `semantic_producer.py` 新增 `_meter_observations`：所有有效 raw `meterSig_N_D` 连同横向位置保留，按已有 raw measure 框归属到各自小节；首小节之前/开头保持首小节规则；后面小节印刷的换拍只从该小节起生效，**不回头补写更早小节**。无前序可继承且首小节无印刷拍号时，后来小节的拍号不再冒充整行顶值。
+- 每小节独立解析实际生效拍号：开头来自首小节印刷值，否则前系统真值，否则仍按原 uniform-duration 派生/fallback。第二个及以后小节有印刷换拍时，在该小节 `attributes.time` 写新值；`resolved_attribute_carry` 改为沿小节 `attributes` 取得**行尾实际生效拍号**再向后继承，不再只带行首 `top-level time`。只有对应小节仍是 fallback/派生时才拒绝向后 carry。
+- `warnings`/`uncertainties` 也按小节状态生成：继承的 m1 仍明示 `time_signature_inherited_from_previous_detected_system` 与 `sem-time-inherited-001`；本系统拍到换拍的 m2/m3 不再带继承/fallback warning。未改契约、权重、检测阈值、音高、时值、onset；源码身份由 `30700374…cf9f0c796` 同步为 **`22a6edec9e559560bd6c21c51b6e62e3db65be7a00c97cb8583ef507549c62af`**，App 锁同值，权重/params 未变。
+
+### 9.2 真实样本结果
+
+- `r5-s1-all` 彝族舞曲 `p000-s03`：`time` 顶值由 3/4 改为继承 **2/4**；三小节 `attributes.time` 为 **2/4（继承）→ 3/4（本系统观察到，x=653.0–671.5）→ 2/4（本系统观察到，x=1621.6–1640.8）**。m1 保留继承 warning + `sem-time-inherited-001`，m2/m3 无继承/fallback。49 个事件的每个字段与第三段**逐项相同**（本轮只改拍号归属，不改音/时值/onset）。
+- `p000-s04`：无新印拍号时现继承 s03 **行尾 2/4**（修复前是错误整行 3/4）；继承 warning + `sem-time-inherited-001` 仍在，61 个事件逐项不变。说明 carry 用的是最终生效拍号而不是行首顶值。
+- 回归：`p000-s01`、`p000-s02` 与第三段结果 **JSON 完全相同**；D-050 `p002-s01` 与第三段**完全相同**；r160 两页 **8/8 系统**与第三段**逐字节/JSON 完全相同**。
+- 仍未过：`p000-s02` m3 检测时值合计 **7/4** 对 2/4 不合（另注意 m3 两条单符尾音被 raw 标成 32nd，需后续按符尾/符梁证据校正，不能凑拍号）；`p000-s03` 仍有 **8 条缺时值、29 条 onset=null**，真实拍号组包含三连音/声部交错与缺时值；`p000-s04` 三小节合计仍为 29/8、19/4、31/8，且存在双声部/三连音。调号仍全 fallback。
+
+### 9.3 验证与仍不能关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **45/45 OK**（新增换拍按小节、行尾 carry、后面拍号不补首小节 3 条） | [python-unittest.log](artifacts/after-slice4/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 884/884、CLI 28/28**（0 失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` BUILD SUCCESSFUL | [gradle-app-cli-ios.log](artifacts/after-slice4/logs/gradle-app-cli-ios.log)、[validation-summary.json](artifacts/after-slice4/validation-summary.json) |
+| 真实 p000 四系统（新身份） | 4/4 退出 0；s03 `[2/4,3/4,2/4]`，s04 继承行尾 2/4；s01/s02 与第三段完全相同，s03/s04 事件逐项相同 | [p000 目录](artifacts/after-slice4/p000/)、[p000 stdout](artifacts/after-slice4/logs/p000.stdout) |
+| 真实 D-050 / r160 回归 | D-050 完全相同；r160 两页 8/8 完全相同 | [审计](artifacts/after-slice4/audit-meter-slice.json) |
+| 严格 LineResult 1.1 schema | **13/13 有效**（p000 4 + D-050 1 + r160 8） | [审计](artifacts/after-slice4/audit-meter-slice.json) |
+| 独立审计 | 身份锁匹配；`acceptance_claimed=false` | [audit-meter-slice.json](artifacts/after-slice4/audit-meter-slice.json) |
+
+仍不能关闭 D-053：p000-s02 m3 节奏、s03 缺时值/onset 与三连音、s04 多声部/三连音/合计仍不符；调号全 fallback；跨页上下文、tie/slur/tuplet producer、固定独立真值逐字段评分、最终模拟器/iPad 入口均未做；G-A >99% 与 G-B ≤10.0 秒仍无同一最终包实测。下一轮仍只继续 D-053，先处理真实 raw 的**符尾/符梁时值佐证**或**多声部独立时钟 / 三连音**，不越队。

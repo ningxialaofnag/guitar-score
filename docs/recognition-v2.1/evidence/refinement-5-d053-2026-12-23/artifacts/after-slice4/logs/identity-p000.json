@@ -1,0 +1,46 @@
+{
+  "protocol_version": "local-pitch-detector/1.0",
+  "model_id": "copisteria/copista-28m+v12-geometry",
+  "model_version": "v12",
+  "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+  "source_sha256": "22a6edec9e559560bd6c21c51b6e62e3db65be7a00c97cb8583ef507549c62af",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "device": "cpu",
+  "systems_recognized": 4,
+  "cache_size": 4,
+  "systems": [
+    {
+      "system_id": "p000-s01",
+      "events": 30,
+      "measures": 3,
+      "uncertainties": 1,
+      "cache_key": "677aab6be5b6afa9a75506457bb7f43f2e2e997a7da4cc29dc0a561c4ec5cfa5",
+      "result_sha256": "8f038ffeb26454219fa220aabdb478e521084dd4d98cf3e4dd0072b45336b866"
+    },
+    {
+      "system_id": "p000-s02",
+      "events": 34,
+      "measures": 3,
+      "uncertainties": 2,
+      "cache_key": "a53b7b10491565146009ae39fb638ca6135528e6f301aba875039d9f69969146",
+      "result_sha256": "723dfcec6e0659db28e7e8c206db6745e6d165a8c67e26a6ec44ce64eb66a9a5"
+    },
+    {
+      "system_id": "p000-s03",
+      "events": 49,
+      "measures": 3,
+      "uncertainties": 10,
+      "cache_key": "cd90a10096d5cbbd9749a0ebc02b1424b0b4294ac417697bdb253c98e057709a",
+      "result_sha256": "0125eb83ffdac6f8950b17e1e618e6c77b6d8f7fa04ff41626f134653e5b2607"
+    },
+    {
+      "system_id": "p000-s04",
+      "events": 61,
+      "measures": 3,
+      "uncertainties": 2,
+      "cache_key": "3ebd070f6c7f497b2797b106bbe1297351df10cdcac158fe3128a494ce06d8eb",
+      "result_sha256": "965dc4def005e9e450fadf84e4ace97c57dab76fa1950f7a73e4f30ca0962433"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 884,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/errors/skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/errors/skips"
+  },
+  "python_unittest": {
+    "ran": 45,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "22a6edec9e559560bd6c21c51b6e62e3db65be7a00c97cb8583ef507549c62af",
+  "recorded_at": "2026-12-23T04:39:43+08:00",
+  "scope": "D-053 fourth slice: measure-specific in-system meter changes; still running, not acceptance",
+  "acceptance_claimed": false
+}

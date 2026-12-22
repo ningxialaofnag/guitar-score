@@ -232,6 +232,33 @@ def _top_attributes(raw_rows: list[dict[str, Any]]) -> tuple[dict[str, Any] | No
     return clef, key, time
 
 
+def _meter_observations(
+    raw_rows: list[dict[str, Any]],
+) -> list[tuple[float, dict[str, int]]]:
+    """Return every printed meter candidate in left-to-right order.
+
+    A system can contain more than one meter signature (for example 3/4 then
+    2/4 inside the same physical line).  The old projection kept only the
+    left-most row and applied it to the whole line.  Keep each observation
+    with its horizontal position so the caller can bind it to a measure.
+    """
+    observed: list[tuple[float, dict[str, int]]] = []
+    for row in raw_rows:
+        match = _RAW_METER.fullmatch(str(row.get("cls", "")))
+        if not match:
+            continue
+        box = _box(row.get("xyxy"))
+        if box is None:
+            continue
+        beats, beat_type = int(match.group(1)), int(match.group(2))
+        if 1 <= beats <= 64 and beat_type in (1, 2, 4, 8, 16, 32):
+            observed.append(((box[0] + box[2]) * 0.5, {
+                "beats": beats, "beat_type": beat_type,
+            }))
+    observed.sort(key=lambda item: item[0])
+    return observed
+
+
 def _raw_notes(raw_rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], list[float]]]:
     out = []
     for row in raw_rows:
@@ -597,29 +624,45 @@ def project_semantics(
         ))
         measure_events.append(ordered)
 
-    observed_clef, observed_key, observed_time = _top_attributes(raw_rows)
+    observed_clef, observed_key, _ = _top_attributes(raw_rows)
     previous = inherited_attributes if isinstance(inherited_attributes, dict) else {}
     inherited_clef = False
     inherited_key = False
     inherited_time = False
+    derived_time = False
     clef = observed_clef
     key = observed_key
-    time = observed_time
+    # Bind every printed meter row to its own measure.  Rows before the first
+    # measure frame are its opening signature; rows inside a later measure
+    # start a new meter there and do not retroactively change earlier ones.
+    meters_by_measure: dict[int, dict[str, int]] = {}
+    for meter_x, meter_time in _meter_observations(raw_rows):
+        mi = _assign_measure(meter_x, measure_boxes)
+        if mi is not None and 0 <= mi < len(measure_boxes):
+            meters_by_measure.setdefault(mi, meter_time)
+
+    first_meter = meters_by_measure.get(0)
+    time: dict[str, int] | None = first_meter
+    # The top-level value is the opening meter.  A meter printed only in a
+    # later measure must not backfill the opening measure.
+    if first_meter is not None:
+        time = first_meter
+    elif isinstance(previous.get("time"), dict):
+        time = previous["time"]
+        inherited_time = True
     if clef is None and isinstance(previous.get("clef"), dict):
         clef = previous["clef"]
         inherited_clef = True
     if key is None and isinstance(previous.get("key"), dict):
         key = previous["key"]
         inherited_key = True
-    if time is None and isinstance(previous.get("time"), dict):
-        time = previous["time"]
-        inherited_time = True
     # A missing printed meter can still be stated as a derived candidate only
     # when no earlier system carried a detected meter and every measure has a
     # uniform, fully known duration.  This is flagged and encoded as line-level
     # time so the app never silently assumes 4/4.
-    derived_time = False
-    if time is None:
+    # Do not derive for the opening measure when the crop does show a meter
+    # later: that meter belongs to its own measure, not to this one.
+    if time is None and not meters_by_measure:
         totals: list[Fraction] = []
         for ordered in measure_events:
             starts = [Fraction(e["onset"]) for e in ordered if isinstance(e.get("onset"), str)]
@@ -651,9 +694,27 @@ def project_semantics(
     top_level_clef = clef or line_result.get("clef")
     top_level_key = key or line_result.get("key")
     top_level_time = time or line_result.get("time")
-    time_fallback = time is None
     if not isinstance(top_level_clef, dict) or not isinstance(top_level_key, dict) or not isinstance(top_level_time, dict):
         raise ProducerError("LineResult top-level attributes missing")
+
+    # Resolve the effective meter per measure.  The opening state comes from
+    # the first printed meter, else the preceding detected system, else a
+    # flagged derivation/fallback.  Later printed meters replace it exactly at
+    # their own measure and are carried through following measures of this
+    # crop until the next printed change.
+    effective_times: list[dict[str, Any]] = []
+    time_states: list[str] = []
+    effective_time: dict[str, Any] | None = time
+    opening_state = "observed" if first_meter is not None else (
+        "inherited" if inherited_time else "derived" if derived_time else "fallback"
+    )
+    state = opening_state
+    for mi in range(len(measure_boxes)):
+        if mi in meters_by_measure:
+            effective_time = meters_by_measure[mi]
+            state = "observed"
+        effective_times.append(effective_time or top_level_time)
+        time_states.append(state if effective_time is not None else "fallback")
 
     measures_out: list[dict[str, Any]] = []
     for mi, box in enumerate(measure_boxes):
@@ -663,11 +724,11 @@ def project_semantics(
             m_warnings.append("rest_projected_from_high_confidence_raw_rows")
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
-        if derived_time:
+        if time_states[mi] == "derived":
             m_warnings.append(TIME_DERIVED_WARNING)
-        if inherited_time:
+        if time_states[mi] == "inherited":
             m_warnings.append(TIME_INHERITED_WARNING)
-        if time_fallback:
+        if time_states[mi] == "fallback":
             m_warnings.append(TIME_FALLBACK_WARNING)
         if inherited_key:
             m_warnings.append(KEY_INHERITED_WARNING)
@@ -686,11 +747,11 @@ def project_semantics(
             "unknown_symbols": [],
             "warnings": m_warnings,
         }
-        if mi == 0:
+        if mi == 0 or effective_times[mi] != effective_times[mi - 1]:
             measure_out["attributes"] = {
                 "clef": top_level_clef,
                 "key": top_level_key,
-                "time": top_level_time,
+                "time": effective_times[mi],
             }
         measures_out.append(measure_out)
 
@@ -715,7 +776,7 @@ def project_semantics(
             ),
             "kind": "missing_evidence",
         })
-    if time_fallback:
+    if time_states and time_states[0] == "fallback":
         extra_uncertainties.append({
             "id": "sem-time-fallback-001",
             "measure": 1,
@@ -779,21 +840,33 @@ def resolved_attribute_carry(line_result: dict[str, Any]) -> dict[str, Any]:
     Values observed in this crop, or inherited from the immediately preceding
     resolved value, are carried.
     """
+    measures = [m for m in (line_result.get("measures") or []) if isinstance(m, dict)]
     warnings: set[str] = set()
-    for measure in line_result.get("measures") or []:
-        if isinstance(measure, dict):
-            warnings.update(str(w) for w in (measure.get("warnings") or []))
+    for measure in measures:
+        warnings.update(str(w) for w in (measure.get("warnings") or []))
     clef = line_result.get("clef")
     key = line_result.get("key")
+    # Carry the meter in force at the END of the line, after any in-system
+    # printed changes, rather than the opening top-level value.  The last
+    # measure's warnings say whether that final effective meter is fallback or
+    # only a duration-derived candidate.
     time = line_result.get("time")
+    if measures:
+        for measure in measures:
+            measure_attributes = measure.get("attributes")
+            if isinstance(measure_attributes, dict) and isinstance(measure_attributes.get("time"), dict):
+                time = measure_attributes["time"]
+        time_warnings = {str(w) for w in (measures[-1].get("warnings") or [])}
+    else:
+        time_warnings = warnings
     return {
         "clef": clef if isinstance(clef, dict) and CLEF_FALLBACK_WARNING not in warnings else None,
         "key": key if isinstance(key, dict) and KEY_FALLBACK_WARNING not in warnings else None,
         "time": (
             time
             if isinstance(time, dict)
-            and TIME_FALLBACK_WARNING not in warnings
-            and TIME_DERIVED_WARNING not in warnings
+            and TIME_FALLBACK_WARNING not in time_warnings
+            and TIME_DERIVED_WARNING not in time_warnings
             else None
         ),
     }
