@@ -1,0 +1,5 @@
+./Library/Cache/mx-b5665cb94bc032b5fd74fb4962bcd716.fingering
+./Library/mx-b5665cb94bc032b5fd74fb4962bcd716.musicxml
+./Originals/.links.tsv
+./Originals/89c942fd03f7ffd3__e01-fullpage.png
+./R160-import-fixtures/e01-fullpage.png

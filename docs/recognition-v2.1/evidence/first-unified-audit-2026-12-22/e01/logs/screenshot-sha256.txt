@@ -1,0 +1,12 @@
+a5eb82d5b5b0aed16dfae683f026770e069e41803e0dff294fc63f55e992af91  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-01-library-empty.png
+774ad9bc4d1ce09b898424ba67baeea9c5635fa1df4cee170789efb699d2005d  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-02-add-menu.png
+3833de60ebdce970c096e69d1da258e0c984c2f77c93d3ad441af4d433f155fc  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-03-recognition-import-sources.png
+d6d8bb440a072d7be09b5fac4045edcc0c0441442f485e45cabaac6c96193851  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-04-system-file-picker-real-page.png
+c8e1a7322dba3740c7c9300095ca09c248d10043dbd41c795546c0a5f0301983  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-05-preflight-real-page.png
+22c444e0556ab000b4f34f14979ad5e2e1a9f63776bdc201ebdde534ce86327b  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-06-running-new-detector.png
+14ac7809d71f6ed00aedb90ccecf1a67c041d96981eba79033794608aedb8adf  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-07-proofreading-ready.png
+14ac7809d71f6ed00aedb90ccecf1a67c041d96981eba79033794608aedb8adf  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-08-all-issues-acknowledged.png
+c55b322e5fd6920f2a911c3548fdc59d2691af46ba78b0bfa4d46fcd7af5494f  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-09-saved-open-score.png
+74a60b5068f354579230f0693c977da7187c56ef8bcaf34f189242993015f84a  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-10-opened-saved-score-after-save.png
+e1761a531085fa2b7ade6bf5686e7020ca09ae130ba2acff51d41e8325036a54  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-11-library-saved-score-after-restart.png
+fc03630af5e0f5d170f5e7298d12b01ce39373ccc3ce28becf2ee7368f293b0e  /Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e01/screens/e01-12-reopened-saved-score-after-restart.png

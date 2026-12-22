@@ -1,0 +1,2 @@
+789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f  ios/build/GuitarScore-debug.app/GuitarScore
+bytes=122925664

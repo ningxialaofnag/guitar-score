@@ -1,0 +1,313 @@
+{
+  "schema": "guitar-score-first-unified-audit/segment-4-e01",
+  "date": "2026-12-22",
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md",
+  "phase": "第一次统一审计（只检查、集中登记；不改产品、不修缺陷）",
+  "path": "E-01 识别导入 · 文件",
+  "device": {
+    "name": "GuitarScore-FirstAudit-E01",
+    "model": "iPad Pro 13-inch (M5) 16GB",
+    "os": "iOS 26.5 (23F77)",
+    "udid": "3903E88D-F984-4186-860A-65D87A470EF3",
+    "note": "新建的专用模拟器；清空 app 容器后只安装 M5 同一个最终包，测试前仅经宿主把真实输入放进 Documents 供系统 Files 选择器选择。"
+  },
+  "app": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "source_commit": "a8c42d86",
+    "executable_bytes": 122925664,
+    "executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "after_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f"
+  },
+  "host": {
+    "base_url": "http://127.0.0.1:18788",
+    "pid": 41473,
+    "identity": {
+      "protocol_version": "local-pitch-detector/1.0",
+      "model_id": "copisteria/copista-28m+v12-geometry",
+      "model_version": "v12",
+      "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+      "source_sha256": "9d63f20659d474f8b07bb5254078942a54986904505474e2d8079b857a2d243c",
+      "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+      "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+      "device": "cpu"
+    },
+    "note": "同一台已运行的 M5 本机识别宿主；完整原文见 logs/host-identity.json。"
+  },
+  "inputs": {
+    "high_resolution_original_page": {
+      "source": "docs/handoff/prototype/proofreading-v1/original.png",
+      "bytes": 109079,
+      "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+      "dimensions": "2380x3368",
+      "staged_file": "Documents/R160-import-fixtures/e01-fullpage.png",
+      "imported_via": "system Files picker in app UI",
+      "selected_file_label": "e01-fullpage, png, 20:45, 109 KB",
+      "saved_original": "Documents/Originals/89c942fd03f7ffd3__e01-fullpage.png",
+      "saved_original_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+    }
+  },
+  "tests": [
+    {
+      "name": "R217E01AuditTests.testE01FileRecognitionCheckStartProgressProofreadSaveAndOpen",
+      "status": "passed",
+      "seconds": 66.204,
+      "xcodebuild_elapsed_seconds": 69.348,
+      "log": "logs/e01-save-pass.log",
+      "milestones": [
+        "fresh install empty library -> Add",
+        "Add menu -> 识别导入（文件 / 相册 / 相机） -> all three source cards",
+        "文件 -> system Files picker shows the staged real page -> selected e01-fullpage",
+        "识别前检查: 这张谱面看起来很清楚 -> 开始识别",
+        "正在识别: 新识别：本地检测器读取第 1/6 行 (visible cancel)",
+        "校对乐谱 ready; 0 处需要确认; notice 未发现谱面问题 · 2 个音无指法",
+        "保存到乐谱 -> 打开曲谱, no 尚未保存",
+        "打开曲谱 -> reader page 第 1 / 2 页"
+      ]
+    },
+    {
+      "name": "R217E01AuditTests.testE01SavedScoreReopensAfterTerminate",
+      "status": "passed",
+      "seconds": 27.643,
+      "xcodebuild_elapsed_seconds": 29.22,
+      "log": "logs/e01-restart-reopen-pass.log",
+      "milestones": [
+        "terminate test process and ordinary launch with only --skip-guide",
+        "library search e01-fullpage -> generated score card e01-fullpage, 未知作曲家",
+        "tap saved score -> reader page 第 1 / 2 页; continues to show the saved score"
+      ]
+    }
+  ],
+  "summary": {
+    "ui_test_cases": 2,
+    "passed": 2,
+    "failed": 0,
+    "total_ui_test_seconds": 93.847,
+    "screenshots": 12,
+    "unique_screenshot_sha256": 11,
+    "new_product_defects": 0,
+    "existing_candidate_reproduced": "D-096",
+    "products": {
+      "musicxml": {
+        "path": "Documents/Library/mx-b5665cb94bc032b5fd74fb4962bcd716.musicxml",
+        "bytes": 34018,
+        "sha256": "410cd57d0b96c36f256c0a372c9090a42d3d4a3e7fed76639102a326ff0770d0"
+      },
+      "original": {
+        "path": "Documents/Originals/89c942fd03f7ffd3__e01-fullpage.png",
+        "bytes": 109079,
+        "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+      },
+      "links": {
+        "path": "Documents/Originals/.links.tsv",
+        "bytes": 52,
+        "sha256": "76cd1af92322c4e16ef014bbb915c2950cff7932503912f0089dea21fe8b4121"
+      },
+      "fingering_cache": {
+        "path": "Documents/Library/Cache/mx-b5665cb94bc032b5fd74fb4962bcd716.fingering",
+        "bytes": 32769,
+        "sha256": "beb8048973671c2ac7f197532e96cf238bd9b14fc199aadc3d6f25f2dcee2874"
+      }
+    }
+  },
+  "observations": {
+    "add_menu_recognition_entry": "识别导入（文件 / 相册 / 相机）, 识别谱面并生成指法谱，先校对再保存。",
+    "source_cards": [
+      "文件, 从「文件」里选一张图片或 PDF, 选择 ›",
+      "相册, 从相册选一张拍摄好的谱面照片, 选择 ›",
+      "相机, 当场拍一张谱面照片, 选择 ›"
+    ],
+    "quality_gate": "这张谱面看起来很清楚",
+    "running": {
+      "heading": "正在识别",
+      "progress_seen": "新识别：本地检测器读取第 1/6 行",
+      "cancel_button_present": true
+    },
+    "proofreading": {
+      "heading": "校对乐谱",
+      "file": "e01-fullpage.png",
+      "issue_count": 0,
+      "notice": "未发现谱面问题 · 2 个音无指法",
+      "save_button": "保存到乐谱",
+      "saved_button": "打开曲谱",
+      "unsaved_marker_absent_after_save": true
+    },
+    "reader_after_save": {
+      "page": "第 1 / 2 页",
+      "title": "e01-fullpage"
+    },
+    "after_restart": {
+      "library_cards": [
+        "e01-fullpage, 未知作曲家",
+        "e01-fullpage, 1 页"
+      ],
+      "opened_card": "e01-fullpage, 未知作曲家",
+      "reader_page": "第 1 / 2 页"
+    },
+    "host_documents": {
+      "before_non_fixture_files": 0,
+      "after_save_non_fixture_files": 4,
+      "after_restart_non_fixture_files": 4,
+      "manifest_sha256_after_save": "1ca5e590f8b87cea31f78cff5ceff49585922c8a3d920d8cde789e07c907a747",
+      "manifest_sha256_after_restart": "1ca5e590f8b87cea31f78cff5ceff49585922c8a3d920d8cde789e07c907a747",
+      "manifest_identical_after_restart": true
+    },
+    "saved_score_structure": {
+      "parts": 1,
+      "measures": 38,
+      "pitched_notes": 150,
+      "rests": 2,
+      "chords": 0,
+      "pitch_sequence_equals_M5_single_page_saved_score": true,
+      "equal_to_M5_single_page_after_only_filename_title_and_generated_id_normalized": true
+    },
+    "bounded_conclusion": "从全新安装的曲库出发，添加→识别导入→文件系统选择真实高分辨率谱页→质量检查→开始→新本地检测器进度→校对→保存→立即打开→杀进程重开后从曲库重开，整条 E-01 单文件路径本轮通过。未触发识别失败、取消、相册/相机或整本队列分支，不把它们算作本轮已验证。"
+  },
+  "artifacts": {
+    "saved_score": {
+      "path": "artifacts/saved-score.musicxml",
+      "bytes": 34018,
+      "sha256": "410cd57d0b96c36f256c0a372c9090a42d3d4a3e7fed76639102a326ff0770d0"
+    },
+    "saved_original": {
+      "path": "artifacts/saved-original.png",
+      "bytes": 109079,
+      "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+    },
+    "original_links": {
+      "path": "artifacts/original-links.tsv",
+      "bytes": 52,
+      "sha256": "76cd1af92322c4e16ef014bbb915c2950cff7932503912f0089dea21fe8b4121",
+      "content": "89c942fd03f7ffd3\tmx-b5665cb94bc032b5fd74fb4962bcd716"
+    },
+    "fingering_cache": {
+      "path": "artifacts/saved-fingering-cache.bin",
+      "bytes": 32769,
+      "sha256": "beb8048973671c2ac7f197532e96cf238bd9b14fc199aadc3d6f25f2dcee2874",
+      "source_name": "Library/Cache/mx-b5665cb94bc032b5fd74fb4962bcd716.fingering"
+    }
+  },
+  "screenshots": [
+    {
+      "path": "screens/e01-01-library-empty.png",
+      "bytes": 136059,
+      "sha256": "a5eb82d5b5b0aed16dfae683f026770e069e41803e0dff294fc63f55e992af91"
+    },
+    {
+      "path": "screens/e01-02-add-menu.png",
+      "bytes": 227279,
+      "sha256": "774ad9bc4d1ce09b898424ba67baeea9c5635fa1df4cee170789efb699d2005d"
+    },
+    {
+      "path": "screens/e01-03-recognition-import-sources.png",
+      "bytes": 191733,
+      "sha256": "3833de60ebdce970c096e69d1da258e0c984c2f77c93d3ad441af4d433f155fc"
+    },
+    {
+      "path": "screens/e01-04-system-file-picker-real-page.png",
+      "bytes": 364174,
+      "sha256": "d6d8bb440a072d7be09b5fac4045edcc0c0441442f485e45cabaac6c96193851"
+    },
+    {
+      "path": "screens/e01-05-preflight-real-page.png",
+      "bytes": 243525,
+      "sha256": "c8e1a7322dba3740c7c9300095ca09c248d10043dbd41c795546c0a5f0301983"
+    },
+    {
+      "path": "screens/e01-06-running-new-detector.png",
+      "bytes": 135771,
+      "sha256": "22c444e0556ab000b4f34f14979ad5e2e1a9f63776bdc201ebdde534ce86327b"
+    },
+    {
+      "path": "screens/e01-07-proofreading-ready.png",
+      "bytes": 304981,
+      "sha256": "14ac7809d71f6ed00aedb90ccecf1a67c041d96981eba79033794608aedb8adf"
+    },
+    {
+      "path": "screens/e01-08-all-issues-acknowledged.png",
+      "bytes": 304981,
+      "sha256": "14ac7809d71f6ed00aedb90ccecf1a67c041d96981eba79033794608aedb8adf"
+    },
+    {
+      "path": "screens/e01-09-saved-open-score.png",
+      "bytes": 301210,
+      "sha256": "c55b322e5fd6920f2a911c3548fdc59d2691af46ba78b0bfa4d46fcd7af5494f"
+    },
+    {
+      "path": "screens/e01-10-opened-saved-score-after-save.png",
+      "bytes": 274535,
+      "sha256": "74a60b5068f354579230f0693c977da7187c56ef8bcaf34f189242993015f84a"
+    },
+    {
+      "path": "screens/e01-11-library-saved-score-after-restart.png",
+      "bytes": 226142,
+      "sha256": "e1761a531085fa2b7ade6bf5686e7020ca09ae130ba2acff51d41e8325036a54"
+    },
+    {
+      "path": "screens/e01-12-reopened-saved-score-after-restart.png",
+      "bytes": 274776,
+      "sha256": "fc03630af5e0f5d170f5e7298d12b01ce39373ccc3ce28becf2ee7368f293b0e"
+    }
+  ],
+  "logs": [
+    {
+      "path": "logs/app-executable-sha256-after.txt",
+      "bytes": 110,
+      "sha256": "a9711e0a913eebb5e7bfb65cabc27fdc538e098ec02469da3a7f4d11e490ba14"
+    },
+    {
+      "path": "logs/app-executable-sha256.txt",
+      "bytes": 126,
+      "sha256": "6d17a0005d17093704e8099f6ea25eb597b0556eabd75ac1e53d0d25b6e144ee"
+    },
+    {
+      "path": "logs/e01-restart-reopen-pass.log",
+      "bytes": 12995,
+      "sha256": "f0944298fc9db0ff71426c5d55948a3a77e9bb188042ded01d62dffa0a25b1df"
+    },
+    {
+      "path": "logs/e01-save-pass.log",
+      "bytes": 116652,
+      "sha256": "2cd3cce3145759ebeba507a3f33c3f9f0fb1a5a5922c17cef3eb2d8415a9d75e"
+    },
+    {
+      "path": "logs/host-documents-after-restart-paths.txt",
+      "bytes": 227,
+      "sha256": "0289cb2775ed6760e1d0dcd2e378008d54897ad69c883aaa29bfd2ddcfaef5be"
+    },
+    {
+      "path": "logs/host-documents-after-restart.txt",
+      "bytes": 451,
+      "sha256": "1ca5e590f8b87cea31f78cff5ceff49585922c8a3d920d8cde789e07c907a747"
+    },
+    {
+      "path": "logs/host-documents-after-save-paths.txt",
+      "bytes": 227,
+      "sha256": "0289cb2775ed6760e1d0dcd2e378008d54897ad69c883aaa29bfd2ddcfaef5be"
+    },
+    {
+      "path": "logs/host-documents-after-save.txt",
+      "bytes": 451,
+      "sha256": "1ca5e590f8b87cea31f78cff5ceff49585922c8a3d920d8cde789e07c907a747"
+    },
+    {
+      "path": "logs/host-documents-before.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/host-identity.json",
+      "bytes": 434,
+      "sha256": "43aa58c70a932abf186399386647f16c938e2c568e46acd835ff634c1800b833"
+    },
+    {
+      "path": "logs/screenshot-sha256.txt",
+      "bytes": 2559,
+      "sha256": "83610ada5fb1faefe79f19d3baac32ff660128b52a4e11d6b9452e85b2932477"
+    },
+    {
+      "path": "logs/simulator-udid.txt",
+      "bytes": 37,
+      "sha256": "29952b50568e5de85cce8cb32a122b3cb83f69f9d5761db4a825a4c8fbd04214"
+    }
+  ]
+}
