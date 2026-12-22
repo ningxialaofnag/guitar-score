@@ -456,6 +456,84 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertNotIn(producer.TIME_FALLBACK_WARNING, out["measures"][1]["warnings"])
         self.assertEqual(producer.resolved_attribute_carry(out)["time"], {"beats": 3, "beat_type": 4})
 
+    def test_isolated_single_flag_reconciles_short_note_to_eighth(self):
+        rows = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_32nd", 100, 79, 122, 95, stem_dir="up"),
+            raw("flag", 119, 16, 138, 62, conf=0.97),
+            raw("note_32nd", 300, 79, 322, 95, stem_dir="up"),
+            raw("flag", 319, 16, 338, 62, conf=0.95),
+            raw("beam", 250, 90, 380, 135, conf=0.99),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 111, 87), event("n002", 311, 87)]),
+            rows, [candidate(0, 111, 87, 0), candidate(1, 311, 87, 1)],
+            width=W, height=H,
+        )
+        flagged, beamed = out["measures"][0]["events"]
+        self.assertEqual((flagged["type"], flagged["duration"]), ("eighth", "1/2"))
+        self.assertEqual(flagged["onset"], "0")
+        self.assertEqual((beamed["type"], beamed["duration"]), ("32nd", "1/8"))
+        self.assertEqual(beamed["onset"], "1/2")
+        self.assertIn(producer.DURATION_FLAG_EIGHTH_WARNING, out["measures"][0]["warnings"])
+
+    def test_down_stem_single_flag_attaches_on_the_lower_left(self):
+        rows = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_32nd", 100, 40, 120, 56, stem_dir="down"),
+            raw("flag", 100, 68, 116, 95, conf=0.96),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 110, 48)]),
+            rows, [candidate(0, 110, 48, 0)], width=W, height=H,
+        )
+        flagged = out["measures"][0]["events"][0]
+        self.assertEqual((flagged["type"], flagged["duration"]), ("eighth", "1/2"))
+        self.assertIn(producer.DURATION_FLAG_EIGHTH_WARNING, out["measures"][0]["warnings"])
+
+    def test_flag_duration_evidence_skips_low_confidence_grace_wrong_type_and_duplicates(self):
+        cases = {
+            "low-confidence flag": (
+                [raw("note_32nd", 100, 79, 122, 95, stem_dir="up"),
+                 raw("flag", 119, 16, 138, 62, conf=0.49)],
+                "32nd",
+            ),
+            "grace note": (
+                [raw("note_32nd", 100, 79, 122, 95, stem_dir="up", grace="acc"),
+                 raw("flag", 119, 16, 138, 62, conf=0.97)],
+                "32nd",
+            ),
+            "different raw class": (
+                [raw("note_16th", 100, 79, 122, 95, stem_dir="up"),
+                 raw("flag", 119, 16, 138, 62, conf=0.97)],
+                "16th",
+            ),
+            "two flag rows": (
+                [raw("note_32nd", 100, 79, 122, 95, stem_dir="up"),
+                 raw("flag", 119, 16, 138, 62, conf=0.97),
+                 raw("flag", 119, 20, 138, 60, conf=0.94)],
+                "32nd",
+            ),
+        }
+        for name, (tail, expected_type) in cases.items():
+            with self.subTest(name=name):
+                rows = [
+                    raw("meterSig_2_4", 10, 10, 30, 90),
+                    raw("measure", 0, 20, 1000, 95),
+                    *tail,
+                ]
+                out = producer.project_semantics(
+                    line([event("n001", 111, 87)]),
+                    rows, [candidate(0, 111, 87, 0)], width=W, height=H,
+                )
+                flagged = out["measures"][0]["events"][0]
+                self.assertEqual(flagged["type"], expected_type)
+                self.assertNotIn(
+                    producer.DURATION_FLAG_EIGHTH_WARNING, out["measures"][0]["warnings"],
+                )
+
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]
         with self.assertRaises(producer.ProducerError):

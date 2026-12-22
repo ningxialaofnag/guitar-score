@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 884,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/errors/skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/errors/skips"
+  },
+  "python_unittest": {
+    "ran": 48,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "aebf9b20caff26fc13ace681c359b8aa5ea41538a9553c108dd1ecbfb7b5b1f1",
+  "recorded_at": "2026-12-23T04:44:47+08:00",
+  "scope": "D-053 fifth slice: isolated single-flag raw evidence reconciles contradictory short raw note class; still running, not acceptance",
+  "acceptance_claimed": false
+}

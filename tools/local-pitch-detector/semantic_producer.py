@@ -26,6 +26,7 @@ from typing import Any
 LINE_RESULT_10 = "recognition.line_result/1.0"
 DETECTOR_WIDTH = 2380
 REST_CONFIDENCE_MIN = 0.5
+FLAG_EVIDENCE_CONFIDENCE_MIN = 0.5
 TIME_FALLBACK_WARNING = "time_signature_not_observed_in_this_crop_retained_line_default"
 KEY_FALLBACK_WARNING = "key_signature_not_observed_in_this_crop_retained_line_default"
 CLEF_FALLBACK_WARNING = "clef_not_observed_in_this_crop_retained_line_default"
@@ -33,6 +34,10 @@ TIME_DERIVED_WARNING = "time_signature_derived_from_uniform_detected_durations_n
 TIME_INHERITED_WARNING = "time_signature_inherited_from_previous_detected_system"
 KEY_INHERITED_WARNING = "key_signature_inherited_from_previous_detected_system"
 CLEF_INHERITED_WARNING = "clef_inherited_from_previous_detected_system"
+DURATION_FLAG_EIGHTH_WARNING = "short_note_duration_reconciled_from_isolated_single_flag_raw_evidence"
+_FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
+_FLAG_ANCHOR_TOLERANCE = 5.0
+_FLAG_MAX_VERTICAL_GAP = 40.0
 _TYPE_TO_FRACTION = {
     # LineResult rational durations use the frozen convention quarter = 1
     # (the same convention as music21 degrees and RecognitionRuleValidator).
@@ -271,6 +276,85 @@ def _raw_notes(raw_rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], lis
     return out
 
 
+def _valid_detector_confidence(row: dict[str, Any]) -> bool:
+    conf = _finite(row.get("conf"))
+    return conf is not None and FLAG_EVIDENCE_CONFIDENCE_MIN <= conf <= 1.0
+
+
+def _single_flag_attaches(note_row: dict[str, Any], note_box: list[float], flag_box: list[float]) -> bool:
+    """Whether an explicit raw flag box sits on the note's stem side.
+
+    Raw short-note classes can contradict their own companion flag candidate.
+    Only a flag anchored to the up-stem's top-right or down-stem's lower-left
+    is considered; unattached or differently oriented flags are ignored.
+    """
+    attrs = note_row.get("attrs") if isinstance(note_row.get("attrs"), dict) else {}
+    stem = attrs.get("stem_dir")
+    if stem == "up":
+        return (
+            abs(flag_box[0] - note_box[2]) <= _FLAG_ANCHOR_TOLERANCE
+            and 0.0 <= note_box[1] - flag_box[3] <= _FLAG_MAX_VERTICAL_GAP
+        )
+    if stem == "down":
+        return (
+            abs(flag_box[0] - note_box[0]) <= _FLAG_ANCHOR_TOLERANCE
+            and 0.0 <= flag_box[1] - note_box[3] <= _FLAG_MAX_VERTICAL_GAP
+        )
+    return False
+
+
+def _flag_only_eighth_note_ids(raw_rows: list[dict[str, Any]]) -> set[int]:
+    """Find unambiguous single-flag (eighth) evidence for short raw notes.
+
+    A raw ``note_32nd``/``note_64th`` row can be contradicted by the detector's
+    own companion evidence: exactly one confident ``flag`` object attached to
+    its stem, with no ``beam`` candidate spanning the note.  Such a note is
+    projected as an eighth, not silently kept as a 32nd/64th.  The rule is
+    deliberately conservative: it skips missing/ambiguous stems, grace notes,
+    low-confidence rows, multiple flags, multiple nearby notes, and any note
+    covered by a raw beam.  It never changes the raw detector output itself.
+    """
+    flags: list[tuple[dict[str, Any], list[float]]] = []
+    beams: list[list[float]] = []
+    for row in raw_rows:
+        box = _box(row.get("xyxy"))
+        if box is None:
+            continue
+        cls = row.get("cls")
+        if cls == "flag":
+            flags.append((row, box))
+        elif cls == "beam":
+            beams.append(box)
+    notes = [(row, box) for row, box in _raw_notes(raw_rows)]
+    by_id = {id(row): (row, box) for row, box in notes}
+    matches: dict[int, list[list[float]]] = {}
+    for flag_row, flag_box in flags:
+        if not _valid_detector_confidence(flag_row):
+            continue
+        attached = [
+            id(row) for row, box in notes
+            if _single_flag_attaches(row, box, flag_box)
+        ]
+        if len(attached) != 1:
+            continue
+        matches.setdefault(attached[0], []).append(flag_box)
+
+    out: set[int] = set()
+    for note_id, boxes in matches.items():
+        note_row, note_box = by_id[note_id]
+        if len(boxes) != 1 or not _valid_detector_confidence(note_row):
+            continue
+        match = _RAW_NOTE.fullmatch(str(note_row.get("cls", "")))
+        if match is None or match.group(1) != "note" or match.group(2) not in _FLAG_RECONCILABLE_TYPES:
+            continue
+        if _raw_duration(note_row)[3]:
+            continue
+        if any(beam[0] <= note_box[2] and beam[2] >= note_box[0] for beam in beams):
+            continue
+        out.add(note_id)
+    return out
+
+
 def _raw_rests(raw_rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], list[float]]]:
     out = []
     for row in raw_rows:
@@ -392,9 +476,11 @@ def project_semantics(
         raise ProducerError("semantic producer expects the adapter's pitch-only note events")
 
     raw_notes = _raw_notes(raw_rows)
+    flag_only_eighth_ids = _flag_only_eighth_note_ids(raw_rows)
     used: set[int] = set()
     mapped: list[dict[str, Any] | None] = []
     extra_uncertainties: list[dict[str, Any]] = []
+    flag_reconciled_measures: set[int] = set()
     for index, (event, candidate) in enumerate(zip(old_events, candidates)):
         raw_index = _match_raw_note(candidate, raw_notes, used)
         if raw_index is None:
@@ -444,6 +530,12 @@ def project_semantics(
         grace = False
         if raw is not None:
             raw_type, duration, dots, grace = _raw_duration(raw)
+            if id(raw) in flag_only_eighth_ids:
+                # The raw short-note class conflicts with the same detector's
+                # isolated single flag and no beam candidate spans this note.
+                raw_type = "eighth"
+                duration = _duration_for(raw_type, dots)
+                flag_reconciled_measures.add(mi)
             voice = _voice_of(raw)
             if raw_type is not None and duration is not None:
                 out_event["type"] = raw_type
@@ -722,6 +814,8 @@ def project_semantics(
         m_warnings = ["v12_raw_field_projection", "rhythm_semantics_detector_candidates"]
         if any(e.get("kind") == "rest" for e in ordered):
             m_warnings.append("rest_projected_from_high_confidence_raw_rows")
+        if mi in flag_reconciled_measures:
+            m_warnings.append(DURATION_FLAG_EIGHTH_WARNING)
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
         if time_states[mi] == "derived":

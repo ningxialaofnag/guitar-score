@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段 + 休止符第二段 + 属性继承第三段 + 小节内换拍第四段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段 + 休止符第二段 + 属性继承第三段 + 小节内换拍第四段 + 单符尾时值证据第五段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10**。
 
 ## 1. 本轮做到哪里
 
@@ -186,3 +186,42 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 | 独立审计 | 身份锁匹配；`acceptance_claimed=false` | [audit-meter-slice.json](artifacts/after-slice4/audit-meter-slice.json) |
 
 仍不能关闭 D-053：p000-s02 m3 节奏、s03 缺时值/onset 与三连音、s04 多声部/三连音/合计仍不符；调号全 fallback；跨页上下文、tie/slur/tuplet producer、固定独立真值逐字段评分、最终模拟器/iPad 入口均未做；G-A >99% 与 G-B ≤10.0 秒仍无同一最终包实测。下一轮仍只继续 D-053，先处理真实 raw 的**符尾/符梁时值佐证**或**多声部独立时钟 / 三连音**，不越队。
+
+## 10. 第五段：raw 孤立单符尾证据校正短时值类别（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的真实 raw 时值证据矛盾，没有开始 #06。**
+
+### 10.1 根因、证据与保守规则
+
+- 真实彝族舞曲 `p000-s02` 第3小节 14 个音中，有 12 个确实落在三组三梁符梁内（raw `beam` 共 3 行覆盖），但 `n025`、`n030` 两个**独立向上符干的单符尾八分音符**被 raw 音符行分别报成 `note_32nd`。同一份 raw-adaptive 同时检测到了它们各自的单个 `flag` 对象，且没有任何 `beam` 覆盖这两个音：
+  - `n025`：raw note box `[1755.0, 79.2, 1777.5, 94.9]`、conf `0.949`；单符尾 box `[1774.2, 16.1, 1791.8, 61.4]`、conf `0.971`；符尾锚在音符头右缘上方的符干侧，垂直间隙 17.8px；覆盖 beam 0 行。
+  - `n030`：raw note box `[2041.5, 79.1, 2063.2, 94.9]`、conf `0.973`；单符尾 box `[2060.9, 15.4, 2077.7, 62.3]`、conf `0.954`；垂直间隙 16.8px；覆盖 beam 0 行。
+- `semantic_producer.py` 新增 `_flag_only_eighth_note_ids`：仅当 raw 音符类别为 `32nd/64th`、非 grace、note 与 flag 双方置信度均 ≥0.5、只有一个高置信 `flag` 以严格几何条件（up 符干右缘上方，或 down 符干左缘下方）唯一附着到该音符、且**没有任何 raw beam 横跨该音符**时，才把该事件的 `type/duration` 投影为 `eighth/1/2`。缺 stem、低置信、多 flag、一个 flag 邻接多个音、任何被 beam 覆盖的音、grace 音符、其它 raw 类别都不改。**raw 检测器输出、模型权重、检测阈值、后处理、置信度、真值均未改**；未改冻结契约。该判断只作用于语义投影，仍保留 raw 证据原件供回读。
+- 校正事件所在的系统小节写透明 warning `short_note_duration_reconciled_from_isolated_single_flag_raw_evidence`；源文件身份由 `22a6edec…c62af` 同步为 **`aebf9b20caff26fc13ace681c359b8aa5ea41538a9553c108dd1ecbfb7b5b1f1`**，App 锁同值；权重/params 哈希未变。新增 3 条 Python 单测（单符尾校正与有梁不改、向下符干对称、低置信/grace/异类/重复符尾不改）。
+
+### 10.2 真实结果与仍未达标
+
+- `p000-s02` 的 **`n025`、`n030` 均由 `32nd/1/8` 改为 `eighth/1/2`**；事件类型计数由 `30×32nd + 4×eighth` 变为 `28×32nd + 6×eighth`，34 个事件 ID/顺序/音高/bbox/confidence/voice 等其余字段逐项不变。
+- 只改这两个音的时值会按原时钟正确推进后续 onset：`n026–n034` 的 onset 逐级后移（如 `n026` `5/8→1`、`n030` `9/8→3/2`、`n034` `13/8→19/8`）；`n025` 自身起点仍是 `1/2`。校正后 m3 的 onset 与校正时值逐项自洽，且该 warning 只在 m3。
+- **但 m3 的检测时值合计由 `7/4` 变为 `5/2`（五个四分音符长度），仍不等于继承的 2/4（2 个四分音符）**；m1、m2 仍各为 2。没有为凑 2/4 改拍号、删音或伪造节奏，因此 D-053 仍不通过。需继续核对 m3 的小节边界/拍号证据或实际节拍分组。
+- 回归：`p000-s01`、`p000-s03`、`p000-s04` 与第四段结果**JSON 完全相同**；D-050 `p002-s01` 与第四段**完全相同**；r160 两页 **8/8 系统**与第四段**逐项/逐字节相同**（147 事件/32 小节）。严格 LineResult 1.1 schema **13/13**。
+
+### 10.3 验证
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **48/48 OK**（新增 3 条：单符尾校正/有梁不改、下向符干、低置信/grace/异类/重复不改） | [python-unittest.log](artifacts/after-slice5/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 884/884、CLI 28/28**（0 失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` BUILD SUCCESSFUL | [gradle-app-cli-ios.log](artifacts/after-slice5/logs/gradle-app-cli-ios.log)、[validation-summary.json](artifacts/after-slice5/validation-summary.json) |
+| 真实 p000 四系统（新身份） | 4/4 退出 0；s02 n025/n030 更正，s01/s03/s04 与第四段完全相同；s02 其余事件字段、事件顺序不变 | [p000 目录](artifacts/after-slice5/p000/)、[p000 stdout](artifacts/after-slice5/logs/p000.stdout)、[raw-adaptive sys2](artifacts/after-slice5/raw-evidence/page-01-sys2.json)、[归一化谱图](artifacts/after-slice5/raw-evidence/page-01-sys2.png) |
+| 真实 D-050 / r160 回归 | D-050 与第四段完全相同；r160 两页 8/8 与第四段逐项/逐字节相同 | [d050](artifacts/after-slice5/d050/p002-s01.json)、[r160 p000](artifacts/after-slice5/r160-p000/)、[r160 p001](artifacts/after-slice5/r160-p001/) |
+| 严格 LineResult 1.1 schema | **13/13 有效**（p000 4 + D-050 1 + r160 8） | [audit-flag-slice.json](artifacts/after-slice5/audit-flag-slice.json) |
+| 独立审计 | `expectations_pass=true`（12/12）；identity 4/4 匹配锁/权重/params；结果哈希匹配 stdout；`acceptance_claimed=false` | [audit-flag-slice.json](artifacts/after-slice5/audit-flag-slice.json)、[审计脚本](audit_d053_flag_slice.py) |
+
+### 10.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮只解决了 raw 类别与独立单符尾证据的直接矛盾，不解决 D-053 的全部完整记谱字段/真值验收：
+
+- `p000-s02` m3 校正后合计 **5/2**，仍与继承 2/4 不合；`p000-s03` 仍有 8 条缺时值、29 条 onset=null 与三连音/声部问题；`p000-s04` 多声部/三连音及合计 29/8、19/4、31/8 仍未过。
+- p000 调号全为透明 fallback（无印刷 key 检测）；跨页上下文未做；tie/slur/tuplet producer 仍缺；未使用固定独立真值做时值/小节/声部逐字段评分；最终模拟器/iPad 真实入口验收未做；G-A 严格 >99% 与 G-B ≤10.0 秒仍无同一最终包实测。
+
+**下一轮仍只继续 D-053**：先核对真实 `p000-s02` m3 在 2 个单符尾校正后的 5/2 合计，查清小节边界/拍号或实际节拍分组证据；不凑拍号、不越队。
