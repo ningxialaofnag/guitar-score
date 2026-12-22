@@ -1,0 +1,700 @@
+{
+ "inputs": {
+  "raw_snapshot": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v20-raw-field-inventory/raw-field-snapshot.json",
+  "raw_snapshot_prediction_sha256": "c56532b291244e171ef9f4da5951f63f8a98072df888b83ed74288f8503fd41d",
+  "raw_snapshot_sha256": "0c16a5c7b52dc61931337c41647274a1124bd4f2e0813db301635866598d331b",
+  "source_pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507",
+  "v25_audit": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v25-rhythm-reconciliation/rhythm-reconciliation-audit-v25.json",
+  "v25_audit_sha256": "adf240519d38ab2501d4bda6684ecd5aac97c03d4ebae3214048c40688608417",
+  "v26_audit": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v26-raw-v25-reconciliation/raw-v25-reconciliation.json",
+  "v26_audit_sha256": "9493d34a557733e3cc7adb78f48fd2d04a65614e36a59450049a2ac7f03ed4a8"
+ },
+ "limits": [
+  "Six already-seen Sor pages only; no blind holdout, full-book or product accuracy claim.",
+  "v25 explicitly observes two printed 3/8 glyph pairs; absence of a printed pair is not proof of time-signature change or 3/8 inheritance.",
+  "Raw box overlap is a localization check, not a new threshold; no detector/classifier configuration was changed.",
+  "Raw meterSig rows have no attrs; class labels do not prove an unprinted/inherited meter, beat grouping, tempo or tick.",
+  "No LineResult, Score, MusicXML, AcceptedPage, evidence pack, contract, bridge, model, rule/engine or product code was written."
+ ],
+ "method": {
+  "coordinate_conversion": "Raw boxes /4 with v26 per-system coordinate_top_px subtracted from y. Same PDF point frame as v25.",
+  "inheritance_boundary": "No inherited meter is inferred. v25 measures with an explicit own immediate pair, in a system whose start has a pair, and in systems with no pair are counted separately; raw meterSig row presence is counted only as a detector candidate.",
+  "origin_coverage": "v25 numerator_origin_pt and denominator_origin_pt are checked for containment in the raw box. Intersection fraction is raw-vs-truth bbox intersection area divided by v25 combined glyph bbox area.",
+  "pair_match": "Same-system bbox IoU between raw meterSig box and v25's combined_glyph_bbox_pt, one-to-one, IoU>=0.2. Raw class names are not used for association; they are checked separately after matching for meeting the printed display string."
+ },
+ "per_system": [
+  {
+   "page": 1,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 1,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 1,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 2,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 1,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 3,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 1,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 4,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 1,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 5,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 2,
+   "raw_meterSig_rows": 1,
+   "raw_rows_matched": 1,
+   "raw_rows_without_printed_pair": 0,
+   "system": 1,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 4,
+   "v25_measures_with_own_immediate_pair": 1,
+   "v25_printed_meter_pairs": 1
+  },
+  {
+   "page": 2,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 2,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 2,
+   "raw_meterSig_rows": 1,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 1,
+   "system": 3,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 2,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 4,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 2,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 5,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 2,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 6,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 3,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 1,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 3,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 2,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 3,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 3,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 3,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 4,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 3,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 5,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 3,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 6,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 4,
+   "raw_meterSig_rows": 1,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 1,
+   "system": 1,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 4,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 2,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 4,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 3,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 4,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 4,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 4,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 5,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 4,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 6,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 5,
+   "raw_meterSig_rows": 1,
+   "raw_rows_matched": 1,
+   "raw_rows_without_printed_pair": 0,
+   "system": 1,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 5,
+   "v25_measures_with_own_immediate_pair": 1,
+   "v25_printed_meter_pairs": 1
+  },
+  {
+   "page": 5,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 2,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 5,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 3,
+   "v25_measures": 6,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 5,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 4,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 5,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 5,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 6,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 1,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 6,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 2,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 6,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 3,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 6,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 4,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 6,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 5,
+   "v25_measures": 4,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 6,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 6,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  },
+  {
+   "page": 6,
+   "raw_meterSig_rows": 0,
+   "raw_rows_matched": 0,
+   "raw_rows_without_printed_pair": 0,
+   "system": 7,
+   "v25_measures": 5,
+   "v25_measures_in_system_with_printed_pair": 0,
+   "v25_measures_with_own_immediate_pair": 0,
+   "v25_printed_meter_pairs": 0
+  }
+ ],
+ "raw_meter_rows": [
+  {
+   "attrs": null,
+   "bbox_pdf_pt": [
+    99.7,
+    166.9,
+    106.9,
+    186.75
+   ],
+   "cls": "meterSig_3_8",
+   "conf": 0.798,
+   "matched_v25_meter_pair": {
+    "class_label_matches_display": true,
+    "combined_glyph_bbox_pt": [
+     99.56,
+     143.388,
+     106.24,
+     190.851
+    ],
+    "display_text": "3/8",
+    "iou": 0.3932,
+    "raw_box_contains_denominator_origin": false,
+    "raw_box_contains_numerator_origin": true,
+    "raw_box_intersection_fraction_of_truth_bbox": 0.4095,
+    "time_signature_id": "p002-s01-meter-glyph-pair-01"
+   },
+   "page": 2,
+   "raw_row_id": "p002-s01-det-0053",
+   "system": 1,
+   "system_detection_index": 53,
+   "xyxy": [
+    398.8,
+    666.6,
+    427.6,
+    746.0
+   ]
+  },
+  {
+   "attrs": null,
+   "bbox_pdf_pt": [
+    245.025,
+    391.475,
+    249.775,
+    409.7
+   ],
+   "cls": "meterSig_3_4",
+   "conf": 0.358,
+   "matched_v25_meter_pair": null,
+   "page": 2,
+   "raw_row_id": "p002-s03-det-0050",
+   "system": 3,
+   "system_detection_index": 50,
+   "xyxy": [
+    980.1,
+    190.9,
+    999.1,
+    263.8
+   ]
+  },
+  {
+   "attrs": null,
+   "bbox_pdf_pt": [
+    374.5,
+    124.7,
+    386.2,
+    135.55
+   ],
+   "cls": "meterSig_4_4",
+   "conf": 0.282,
+   "matched_v25_meter_pair": null,
+   "page": 4,
+   "raw_row_id": "p004-s01-det-0055",
+   "system": 1,
+   "system_detection_index": 55,
+   "xyxy": [
+    1498.0,
+    498.8,
+    1544.8,
+    542.2
+   ]
+  },
+  {
+   "attrs": null,
+   "bbox_pdf_pt": [
+    84.975,
+    180.15,
+    92.05,
+    200.9
+   ],
+   "cls": "meterSig_3_8",
+   "conf": 0.987,
+   "matched_v25_meter_pair": {
+    "class_label_matches_display": true,
+    "combined_glyph_bbox_pt": [
+     85.13,
+     157.388,
+     91.81,
+     204.851
+    ],
+    "display_text": "3/8",
+    "iou": 0.4262,
+    "raw_box_contains_denominator_origin": true,
+    "raw_box_contains_numerator_origin": true,
+    "raw_box_intersection_fraction_of_truth_bbox": 0.4372,
+    "time_signature_id": "p005-s01-meter-glyph-pair-02"
+   },
+   "page": 5,
+   "raw_row_id": "p005-s01-det-0054",
+   "system": 1,
+   "system_detection_index": 54,
+   "xyxy": [
+    339.9,
+    720.6,
+    368.2,
+    803.6
+   ]
+  }
+ ],
+ "schema": "guitar-score.recognition.v28.meter-signature-audit/1",
+ "scope": "Read-only V21-203 reconciliation of raw meterSig rows against v25's two independently observed printed stacked-digit 3/8 pairs and the 151-measure printed-meter coverage ledger. It is not time-signature inheritance, beat grouping, tick or product accuracy truth.",
+ "summary": {
+  "extra_or_unmatched_raw_system_keys": [
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    1
+   ]
+  ],
+  "matched_denominator_origin_inside_raw_box": 1,
+  "matched_iou_range": [
+   0.3932,
+   0.4262
+  ],
+  "matched_numerator_origin_inside_raw_box": 2,
+  "matched_raw_box_intersection_fraction_of_truth_bbox_range": [
+   0.4095,
+   0.4372
+  ],
+  "matched_raw_class_matches_display": 2,
+  "matched_raw_conf_range": [
+   0.798,
+   0.987
+  ],
+  "raw_meterSig_class_counts": {
+   "meterSig_3_4": 1,
+   "meterSig_3_8": 2,
+   "meterSig_4_4": 1
+  },
+  "raw_meterSig_rows_total": 4,
+  "raw_meterSig_rows_with_attrs": 0,
+  "raw_rows_matched_to_printed_pair": 2,
+  "raw_rows_without_printed_pair": 2,
+  "statement": "v25 has exactly two printed 3/8 pairs (p002-s01, p005-s01) and nine measures in those systems; only two measures have their own immediately preceding pair. Raw has four meterSig rows: two meterSig_3_8 rows match those two pairs with IoU 0.3932 and 0.4262; their intersection covers 40.95% and 43.72% of the truth-bbox area, and at p002-s01 the denominator origin is 0.14 pt outside the raw box. The other two raw rows (meterSig_3_4 conf=.358, meterSig_4_4 conf=.282) are on systems with no v25 printed pair and have no independent print support. 33 systems have no printed pair; raw offers only two unsupported candidates among them and no rows in the other 31, so inherited meter cannot be supplied from raw. No beat grouping or tick is derived.",
+  "systems": 35,
+  "systems_without_explicit_pair": 33,
+  "systems_without_explicit_pair_with_any_raw_meterSig": 2,
+  "systems_without_explicit_pair_with_raw_meterSig_keys": [
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    1
+   ]
+  ],
+  "systems_without_explicit_pair_without_raw_meterSig": 31,
+  "unmatched_raw_conf_range": [
+   0.282,
+   0.358
+  ],
+  "unmatched_raw_rows": [
+   {
+    "attrs": null,
+    "bbox_pdf_pt": [
+     245.025,
+     391.475,
+     249.775,
+     409.7
+    ],
+    "cls": "meterSig_3_4",
+    "conf": 0.358,
+    "matched_v25_meter_pair": null,
+    "page": 2,
+    "raw_row_id": "p002-s03-det-0050",
+    "system": 3,
+    "system_detection_index": 50,
+    "xyxy": [
+     980.1,
+     190.9,
+     999.1,
+     263.8
+    ]
+   },
+   {
+    "attrs": null,
+    "bbox_pdf_pt": [
+     374.5,
+     124.7,
+     386.2,
+     135.55
+    ],
+    "cls": "meterSig_4_4",
+    "conf": 0.282,
+    "matched_v25_meter_pair": null,
+    "page": 4,
+    "raw_row_id": "p004-s01-det-0055",
+    "system": 1,
+    "system_detection_index": 55,
+    "xyxy": [
+     1498.0,
+     498.8,
+     1544.8,
+     542.2
+    ]
+   }
+  ],
+  "v25_explicit_printed_pair_count": 2,
+  "v25_explicit_printed_pairs": [
+   {
+    "combined_glyph_bbox_pt": [
+     99.56,
+     143.388,
+     106.24,
+     190.851
+    ],
+    "denominator_origin_pt": [
+     99.56,
+     181.5
+    ],
+    "display_text": "3/8",
+    "first_note_column_x_pt": 116.19,
+    "font": "T4",
+    "font_size": 20.0,
+    "iou": 0.3932,
+    "matched_raw_row_id": "p002-s01-det-0053",
+    "numerator_origin_pt": [
+     99.88,
+     171.5
+    ],
+    "page": 2,
+    "raw_box_contains_denominator_origin": false,
+    "raw_box_contains_numerator_origin": true,
+    "raw_box_intersection_fraction_of_truth_bbox": 0.4095,
+    "system": 1,
+    "time_signature_id": "p002-s01-meter-glyph-pair-01"
+   },
+   {
+    "combined_glyph_bbox_pt": [
+     85.13,
+     157.388,
+     91.81,
+     204.851
+    ],
+    "denominator_origin_pt": [
+     85.13,
+     195.5
+    ],
+    "display_text": "3/8",
+    "first_note_column_x_pt": 101.81,
+    "font": "T5",
+    "font_size": 20.0,
+    "iou": 0.4262,
+    "matched_raw_row_id": "p005-s01-det-0054",
+    "numerator_origin_pt": [
+     85.44,
+     185.5
+    ],
+    "page": 5,
+    "raw_box_contains_denominator_origin": true,
+    "raw_box_contains_numerator_origin": true,
+    "raw_box_intersection_fraction_of_truth_bbox": 0.4372,
+    "system": 1,
+    "time_signature_id": "p005-s01-meter-glyph-pair-02"
+   }
+  ],
+  "v25_measures_in_system_with_explicit_pair": 9,
+  "v25_measures_in_systems_without_explicit_pair": 142,
+  "v25_measures_total": 151,
+  "v25_measures_with_own_immediately_preceding_pair": 2,
+  "v25_measures_without_own_pair": 149,
+  "v25_printed_pairs_with_raw_row": 2,
+  "v25_printed_pairs_without_raw_row": 0,
+  "v25_systems_without_explicit_pair": 33
+ }
+}
