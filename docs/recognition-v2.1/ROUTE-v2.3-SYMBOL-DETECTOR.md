@@ -282,3 +282,15 @@
 **结论/登记**：68份可解析且47份能走完现有程序，不等于S4可做有意义的逐音校核；上游缺真实小节/单音定位与完整字段使红点合并在整系统桶、证据整行重复且预算提前耗尽；v12 35份又被manifest/整页栅格缺失阻断。登记 **D-052（未修）**，D-046–D-051保持未修；未改KMP/冻结契约/规则/引擎/阈值/模型/产品开关，未调真实模型、未联网、未宣称S4接入或任何K1–K6。审计两次运行逐字节一致。
 
 **下一步**：把 S1→S4 接入阻断（D-051/D-052及D-046–D-050）与处理顺序整理给用户决定；用户明确前不擅自改契约/规则/引擎/阈值、不把占位结果接真实 S4 模型，也不把本轮桩调用写成自动校核已跑通。
+
+## 25. S5 接入评审：103 份严格结果仍不能装配出合法 Score / MusicXML（v19；登记 D-053）
+
+用户要求「继续按既定计划做、不等待确认，先做不越界的部分」。按 §24 下一步与 S4-EVIDENCE-CACHE「可按计划继续装配/接入调研」，新增 `evidence/route-detector-2026-12-22-v19-s5-access-review/{README.md,audit_s5_access.py,s5-access-audit.json}`，**只读**清点 103 份唯一严格 LineResult/4448事件/167 uncertainties与冻结 `ScoreAssembler` / `Score` 契约。没有 S5 实现可调用，故**不制造 Score、AcceptedPage 或证据包**；未改 `RecognitionServices.kt`/`contracts/idl/Model.kt`/冻结schema/产品实现/模型/阈值。审计仅 Python 标准库，两次及异路径输出逐字节同（JSON SHA `18b21c9a…84371fbc`）。
+
+**数据实况**：103份 LineResult 共103个合成小节（全部 `number=0`、`barline_end=unknown`、`attributes=null`）；4448/4448 `duration/type/onset/tie/slur/tuplet=null`、`kind=note`、`voice=unspecified`、`staff=1`、`rest=false`、`grace=false`、`dots=0`；texts/unknownSymbols均0。冻结 `Score` 的 Measure/Event 必填真实 `start_tick/duration_ticks/onset_tick/duration_tick/pitch_midi/note_id` 等；当前无真实小节/节奏/连线/反复/调弦与元信息输入，`AcceptedPage` 也没有携带这些信息的字段。**manifest对照**按数据集命名空间避免同名页混用：17页声明69系统，68份结果，16/17页与manifest齐（v13 15页63系统 + 扫描p003 1系统），Leyenda 1页缺s01仅4/5；页内order均1..N连续、68份system_id+crop_sha256均与manifest相等；v12 35系统无manifest，不合法进入AcceptedPage；v15扫描manifest齐全不代表D-049的真实页找全。
+
+**事件 ID**：原始 `n001` 每系统重启，跨系统重号：v13 3159事件仅102个原始唯一ID（重复多3057），按系统命名空间才全唯一，按页ID+原始ID仍只941个；v12 1108→48、Leyenda 144→36、scan37→37。S5必须生成稳定全局唯一 `note_id` 并同步重写 uncertainties/pending/corrections 引用；当前0/4448可直接当Score唯一ID。
+
+**S5 输入/实现缺口**：`AcceptedPage` 必填 `RecognitionEvidence`，但 `docs/recognition-v2.1/evidence/` 下契约 shape `recognition.evidence/1.0` JSON **0份**；有manifest的17页能无造假构造的AcceptedPage **0页**。v18的s4-access-audit是审计摘要、且只跑UNCERTAIN桩，不是契约证据包。生产源码 `core/recognition/.../commonMain` 中 `ScoreAssembler` 仅接口声明、**0个实现**，V21-501待开；无Score/MusicXML真实输出可验。v13 15页虽manifest完整，仍只有已见单谱且缺证据/小节/节奏，不能称整本或K1–K6。
+
+**登记与下一步**：登记 **D-053（未修；S5前置缺口）**，D-046–D-052保持未修。不得称S5完成、MusicXML成功、整本装配或16页真实乐谱准确。下一步继续不越界的接入/原型调研并把D-046–D-053阻断汇总成决策单；用户未决定前不改冻结契约/规则/引擎/阈值、不补造证据/Score、不接真实模型。

@@ -1,0 +1,1101 @@
+{
+  "datasets": {
+    "v12-sor-bridge": {
+      "all_manifest_systems_covered": null,
+      "barline_end": {
+        "unknown": 35
+      },
+      "dots": {
+        "0": 1108
+      },
+      "event_id_duplicate_occurrences_within_dataset": 1060,
+      "event_id_duplicate_occurrences_within_page": 883,
+      "event_id_max_raw_occurrences": 35,
+      "event_ids_unique_page_scoped": 225,
+      "event_ids_unique_raw": 48,
+      "event_ids_unique_system_scoped": 1108,
+      "events": 1108,
+      "grace": {
+        "false": 1108
+      },
+      "has_manifest": false,
+      "input_hashes": {
+        "p000-s01.json": "1701e0ebd16679df0a303e761b7566c218076748be72a05446acbe7ef249d5d8",
+        "p000-s02.json": "6ddadd94ff8d08ad60aaf14cc934178bdc8cb4bc61abc4e23b2a191c3df6886d",
+        "p000-s03.json": "03e802fe103fba902449175bc827176c703e06e2cf19cfea7a224b01ad7fbc1d",
+        "p000-s04.json": "2405326eb60ba47664065759cf4853b73a88645e2d0a185a95cc6ca86daac71e",
+        "p000-s05.json": "4e1b322bbaed07e19a6dfb3f9c57fbe873efd2171d13e0cb186781fbf262220a",
+        "p001-s01.json": "9bcbfe302ab0e7e6df888e7b9b85f3cd988aa3bff829847f1672462a11308f23",
+        "p001-s02.json": "31cb841182cfeb5554297f183df280cbb280a25d6b1a0232508748e2e58dfcc5",
+        "p001-s03.json": "2c705d57f2e4e8df4a83d41f61eea31e81d7141d28d2241a90b889c81e01ed2b",
+        "p001-s04.json": "2fe5b333292ab6c460d4d5f60df8c9ebd93a9bb5b8722fcb2c1c325e704e393f",
+        "p001-s05.json": "b02ebb50610a6f1e8658f4c0ec8d60523b91e2c368fa8fde4cce9e8c6cbff231",
+        "p001-s06.json": "2c5c5e164e57bf57e47ed03f2bb00641eb3968a68b8436bfd4abd4f3fa6159ae",
+        "p002-s01.json": "590082c9b9e67d474541a738cbcba7911e92ec5d3cf1d7bd75b8df5428eedb93",
+        "p002-s02.json": "9799656ba3dc959ab68bc7401c4ea23dea217c04d8b5ff7ef3eba884ead82f8d",
+        "p002-s03.json": "d58fdd701699ea7a7a0912b35f3552277c33495d347036b1bd3cd2a9adf1041a",
+        "p002-s04.json": "de596a6198983f361649f7c7b7b0ad4ef84492c388e58f35d2fe483a472f3351",
+        "p002-s05.json": "97d5c15fd5e515ac5940a255cecc7ef5b2f2ebe1159304041068ff1f91c4c18e",
+        "p002-s06.json": "12dfab2f939fa3fd4ed16c7f9a56215220b53ff9246b4cc9266002af86fa2204",
+        "p003-s01.json": "b5a0310d4564967cb8b3e2c02efa1b1a51daf301792218cac55bfb3ab446a5d0",
+        "p003-s02.json": "560c7f800f94cf28ad4e00ee9eb806fd7c839952218ba69a849b4c713a8aa6e3",
+        "p003-s03.json": "b48009a7079f9421cbecc32df1d7fd5950e9fc276e183db4fbabfd754896b725",
+        "p003-s04.json": "fb7a4c682b014d3b3f7c5fbfe853f72b6f7eb0a4216dc240e3f60f637f41b6aa",
+        "p003-s05.json": "face3249a2f88697c682f144cac8d4ccb51cc972944f78ac207335fa3f3a65bb",
+        "p003-s06.json": "1fd50e96bf32065a44ebfdddc30dbf4932b23fa6f1378b1908bed9475befc0dc",
+        "p004-s01.json": "a178049a309d76ea4caa17215a1e2697295bff704ce532b0eb25b4dc5e60437d",
+        "p004-s02.json": "a18b5f4025a8a6e07e99f44cb162a54e2693d555b497f8dcf8518581281e2dab",
+        "p004-s03.json": "3fe4549086abdead3bea8d2ea30af27ef59563ca1430d2e598b71c08203cc3a5",
+        "p004-s04.json": "16c1a62401a8c7d0fa0efb2e4415174221d13a26f08c495f27f006003dd2a735",
+        "p004-s05.json": "289c49fb579cdb6fa5a64e95c6929ba9f98c961638ce3cc453b3dcbae521785d",
+        "p005-s01.json": "fc581214bb4a5c8e583db3c2f839c118335398cd6eb9f0c85131a61a6ca5b29c",
+        "p005-s02.json": "a056f12ada77cf6fa50c97b39f12fc9abbca1adcf1bcd16ef82e683fe48d3d6b",
+        "p005-s03.json": "c29e50baf49ae1f083b077105097ac4ed925e07f75b4697ac166a4b5b69e724e",
+        "p005-s04.json": "3b01caa725047c3a0c9b1b0db7fffd888f6b917daf17368c78e7dd87145da4bf",
+        "p005-s05.json": "eb1487db722df0c5cc695d4bfd2399d50a08bb028609a737e4cf41555b593948",
+        "p005-s06.json": "049243d4203411adeaf03141d2a74670adaa2a54fc5ca737bfb6f0e245224b10",
+        "p005-s07.json": "e8503d69cf5132e8ee58d6ea0c1bffa096a17e9bc8682cfd423c100b5b030641"
+      },
+      "kind": {
+        "note": 1108
+      },
+      "line_results": 35,
+      "manifest_pages": [],
+      "manifest_systems": 0,
+      "measure_attributes_nonnull": 0,
+      "measure_numbers": {
+        "0": 35
+      },
+      "measures": 35,
+      "missing_field_counts": {
+        "duration": 1108,
+        "onset": 1108,
+        "slur": 1108,
+        "tie": 1108,
+        "tuplet": 1108,
+        "type": 1108
+      },
+      "page_ids_sorted": [
+        "p000",
+        "p001",
+        "p002",
+        "p003",
+        "p004",
+        "p005"
+      ],
+      "pages_inferred_from_ids": 6,
+      "rest": {
+        "false": 1108
+      },
+      "system_ids_sorted": [
+        "p000-s01",
+        "p000-s02",
+        "p000-s03",
+        "p000-s04",
+        "p000-s05",
+        "p001-s01",
+        "p001-s02",
+        "p001-s03",
+        "p001-s04",
+        "p001-s05",
+        "p001-s06",
+        "p002-s01",
+        "p002-s02",
+        "p002-s03",
+        "p002-s04",
+        "p002-s05",
+        "p002-s06",
+        "p003-s01",
+        "p003-s02",
+        "p003-s03",
+        "p003-s04",
+        "p003-s05",
+        "p003-s06",
+        "p004-s01",
+        "p004-s02",
+        "p004-s03",
+        "p004-s04",
+        "p004-s05",
+        "p005-s01",
+        "p005-s02",
+        "p005-s03",
+        "p005-s04",
+        "p005-s05",
+        "p005-s06",
+        "p005-s07"
+      ],
+      "texts": 0,
+      "uncertainties": 79,
+      "unknown_symbols": 0,
+      "voice": {
+        "unspecified": 1108
+      }
+    },
+    "v13-s1-adapter": {
+      "all_manifest_systems_covered": true,
+      "barline_end": {
+        "unknown": 63
+      },
+      "dots": {
+        "0": 3159
+      },
+      "event_id_duplicate_occurrences_within_dataset": 3057,
+      "event_id_duplicate_occurrences_within_page": 2218,
+      "event_id_max_raw_occurrences": 63,
+      "event_ids_unique_page_scoped": 941,
+      "event_ids_unique_raw": 102,
+      "event_ids_unique_system_scoped": 3159,
+      "events": 3159,
+      "grace": {
+        "false": 3159
+      },
+      "has_manifest": true,
+      "input_hashes": {
+        "p000-s01.json": "d3f0eeeae8527e92192cf2401411a8018368e1b54a806840dc018bebae7a4afa",
+        "p000-s02.json": "943702debfefa79dfd47c9e9dcbd605de4460a4b4d810df045c1ce4acf029da1",
+        "p000-s03.json": "d3cc74a4e44334c352e60faeaac32f665a6d4a6fb77f917d2a4d3008fa37cee1",
+        "p000-s04.json": "7336b018b974df89c8c83fbd94661414f560b21daabcfd8b5e2becfdb3e0d0a4",
+        "p001-s01.json": "4719aad53bb39b7238bef768b2f79e732793685be7c96ddc5b92cdfdb6a4c5e3",
+        "p001-s02.json": "837a341a581164f7284e53f7a0463150f8db04c9a7e13e30d0fe74cbad22cf72",
+        "p001-s03.json": "5debd347fc9ab6beba75b15e1a1515e03258c4a5df61223923320d29f5b552da",
+        "p001-s04.json": "69ad7876ce5bc9a8452f9896fc1e3d644f0a3b06606c07af234e8fad69b8c37a",
+        "p002-s01.json": "4ec2219da866bd1f02017fe413c1d063699619c25b564802b4dc2de80b031d09",
+        "p002-s02.json": "600c9ad6793b5425cd1d5cf65527180ebdbf299fd3fdd00b9bb499baa15e035c",
+        "p002-s03.json": "bcb7d6aa249ad4a2ee7e6c5de30cf1a9b3b70a9108a3321e5a77b22d0d88b6fb",
+        "p002-s04.json": "761ba12fc45b7fb242697d3e2f209a0823a74ec27fe86d4f8d3d20bb2cd2d363",
+        "p003-s01.json": "b82a24dec2fac7e5d33c0a1b3672e1d9d9f63cd82949954706f98f7070630d53",
+        "p003-s02.json": "845e1f517378d043da4512712ae3f96b0b422eac62773a3cf3a939d52953b37f",
+        "p003-s03.json": "29943deaa40c50e7ea4609f6642b81ade28afe1261848c39977256e7e2e08502",
+        "p003-s04.json": "8c0ef6af67225daa2cc40a00ce46a52f1959d625b30258f908402659519aa3fc",
+        "p004-s01.json": "fa65b59e5d3e42db1eaf525fd89fdfa001ac5367fbd71e57b2855a4f4d6a099b",
+        "p004-s02.json": "2316a8c0aa4bcf957afd61c18d71a54643fde35d4a5506378871de93949f1d71",
+        "p004-s03.json": "f106f621bd7e2fe7ac1fdaf707aec858bcb1700d1c0c1a55f12c55d5168d1fbe",
+        "p004-s04.json": "5fc53ac03a25e8e44f4991056e662d1f18690d73c31db12d7cb8871cef4899a1",
+        "p005-s01.json": "c01614664bc33e3e1dcf0fd45cf61b544b9bbc1950d45527b27ecb487df158eb",
+        "p005-s02.json": "39a1e33f592e13a3008994cba97815e2f4221f443ff3a87f9709cd8ebcf09856",
+        "p005-s03.json": "e4572c0f4c839a1fff1e6d8bdcc120cdbba74495856a16b9e22ca53750418df7",
+        "p005-s04.json": "f64b6c63b698247db932440ebea0ad742c57a4e3bee0a04715464976dc1d9f1c",
+        "p006-s01.json": "ecde5e490b952846e74c961b7c09e360f59d668b884c4a3d5e796ff65ef3a0c1",
+        "p006-s02.json": "f65cc6f17e68e194756a453a11fdc50a3af5ef8e7ae5ef6d920584c46048bb1e",
+        "p006-s03.json": "e9febe6ba2c7277eef646f1e0c8291f2d27c8b558d177afcd5b6712046e65a89",
+        "p006-s04.json": "5ff7fdc3764596521b6ad6f9762e93ebb0ade097c2ca2e7ae647f95301444b82",
+        "p007-s01.json": "20ef93d0f9627a765c93dda99413b9a96762b93f66e76a72f542dda045e506b4",
+        "p007-s02.json": "cae4142a6486a67368bdb349ee75f49e983eda71f1123a5b42083d6365abc281",
+        "p007-s03.json": "ea8ff08bf4cfaba857d58724a3f3384c80f9c2d8062d5efc7d8ea174ff9b5f1b",
+        "p007-s04.json": "7a770bc10f3858a54b2ae4caff9a47316a2be213fb8e42319b252752d4206f23",
+        "p008-s01.json": "63b654c4f560158290c394ecbc82eddc4a91ca5a3f48ae237944da216bda24a0",
+        "p008-s02.json": "4453edbb9a16cae4833bf8a94dbe15819885a88888c55696f90ee82b6974ab4b",
+        "p008-s03.json": "eaf5ba22840752f168beaad0a13e2774706ca0efa651978ef2daf837c58aa6a7",
+        "p008-s04.json": "3a430c71d281f91981571178b72890ce6b74e32ee8341460448ff416a9d5bb3a",
+        "p009-s01.json": "af97f75b07f0f548eb2d69092d66bca54af4e8f8ef2e59a4fab02a7c4f3b48d5",
+        "p009-s02.json": "f761348af8299f1d9c34846e77e49dab2b07b79aafb862a1f4191f3d6a41c7d8",
+        "p009-s03.json": "78385645fc680ca9bedc236354755da9e791ca0846f436fcc1e2f1538e07caca",
+        "p009-s04.json": "cd9b3bdffffafdf611bfe89d80fe7fafaf7a8267a87eaeb1e0919bc59096ed3b",
+        "p010-s01.json": "2a678d9497a892c88cb00c82d545c796790c044e545298c02a6f73f3a73b7d14",
+        "p010-s02.json": "70e5933a3eab2423dc9e845209bda76a2c8b5270a3b769fa0aaccb5f40516f61",
+        "p010-s03.json": "cd10e599b61d983a91b33a7e03cbffaf534af66c1d5cce0a99932e0b93155247",
+        "p010-s04.json": "353924cfcfac5b946cd95263f24cf8aded9a2877f00eef4241af5161752ad0f2",
+        "p010-s05.json": "43b3ac421acd33257a88e30d80944efcf364b86c89035fd8eb49076f24fb9794",
+        "p011-s01.json": "ddde252df62608d2166863a447112bf3c0709fb44da3c56e51f3affb9a4d2e3c",
+        "p011-s02.json": "64718c0bb65fb45b696f0d123e0a57f6fc01a51d8d2bbd7170d2d84ff4e58efb",
+        "p011-s03.json": "d8e1d82e5b449903b744d8a04af8b8199c004d8255d0a59d2f224d44ed4ba5e3",
+        "p011-s04.json": "4901b604529e5e23b28095270fa28aea670be3a5eb9cc1566b031feda097ed6d",
+        "p011-s05.json": "8dbadf1161734f7dfff458ea233abd13b3d31203fd5556de735a9ddb58ac320b",
+        "p012-s01.json": "89b5b750ac68afe951915269a2da89df1613c5fa2f2e29390b8112aab43b1db1",
+        "p012-s02.json": "20d5a3e5cc5132b536711f1dfc03d594b46ce05f2991862c95fece82001497cf",
+        "p012-s03.json": "30f1bdbcf7c6abe55d05e255fb18ca6712a497c6699725b7dad0844b855e49e5",
+        "p012-s04.json": "46a07d524d34481067c224c0f13ee911a53b05fd59f3366d5e35c88f3fe78af5",
+        "p013-s01.json": "2b52e5811e506401564ca72114fe68d3c0801e9a2ee0042fa916353419d5eb0d",
+        "p013-s02.json": "1499bce6a4c4ec571c57fb3a9dd3d4f8ab417d7ce9a1e00d892d4290cd969edc",
+        "p013-s03.json": "c4c2007ebffb4643db2840f8cf527b11351ac543289948fdeb6317ab41c01385",
+        "p013-s04.json": "e493d7f2a5e6078ec44691e6a020851edfa941e72104c80f2e17ca87084f57a8",
+        "p013-s05.json": "1a475c676e8aba044e4ac618b861b2b6a58013e3bdbcc681975fa30a62b097fe",
+        "p014-s01.json": "bc4a1dd0f84589c6ffa9b75ffa89b833c81c8303019f7cc64b5933b6559c8d4b",
+        "p014-s02.json": "63b5ebb37ea6e166a6b01f5a1dee5d5083817b568e86bcb20e857bb257778cb4",
+        "p014-s03.json": "a35e3bb8adef86aff9349fe5dc074631f12917a3d053fc835601177693d4e88d",
+        "p014-s04.json": "447fe45dad9a7c2271a4f62b834e42db3dc91dac7531a5ff943adff66a7ff813"
+      },
+      "kind": {
+        "note": 3159
+      },
+      "line_results": 63,
+      "manifest_pages": [
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p000.manifest.json",
+          "manifest_page_index": 0,
+          "manifest_sha256": "40d4d487e0c7f26d6dbe1da370780e8735f2b96af074b9cfcf7788238af06af0",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p000",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p001.manifest.json",
+          "manifest_page_index": 1,
+          "manifest_sha256": "7232e4a74c0f2f361b5f71d99dbed15e5f8862402c67dbbb827af60be3b1b71a",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p001",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p002.manifest.json",
+          "manifest_page_index": 2,
+          "manifest_sha256": "be676ab3f1cedd7b1e6af59f334e02b24e7859bda544d7c85dac0cc5398e0127",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p002",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p003.manifest.json",
+          "manifest_page_index": 3,
+          "manifest_sha256": "631a7d20dc4e48a9ebf5fd92ec6d6d59c59a4ae388c4834681561b79b9f81c44",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p003",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p004.manifest.json",
+          "manifest_page_index": 4,
+          "manifest_sha256": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p004",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p005.manifest.json",
+          "manifest_page_index": 5,
+          "manifest_sha256": "575d1855f93cfb31d8cb6bcff5d30d55a3e56672fd6078729e515cb8e6c40840",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p005",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p006.manifest.json",
+          "manifest_page_index": 6,
+          "manifest_sha256": "8efda07680ba659fc19f2313a7cc50f4f59c194ce4e944d06244ba96e9a92725",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p006",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p007.manifest.json",
+          "manifest_page_index": 7,
+          "manifest_sha256": "5fee6aad2fe4dae63397f777fd92d486b96ff55cc909c510ccc5e7e91256c6b4",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p007",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p008.manifest.json",
+          "manifest_page_index": 8,
+          "manifest_sha256": "130d61d82d895b82efc059f1ca040fc48cd5919dcea2cfa9b0026a6f79445add",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p008",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p009.manifest.json",
+          "manifest_page_index": 9,
+          "manifest_sha256": "61b2f079a68c133028c01518d02a4fa6521f510c9473e6317a7c505fb8f2ca89",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p009",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p010.manifest.json",
+          "manifest_page_index": 10,
+          "manifest_sha256": "469aa241aae9abf9bbe5b01c88d0c1170e3cb7b9e50594105e10d1039f28b0bd",
+          "manifest_systems": 5,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p010",
+          "provided_lines": 5
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p011.manifest.json",
+          "manifest_page_index": 11,
+          "manifest_sha256": "792aadef63927b91f13ef30bed8347b8f98d505fae4acb74882bf9c695f69600",
+          "manifest_systems": 5,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p011",
+          "provided_lines": 5
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p012.manifest.json",
+          "manifest_page_index": 12,
+          "manifest_sha256": "e12efa66b3d836656a5548563982dec8b1add72f20b7757532f1f06b06ed4e09",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p012",
+          "provided_lines": 4
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p013.manifest.json",
+          "manifest_page_index": 13,
+          "manifest_sha256": "f6446d7c85b4d267e08efb71daaf16a1c00ea712543ac7ba0830b7b54a47a216",
+          "manifest_systems": 5,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p013",
+          "provided_lines": 5
+        },
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v13-s1-adapter",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p014.manifest.json",
+          "manifest_page_index": 14,
+          "manifest_sha256": "3ba2568fc66e7449e032ac1e399a45846864f13f0bd4ff648abc111ae8b71c76",
+          "manifest_systems": 4,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p014",
+          "provided_lines": 4
+        }
+      ],
+      "manifest_systems": 63,
+      "measure_attributes_nonnull": 0,
+      "measure_numbers": {
+        "0": 63
+      },
+      "measures": 63,
+      "missing_field_counts": {
+        "duration": 3159,
+        "onset": 3159,
+        "slur": 3159,
+        "tie": 3159,
+        "tuplet": 3159,
+        "type": 3159
+      },
+      "page_ids_sorted": [
+        "p000",
+        "p001",
+        "p002",
+        "p003",
+        "p004",
+        "p005",
+        "p006",
+        "p007",
+        "p008",
+        "p009",
+        "p010",
+        "p011",
+        "p012",
+        "p013",
+        "p014"
+      ],
+      "pages_inferred_from_ids": 0,
+      "rest": {
+        "false": 3159
+      },
+      "system_ids_sorted": [
+        "p000-s01",
+        "p000-s02",
+        "p000-s03",
+        "p000-s04",
+        "p001-s01",
+        "p001-s02",
+        "p001-s03",
+        "p001-s04",
+        "p002-s01",
+        "p002-s02",
+        "p002-s03",
+        "p002-s04",
+        "p003-s01",
+        "p003-s02",
+        "p003-s03",
+        "p003-s04",
+        "p004-s01",
+        "p004-s02",
+        "p004-s03",
+        "p004-s04",
+        "p005-s01",
+        "p005-s02",
+        "p005-s03",
+        "p005-s04",
+        "p006-s01",
+        "p006-s02",
+        "p006-s03",
+        "p006-s04",
+        "p007-s01",
+        "p007-s02",
+        "p007-s03",
+        "p007-s04",
+        "p008-s01",
+        "p008-s02",
+        "p008-s03",
+        "p008-s04",
+        "p009-s01",
+        "p009-s02",
+        "p009-s03",
+        "p009-s04",
+        "p010-s01",
+        "p010-s02",
+        "p010-s03",
+        "p010-s04",
+        "p010-s05",
+        "p011-s01",
+        "p011-s02",
+        "p011-s03",
+        "p011-s04",
+        "p011-s05",
+        "p012-s01",
+        "p012-s02",
+        "p012-s03",
+        "p012-s04",
+        "p013-s01",
+        "p013-s02",
+        "p013-s03",
+        "p013-s04",
+        "p013-s05",
+        "p014-s01",
+        "p014-s02",
+        "p014-s03",
+        "p014-s04"
+      ],
+      "texts": 0,
+      "uncertainties": 79,
+      "unknown_symbols": 0,
+      "voice": {
+        "unspecified": 3159
+      }
+    },
+    "v15-leyenda-p1": {
+      "all_manifest_systems_covered": false,
+      "barline_end": {
+        "unknown": 4
+      },
+      "dots": {
+        "0": 144
+      },
+      "event_id_duplicate_occurrences_within_dataset": 108,
+      "event_id_duplicate_occurrences_within_page": 108,
+      "event_id_max_raw_occurrences": 4,
+      "event_ids_unique_page_scoped": 36,
+      "event_ids_unique_raw": 36,
+      "event_ids_unique_system_scoped": 144,
+      "events": 144,
+      "grace": {
+        "false": 144
+      },
+      "has_manifest": true,
+      "input_hashes": {
+        "p000-s02.json": "1a605f34e861e10d976038071ea5e5cad6c0f5ff8eae00ca730d90c0b09fb019",
+        "p000-s03.json": "a10ad1a0f48843a952f16c7674abd1fed6b6d69512a7b0c21e235eb39ba3e96d",
+        "p000-s04.json": "3fae19976bfbd67efc04f78f8fc855b1fb0d8b70e43c548516f9df11b026c189",
+        "p000-s05.json": "ff779b35252fc483caa50bd3b49595c4cb174c98b3bd8b1f1cef253c45cd60f6"
+      },
+      "kind": {
+        "note": 144
+      },
+      "line_results": 4,
+      "manifest_pages": [
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": false,
+          "dataset": "v15-leyenda-p1",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/leyenda-p000.manifest.json",
+          "manifest_page_index": 0,
+          "manifest_sha256": "e01b4fc6c317baf95f6d8b95dae14ece17f7945d2f104266dbac1350a60e5bda",
+          "manifest_systems": 5,
+          "missing_systems": [
+            "p000-s01"
+          ],
+          "order_contiguous_from_1": true,
+          "page_id": "p000",
+          "provided_lines": 4
+        }
+      ],
+      "manifest_systems": 5,
+      "measure_attributes_nonnull": 0,
+      "measure_numbers": {
+        "0": 4
+      },
+      "measures": 4,
+      "missing_field_counts": {
+        "duration": 144,
+        "onset": 144,
+        "slur": 144,
+        "tie": 144,
+        "tuplet": 144,
+        "type": 144
+      },
+      "page_ids_sorted": [
+        "p000"
+      ],
+      "pages_inferred_from_ids": 0,
+      "rest": {
+        "false": 144
+      },
+      "system_ids_sorted": [
+        "p000-s02",
+        "p000-s03",
+        "p000-s04",
+        "p000-s05"
+      ],
+      "texts": 0,
+      "uncertainties": 9,
+      "unknown_symbols": 0,
+      "voice": {
+        "unspecified": 144
+      }
+    },
+    "v15-scan72-p4": {
+      "all_manifest_systems_covered": true,
+      "barline_end": {
+        "unknown": 1
+      },
+      "dots": {
+        "0": 37
+      },
+      "event_id_duplicate_occurrences_within_dataset": 0,
+      "event_id_duplicate_occurrences_within_page": 0,
+      "event_id_max_raw_occurrences": 1,
+      "event_ids_unique_page_scoped": 37,
+      "event_ids_unique_raw": 37,
+      "event_ids_unique_system_scoped": 37,
+      "events": 37,
+      "grace": {
+        "false": 37
+      },
+      "has_manifest": true,
+      "input_hashes": {
+        "p003-s01.json": "655525f24341974bac99b5bfcba65422f3a64951056c5cc356d143cfb4460430"
+      },
+      "kind": {
+        "note": 37
+      },
+      "line_results": 1,
+      "manifest_pages": [
+        {
+          "all_provided_crop_hashes_match_manifest": true,
+          "complete_against_manifest": true,
+          "dataset": "v15-scan72-p4",
+          "extra_systems": [],
+          "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/scan72-p003.manifest.json",
+          "manifest_page_index": 3,
+          "manifest_sha256": "92bf14f736e3ba5eccc2bda8fa4e897e118967303287d8bb7be14fe60d511a5a",
+          "manifest_systems": 1,
+          "missing_systems": [],
+          "order_contiguous_from_1": true,
+          "page_id": "p003",
+          "provided_lines": 1
+        }
+      ],
+      "manifest_systems": 1,
+      "measure_attributes_nonnull": 0,
+      "measure_numbers": {
+        "0": 1
+      },
+      "measures": 1,
+      "missing_field_counts": {
+        "duration": 37,
+        "onset": 37,
+        "slur": 37,
+        "tie": 37,
+        "tuplet": 37,
+        "type": 37
+      },
+      "page_ids_sorted": [
+        "p003"
+      ],
+      "pages_inferred_from_ids": 0,
+      "rest": {
+        "false": 37
+      },
+      "system_ids_sorted": [
+        "p003-s01"
+      ],
+      "texts": 0,
+      "uncertainties": 0,
+      "unknown_symbols": 0,
+      "voice": {
+        "unspecified": 37
+      }
+    }
+  },
+  "manifest_pages": [
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p000.manifest.json",
+      "manifest_page_index": 0,
+      "manifest_sha256": "40d4d487e0c7f26d6dbe1da370780e8735f2b96af074b9cfcf7788238af06af0",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p000",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p001.manifest.json",
+      "manifest_page_index": 1,
+      "manifest_sha256": "7232e4a74c0f2f361b5f71d99dbed15e5f8862402c67dbbb827af60be3b1b71a",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p001",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p002.manifest.json",
+      "manifest_page_index": 2,
+      "manifest_sha256": "be676ab3f1cedd7b1e6af59f334e02b24e7859bda544d7c85dac0cc5398e0127",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p002",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p003.manifest.json",
+      "manifest_page_index": 3,
+      "manifest_sha256": "631a7d20dc4e48a9ebf5fd92ec6d6d59c59a4ae388c4834681561b79b9f81c44",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p003",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p004.manifest.json",
+      "manifest_page_index": 4,
+      "manifest_sha256": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p004",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p005.manifest.json",
+      "manifest_page_index": 5,
+      "manifest_sha256": "575d1855f93cfb31d8cb6bcff5d30d55a3e56672fd6078729e515cb8e6c40840",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p005",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p006.manifest.json",
+      "manifest_page_index": 6,
+      "manifest_sha256": "8efda07680ba659fc19f2313a7cc50f4f59c194ce4e944d06244ba96e9a92725",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p006",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p007.manifest.json",
+      "manifest_page_index": 7,
+      "manifest_sha256": "5fee6aad2fe4dae63397f777fd92d486b96ff55cc909c510ccc5e7e91256c6b4",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p007",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p008.manifest.json",
+      "manifest_page_index": 8,
+      "manifest_sha256": "130d61d82d895b82efc059f1ca040fc48cd5919dcea2cfa9b0026a6f79445add",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p008",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p009.manifest.json",
+      "manifest_page_index": 9,
+      "manifest_sha256": "61b2f079a68c133028c01518d02a4fa6521f510c9473e6317a7c505fb8f2ca89",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p009",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p010.manifest.json",
+      "manifest_page_index": 10,
+      "manifest_sha256": "469aa241aae9abf9bbe5b01c88d0c1170e3cb7b9e50594105e10d1039f28b0bd",
+      "manifest_systems": 5,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p010",
+      "provided_lines": 5
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p011.manifest.json",
+      "manifest_page_index": 11,
+      "manifest_sha256": "792aadef63927b91f13ef30bed8347b8f98d505fae4acb74882bf9c695f69600",
+      "manifest_systems": 5,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p011",
+      "provided_lines": 5
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p012.manifest.json",
+      "manifest_page_index": 12,
+      "manifest_sha256": "e12efa66b3d836656a5548563982dec8b1add72f20b7757532f1f06b06ed4e09",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p012",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p013.manifest.json",
+      "manifest_page_index": 13,
+      "manifest_sha256": "f6446d7c85b4d267e08efb71daaf16a1c00ea712543ac7ba0830b7b54a47a216",
+      "manifest_systems": 5,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p013",
+      "provided_lines": 5
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v13-s1-adapter",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p014.manifest.json",
+      "manifest_page_index": 14,
+      "manifest_sha256": "3ba2568fc66e7449e032ac1e399a45846864f13f0bd4ff648abc111ae8b71c76",
+      "manifest_systems": 4,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p014",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": false,
+      "dataset": "v15-leyenda-p1",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/leyenda-p000.manifest.json",
+      "manifest_page_index": 0,
+      "manifest_sha256": "e01b4fc6c317baf95f6d8b95dae14ece17f7945d2f104266dbac1350a60e5bda",
+      "manifest_systems": 5,
+      "missing_systems": [
+        "p000-s01"
+      ],
+      "order_contiguous_from_1": true,
+      "page_id": "p000",
+      "provided_lines": 4
+    },
+    {
+      "all_provided_crop_hashes_match_manifest": true,
+      "complete_against_manifest": true,
+      "dataset": "v15-scan72-p4",
+      "extra_systems": [],
+      "manifest_file": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/scan72-p003.manifest.json",
+      "manifest_page_index": 3,
+      "manifest_sha256": "92bf14f736e3ba5eccc2bda8fa4e897e118967303287d8bb7be14fe60d511a5a",
+      "manifest_systems": 1,
+      "missing_systems": [],
+      "order_contiguous_from_1": true,
+      "page_id": "p003",
+      "provided_lines": 1
+    }
+  ],
+  "schema": "recognition.s5-access-audit/1.0",
+  "scope": "read-only S5 intake audit over 103 frozen local-detector LineResults; no ScoreAssembler implementation is called and no Score/evidence is fabricated",
+  "summary": {
+    "blocking_facts": [
+      "Every LineResult has one synthetic measure number=0 for the whole system; barline_end is unknown and attributes are null. Real measures/repeats/voltas cannot be mapped.",
+      "All 4448 events have duration/type/onset/tie/slur/tuplet=null, voice=unspecified, staff=1, rest=false, grace=false, dots=0. Existing frozen Score requires concrete tick rhythm, voice and tie state.",
+      "Event ids are local to each system and collide across a page/book (v13: 3159 events, 102 distinct ids; v13 page-scoped: 941 distinct). S5 must namespace before Score usage and preserve references.",
+      "AcceptedPage requires a RecognitionEvidence object; no persisted contract-shaped recognition.evidence/1.0 exists for these 17 manifest pages, so no real AcceptedPage can be built from them.",
+      "The S5 interface has 0 production implementations; V21-501 is still pending. No Score/MusicXML conversion can be exercised on a real assembled result.",
+      "v12 has no PageManifest (35 systems); v15 Leyenda has 4/5 systems on its only page; v15 scan has only the one manifest-declared system. These are not reusable whole-book accepted pages.",
+      "v18 S4 audit ran only a deterministic UNCERTAIN stub and persisted only its own audit JSON, not contract RecognitionEvidence; it cannot serve as accepted S5 input."
+    ],
+    "datasets": {
+      "v12-sor-bridge": {
+        "all_manifest_systems_covered": null,
+        "events": 1108,
+        "has_manifest": false,
+        "line_results": 35,
+        "manifest_backed_pages": 0,
+        "pages_inferred_from_ids": 6,
+        "uncertainties": 79
+      },
+      "v13-s1-adapter": {
+        "all_manifest_systems_covered": true,
+        "events": 3159,
+        "has_manifest": true,
+        "line_results": 63,
+        "manifest_backed_pages": 15,
+        "pages_inferred_from_ids": 0,
+        "uncertainties": 79
+      },
+      "v15-leyenda-p1": {
+        "all_manifest_systems_covered": false,
+        "events": 144,
+        "has_manifest": true,
+        "line_results": 4,
+        "manifest_backed_pages": 1,
+        "pages_inferred_from_ids": 0,
+        "uncertainties": 9
+      },
+      "v15-scan72-p4": {
+        "all_manifest_systems_covered": true,
+        "events": 37,
+        "has_manifest": true,
+        "line_results": 1,
+        "manifest_backed_pages": 1,
+        "pages_inferred_from_ids": 0,
+        "uncertainties": 0
+      }
+    },
+    "event_structure": {
+      "dots_counts": {
+        "0": 4448
+      },
+      "events_total": 4448,
+      "grace_counts": {
+        "false": 4448
+      },
+      "kind_counts": {
+        "note": 4448
+      },
+      "null_field_counts": {
+        "duration": 4448,
+        "onset": 4448,
+        "slur": 4448,
+        "tie": 4448,
+        "tuplet": 4448,
+        "type": 4448
+      },
+      "rest_counts": {
+        "false": 4448
+      },
+      "voice_counts": {
+        "unspecified": 4448
+      }
+    },
+    "events_total": 4448,
+    "identity": {
+      "per_dataset": {
+        "v12-sor-bridge": {
+          "duplicate_occurrences_within_dataset": 1060,
+          "duplicate_occurrences_within_page": 883,
+          "events": 1108,
+          "max_raw_id_occurrences": 35,
+          "unique_page_scoped_event_ids": 225,
+          "unique_raw_event_ids": 48,
+          "unique_system_scoped_event_ids": 1108
+        },
+        "v13-s1-adapter": {
+          "duplicate_occurrences_within_dataset": 3057,
+          "duplicate_occurrences_within_page": 2218,
+          "events": 3159,
+          "max_raw_id_occurrences": 63,
+          "unique_page_scoped_event_ids": 941,
+          "unique_raw_event_ids": 102,
+          "unique_system_scoped_event_ids": 3159
+        },
+        "v15-leyenda-p1": {
+          "duplicate_occurrences_within_dataset": 108,
+          "duplicate_occurrences_within_page": 108,
+          "events": 144,
+          "max_raw_id_occurrences": 4,
+          "unique_page_scoped_event_ids": 36,
+          "unique_raw_event_ids": 36,
+          "unique_system_scoped_event_ids": 144
+        },
+        "v15-scan72-p4": {
+          "duplicate_occurrences_within_dataset": 0,
+          "duplicate_occurrences_within_page": 0,
+          "events": 37,
+          "max_raw_id_occurrences": 1,
+          "unique_page_scoped_event_ids": 37,
+          "unique_raw_event_ids": 37,
+          "unique_system_scoped_event_ids": 37
+        }
+      },
+      "scope": "raw event id uniqueness is checked within each dataset only; identically named pages in different source PDFs are never combined"
+    },
+    "line_results_total": 103,
+    "manifest_backed": {
+      "complete_against_manifest_pages": 16,
+      "events_with_manifest": 3340,
+      "manifest_systems_declared": 69,
+      "pages": 17,
+      "partial_against_manifest_pages": 1,
+      "systems_with_manifest": 68,
+      "without_manifest_systems": 35
+    },
+    "measure_structure": {
+      "barline_end_counts": {
+        "unknown": 103
+      },
+      "measure_attributes_nonnull": 0,
+      "measure_number_counts": {
+        "0": 103
+      },
+      "measure_warnings": {
+        "key_time_clef_placeholders_not_claims": 103,
+        "milestone_pitch_only": 103,
+        "pipeline_v2.3_v12_research": 35,
+        "pipeline_v2.3_v12_s1_adapter": 68,
+        "treble_only": 103
+      },
+      "measures_per_line_min_max": [
+        1,
+        1
+      ],
+      "measures_total": 103,
+      "texts_entries": 0,
+      "unknown_symbols_entries": 0
+    },
+    "s5_inputs": {
+      "accepted_pages_possible_without_fabricating_evidence": 0,
+      "manifest_pages": 16,
+      "recognition_evidence_files": [],
+      "recognition_evidence_files_for_these_pages": 0,
+      "score_assembler_implementations": 0,
+      "score_assembler_reference_files": [
+        "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/RecognitionServices.kt"
+      ]
+    },
+    "uncertainties_total": 167
+  }
+}
