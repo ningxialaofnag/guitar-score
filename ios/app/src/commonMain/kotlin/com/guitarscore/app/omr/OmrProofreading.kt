@@ -4266,10 +4266,13 @@ suspend fun recognizePickedFile(
         val decoded = checked.decoded
         val quality = checked.quality
         checkBudget()
-        onProgress("预处理：校正、裁切、分行")
+        onProgress("新识别")
         val title = file.name.substringBeforeLast('.').ifBlank { "识别乐谱" }
-        val outcome = com.guitarscore.app.llm.recognizeWithLlm(
-            title = title, width = decoded.width, height = decoded.height, rgb = decoded.rgb,
+        val draft = NewRecognitionRuntime.recognize(
+            file = file,
+            pageIndex = pageIndex,
+            pageCount = pageCount,
+            decoded = decoded,
             onProgress = onProgress,
         )
         checkBudget()
@@ -4287,11 +4290,15 @@ suspend fun recognizePickedFile(
             bytes = file.bytes,
         )
         val assetSha = sha256Hex(file.bytes)
-        val cfg = com.guitarscore.app.llm.currentLlmModelConfig()
-        val proof = LlmOmrAdapter.toProofreadingPage(
-            outcome = outcome, rawRgb = decoded.rgb, width = decoded.width, height = decoded.height,
-            page = raster, pageIndex = pageIndex, elapsedMs = elapsed, rawAssetSha256 = assetSha,
-            modelName = cfg.model, finalEffort = cfg.finalEffort.wire,
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            draft = draft,
+            page = raster,
+            pageIndex = pageIndex,
+            elapsedMs = elapsed,
+            rawAssetSha256 = assetSha,
+            width = decoded.width,
+            height = decoded.height,
+            title = title,
         )
         onProgress("乐理校验")
         ProofreadingModel(

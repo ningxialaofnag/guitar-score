@@ -1,0 +1,123 @@
+package com.guitarscore.app.omr
+
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageBitmapConfig
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import com.guitarscore.app.recognition.v21.V21NewRecognitionEngine
+import com.guitarscore.contract.ImageFormat
+import com.guitarscore.contract.IssueSeverity
+import com.guitarscore.contract.RasterPage
+import com.guitarscore.core.recognition.contracts.LineResult
+import com.guitarscore.core.recognition.identify.LineResultParser
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+private class NewRecognitionTestImageBitmap : ImageBitmap {
+    override val width: Int = 1
+    override val height: Int = 1
+    override val colorSpace = ColorSpaces.Srgb
+    override val hasAlpha: Boolean = false
+    override val config: ImageBitmapConfig = ImageBitmapConfig.Argb8888
+    override fun readPixels(
+        buffer: IntArray, startX: Int, startY: Int, width: Int, height: Int,
+        bufferOffset: Int, stride: Int,
+    ) = Unit
+    override fun prepareToDraw() = Unit
+}
+
+class NewRecognitionRealInputTest {
+    private fun repoRoot(): File {
+        var dir: File? = File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null) {
+            if (File(dir, "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md").isFile) return dir
+            dir = dir.parentFile
+        }
+        error("找不到仓库根，无法读取新识别固定输入")
+    }
+
+    @Test
+    fun realNewRecognitionPageProducesNonEmptyStructuralProofreadingData() {
+        val lines = realNewRecognitionLines()
+        assertEquals(173, lines.sumOf { line ->
+            line.measures.sumOf { m -> m.events.count { it.kind == "note" && !it.rest } }
+        })
+        val page = RasterPage(
+            page_id = "p000#p1", width_px = 4958, height_px = 7016, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(lines), page, pageIndex = 0, elapsedMs = 123,
+            rawAssetSha256 = "f".repeat(64), width = 4958, height = 7016, title = "p000",
+        ).page
+        assertEquals(173, proof.recognized_notes.size)
+        assertTrue(proof.score.measures.isNotEmpty())
+        val blockingIssues = proofreadingIssues(proof.score).filter { it.severity == IssueSeverity.ERROR }
+        assertTrue(blockingIssues.isEmpty(), "新识别适配页不应产生结构性阻断：$blockingIssues")
+        assertTrue(proof.engine_version.startsWith("recognition-v21/copisteria/"))
+        assertTrue(proof.warnings.any { it.contains("新识别链路") })
+        assertTrue(proof.warnings.any { it.contains("占位") })
+        assertTrue(proof.warnings.none { it.contains("R213") || it.contains("程序化大模型链路") })
+        assertTrue(proof.recognized_notes.all { it.bbox.x >= 0.0 && it.bbox.y >= 0.0 })
+        assertTrue(proof.recognized_notes.all { it.bbox.x + it.bbox.width <= 1.0000001 })
+        assertTrue(proof.recognized_notes.all { it.bbox.y + it.bbox.height <= 1.0000001 })
+    }
+
+    @Test
+    fun realRecognizeEntryCallsInstalledNewRecognitionAndNeverOldPath() = runBlocking {
+        val lines = realNewRecognitionLines()
+        var engineCalls = 0
+        var observedPageIndex = -1
+        val engine = object : NewRecognitionEngine {
+            override suspend fun recognize(
+                file: PickedRecognitionFile,
+                pageIndex: Int,
+                pageCount: Int,
+                decoded: DecodedPageImage,
+                onProgress: (String) -> Unit,
+            ): NewRecognitionPageDraft {
+                engineCalls++
+                observedPageIndex = pageIndex
+                assertEquals(1, pageCount)
+                assertEquals("p000.png", file.name)
+                assertEquals(100, decoded.width)
+                onProgress("新识别固定输入")
+                return NewRecognitionPageDraft(lines, warnings = listOf("new-engine-marker"))
+            }
+        }
+        NewRecognitionRuntime.install(engine)
+        try {
+            val file = PickedRecognitionFile("p000.png", byteArrayOf(1, 2, 3))
+            val decoded = DecodedPageImage(
+                NewRecognitionTestImageBitmap(), 100, 100, ByteArray(100 * 100 * 3),
+            )
+            val inspection = PageInspection(file, 0, 1, decoded, PageQualityReport.EMPTY)
+            val progress = ArrayList<String>()
+            val model = recognizePickedFile(
+                file = file, pageIndex = 0, isCancelled = { false },
+                onProgress = { progress += it }, inspection = inspection,
+            )
+            assertEquals(1, engineCalls)
+            assertEquals(0, observedPageIndex)
+            assertEquals(173, model.proof.page.recognized_notes.size)
+            assertTrue(model.proof.page.engine_version.startsWith("recognition-v21/"))
+            assertTrue(model.proof.page.warnings.contains("new-engine-marker"))
+            assertTrue(progress.contains("新识别固定输入"))
+            assertTrue(progress.none { it.contains("校正、裁切、分行") })
+        } finally {
+            NewRecognitionRuntime.install(V21NewRecognitionEngine())
+        }
+    }
+
+    private fun realNewRecognitionLines(): List<LineResult> {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v14-host-boundary/artifacts/line-results",
+        )
+        return listOf("p000-s01.json", "p000-s02.json", "p000-s03.json", "p000-s04.json").map { name ->
+            LineResultParser.parse(File(dir, name).readText()) as LineResult
+        }
+    }
+}
