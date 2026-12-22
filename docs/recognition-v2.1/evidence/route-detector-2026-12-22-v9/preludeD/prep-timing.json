@@ -1,0 +1,58 @@
+{
+ "scope": "PyMuPDF full-page raster + staff-system cut only; excludes recognition",
+ "raster": {
+  "pages": {
+   "1": {
+    "total_s": 0.0644,
+    "width": 2380,
+    "height": 3368,
+    "bytes": 227770,
+    "sha256": "161aa0db963f7767ce2e66c6486f093c92e3162f98ed8150c65c8cbcdbcc788f"
+   },
+   "2": {
+    "total_s": 0.0564,
+    "width": 2380,
+    "height": 3368,
+    "bytes": 206083,
+    "sha256": "35dce78339ffcccb092ebb88b820061720e278fb6d72d82f0902d45bf50473ce"
+   },
+   "3": {
+    "total_s": 0.0566,
+    "width": 2380,
+    "height": 3368,
+    "bytes": 202824,
+    "sha256": "e6840941a7494da132afc230d676d63850f88e8dfb7fa42a040f9e4149b4a4c7"
+   },
+   "4": {
+    "total_s": 0.05,
+    "width": 2380,
+    "height": 3368,
+    "bytes": 114068,
+    "sha256": "ccd1814058acd2d787c248859e12772b833d779d508737fa36b57ff31bcfd8a2"
+   }
+  },
+  "total_s": 0.227
+ },
+ "cut": {
+  "pages": {
+   "1": {
+    "cut_s": 0.1047,
+    "systems": 6
+   },
+   "2": {
+    "cut_s": 0.0928,
+    "systems": 6
+   },
+   "3": {
+    "cut_s": 0.0934,
+    "systems": 6
+   },
+   "4": {
+    "cut_s": 0.0879,
+    "systems": 3
+   }
+  },
+  "total_s": 0.379
+ },
+ "total_s": 0.608
+}

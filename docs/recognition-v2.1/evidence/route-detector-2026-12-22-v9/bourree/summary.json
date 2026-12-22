@@ -1,0 +1,81 @@
+{
+  "recognition_route": "v2.3 detector-first prototype / v9 v7 core + key signature and natural cancellation state",
+  "scope": "printed pitched notehead written-pitch sequence on fixed pilot or independent holdout; NOT product recognition, K1-K6, TAB, rhythm or full-field acceptance",
+  "inputs": {
+    "systems_path": "/tmp/holdout-bourree-systems",
+    "truth_path": "/tmp/holdout-bourree-truth.json",
+    "truth_sha256": "0bc05ebe12bafa1bd7241766ff1cba4cb8d1c109732203178b2054d791c292db",
+    "truth_notes": 248,
+    "raw_dir": "/tmp/v9-final-bourree-raw",
+    "copisteria_path": "/Users/kevin/Documents/musvit-eval/copisteria",
+    "mode": "fresh_full_page_run"
+  },
+  "config": {
+    "detector": "Copisteria/copista-28m; adaptive imgsz_for(meta staff_space,long_side) conf=0.05; fixed 4096 conf=0.02",
+    "evidence_model": "Copisteria evidence-2m read() on fresh adaptive detections; pos mapped via front.build Symbol.det",
+    "base": "conf>=0.10; votes G/R/T/C majority inside staff; S outside; below-staff one-sided fallback only when S_or==C; vertical range <=sb+4.5sp; non-hollow normal-aspect ink fill>=0.5; unanimous 4-vote outside override; tall merged-box top anchor",
+    "highres": "conf>=0.25, unmatched dx<=9 dy<=10; hollow conf>=0.6; filled central-band mid>=0.5*sp; borderline<0.65*sp flagged",
+    "morph": "v2 ellipse gates + staff vertical range -5sp..+4.5sp; always review (no detector confidence)",
+    "notation_state": "keySig_* conf>=0.5 sets key-signature alteration; accid_sharp/flat/natural conf>=0.5 replace it for same letter+octave until next barLine; sharp still shape-vetted",
+    "grouping": "v5 union-find dx<=4 or (dx<=20 and dy<=1.5*sp and horizontal bbox overlap>0), x asc then y asc",
+    "tuplet_recovery": "uncovered tuplet_3 conf>=0.5, w18..32 h12..21, fill>=0.5 mid-width>=0.65sp -> note candidate with review flag",
+    "hi_half_step": "hi-only candidate within 0.05 step of a half-step rounding edge: use adj_center ink-cover centroid",
+    "duplicate_head": "same-system filled base boxes with horizontal overlap >=0.5 and vertical overlap >=0.35 of shorter box: keep the wider central ink band (conf tie-break)",
+    "intermediate_block": "remaining filled base boxes 16.5<=w<=19.5px, h<=14.8px, bbox ink fill>=0.70, central width/w<=0.90 and contour circularity<=0.80 are rejected",
+    "rest_half_recovery": "uncovered adaptive rest_half conf 0.10..0.30, w15..20 h9.5..13.5 aspect1.25..1.8, within note span, ink fill>=0.70 -> review-flagged note candidate",
+    "review_flags": [
+      "accidental_applied",
+      "accidental_low_conf",
+      "borderline_shape",
+      "grid_against_all",
+      "low_conf",
+      "morph_only",
+      "no_majority",
+      "rest_reclassified_note",
+      "tuplet_class_recovered"
+    ]
+  },
+  "overall": {
+    "truth": 248,
+    "predicted": 248,
+    "matched": 248,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0
+  },
+  "pages": {
+    "1": {
+      "truth": 248,
+      "predicted": 248,
+      "matched": 248,
+      "recall_pct": 100.0,
+      "precision_pct": 100.0
+    }
+  },
+  "review": {
+    "total_candidates": 248,
+    "review_count": 34,
+    "by_flag": {
+      "key_signature_applied": 34,
+      "accidental_applied": 34,
+      "accidental_natural_cancelled": 8,
+      "hollow": 18
+    }
+  },
+  "raw_candidate_counts": {
+    "base": 248,
+    "hi": 249,
+    "morph": 311
+  },
+  "drop_and_keep_counts": {
+    "hi_conf_lt_025": 9,
+    "kept_base": 248,
+    "hi_deduped": 229,
+    "morph_gate_reject": 311,
+    "key_signature": 7,
+    "local_sharp": 26,
+    "key_signature_applied": 34,
+    "local_natural": 8,
+    "hollow_hi_conf_lt_060": 8,
+    "shape_thin_hi": 3
+  }
+}

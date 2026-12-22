@@ -1,0 +1,35 @@
+{
+  "scope": "pre-cut system PNGs -> reused raw dual-scale detections -> evidence read -> v9 features/filters/state/fusion/grouping -> per-page JSON; excludes PDF rasterization/system segmentation, product IPC/UI/export and full-field decoding",
+  "timing_mode": "same_process_per_page_detect_then_solve",
+  "startup": {
+    "detector_load_s": 0.075,
+    "detector_warmup_s": 0.629,
+    "evidence_model_load_s": 0.008
+  },
+  "pages": {
+    "1": {
+      "systems": 8,
+      "predicted": 271,
+      "review_count": 1,
+      "detect_s": 9.345,
+      "read_s": 0.586,
+      "features_s": 0.572,
+      "finalize_s": 0.105,
+      "serialize_s": 0.004,
+      "solve_s": 1.267,
+      "page_wall_s": 10.667,
+      "page_total_with_detect_s": 10.667
+    }
+  },
+  "summary": {
+    "page_total_s_min": 10.667,
+    "page_total_s_median": 10.667,
+    "page_total_s_max": 10.667,
+    "page_total_s_sum": 10.667,
+    "detect_s_median": 9.345,
+    "detect_s_max": 9.345,
+    "solve_s_median": 1.267,
+    "solve_s_max": 1.267,
+    "pages_under_60s": 1
+  }
+}

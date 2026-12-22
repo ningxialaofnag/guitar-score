@@ -1,0 +1,74 @@
+{
+  "scope": "pre-cut system PNGs -> reused raw dual-scale detections -> evidence read -> v9 features/filters/state/fusion/grouping -> per-page JSON; excludes PDF rasterization/system segmentation, product IPC/UI/export and full-field decoding",
+  "timing_mode": "same_process_per_page_detect_then_solve",
+  "startup": {
+    "detector_load_s": 0.078,
+    "detector_warmup_s": 0.777,
+    "evidence_model_load_s": 0.011
+  },
+  "pages": {
+    "1": {
+      "systems": 6,
+      "predicted": 211,
+      "review_count": 16,
+      "detect_s": 10.381,
+      "read_s": 0.597,
+      "features_s": 0.523,
+      "finalize_s": 0.083,
+      "serialize_s": 0.003,
+      "solve_s": 1.205,
+      "page_wall_s": 11.632,
+      "page_total_with_detect_s": 11.632
+    },
+    "2": {
+      "systems": 6,
+      "predicted": 208,
+      "review_count": 14,
+      "detect_s": 11.144,
+      "read_s": 0.444,
+      "features_s": 0.522,
+      "finalize_s": 0.084,
+      "serialize_s": 0.003,
+      "solve_s": 1.053,
+      "page_wall_s": 12.244,
+      "page_total_with_detect_s": 12.244
+    },
+    "3": {
+      "systems": 6,
+      "predicted": 205,
+      "review_count": 10,
+      "detect_s": 12.154,
+      "read_s": 0.483,
+      "features_s": 0.528,
+      "finalize_s": 0.08,
+      "serialize_s": 0.003,
+      "solve_s": 1.094,
+      "page_wall_s": 13.305,
+      "page_total_with_detect_s": 13.305
+    },
+    "4": {
+      "systems": 3,
+      "predicted": 90,
+      "review_count": 8,
+      "detect_s": 8.568,
+      "read_s": 0.338,
+      "features_s": 0.353,
+      "finalize_s": 0.032,
+      "serialize_s": 0.002,
+      "solve_s": 0.724,
+      "page_wall_s": 9.319,
+      "page_total_with_detect_s": 9.319
+    }
+  },
+  "summary": {
+    "page_total_s_min": 9.319,
+    "page_total_s_median": 11.938,
+    "page_total_s_max": 13.305,
+    "page_total_s_sum": 46.5,
+    "detect_s_median": 10.762,
+    "detect_s_max": 12.154,
+    "solve_s_median": 1.074,
+    "solve_s_max": 1.205,
+    "pages_under_60s": 4
+  }
+}

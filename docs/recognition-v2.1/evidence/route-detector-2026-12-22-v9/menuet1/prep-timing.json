@@ -1,0 +1,25 @@
+{
+ "scope": "PyMuPDF full-page raster + staff-system cut only; excludes recognition",
+ "raster": {
+  "pages": {
+   "1": {
+    "total_s": 0.066,
+    "width": 2380,
+    "height": 3368,
+    "bytes": 223335,
+    "sha256": "1f8c84dd6bbd83967ce3201096df736e9344c8346a6b00c94d53c5fdb84777b7"
+   }
+  },
+  "total_s": 0.066
+ },
+ "cut": {
+  "pages": {
+   "1": {
+    "cut_s": 0.1049,
+    "systems": 6
+   }
+  },
+  "total_s": 0.105
+ },
+ "total_s": 0.172
+}

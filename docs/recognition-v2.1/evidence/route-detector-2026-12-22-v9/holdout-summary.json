@@ -1,0 +1,474 @@
+{
+ "schema": "guitar-score.recognition.route-detector-v9.holdout-summary/1",
+ "date": "2026-12-22",
+ "scope": "independent printed scores, written-pitch notehead sequence subset; not product/UI/K1-K6/iPad acceptance",
+ "route_fix": "v9 adds key-signature and local sharp/flat/natural notation state on top of unchanged v7 detector/postprocessing",
+ "roles": {
+  "development_eval": "new scores outside the fixed r218 pilot; used to discover and fix v9 notation-state gaps (key signature, natural cancellation, flat-only attachments, whole-note glyph truth).",
+  "fresh_blind_validation": "Menuet I was run once with final v9 and no v9 change followed its result."
+ },
+ "aggregate_all_new_scores": {
+  "scores": 5,
+  "pages": 8,
+  "systems": 50,
+  "truth": 1747,
+  "predicted": 1746,
+  "matched": 1745,
+  "recall_pct": 99.886,
+  "precision_pct": 99.943,
+  "review_count": 98
+ },
+ "aggregate_development_eval": {
+  "scores": 4,
+  "pages": 7,
+  "systems": 44,
+  "truth": 1549,
+  "predicted": 1548,
+  "matched": 1548,
+  "recall_pct": 99.935,
+  "precision_pct": 100.0,
+  "review_count": 94
+ },
+ "aggregate_fresh_blind_validation": {
+  "scores": 1,
+  "pages": 1,
+  "systems": 6,
+  "truth": 198,
+  "predicted": 198,
+  "matched": 197,
+  "recall_pct": 99.495,
+  "precision_pct": 99.495,
+  "review_count": 4
+ },
+ "timing": {
+  "end_to_end_min_s": 9.457,
+  "end_to_end_median_s": 11.857,
+  "end_to_end_max_s": 13.455,
+  "pages_under_60s": 8,
+  "pages": 8,
+  "scope": "PyMuPDF 4x raster -> auto staff-system cut -> dual-scale detector -> evidence model -> v9 postprocess/serialize; Mac CPU; excludes product UI/export/full fields/iPad"
+ },
+ "scores": [
+  {
+   "id": "bourree",
+   "title": "Bourree (Bach)",
+   "role": "development_eval",
+   "pdf_basename": "bourree_bach.pdf",
+   "midi_basename": "bourree_bach.mid",
+   "pdf_sha256": "231ff1a9542065c9a2bc8426e16e47679b84993f5369dd0512fcec0a9c7b3cb0",
+   "midi_sha256": "d319109c6fed7c47c8cb4538cb1c9e3f7dff6f62884f7383b3449052f149e2b7",
+   "pages_count": 1,
+   "systems": 7,
+   "truth": 248,
+   "predicted": 248,
+   "matched": 248,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review_count": 34,
+   "midi_validation": {
+    "vector_groups": 152,
+    "vector_notes": 248,
+    "midi_groups": 292,
+    "lcs_matched": 248,
+    "unmatched_vector_indices": [],
+    "clean_full_alignment": true
+   },
+   "pages": [
+    {
+     "page": 1,
+     "systems": 7,
+     "truth": 248,
+     "predicted": 248,
+     "matched": 248,
+     "recall_pct": 100.0,
+     "precision_pct": 100.0,
+     "review": 34,
+     "raster_s": 0.0684,
+     "cut_s": 0.0942,
+     "recognition_s": 11.75,
+     "end_to_end_s": 11.913
+    }
+   ],
+   "artifacts": {
+    "truth.json": "0bc05ebe12bafa1bd7241766ff1cba4cb8d1c109732203178b2054d791c292db",
+    "vector-truth-meta.json": "27bbbd48d0e5ec588ea8d23dc90436b93d9ddd00fc2d4d0425756f725f4b50cd",
+    "summary.json": "a322190a9bb934e1b9c3238fa0759698d7c7447564f20b1abc9931b4cef84db0",
+    "timing.json": "4e5e2666a22fdfafdd566e35dea818de1b254d67253406639ac5b0b3fd2592f4",
+    "predictions.json": "92cee72ce15b9cb62157c2476b7c0a0b86636cbf41427d4683caa15f6b415e87",
+    "prep-timing.json": "8bbbf6759a46efe6d86ad9945de2b8355ebf449bfd7237f8b73f994d82038bfc"
+   }
+  },
+  {
+   "id": "gavotte1",
+   "title": "Gavotte I in E (Bach)",
+   "role": "development_eval",
+   "pdf_basename": "gavotte_1_in_e_bach.pdf",
+   "midi_basename": "gavotte_1_in_e_bach.mid",
+   "pdf_sha256": "fd104dbcfb9ee315c4a399c76c6c8b58b86183e13f27fe46ccb857eefbfe81a6",
+   "midi_sha256": "62fc019e116520816b629c4c8b9dc08fb1402bfb136f7d32aecb2a2956cdac82",
+   "pages_count": 1,
+   "systems": 8,
+   "truth": 316,
+   "predicted": 315,
+   "matched": 315,
+   "recall_pct": 99.684,
+   "precision_pct": 100.0,
+   "review_count": 11,
+   "midi_validation": {
+    "vector_groups": 181,
+    "vector_notes": 316,
+    "midi_groups": 350,
+    "lcs_matched": 316,
+    "unmatched_vector_indices": [],
+    "clean_full_alignment": true
+   },
+   "pages": [
+    {
+     "page": 1,
+     "systems": 8,
+     "truth": 316,
+     "predicted": 315,
+     "matched": 315,
+     "recall_pct": 99.684,
+     "precision_pct": 100.0,
+     "review": 11,
+     "raster_s": 0.071,
+     "cut_s": 0.1084,
+     "recognition_s": 10.972,
+     "end_to_end_s": 11.151
+    }
+   ],
+   "artifacts": {
+    "truth.json": "a48de3c07c00375e7346aa889c21c7404fe42210c6e188bffc36cbc48f878d58",
+    "vector-truth-meta.json": "eb2f3faca1e099e43eb3709372e18364c086f1276b9f5b360c432f951e2d4d98",
+    "summary.json": "7d9c25685af0703025a6af86024f4463516f494a3e56c8738dff7258aebc44ba",
+    "timing.json": "92a7d6ef8091df20ada036da2939ea96c29596e043481829714da4eb218d482c",
+    "predictions.json": "57e5936104ff15b3e20a070f07c404d72a7803a3afb032dfc4f5295255f66cc1",
+    "prep-timing.json": "aa24914d5db64adbe1983bf63caeaba4e9fd7d5d9461d64a7b1f37e7e265e34f"
+   }
+  },
+  {
+   "id": "gavotte2",
+   "title": "Gavotte II in E (Bach)",
+   "role": "development_eval",
+   "pdf_basename": "gavotte_2_in_e_bach.pdf",
+   "midi_basename": "gavotte_2_in_e_bach.mid",
+   "pdf_sha256": "acee27f28514957e4031d13a5939615e0c8274a33007895f052be0c82ccb8ac2",
+   "midi_sha256": "a2b31a619f10863fb549c4f679e5cfbfd5dfdda5f45bdc0b3dd9fbb04c8fff64",
+   "pages_count": 1,
+   "systems": 8,
+   "truth": 271,
+   "predicted": 271,
+   "matched": 271,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review_count": 1,
+   "midi_validation": {
+    "vector_groups": 165,
+    "vector_notes": 271,
+    "midi_groups": 314,
+    "lcs_matched": 271,
+    "unmatched_vector_indices": [],
+    "clean_full_alignment": true
+   },
+   "pages": [
+    {
+     "page": 1,
+     "systems": 8,
+     "truth": 271,
+     "predicted": 271,
+     "matched": 271,
+     "recall_pct": 100.0,
+     "precision_pct": 100.0,
+     "review": 1,
+     "raster_s": 0.0705,
+     "cut_s": 0.1083,
+     "recognition_s": 10.667,
+     "end_to_end_s": 10.846
+    }
+   ],
+   "artifacts": {
+    "truth.json": "a36289ff0465464a8c7a5947baf401760ccc4936932b3e0493606a9aedcc5cdc",
+    "vector-truth-meta.json": "4919c74f5674fac080ceb029829d966721e1f08f9bd741163d2c057bbe3f1e9c",
+    "summary.json": "6884a514aede4a0bb626174cdd92b1d9ec0e99ba0f258f622d119f2042e3149c",
+    "timing.json": "a23efeea0bfa890858e9f89990cd2938849c2f2608594bb691cf88909e04ebce",
+    "predictions.json": "0efaf9cd46aebce23850d3a4b45a6ca581cef9a824047c30609eb5ab813c1574",
+    "prep-timing.json": "1661e6cfb8c4efb83c1e8f050df4c22a28fe9680df28aa4662bea7288daba47e"
+   }
+  },
+  {
+   "id": "preludeD",
+   "title": "Prelude in D, BWV 1007 (Bach)",
+   "role": "development_eval",
+   "pdf_basename": "prelude_in_D_suite_1_bach.pdf",
+   "midi_basename": "prelude_in_D_suite_1_bach.mid",
+   "pdf_sha256": "e19687aa016d8d406ff4b7c24968f90674341aeb261ebd9913216a435a76719b",
+   "midi_sha256": "711f7169b0328953cb6774e02a4e1f687c7d414e6568b4fe48c0b49ec3add53b",
+   "pages_count": 4,
+   "systems": 21,
+   "truth": 714,
+   "predicted": 714,
+   "matched": 714,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review_count": 48,
+   "midi_validation": {
+    "vector_groups": 687,
+    "vector_notes": 714,
+    "midi_groups": 654,
+    "lcs_matched": 712,
+    "unmatched_vector_indices": [
+     377,
+     608
+    ],
+    "clean_full_alignment": false
+   },
+   "pages": [
+    {
+     "page": 1,
+     "systems": 6,
+     "truth": 211,
+     "predicted": 211,
+     "matched": 211,
+     "recall_pct": 100.0,
+     "precision_pct": 100.0,
+     "review": 16,
+     "raster_s": 0.0644,
+     "cut_s": 0.1047,
+     "recognition_s": 11.632,
+     "end_to_end_s": 11.801
+    },
+    {
+     "page": 2,
+     "systems": 6,
+     "truth": 208,
+     "predicted": 208,
+     "matched": 208,
+     "recall_pct": 100.0,
+     "precision_pct": 100.0,
+     "review": 14,
+     "raster_s": 0.0564,
+     "cut_s": 0.0928,
+     "recognition_s": 12.244,
+     "end_to_end_s": 12.393
+    },
+    {
+     "page": 3,
+     "systems": 6,
+     "truth": 205,
+     "predicted": 205,
+     "matched": 205,
+     "recall_pct": 100.0,
+     "precision_pct": 100.0,
+     "review": 10,
+     "raster_s": 0.0566,
+     "cut_s": 0.0934,
+     "recognition_s": 13.305,
+     "end_to_end_s": 13.455
+    },
+    {
+     "page": 4,
+     "systems": 3,
+     "truth": 90,
+     "predicted": 90,
+     "matched": 90,
+     "recall_pct": 100.0,
+     "precision_pct": 100.0,
+     "review": 8,
+     "raster_s": 0.05,
+     "cut_s": 0.0879,
+     "recognition_s": 9.319,
+     "end_to_end_s": 9.457
+    }
+   ],
+   "artifacts": {
+    "truth.json": "a7eb9a762c71db7d9d2452e6c1929a690c2171ac76dfb4e433e9c269b6e4b9c5",
+    "vector-truth-meta.json": "dc514b558234c180482381f68e33ebac9bc5c8c0ce14d19ed96b9ef575789790",
+    "summary.json": "8ec785a5af6757c18c0993aaac30624a0c54291b90df90138951c66809ecd764",
+    "timing.json": "93ed5ab04bcccfac7a5a73431a42ea6226840790b24940510a435fffb021ed32",
+    "predictions.json": "0e60df4b5cd96bc9fd2b870823168bbdfcde5358f3d1cb66df137b8cc26020a7",
+    "prep-timing.json": "e6234b20032012ce70d9d8869e3cb699e05768338339eaa9acdfb895567ca4c2"
+   }
+  },
+  {
+   "id": "menuet1",
+   "title": "Menuet I in G (Bach)",
+   "role": "fresh_blind_validation",
+   "pdf_basename": "menuet_1_in_g_bach.pdf",
+   "midi_basename": "menuet_1_in_g_bach.mid",
+   "pdf_sha256": "e21eabac26501dd62c84c9a4f0f7ceb6849a751b3c86a6d8fb5e48311d352b93",
+   "midi_sha256": "6cf116fece1a02d5213a9469dd2a215ac00b3059f9812e6f1424cc9be22fc0fa",
+   "pages_count": 1,
+   "systems": 6,
+   "truth": 198,
+   "predicted": 198,
+   "matched": 197,
+   "recall_pct": 99.495,
+   "precision_pct": 99.495,
+   "review_count": 4,
+   "midi_validation": {
+    "vector_groups": 137,
+    "vector_notes": 198,
+    "midi_groups": 274,
+    "lcs_matched": 198,
+    "unmatched_vector_indices": [],
+    "clean_full_alignment": true
+   },
+   "pages": [
+    {
+     "page": 1,
+     "systems": 6,
+     "truth": 198,
+     "predicted": 198,
+     "matched": 197,
+     "recall_pct": 99.495,
+     "precision_pct": 99.495,
+     "review": 4,
+     "raster_s": 0.066,
+     "cut_s": 0.1049,
+     "recognition_s": 13.196,
+     "end_to_end_s": 13.367
+    }
+   ],
+   "artifacts": {
+    "truth.json": "3a52b1c3bca9a4e4871bb957ba7034a5e141859d26db49d8bbad20f2da7134cf",
+    "vector-truth-meta.json": "1f0b853d589eebc1cc8c76da4106656c0d0a63683ff8cdd51f43f89b803b41a4",
+    "summary.json": "26839d430ae49f55ade409677459103697b9fdae7713bf69ece8f282ade969cc",
+    "timing.json": "369891d6a6de83b2239dff0269cf76f745b0a725e4ff41e1c2a425970b21a6a4",
+    "predictions.json": "f35badcb57fafee8f9ecc2fdc3a2ec0344e2ffb0cc2c2477541fc3b9f7cda1d6",
+    "prep-timing.json": "6460c812431c4787fa38c24369ca7abca97c88d0fd4fec290d6472fd1413cac6"
+   }
+  }
+ ],
+ "pages": [
+  {
+   "page": 1,
+   "systems": 7,
+   "truth": 248,
+   "predicted": 248,
+   "matched": 248,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review": 34,
+   "raster_s": 0.0684,
+   "cut_s": 0.0942,
+   "recognition_s": 11.75,
+   "end_to_end_s": 11.913
+  },
+  {
+   "page": 1,
+   "systems": 8,
+   "truth": 316,
+   "predicted": 315,
+   "matched": 315,
+   "recall_pct": 99.684,
+   "precision_pct": 100.0,
+   "review": 11,
+   "raster_s": 0.071,
+   "cut_s": 0.1084,
+   "recognition_s": 10.972,
+   "end_to_end_s": 11.151
+  },
+  {
+   "page": 1,
+   "systems": 8,
+   "truth": 271,
+   "predicted": 271,
+   "matched": 271,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review": 1,
+   "raster_s": 0.0705,
+   "cut_s": 0.1083,
+   "recognition_s": 10.667,
+   "end_to_end_s": 10.846
+  },
+  {
+   "page": 1,
+   "systems": 6,
+   "truth": 211,
+   "predicted": 211,
+   "matched": 211,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review": 16,
+   "raster_s": 0.0644,
+   "cut_s": 0.1047,
+   "recognition_s": 11.632,
+   "end_to_end_s": 11.801
+  },
+  {
+   "page": 2,
+   "systems": 6,
+   "truth": 208,
+   "predicted": 208,
+   "matched": 208,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review": 14,
+   "raster_s": 0.0564,
+   "cut_s": 0.0928,
+   "recognition_s": 12.244,
+   "end_to_end_s": 12.393
+  },
+  {
+   "page": 3,
+   "systems": 6,
+   "truth": 205,
+   "predicted": 205,
+   "matched": 205,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review": 10,
+   "raster_s": 0.0566,
+   "cut_s": 0.0934,
+   "recognition_s": 13.305,
+   "end_to_end_s": 13.455
+  },
+  {
+   "page": 4,
+   "systems": 3,
+   "truth": 90,
+   "predicted": 90,
+   "matched": 90,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0,
+   "review": 8,
+   "raster_s": 0.05,
+   "cut_s": 0.0879,
+   "recognition_s": 9.319,
+   "end_to_end_s": 9.457
+  },
+  {
+   "page": 1,
+   "systems": 6,
+   "truth": 198,
+   "predicted": 198,
+   "matched": 197,
+   "recall_pct": 99.495,
+   "precision_pct": 99.495,
+   "review": 4,
+   "raster_s": 0.066,
+   "cut_s": 0.1049,
+   "recognition_s": 13.196,
+   "end_to_end_s": 13.367
+  }
+ ],
+ "regression": {
+  "original_15_page_pilot": {
+   "truth": 3151,
+   "predicted": 3151,
+   "matched": 3151,
+   "recall_pct": 100.0,
+   "precision_pct": 100.0
+  },
+  "v8_rerender_15_page_pilot": {
+   "truth": 3151,
+   "predicted": 3154,
+   "matched": 3149,
+   "recall_pct": 99.937,
+   "precision_pct": 99.841
+  },
+  "note": "regression used cached raw detections from the v7/v8 runs and re-ran only v9 postprocessing; fixed pilot truth unchanged"
+ }
+}
