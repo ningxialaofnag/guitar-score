@@ -1,0 +1,19 @@
+{
+  "com.guitarscore.library.recent" => "GSR1
+original:a6e7cf60922a8f95
+original:cdffdf42faed0f42
+"
+  "com.guitarscore.original.page.a6e7cf60922a8f95" => "0"
+  "com.guitarscore.original.page.cdffdf42faed0f42" => "0"
+  "com.guitarscore.original.scrollPreferences" => "GSOS1
+YTZlN2NmNjA5MjJhOGY5NQ== 1 30 289
+"
+  "com.guitarscore.original.zoomPreferences" => "GSOZ1
+YTZlN2NmNjA5MjJhOGY5NQ== 1.25
+Y2RmZmRmNDJmYWVkMGY0Mg== 1.25
+"
+  "com.guitarscore.reader.bookmarks" => "GSB1
+b3JpZ2luYWw6YTZlN2NmNjA5MjJhOGY5NQ== 1
+b3JpZ2luYWw6Y2RmZmRmNDJmYWVkMGY0Mg== 0
+"
+}

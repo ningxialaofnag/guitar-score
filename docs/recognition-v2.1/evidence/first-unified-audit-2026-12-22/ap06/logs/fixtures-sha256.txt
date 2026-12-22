@@ -1,0 +1,7 @@
+Staged only in simulator Documents/AP06-fixtures; chosen through the real UI (system Files picker or system Photos picker), never written directly to Originals or Library:
+8b01e92e8018d73d496c288c44810c62cd9b4e8335ddfa83029c31e632aac33b  R161-C-CHARLIE.jpg  (1900x1500, sideways scan fixture; source AP04 fixture)
+9b595584d4560e93e7d9ce6f637f9f78d579c05f6dd827c1929434d7dadc873f  ap06-proof-pdf.pdf  (395478 B; one-page, MediaBox 571.2x808.32, 300dpi wrapper of original.png made for this audit)
+3d8509a5767f5d70a8aab83ac82c06e965116421d9412f3e267f00efff59b8ef  ap06-three-pages.pdf  (531524 B; AP04 saved-scan fixture, not a real score or accuracy sample)
+89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773  original.png  (109079 B; 2380x3368 real printed page used by E-01/E-03)
+
+Photos on the fresh simulator contained Apple sample photos plus the two audit media in simulator Photos order: R161-C first, original.png second. The real picker screenshots show the selected cell.

@@ -1,0 +1,15 @@
+Device: GuitarScore-FirstAudit-AP06
+UDID: 2B1C6A68-8194-44FD-8B74-B61AA1C68164
+Device type: iPad Pro 13-inch (M5) 16GB
+Runtime: iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+App data container: /Users/kevin/Library/Developer/CoreSimulator/Devices/2B1C6A68-8194-44FD-8B74-B61AA1C68164/data/Containers/Data/Application/A945E124-FB6D-45FC-BE7D-9D5BAA2DDA47
+App bundle container: /Users/kevin/Library/Developer/CoreSimulator/Devices/2B1C6A68-8194-44FD-8B74-B61AA1C68164/data/Containers/Bundle/Application/5EA9062A-902F-4104-900A-68FEF817CE5C/GuitarScore-debug.app
+Bundle id: com.guitarscore.app
+Bundle version: 0.2.0 (20261219)
+Built app executable: ios/build/GuitarScore-debug.app/GuitarScore
+Executable bytes: 122925664
+Executable SHA-256: 789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f
+Repository HEAD before evidence commit: 3dc204abfcd5e6bb5d49c15ecf5ca09495e604e2
+Product source in this round: unchanged
+Recognition host used only for proof setup and re-recognition: http://127.0.0.1:18788/v1/identity
+Host identity: copisteria/copista-28m+v12-geometry / v12, CPU, source_sha256 9d63f20659d474f8b07bb5254078942a54986904505474e2d8079b857a2d243c
