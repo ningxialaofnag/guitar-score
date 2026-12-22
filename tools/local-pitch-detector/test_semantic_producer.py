@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import unittest
 
 import semantic_producer as producer
@@ -908,6 +909,95 @@ class SemanticProducerTests(unittest.TestCase):
                 measure_out = out["measures"][0]
                 self.assertNotIn(producer.TRIPLET_RECONCILED_WARNING, measure_out["warnings"])
                 self.assertTrue(all(e["tuplet"] is None for e in measure_out["events"]))
+
+    def test_isolated_curve_between_adjacent_distinct_pitches_projects_slur(self):
+        first = event("n001", 100, 40)
+        second = event("n002", 150, 40)
+        first.update(step="D", octave=6)
+        second.update(step="C", octave=6)
+        rows = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_eighth", 90, 32, 110, 48, voice_slot="1"),
+            raw("note_eighth", 140, 32, 160, 48, voice_slot="1"),
+            # Raw curve confidence is low and is not promoted to a threshold;
+            # the isolated two-note, distinct-pitch geometry carries the claim.
+            raw("curve", 106, 20, 144, 30, conf=0.06),
+        ]
+        out = producer.project_semantics(
+            line([first, second]), rows,
+            [candidate(0, 100, 40, 0), candidate(1, 150, 40, 1)],
+            width=W, height=H,
+        )
+        measure = out["measures"][0]
+        self.assertIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+        by_id = {e["id"]: e for e in measure["events"]}
+        self.assertEqual(by_id["n001"]["slur"], {"start": True, "stop": False, "kind": "legato"})
+        self.assertEqual(by_id["n002"]["slur"], {"start": False, "stop": True, "kind": "legato"})
+        self.assertTrue(all(e["tie"] is None for e in measure["events"]))
+        self.assertEqual([u for u in out["uncertainties"] if u["id"].startswith("sem-curve-")], [])
+
+    def test_curve_projection_fails_closed_for_ambiguous_or_non_slur_geometry(self):
+        def two_note_case(rows, *, same_pitch=False):
+            first = event("n001", 100, 40)
+            second = event("n002", 150, 40)
+            first.update(step="D", octave=6)
+            second.update(step="D" if same_pitch else "C", octave=6)
+            return producer.project_semantics(
+                line([first, second]), rows,
+                [candidate(0, 100, 40, 0), candidate(1, 150, 40, 1)],
+                width=W, height=H,
+            )
+
+        base = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_eighth", 90, 32, 110, 48, voice_slot="1"),
+            raw("note_eighth", 140, 32, 160, 48, voice_slot="1"),
+        ]
+        cases = {
+            "same pitch is a separate tie case": (
+                [*base, raw("curve", 106, 20, 144, 30, conf=0.06)],
+                "same-pitch",
+            ),
+            "one admitted event": (
+                [*base, raw("curve", 92, 20, 108, 30, conf=0.06)],
+                "not exactly two",
+            ),
+            "two overlapping curve candidates": (
+                [
+                    *base, raw("curve", 106, 20, 144, 30, conf=0.06),
+                    raw("curve", 108, 21, 143, 29, conf=0.07),
+                ],
+                "overlap",
+            ),
+        }
+        same_pitch_output = two_note_case(cases["same pitch is a separate tie case"][0], same_pitch=True)
+        for name, (rows, expected_reason) in cases.items():
+            with self.subTest(name=name):
+                out = (
+                    same_pitch_output if name == "same pitch is a separate tie case"
+                    else two_note_case(rows)
+                )
+                measure = out["measures"][0]
+                self.assertNotIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+                self.assertTrue(all(e["slur"] is None for e in measure["events"]))
+                curve_notes = [
+                    u for u in out["uncertainties"] if u["id"].startswith("sem-curve-")
+                ]
+                self.assertEqual(len(curve_notes), 1)
+                self.assertIn(expected_reason, curve_notes[0]["reason"])
+
+        cross_voice = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_eighth", 90, 32, 110, 48, voice_slot="1"),
+            raw("note_eighth", 140, 32, 160, 48, voice_slot="2"),
+            raw("curve", 106, 20, 144, 30, conf=0.06),
+        ]
+        out = two_note_case(cross_voice)
+        self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
+        self.assertIn("share one concrete voice", json.dumps(out["uncertainties"]))
 
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]

@@ -7,6 +7,7 @@ import com.guitarscore.app.recognition.v21.V21NewRecognitionEngine
 import com.guitarscore.contract.ImageFormat
 import com.guitarscore.contract.IssueSeverity
 import com.guitarscore.contract.RasterPage
+import com.guitarscore.contract.SlurKind
 import com.guitarscore.core.recognition.contracts.LineResult
 import com.guitarscore.core.recognition.identify.LineResultParser
 import java.io.File
@@ -171,6 +172,34 @@ class NewRecognitionRealInputTest {
         // fallback leaves measure 2 shorter than the retained 4/4 default.
         assertEquals(listOf("MEASURE_DURATION_MISMATCH"), blocking.map { it.code })
         assertEquals(listOf(1), blocking.map { it.measure_index })
+    }
+
+    @Test
+    fun realProjectedSlursSurviveIntoProofreadingScore() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice11/p000/p000-s01.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        val sourceEvents = line.measures.flatMap { it.events }
+        assertEquals(6, sourceEvents.count { it.slur?.start == true })
+        assertEquals(6, sourceEvents.count { it.slur?.stop == true })
+        assertEquals(12, sourceEvents.count { it.slur != null })
+
+        val page = RasterPage(
+            page_id = "p000#p1", width_px = 4885, height_px = 499, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0, elapsedMs = 123,
+            rawAssetSha256 = "c".repeat(64), width = 4885, height = 499, title = "彝族舞曲 p000-s01",
+        ).page
+        assertEquals(6, proof.score.slurs.size)
+        assertTrue(proof.score.slurs.all { it.kind == SlurKind.LEGATO })
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(12, scoreEvents.count { it.slur_ids.isNotEmpty() })
+        assertEquals(30, proof.recognized_notes.size)
     }
 
     private fun realNewRecognitionLines(): List<LineResult> {

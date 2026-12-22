@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段至第十段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第十一段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16**。
 
 ## 1. 本轮做到哪里
 
@@ -406,3 +406,46 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 全局 G-A严格>99% / G-B≤10.0秒仍需同一最终包、真实入口、独立固定真值；当前仍没有达标证据。累计仍关闭23、公开队列50；D-053仍唯一running，不能开始 #06。
 
 **下一轮仍只继续 D-053**：按真实raw/原图继续处理调号/跨页属性与 tie/slur/tuplet 可证符号，随后固定独立真值逐字段评分与真实模拟器/iPad入口；s02 m3冲突保持透明未决，不凑拍号。不得把本段并行声部三连音通过外推为整谱准确率或验收通过。
+
+## 16. 第十一段：孤立双音曲线投影为圆滑线（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的 tie/slur producer，先处理真实 raw `curve` 中几何可证的圆滑线；没有开始 #06，也没有改 raw 检测器。**
+
+### 16.1 证据与保守边界
+
+- 真实 `p000-s01`、`p000-s02`、`p000-s04` 与 D-050 `p002-s01` 的 raw-adaptive 都有 `curve` 候选。它们是通用的“弧线”类，不区分 tie/slur；`p000-s01/s02` 的 conf 仅 `.055–.292`，D-050 唯一弧为 `.999`，`p000-s04` 长弧为 `.389`。本轮不把低分改高、也不改既有任何置信度门槛；弧是否存在仅由同一 raw 候选给出，语义类型与端点由下列独立几何与记谱证据限定。
+- `p000-s01` 有 6 条互不重叠的短弧；每条横向只与 2 个相邻音头框相接，6 对均为 D6→C6（不同音高），因此是圆滑线而非延音线。`p000-s02` 有 8 条曲线：6 条孤立且分别接 2 个相邻的不同音高音头；另外 2 条原始框在 m3 相互重叠，不能确定各自归属，**整簇不投影**。D-050 唯一弧 `.999` 接相邻的 C5→D5。`p000-s04` 的长弧横跨 17 个事件，不是本段允许的两音弧，保持未投影。
+- 原图/归一化图已核对：`s01` 的弧位于相邻第3、4个32分上方，`s02` 的6条清楚弧位于相同组内相邻音头；m3 重叠的两条 raw 框只对应一条可见弧，不能靠挑一条猜两个端点。证据见 [s01原始归一化图](artifacts/after-slice11/raw-evidence/p000-s01.normalized.png)、[s01第4条局部标注](artifacts/after-slice11/raw-evidence/p000-s01-group4-annotated.png)、[s02原始归一化图](artifacts/after-slice11/raw-evidence/p000-s02.normalized.png)、[s02两处放大](artifacts/after-slice11/raw-evidence/p000-s02-group1-enlarged.png) 与 [原始raw](artifacts/after-slice11/raw-evidence/)。
+
+### 16.2 实现（窄门、只写 slur 与透明留证）
+
+- `semantic_producer.py` 新增 `_project_slurs`，并**放在三连音/拍号冲突检查之后**，避免新增的 `slur` 字段让已有的继承拍号冲突检查被跳过。先按矩形是否相交把 raw `curve` 聚类：相互重叠的候选整簇只写一条 `sem-curve-ambiguous-*`（`kind=ambiguous`），不挑某一候选。
+- 孤立弧按 `x` 与事件音头框（含 12 px 端点容差）相交；只有在**恰好两个**事件、二者属同一小节和同一具体声部、均为非装饰有音高音符、该弧区间内没有第三列、二者音高不同、左右 onset 有序、两端原无 tie/slur 时，才写：起点 `{"start":true,"stop":false,"kind":"legato"}`，终点 `{"start":false,"stop":true,"kind":"legato"}`，并在受影响小节加 `slur_endpoints_projected_from_isolated_raw_curve_geometry`。
+- 同音高的弧属于待处理的延音线情形，保持不写；跨小节/跨系统、多于两音、跨声部、无音高/无onset等任何不满足者，整条保持不写并加 `sem-curve-unresolved-*`（`kind=missing_evidence`）；已有 tie/slur 的端点不覆盖。未改音高、节奏、声部、onset、属性、raw 行、权重、阈值、契约。源码身份由 `fa57cb71…cfc189` 同步为 **`b9ab36876f13a45a9834a00a8acf84a2b7c262df1dfb990facb8112487a008f9`**，`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值，权重/params 未变。Python 新增2条（正例；同音高/单端点/重叠/跨声部反例），总 **59/59**。
+
+### 16.3 真实结果与无回归
+
+- **`p000-s01`**：事件仍30，6条圆滑线共12个端点（`n003→n004、n008→n009、n013→n014、n018→n019、n023→n024、n028→n029`）；每个事件只新增/改 `slur` 字段，其余字段逐项不变；三小节各新增一条 warning，uncertainties仍1条。
+- **`p000-s02`**：事件仍34，6条圆滑线共12个端点（`n003→n004、n008→n009、n013→n014、n018→n019、n028→n029、n033→n034`），仅 `slur` 变化，三小节新增 warning；另两条重叠 raw 曲线不猜，uncertainties `3→4`，新增 `sem-curve-ambiguous-001`（m3），原有继承拍号/5/2冲突 warning 与 uncertainty 逐项保留。**m3的冲突未解决**。
+- **D-050 `p002-s01`**：事件仍42，仅 `n034→n035`（C5→D5）两个事件新增 `slur`，只有第5小节新增 warning；uncertainties仍3。
+- **`p000-s04`**：事件/警告/原有不确定性逐项不变，只新增 `sem-curve-unresolved-001`（m3，长弧跨17个事件，不猜为两音圆滑线或延音线），uncertainties `2→3`。
+- **无回归**：`p000-s03` 与 `r160-lagrima` 两页8份共9份真实输出与第十段**逐字节相同**；4次真实 `local-detect` 均退出0、stderr空，13份结果SHA与stdout一致、身份/权重/params绑定通过。App JVM 新增真实 `p000-s01` LineResult→MusicXML→Score 测试，6条 `LEGATO` slur/12个 `slur_ids` 端点在真实 Score 中存在。
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **59/59 OK**（新增2条：孤立双音不同音高正例；同音高/单端点/重叠/跨声部反例） | [python-unittest.log](artifacts/after-slice11/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 885/885、CLI 28/28**（0失败/错误/跳过）；含真实slur进Score回归；`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL** | [gradle日志](artifacts/after-slice11/logs/gradle-app-cli.log)、[iOS编译日志](artifacts/after-slice11/logs/ios-simulator-compile.log)、[validation-summary.json](artifacts/after-slice11/validation-summary.json) |
+| 真实p000四系统 | 4/4退出0；s01/s02仅12事件slur、D050仅2事件slur；s03逐字节同；s04只多1条curve unresolved uncertainty | [p000目录](artifacts/after-slice11/p000/)、[p000 stdout](artifacts/after-slice11/logs/p000.stdout) |
+| 真实D-050 / r160回归 | D-050仅n034/n035 slur；r160两页8/8逐字节同 | [d050](artifacts/after-slice11/d050/p002-s01.json)、[r160 p000](artifacts/after-slice11/r160-p000/)、[r160 p001](artifacts/after-slice11/r160-p001/) |
+| 原始弧证据 | s01 6条孤立弧均低置信；s02 8条中1对重叠；D-050 1条.999；s04长弧覆盖17事件；raw未改 | [raw-evidence](artifacts/after-slice11/raw-evidence/)、[SHA256SUMS](artifacts/after-slice11/raw-evidence/SHA256SUMS) |
+| 严格 LineResult 1.1 schema | **13/13有效** | [audit-slur-slice.json](artifacts/after-slice11/audit-slur-slice.json) |
+| 独立审计 | `expectations_pass=true`（**23/23**）；身份/权重/params/结果SHA/schema/精确端点对/仅slur变化/重叠与长弧留证全过；`acceptance_claimed=false` | [audit-slur-slice.json](artifacts/after-slice11/audit-slur-slice.json)、[审计脚本](audit_d053_slur_slice.py) |
+
+### 16.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮只补齐部分可证的短弧圆滑线，不是完整连音/延音语义：
+
+- 同音高的延音线、跨小节/跨系统的圆滑线/延音线、多音圆滑线、`p000-s04` m3 的长弧、以及仍未知的 tie/slur/tuplet 组合未完成；`p000-s02` m3 重叠候选没有猜端点，原 5/2 与继承2/4 的冲突仍未裁决。
+- 调号在 `p000`/r160/多份真实输出仍为透明 fallback，跨页属性继承未做；固定独立真值逐字段评分、最终模拟器/iPad真实入口仍未做。累计仍关闭23、公开队列50；D-053仍唯一running，不能开始 #06。
+
+**下一轮仍只继续 D-053**：先处理同音高/跨小节可证延音线或跨系统属性/调号证据；所有不确定弧继续显式留证，不用猜端点、不改真值/期望/阈值。不得把本段圆滑线投影外推为整谱准确率或验收通过。

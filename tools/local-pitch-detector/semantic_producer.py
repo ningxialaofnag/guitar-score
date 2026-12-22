@@ -39,10 +39,16 @@ MEASURE_DURATION_CONFLICT_WARNING = "inherited_meter_conflicts_with_complete_det
 TRIPLET_RECONCILED_WARNING = (
     "triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter"
 )
+SLUR_PROJECTED_WARNING = "slur_endpoints_projected_from_isolated_raw_curve_geometry"
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
 _TUPLE_BEAM_X_TOLERANCE = 16.0
+# Raw curve boxes can stop a few pixels before the neighbouring notehead.  A
+# note whose printed box is within this horizontal tolerance is still a
+# candidate endpoint; candidates that admit more than two adjacent note events
+# are rejected rather than choosing the closest pair.
+_CURVE_ENDPOINT_X_TOLERANCE = 12.0
 _TYPE_TO_FRACTION = {
     # LineResult rational durations use the frozen convention quarter = 1
     # (the same convention as music21 degrees and RecognitionRuleValidator).
@@ -1043,6 +1049,188 @@ def _overlaps_final_candidate(box: list[float], candidate_boxes: list[list[float
     return False
 
 
+def _curves_overlap(a: list[float], b: list[float]) -> bool:
+    """Whether two raw curve rectangles share visible area."""
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _project_slurs(
+    measure_events: list[list[dict[str, Any]]],
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    width: float,
+    height: float,
+    extra_uncertainties: list[dict[str, Any]],
+) -> set[int]:
+    """Project only isolated, two-note curve arcs as slurs.
+
+    Raw ``curve`` rows are generic and often low-confidence.  A curve is
+    accepted only when it is geometrically isolated from every other raw
+    curve, its horizontal span intersects exactly two event boxes, those two
+    events are adjacent note columns in one measure and one concrete voice,
+    and the written pitches differ.  Different pitches rule out a tie and
+    establish these arcs as slurs; same-pitch arcs stay unprojected for the
+    separate tie case.  No threshold, pitch, rhythm, onset, raw row, or model
+    output is modified.
+    """
+    curves = [
+        box for row in raw_rows
+        if row.get("cls") == "curve" and (box := _box(row.get("xyxy"))) is not None
+    ]
+    if not curves:
+        return set()
+    ordered = sorted(
+        range(len(curves)), key=lambda i: (curves[i][0], curves[i][2], curves[i][1], i),
+    )
+    visited: set[int] = set()
+    clusters: list[list[int]] = []
+    for start in ordered:
+        if start in visited:
+            continue
+        stack = [start]
+        visited.add(start)
+        cluster: list[int] = []
+        while stack:
+            current = stack.pop()
+            cluster.append(current)
+            for other in ordered:
+                if (
+                    other not in visited
+                    and _curves_overlap(curves[current], curves[other])
+                ):
+                    visited.add(other)
+                    stack.append(other)
+        clusters.append(cluster)
+    clusters.sort(key=lambda ids: min(curves[i][0] for i in ids))
+
+    flat: list[tuple[int, int, dict[str, Any], float, float, float]] = []
+    for mi, events in enumerate(measure_events):
+        for event in events:
+            box = _box(event.get("bbox"))
+            if box is None:
+                continue
+            x0, x1 = box[0] * width, box[2] * width
+            flat.append((mi, id(event), event, x0, x1, (x0 + x1) * 0.5))
+
+    affected: set[int] = set()
+    unresolved_no = 0
+    ambiguous_no = 0
+
+    def measure_of(box: list[float]) -> int | None:
+        mi = _assign_measure((box[0] + box[2]) * 0.5, measure_boxes)
+        return mi + 1 if mi is not None and 0 <= mi < len(measure_boxes) else None
+
+    def normalized_union(boxes: list[list[float]]) -> list[float] | None:
+        union = [
+            min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[2] for b in boxes), max(b[3] for b in boxes),
+        ]
+        return _normalized_box(union, width, height)
+
+    for cluster in clusters:
+        if len(cluster) > 1:
+            ambiguous_no += 1
+            boxes = [curves[i] for i in cluster]
+            union = [
+                min(b[0] for b in boxes), min(b[1] for b in boxes),
+                max(b[2] for b in boxes), max(b[3] for b in boxes),
+            ]
+            extra_uncertainties.append({
+                "id": f"sem-curve-ambiguous-{ambiguous_no:03d}",
+                "measure": measure_of(union),
+                "event_id": None,
+                "bbox": normalized_union(boxes),
+                "reason": (
+                    f"{len(boxes)} raw curve candidates overlap in the same "
+                    "visible area; their tie/slur ownership is ambiguous and "
+                    "none was projected"
+                ),
+                "kind": "ambiguous",
+            })
+            continue
+
+        curve = curves[cluster[0]]
+        lo = curve[0] - _CURVE_ENDPOINT_X_TOLERANCE
+        hi = curve[2] + _CURVE_ENDPOINT_X_TOLERANCE
+        hits = [item for item in flat if item[3] < hi and item[4] > lo]
+        hits.sort(key=lambda item: (item[5], item[0], item[1]))
+
+        reason: str | None = None
+        start = stop = None
+        if len(hits) != 2:
+            reason = (
+                f"raw curve horizontally admits {len(hits)} events, not exactly "
+                "two adjacent printed note columns"
+            )
+        else:
+            start, stop = hits
+            se, te = start[2], stop[2]
+            if start[0] != stop[0]:
+                reason = "raw curve spans more than one measure"
+            elif (
+                se.get("kind") != "note" or te.get("kind") != "note"
+                or se.get("rest") or te.get("rest")
+            ):
+                reason = "raw curve endpoints are not two pitched note events"
+            elif se.get("grace") or te.get("grace"):
+                reason = "raw curve endpoint is a grace note"
+            elif (
+                se.get("step") is None or se.get("octave") is None
+                or te.get("step") is None or te.get("octave") is None
+            ):
+                reason = "raw curve endpoint lacks a written pitch"
+            elif (
+                str(se.get("voice") or "") != str(te.get("voice") or "")
+                or str(se.get("voice") or "") in ("", "unassigned", "unspecified")
+            ):
+                reason = "raw curve endpoints do not share one concrete voice"
+            elif (
+                (se.get("step"), se.get("alter"), se.get("octave"))
+                == (te.get("step"), te.get("alter"), te.get("octave"))
+            ):
+                reason = (
+                    "raw curve connects same-pitch notes; the tie case is not "
+                    "asserted here"
+                )
+            elif not isinstance(se.get("onset"), str) or not isinstance(te.get("onset"), str):
+                reason = "raw curve endpoint has no known onset"
+            elif Fraction(te["onset"]) <= Fraction(se["onset"]):
+                reason = "raw curve endpoints are not in left-to-right onset order"
+            elif se.get("slur") is not None or te.get("slur") is not None:
+                reason = "raw curve endpoint already carries a slur"
+            elif se.get("tie") is not None or te.get("tie") is not None:
+                reason = "raw curve endpoint already carries a tie"
+            elif any(
+                item is not start and item is not stop
+                and start[5] < item[5] < stop[5]
+                for item in flat
+            ):
+                reason = (
+                    "another printed event column lies between the two raw "
+                    "curve endpoints"
+                )
+
+        if reason is not None:
+            unresolved_no += 1
+            extra_uncertainties.append({
+                "id": f"sem-curve-unresolved-{unresolved_no:03d}",
+                "measure": measure_of(curve),
+                "event_id": None,
+                "bbox": _normalized_box(curve, width, height),
+                "reason": reason + "; the raw curve is not asserted as a slur or tie",
+                "kind": "missing_evidence",
+            })
+            continue
+
+        assert start is not None and stop is not None
+        se, te = start[2], stop[2]
+        se["slur"] = {"start": True, "stop": False, "kind": "legato"}
+        te["slur"] = {"start": False, "stop": True, "kind": "legato"}
+        affected.add(start[0])
+
+    return affected
+
+
 def _match_raw_note(
     candidate: dict[str, Any],
     raw_notes: list[tuple[dict[str, Any], list[float]]],
@@ -1561,6 +1749,16 @@ def project_semantics(
                 "time": effective_times[mi],
             }
         measures_out.append(measure_out)
+
+    # Curves are projected only after rhythm/voice reconciliation and the
+    # inherited-meter conflict check.  The conflict check deliberately skips
+    # measures carrying unprojected relationship semantics, so projecting a
+    # slur earlier would suppress an existing independent warning.
+    slur_reconciled_measures = _project_slurs(
+        measure_events, raw_rows, measure_boxes, width, height, extra_uncertainties,
+    )
+    for mi in slur_reconciled_measures:
+        measures_out[mi]["warnings"].append(SLUR_PROJECTED_WARNING)
 
     if derived_time and time is not None:
         extra_uncertainties.append({

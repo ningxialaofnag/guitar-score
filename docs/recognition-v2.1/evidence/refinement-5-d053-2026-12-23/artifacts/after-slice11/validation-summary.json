@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 885,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 59,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "b9ab36876f13a45a9834a00a8acf84a2b7c262df1dfb990facb8112487a008f9",
+  "recorded_at": "2026-12-23T05:36:00+08:00",
+  "scope": "D-053 eleventh slice: isolated two-note distinct-pitch raw curve geometry projected as slurs; ambiguous/unresolved curves remain explicit; still running, not acceptance",
+  "acceptance_claimed": false
+}

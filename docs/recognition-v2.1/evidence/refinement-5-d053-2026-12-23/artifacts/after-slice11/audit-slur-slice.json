@@ -1,0 +1,567 @@
+{
+  "scope": "D-053 in-progress slice 11: isolated two-note distinct-pitch raw curve geometry projected as slurs; ambiguous/unresolved curves stay explicit",
+  "expectations_pass": true,
+  "expectation_count": 23,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "all_runs_have_empty_stderr": true,
+    "all_runs_match_lock_identity": true,
+    "all_result_hashes_match_stdout": true,
+    "recognized_4_1_4_4_systems": true,
+    "strict_schema_13_of_13": true,
+    "changed_outputs_are_exactly_s01_s02_s04_d050": true,
+    "nine_unrelated_outputs_identical": true,
+    "expected_slur_pairs_exact_for_s01_s02_d050": true,
+    "only_slur_endpoint_fields_changed_for_s01_s02_d050": true,
+    "slur_warning_added_exactly_to_affected_measures": true,
+    "existing_uncertainties_preserved_on_slur_outputs": true,
+    "s02_supplement_is_only_ambiguous_curve_record": true,
+    "s04_changes_only_add_unresolved_curve_uncertainty": true,
+    "raw_s02_unchanged_from_slice5": true,
+    "raw_s04_unchanged_from_slice10": true,
+    "raw_s01_has_6_isolated_curves_at_low_detector_confidence": true,
+    "raw_s02_has_8_curves_one_overlapping_pair_at_low_conf": true,
+    "raw_d050_curve_is_confident_two_note_arc": true,
+    "raw_s04_long_curve_admits_17_events_and_stays_unresolved": true
+  },
+  "schema_valid": 13,
+  "schema_errors": [],
+  "changed_outputs": [
+    "d050/p002-s01.json",
+    "p000/p000-s01.json",
+    "p000/p000-s02.json",
+    "p000/p000-s04.json"
+  ],
+  "unchanged_other_outputs": {
+    "p000/p000-s01.json": false,
+    "p000/p000-s02.json": false,
+    "p000/p000-s03.json": true,
+    "p000/p000-s04.json": false,
+    "d050/p002-s01.json": false,
+    "r160-p000/p000-s01.json": true,
+    "r160-p000/p000-s02.json": true,
+    "r160-p000/p000-s03.json": true,
+    "r160-p000/p000-s04.json": true,
+    "r160-p001/p001-s01.json": true,
+    "r160-p001/p001-s02.json": true,
+    "r160-p001/p001-s03.json": true,
+    "r160-p001/p001-s04.json": true
+  },
+  "run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    }
+  },
+  "slur_pairs": {
+    "p000/p000-s01.json": [
+      [
+        "n003",
+        "n004"
+      ],
+      [
+        "n008",
+        "n009"
+      ],
+      [
+        "n013",
+        "n014"
+      ],
+      [
+        "n018",
+        "n019"
+      ],
+      [
+        "n023",
+        "n024"
+      ],
+      [
+        "n028",
+        "n029"
+      ]
+    ],
+    "p000/p000-s02.json": [
+      [
+        "n003",
+        "n004"
+      ],
+      [
+        "n008",
+        "n009"
+      ],
+      [
+        "n013",
+        "n014"
+      ],
+      [
+        "n018",
+        "n019"
+      ],
+      [
+        "n028",
+        "n029"
+      ],
+      [
+        "n033",
+        "n034"
+      ]
+    ],
+    "d050/p002-s01.json": [
+      [
+        "n034",
+        "n035"
+      ]
+    ]
+  },
+  "changed_event_fields": {
+    "p000/p000-s01.json": [
+      {
+        "event_id": "n003",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n004",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n008",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n009",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n013",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n014",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n018",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n019",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n023",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n024",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n028",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n029",
+        "fields": [
+          "slur"
+        ]
+      }
+    ],
+    "p000/p000-s02.json": [
+      {
+        "event_id": "n003",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n004",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n008",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n009",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n013",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n014",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n018",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n019",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n028",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n029",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n033",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n034",
+        "fields": [
+          "slur"
+        ]
+      }
+    ],
+    "d050/p002-s01.json": [
+      {
+        "event_id": "n034",
+        "fields": [
+          "slur"
+        ]
+      },
+      {
+        "event_id": "n035",
+        "fields": [
+          "slur"
+        ]
+      }
+    ]
+  },
+  "s02_added_uncertainty": [
+    {
+      "id": "sem-curve-ambiguous-001",
+      "measure": 3,
+      "event_id": null,
+      "bbox": [
+        0.675462,
+        0.195671,
+        0.717815,
+        0.290909
+      ],
+      "reason": "2 raw curve candidates overlap in the same visible area; their tie/slur ownership is ambiguous and none was projected",
+      "kind": "ambiguous"
+    }
+  ],
+  "s04_added_uncertainty": [
+    {
+      "id": "sem-curve-unresolved-001",
+      "measure": 3,
+      "event_id": null,
+      "bbox": [
+        0.712353,
+        0.624074,
+        1.0,
+        0.728704
+      ],
+      "reason": "raw curve horizontally admits 17 events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    }
+  ],
+  "raw_curve_geometry": {
+    "p000-s01": [
+      {
+        "conf": 0.243,
+        "xyxy": [
+          1789.7,
+          38.8,
+          1865.5,
+          56.3
+        ],
+        "horizontal_note_centers": [
+          1814.3,
+          1866.1
+        ]
+      },
+      {
+        "conf": 0.209,
+        "xyxy": [
+          680.4,
+          37.2,
+          743.1,
+          57.0
+        ],
+        "horizontal_note_centers": [
+          693.5,
+          752.4
+        ]
+      },
+      {
+        "conf": 0.119,
+        "xyxy": [
+          320.8,
+          37.9,
+          381.6,
+          56.4
+        ],
+        "horizontal_note_centers": [
+          330.5,
+          389.4
+        ]
+      },
+      {
+        "conf": 0.084,
+        "xyxy": [
+          2112.8,
+          38.8,
+          2171.1,
+          56.6
+        ],
+        "horizontal_note_centers": [
+          2125.1,
+          2179.4
+        ]
+      },
+      {
+        "conf": 0.064,
+        "xyxy": [
+          1098.8,
+          37.2,
+          1163.8,
+          57.5
+        ],
+        "horizontal_note_centers": [
+          1118.2,
+          1169.3
+        ]
+      },
+      {
+        "conf": 0.063,
+        "xyxy": [
+          1401.2,
+          37.9,
+          1479.6,
+          56.1
+        ],
+        "horizontal_note_centers": [
+          1429.2,
+          1480.8
+        ]
+      }
+    ],
+    "p000-s02": [
+      {
+        "conf": 0.292,
+        "xyxy": [
+          1650.3,
+          49.7,
+          1708.4,
+          67.2
+        ],
+        "horizontal_note_centers": [
+          1661.2,
+          1715.7
+        ]
+      },
+      {
+        "conf": 0.13,
+        "xyxy": [
+          1607.6,
+          45.2,
+          1670.2,
+          60.5
+        ],
+        "horizontal_note_centers": [
+          1606.6,
+          1661.2
+        ]
+      },
+      {
+        "conf": 0.129,
+        "xyxy": [
+          582.6,
+          51.0,
+          634.7,
+          65.8
+        ],
+        "horizontal_note_centers": [
+          587.0,
+          643.7
+        ]
+      },
+      {
+        "conf": 0.1,
+        "xyxy": [
+          1274.6,
+          51.2,
+          1321.9,
+          64.6
+        ],
+        "horizontal_note_centers": [
+          1283.2,
+          1332.8
+        ]
+      },
+      {
+        "conf": 0.08,
+        "xyxy": [
+          971.8,
+          51.3,
+          1018.8,
+          64.7
+        ],
+        "horizontal_note_centers": [
+          981.7,
+          1031.3
+        ]
+      },
+      {
+        "conf": 0.064,
+        "xyxy": [
+          1936.6,
+          50.3,
+          1992.8,
+          66.8
+        ],
+        "horizontal_note_centers": [
+          1945.1,
+          2001.7
+        ]
+      },
+      {
+        "conf": 0.061,
+        "xyxy": [
+          254.3,
+          50.4,
+          303.3,
+          66.8
+        ],
+        "horizontal_note_centers": [
+          258.5,
+          313.0
+        ]
+      },
+      {
+        "conf": 0.055,
+        "xyxy": [
+          2224.3,
+          50.1,
+          2276.7,
+          66.4
+        ],
+        "horizontal_note_centers": [
+          2231.6,
+          2285.4
+        ]
+      }
+    ],
+    "p000-s04": [
+      {
+        "conf": 0.389,
+        "xyxy": [
+          1695.4,
+          134.8,
+          2428.3,
+          157.4
+        ],
+        "horizontal_note_centers": [
+          1739.8,
+          1740.4,
+          1777.7,
+          1814.4,
+          1854.2,
+          1891.2,
+          1928.3,
+          1967.3,
+          2004.2,
+          2041.6,
+          2081.1,
+          2118.2,
+          2155.5,
+          2194.5,
+          2231.8,
+          2268.7,
+          2308.0
+        ]
+      }
+    ],
+    "d050": [
+      {
+        "conf": 0.999,
+        "xyxy": [
+          1857.2,
+          139.8,
+          1911.9,
+          162.6
+        ],
+        "horizontal_note_centers": [
+          1856.3,
+          1911.4
+        ]
+      }
+    ]
+  },
+  "acceptance_claimed": false
+}
