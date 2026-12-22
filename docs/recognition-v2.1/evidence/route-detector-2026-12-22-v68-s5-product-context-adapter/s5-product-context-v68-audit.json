@@ -1,0 +1,72 @@
+{
+  "acceptance_scope": "explicit whole-score context carrier and Phase-A admission only; synthetic fixture Score; no model output or product acceptance",
+  "adapter": {
+    "adapter_rejection_codes": [
+      "unsupported_product_state_scope",
+      "product_score_tuning_conflict"
+    ],
+    "consumes_frozen_score": true,
+    "explicit_empty_collection_count": 9,
+    "explicit_empty_collections": [
+      "revision_history",
+      "playback_map",
+      "slurs",
+      "tempo_map",
+      "key_signatures",
+      "time_signatures",
+      "rehearsal_marks",
+      "unparsed_nodes",
+      "harmonies"
+    ],
+    "explicit_state_scopes": [
+      "WHOLE_SCORE",
+      "RECOGNITION_PAGE_CACHE",
+      "UNKNOWN"
+    ],
+    "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ProductContextAdapter.kt",
+    "hands_off_to_unchanged_phase_a": true,
+    "produces_candidate_score": false,
+    "product_boundary_changed": false,
+    "pure_kmp": true
+  },
+  "audit_id": "v21.203.s5.product-context-adapter/68",
+  "date": "2026-12-22",
+  "tests": {
+    "adapter_suite": "S5ProductContextAdapterTest",
+    "adapter_test_names": [
+      "aNonEmptyCollectionNeedsNoEmptyAttestation[jvm]",
+      "adapterNeverRepairsAnInadmissibleStoredScoreOrChangesTheOldOrmBoundary[jvm]",
+      "declaredTuningMustMatchTheScoreAndUnmarkedStandardCannotHideANonStandardSnapshot[jvm]",
+      "everyEmptyScoreCollectionNeedsItsOwnNonBlankAttestation[jvm]",
+      "noWholeScoreMeansMissingContextNotAnEmptyContext[jvm]",
+      "pageCacheOrUnknownScopeCanNeverStandInForTheWholeScore[jvm]",
+      "tuningBasisIsExplicitAndMissingBasisIsNotFilledWithStandard[jvm]",
+      "wholeStoredScorePlusExplicitEvidenceReproducesTheEighteenFieldContext[jvm]",
+      "writtenToSoundingOffsetsAreNeverDerivedFromCapoOrPartName[jvm]"
+    ],
+    "adapter_tests": 9,
+    "cli_errors": 0,
+    "cli_failures": 0,
+    "cli_skipped": 0,
+    "cli_suites": 7,
+    "cli_tests": 26,
+    "recognition_errors": 0,
+    "recognition_failures": 0,
+    "recognition_skipped": 0,
+    "recognition_suites": 24,
+    "recognition_tests": 301
+  },
+  "unchanged_source_sha256": {
+    "contracts/idl/Model.kt": "790d7b0dd4923442215d6627c3edb28e7a155aed0419683e2035bfc50769b67f",
+    "core/musicxml/src/commonMain/kotlin/com/guitarscore/core/musicxml/MusicXmlExporter.kt": "661e8da49730ae4e6e01bcf0a232a4094376fb8567e3372435a878243863c486",
+    "core/musicxml/src/commonMain/kotlin/com/guitarscore/core/musicxml/MusicXmlParser.kt": "858713a78bb431c6c5fb591291b3362c866e8a18081f062021a60cb2ba577c17",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ProductContextAdapter.kt": "107256f04ba73c1192941b3508389172d7832561b407022d4ad4a8a866171fde",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5ScoreContext.kt": "9670347fa3e9734fda321ccdc63fe182c8dea715c27faf6652ba9ccfcdc2289b",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5UpstreamProjection.kt": "1867c8b72de5c2fd122b6e2123cf6ac4d675c0f33481033055ff1ac4614c40f9",
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/S5UpstreamSupplements.kt": "37d40b0361976c05f18a33541906f81e28173ea8d901b6be03afd44ac7ab79c4",
+    "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/assemble/S5ProductContextAdapterTest.kt": "bed845c457a51410f5a54f34e43efa1da3ad2fa137aecc0fe7cd42f318d9c463",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/ScoreMetadataOverrides.kt": "545fcfe627a32f3aa2e557a52608307380dacf09d64bec7d70c7cf800f1b3f6a",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/UserLibrary.kt": "d5272ca039194b2132cda0586bda397f25faa7bb7f6934b410043f8e71b3bd3e",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/OmrProofreading.kt": "89ce12cf0ece73aa9415f11bdc551df0b03c407b4fd52ab1a1be53eb2e4675c7"
+  }
+}
