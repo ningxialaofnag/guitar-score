@@ -531,3 +531,31 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做；累计仍关闭23、公开队列50；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B ≤10.0秒仍无同一最终包完整实测；本轮宿主8系统的墙钟耗时只是验收台记录，不是单页端到端 G-B 测量。
 
 **下一轮仍只继续 D-053**：继续剩余弧线/连音语义与固定真值、最终入口；不能把有序宿主8/8或任意子集计数当成整谱准确率或验收通过。
+
+## 19. 第十四段：孤立同音高双音曲线的 tie 窄门投影（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的“孤立同音高双音曲线”缺口，没有开始 #06，也没有改 raw 检测器、模型、权重或阈值。**
+
+### 19.1 根因与保守边界
+
+- 第十一段的 `_project_slurs` 只把两音**音高不同**的孤立双音弧投影为 `slur(kind=legato)`；两音音高相同时显式留作未投影的 tie case。同音高弧不能沿用圆滑线语义，必须另证 tie 的时间连续性。
+- 现在仍只接受**不相交的单条 raw `curve`**：含既有 12px 端点容差横向恰接两个相邻事件；同小节、同具体声部、非休止/非装饰、有写谱音高、两端之间无第三列、左右 onset 有序、两端无既有 tie/slur；两端 `(step, alter, octave)` 相同；两端 `type` 与 `duration` 都已知、时值为正有理数，且 `first.onset + first.duration == second.onset`。只有全部成立才写前音 `tie={start:true,stop:false}`、后音 `tie={start:false,stop:true}`，并在受影响小节加 `tie_endpoints_projected_from_isolated_raw_curve_geometry`。
+- 不同音高仍走原 slur 分支，原 `slur_endpoints_projected_from_isolated_raw_curve_geometry` 不变；缺失时值/非连续时钟、重叠候选、第三列、跨声部或已有关系均保持不投影并留下可见 uncertainty，不猜 tie，也不改任何时值、音高、onset、raw 行或置信度。
+
+### 19.2 实现（只扩窄门与透明标记）
+
+- `semantic_producer.py` 将 `_project_slurs` 改为 `_project_curves`，一次扫描返回 slur 与 tie 各自受影响的小节；新增 `TIE_PROJECTED_WARNING`。同一段仍放在三连音/继承拍号冲突检查之后，不改变它们先前产生的 warning；未改契约、模型、权重、阈值或既有 slur 分支。
+- 源码身份 `86d33594…f40fa98eb` → **`70cce251b7728612d71a6e4b662aba75f60fc1e6da5ed2bb8b4ad610f1a3c563`**，`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值；权重/params 哈希未变。Python **67/67**（新增孤立同音高两音→tie 正例；缺具体时值/非连续同一声部时钟反例），App JVM **885/885**、CLI **29/29**、iOS 模拟器目标编译通过。
+
+### 19.3 真实结果与无回归
+
+- 重建 `recognition-cli` 后，同一新身份重跑 13 个真实单页系统（`p000` 4、D-050 `p002-s01` 1、`r160` 两页各4）及一个持久 `local-host` 的真实有序 `r160` p0004→p0014 共8系统：4 次 `local-detect` 与有序宿主均退出/成功、stderr 为空；21/21 结果 JSON 与第十三段**逐字节相同**，结果 SHA 与 stdout/汇总一致，权重/params 未变。见 [after-slice14](artifacts/after-slice14/)、[有序宿主汇总](artifacts/after-slice14/ordered-host/summary.json)。
+- 严格 LineResult 1.1 schema **21/21**；[独立审计](artifacts/after-slice14/audit-tie-slice.json) **19/19**、`acceptance_claimed=false`；Python 67/67、App JVM 885/885、CLI 29/29、iOS 模拟器目标编译通过，见 [validation-summary.json](artifacts/after-slice14/validation-summary.json)。
+- **真实正例仍为 0**：当前 21 份真实输出中所有事件的 `tie` 仍为 `null`，这批真实裁图没有“孤立且同音高恰接两列”的 raw 弧证据；同音高 tie 正例只由合成单测覆盖，不冒充真实识别结果。`p000-s02` m3 的两条相互重叠 raw 候选仍整体不投影并保留 `sem-curve-ambiguous-001`，没有为了凑 tie 而挑其中一个。
+
+### 19.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮只补上**可证的孤立同音高双音弧**代码分支并证无真实回归；它不是整条 D-053 验收：
+
+- 仍缺：`p000-s02` m3 的 5/2 对继承 2/4 冲突未裁决；跨小节/跨系统弧、多音弧、`p000-s04` 长弧、其余 tie/slur/tuplet 组合未投影；固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做。
+- 累计仍关闭 23、公开队列 50；D-053 仍是唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B ≤10.0 秒仍无同一最终包完整实测，未宣称达标。下一轮仍只继续 D-053，不把单测计数或 21 份字节相同当作准确率/验收通过。

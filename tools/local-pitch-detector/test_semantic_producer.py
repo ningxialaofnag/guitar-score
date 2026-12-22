@@ -1025,6 +1025,35 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertTrue(all(e["tie"] is None for e in measure["events"]))
         self.assertEqual([u for u in out["uncertainties"] if u["id"].startswith("sem-curve-")], [])
 
+    def test_isolated_curve_between_adjacent_same_pitch_notes_projects_tie(self):
+        first = event("n001", 100, 40)
+        second = event("n002", 150, 40)
+        first.update(step="D", octave=6)
+        second.update(step="D", octave=6)
+        rows = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_eighth", 90, 32, 110, 48, voice_slot="1"),
+            raw("note_eighth", 140, 32, 160, 48, voice_slot="1"),
+            raw("curve", 106, 20, 144, 30, conf=0.06),
+        ]
+        out = producer.project_semantics(
+            line([first, second]), rows,
+            [candidate(0, 100, 40, 0), candidate(1, 150, 40, 1)],
+            width=W, height=H,
+        )
+        measure = out["measures"][0]
+        self.assertIn(producer.TIE_PROJECTED_WARNING, measure["warnings"])
+        self.assertNotIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+        by_id = {e["id"]: e for e in measure["events"]}
+        self.assertEqual(by_id["n001"]["onset"], "0")
+        self.assertEqual(by_id["n001"]["duration"], "1/2")
+        self.assertEqual(by_id["n002"]["onset"], "1/2")
+        self.assertEqual(by_id["n001"]["tie"], {"start": True, "stop": False})
+        self.assertEqual(by_id["n002"]["tie"], {"start": False, "stop": True})
+        self.assertTrue(all(e["slur"] is None for e in measure["events"]))
+        self.assertEqual([u for u in out["uncertainties"] if u["id"].startswith("sem-curve-")], [])
+
     def test_curve_projection_fails_closed_for_ambiguous_or_non_slur_geometry(self):
         def two_note_case(rows, *, same_pitch=False):
             first = event("n001", 100, 40)
@@ -1044,10 +1073,6 @@ class SemanticProducerTests(unittest.TestCase):
             raw("note_eighth", 140, 32, 160, 48, voice_slot="1"),
         ]
         cases = {
-            "same pitch is a separate tie case": (
-                [*base, raw("curve", 106, 20, 144, 30, conf=0.06)],
-                "same-pitch",
-            ),
             "one admitted event": (
                 [*base, raw("curve", 92, 20, 108, 30, conf=0.06)],
                 "not exactly two",
@@ -1060,16 +1085,14 @@ class SemanticProducerTests(unittest.TestCase):
                 "overlap",
             ),
         }
-        same_pitch_output = two_note_case(cases["same pitch is a separate tie case"][0], same_pitch=True)
         for name, (rows, expected_reason) in cases.items():
             with self.subTest(name=name):
-                out = (
-                    same_pitch_output if name == "same pitch is a separate tie case"
-                    else two_note_case(rows)
-                )
+                out = two_note_case(rows)
                 measure = out["measures"][0]
                 self.assertNotIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+                self.assertNotIn(producer.TIE_PROJECTED_WARNING, measure["warnings"])
                 self.assertTrue(all(e["slur"] is None for e in measure["events"]))
+                self.assertTrue(all(e["tie"] is None for e in measure["events"]))
                 curve_notes = [
                     u for u in out["uncertainties"] if u["id"].startswith("sem-curve-")
                 ]
@@ -1086,6 +1109,34 @@ class SemanticProducerTests(unittest.TestCase):
         out = two_note_case(cross_voice)
         self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
         self.assertIn("share one concrete voice", json.dumps(out["uncertainties"]))
+
+    def test_same_pitch_curve_rejects_missing_or_noncontiguous_voice_clock(self):
+        first = event("n001", 100, 40)
+        second = event("n002", 150, 40)
+        first.update(
+            step="D", octave=6, duration=None, type=None, onset="0", voice="1",
+        )
+        second.update(
+            step="D", octave=6, duration=None, type=None, onset="1/2", voice="1",
+        )
+        for expected_reason in (
+            "lack concrete written durations",
+            "not contiguous in one voice clock",
+        ):
+            with self.subTest(expected_reason=expected_reason):
+                if expected_reason == "not contiguous in one voice clock":
+                    first.update(duration="1/2", type="eighth")
+                    second.update(duration="1/2", type="eighth", onset="1")
+                uncertainties = []
+                slurs, ties = producer._project_curves(
+                    [[first, second]], [raw("curve", 106, 20, 144, 30, conf=0.06)],
+                    [[0, 20, 1000, 95]], W, H, uncertainties,
+                )
+                self.assertEqual((slurs, ties), (set(), set()))
+                self.assertTrue(
+                    all(e["tie"] is None and e["slur"] is None for e in (first, second))
+                )
+                self.assertIn(expected_reason, uncertainties[0]["reason"])
 
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]

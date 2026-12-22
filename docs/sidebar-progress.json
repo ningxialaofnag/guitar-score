@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-23",
-  "note": "精修 #05 D-053 进行中（2026-12-23，第十三段：跨页属性上下文与缓存失效已实施，仍未验收）：worker.py 的 carry 改为 (page_index, order)，同页取恰好前一条，跨页首系统仅取同一持久 worker 中紧邻前页最后已记录系统；无前页/跳页/乱序保持fallback，fallback/derived不写carry；重识别清除同页该行及以后和后续页，JVM 宿主在真实 worker 成功后同步失效对应缓存。真实一个持久 local-host 按页序跑 r160 p0004→p0014 共8/8成功、stderr空；有序 p0004/4 与第十二段逐字节相同，p0014/4 仅 key 来源由 fallback 改为继承前页/同页（事件/时值/音高/onset/声部/attributes/tie/slur不变）；单页新 worker r160-p001 仍 fallback，13份单页 local-detect 与第十二段逐字节相同，D-050 p002 无前页仍 fallback。Python65/65、App JVM885/885、CLI29/29、iOS模拟器目标编译通过、严格schema21/21、独立审计17/17、acceptance_claimed=false；源码身份86d335947c1a41023007ba667d701f78dba0dc3c4a287ebba345a12f40fa98eb，权重/params未变。仍不能关闭：s02 m3冲突、同音高tie/跨小节跨系统弧/多音弧/s04长弧/tuplet组合、固定独立真值评分、最终模拟器/iPad入口；累计关闭23、公开队列50，G-A/G-B未达标。",
+  "note": "精修 #05 D-053 进行中（2026-12-23，第十四段：孤立同音高双音弧 tie 窄门已实施，仍未验收）：semantic_producer.py 将 _project_slurs 扩为 _project_curves，不同音高仍slur；同音高仅在孤立单曲线、恰好两个相邻同小节同具体声部有写谱音高事件、中间无第三列、左右onset有序、无既有tie/slur、音名相同、两端type/duration已知正有理且前音onset+duration等于后音onset时，才写tie start/stop与tie_endpoints_projected_from_isolated_raw_curve_geometry；缺时值/非连续时钟、重叠、第三列、跨声部或已有关系保持不投影留证。真实4次local-detect共13/13与一个持久local-host有序8/8均stderr空、结果SHA绑定，21/21输出与第十三段逐字节同，严格schema21/21；真实21份输出tie仍全null，无真实同音高双音弧正例，正例仅合成单测，p000-s02 m3重叠候选仍整体不猜。源码身份70cce251b7728612d71a6e4b662aba75f60fc1e6da5ed2bb8b4ad610f1a3c563，锁与App同值、权重/params未变。Python67/67、App JVM885/885、CLI29/29、iOS模拟器目标编译通过、独立审计19/19、acceptance_claimed=false。仍不能关闭：s02 m3冲突、跨小节跨系统弧、多音弧、s04长弧、其余tie/slur/tuplet组合、固定独立真值评分、最终模拟器/iPad入口；累计关闭23、公开队列50，G-A/G-B未达标。",
   "hardTargets": {
     "accuracy": ">99%",
     "singlePageSeconds": 10
@@ -42,9 +42,9 @@
   ],
   "recentlyCompleted": "精修 #04 D-050「真实扫描裁图找不到谱线」已按原复现的 scan72 p3 裁图验收通过（2026-12-23，本机宿主/CLI阶段）：修复前同一路径退出2、无结果，错误 hint=38.372625；修后同一命令退出0、1/1系统42事件/1小节/0不确定/0观察，严格LineResult 1.1 schema 0错、manifest裁图与模型/身份锁/结果哈希绑定通过。根因是真实扫描最上谱线峰值90.7%、最强线94.2%，相对最强96.5%阈值90.9%误排除仍在既有绝对90%下限之上的最外线；仅在该相对轮失败后用既有90%下限在同一墨迹带重跑原best_grid，线距/拟合/评分守卫未变，未改权重/后处理阈值/音高/置信度/真值。r160-lagrima两页8/8系统147事件，8/8结果SHA与D-098旧宿主结果逐个相同；旧98/D-098 8/D-100 6网格全部不变。Python27/27、App JVM882/882、CLI28/28；重建CLI后9份结果与重建前逐字节同。证据 docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md。G-A/G-B和真机仍未达标。",
   "pending": [
-    "当前唯一进行中：精修 #05 · D-053（P0，running，第十三段：跨页属性上下文与缓存失效已实施未验收）。同一持久local-host按页序跑r160 p0004→p0014，8/8成功/stderr空；p0004/4与第十二段逐字节同，p0014/4只把key来源改继承前页/同页（事件/时值/音高/onset/声部/attributes/tie/slur不变）；无前页的单跑p001仍fallback，D-050 p002仍fallback。Python65/65、App JVM885/885、CLI29/29、iOS编译通过、schema21/21、独立审计17/17、acceptance_claimed=false。仍不能关闭：s02 m3冲突、同音高tie/跨小节跨系统弧/多音弧/s04长弧、固定真值、最终模拟器/iPad。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §18。",
+    "当前唯一进行中：精修 #05 · D-053（P0，running，第十四段：孤立同音高双音弧 tie 窄门已实施未验收）。_project_curves 保留不同音高slur；同音高仅在两相邻事件同小节同具体声部、无中间列/既有关系、音名相同且两端已知正有理时值并严格衔接时写 tie start/stop 与 tie warning；缺时值/非连续/重叠仍不投影留证。真实13份单页与8份有序共21份与第十三段逐字节同，tie仍全null（无真实同音高正例，仅合成单测）。Python67/67、App JVM885/885、CLI29/29、iOS编译通过、schema21/21、独立审计19/19、acceptance_claimed=false，源码身份70cce251…f1a3c563。仍不能关闭：s02 m3冲突、跨小节跨系统弧、多音弧、s04长弧、其余tie/slur/tuplet、固定真值、最终模拟器/iPad。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §19。",
     "剩余公开队列50条中，D-053为当前条，其余49条均todo；随后 #06 D-026 严格对照器语义，后续准确率字段/评测、产品回执与看谱缺陷、工程门禁；完整顺序与验收见 REFINEMENT-REGISTRY.md。",
-    "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前有序宿主已接通真实前页key继承，但单页运行无前页上下文仍依法 fallback，s02 m3冲突未裁决、同音高tie/跨小节跨系统弧/多音弧/s04长弧与tuplet组合未投影，完整字段与全量固定真值实测未过，不能把结构计数或子集字段当整谱准确率。",
+    "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前有序宿主已接通真实前页key继承，但单页运行无前页上下文仍依法 fallback，s02 m3冲突未裁决、孤立同音高双音弧tie分支虽已实现但真实样本无正例；跨小节跨系统弧、多音弧、s04长弧与tuplet组合未投影，完整字段与全量固定真值实测未过，不能把结构计数或子集字段当整谱准确率。",
     "精修全闭环后：全量统一复查→双硬指标同包同时通过→iPad真机实测→功能审计审核与完善；不新增计划外功能。"
   ],
   "cards": [
@@ -301,7 +301,7 @@
       "stage": "FIX",
       "status": "doing",
       "title": "精修 #05 · D-053 · 输出缺完整记谱字段【进行中】",
-      "detail": "队列第5，P0；2026-12-23 第十三段已实施未验收。首段至第十二段已补raw语义/真实字段、高置信rest、同页跨系统属性、小节内换拍、孤立单符尾、继承拍号冲突留证、声部独立onset、rest小节框纵向归属、s03完整三连音组、s04并行声部八分三连音、孤立双音弧圆滑线、首页空调号像素证据。第十三段：worker.py carry改为(page_index,order)，同页取恰好前一条，跨页首系统仅取同一持久worker内紧邻前页最后已记录系统；无前页/跳页/乱序保持fallback；重识别失效同页该行及以后和后续页，JVM宿主在worker成功后同步失效当前/同页后续/后续页缓存。真实一个持久local-host按页序跑r160 p0004→p0014共8/8、stderr空；有序p0004/4与第十二段逐字节同，p0014/4仅key来源改继承（s01继承p000-s04 {fifths:0,mode:null}，s02–s04同页继续；事件/时值/音高/onset/声部/attributes/tie/slur不变）；单页新worker r160-p001仍fallback，单页13份local-detect与第十二段逐字节同，D-050 p002无前页仍fallback。Python65/65、App JVM885/885、CLI29/29、iOS模拟器目标编译通过、严格schema21/21、独立审计17/17、acceptance_claimed=false；源码身份86d335947c1a41023007ba667d701f78dba0dc3c4a287ebba345a12f40fa98eb，权重/params未变。仍缺s02 m3冲突、同音高tie/跨小节跨系统弧/多音弧/s04长弧、tuplet组合、固定独立真值逐字段评分、最终模拟器/iPad入口；G-A/G-B未达标。下一步仍只继续D-053，不开始#06。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §18 与 artifacts/after-slice13/audit-cross-page-slice.json。"
+      "detail": "队列第5，P0；2026-12-23 第十四段已实施未验收。semantic_producer.py 将 _project_slurs 扩为 _project_curves：不同音高仍slur；同音高仅在单条不相交raw curve、含12px端点容差恰接两个相邻事件、同小节同具体声部、非休止/装饰有写谱音高、中间无第三列、左右onset有序、无既有tie/slur、音名相同、两端type/duration已知正有理且前音onset+duration等于后音onset时，才写tie start/stop并加tie_endpoints_projected_from_isolated_raw_curve_geometry；缺时值/非连续时钟、重叠、第三列、跨声部或已有关系保持不投影留证。未改时值/音高/onset/raw/模型/权重/阈值/契约。真实4次local-detect共13/13与一个持久local-host有序8/8均stderr空、结果SHA绑定，21/21输出与第十三段逐字节同；真实tie仍全null、无真实同音高正例，正例仅合成单测，p000-s02 m3重叠候选仍整体不猜。源码身份70cce251b7728612d71a6e4b662aba75f60fc1e6da5ed2bb8b4ad610f1a3c563，锁与App同值、权重/params未变。Python67/67、App JVM885/885、CLI29/29、iOS模拟器目标编译通过、严格schema21/21、独立审计19/19、acceptance_claimed=false。仍缺s02 m3冲突、跨小节跨系统弧、多音弧、s04长弧、其余tie/slur/tuplet组合、固定独立真值、最终入口；累计关闭23、公开队列50，G-A/G-B未达标。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §19 与 artifacts/after-slice14/audit-tie-slice.json。"
     },
     {
       "id": "FIX-D-026",

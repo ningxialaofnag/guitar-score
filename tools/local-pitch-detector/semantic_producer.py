@@ -43,6 +43,7 @@ TRIPLET_RECONCILED_WARNING = (
     "triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter"
 )
 SLUR_PROJECTED_WARNING = "slur_endpoints_projected_from_isolated_raw_curve_geometry"
+TIE_PROJECTED_WARNING = "tie_endpoints_projected_from_isolated_raw_curve_geometry"
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -1143,23 +1144,25 @@ def _curves_overlap(a: list[float], b: list[float]) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-def _project_slurs(
+def _project_curves(
     measure_events: list[list[dict[str, Any]]],
     raw_rows: list[dict[str, Any]],
     measure_boxes: list[list[float]],
     width: float,
     height: float,
     extra_uncertainties: list[dict[str, Any]],
-) -> set[int]:
-    """Project only isolated, two-note curve arcs as slurs.
+) -> tuple[set[int], set[int]]:
+    """Project only isolated, two-note curve arcs as slurs or ties.
 
     Raw ``curve`` rows are generic and often low-confidence.  A curve is
     accepted only when it is geometrically isolated from every other raw
     curve, its horizontal span intersects exactly two event boxes, those two
     events are adjacent note columns in one measure and one concrete voice,
-    and the written pitches differ.  Different pitches rule out a tie and
-    establish these arcs as slurs; same-pitch arcs stay unprojected for the
-    separate tie case.  No threshold, pitch, rhythm, onset, raw row, or model
+    and both have written pitches.  Different pitches establish a slur.
+    Same-pitch endpoints establish a tie only when both concrete durations
+    are known and the first note ends exactly where the second begins.
+    Ambiguous, overlapping, missing or non-contiguous evidence stays
+    unprojected.  No threshold, pitch, rhythm, onset, raw row, or model
     output is modified.
     """
     curves = [
@@ -1167,7 +1170,7 @@ def _project_slurs(
         if row.get("cls") == "curve" and (box := _box(row.get("xyxy"))) is not None
     ]
     if not curves:
-        return set()
+        return set(), set()
     ordered = sorted(
         range(len(curves)), key=lambda i: (curves[i][0], curves[i][2], curves[i][1], i),
     )
@@ -1201,7 +1204,8 @@ def _project_slurs(
             x0, x1 = box[0] * width, box[2] * width
             flat.append((mi, id(event), event, x0, x1, (x0 + x1) * 0.5))
 
-    affected: set[int] = set()
+    affected_slurs: set[int] = set()
+    affected_ties: set[int] = set()
     unresolved_no = 0
     ambiguous_no = 0
 
@@ -1245,6 +1249,7 @@ def _project_slurs(
         hits.sort(key=lambda item: (item[5], item[0], item[1]))
 
         reason: str | None = None
+        same_pitch = False
         start = stop = None
         if len(hits) != 2:
             reason = (
@@ -1273,14 +1278,6 @@ def _project_slurs(
                 or str(se.get("voice") or "") in ("", "unassigned", "unspecified")
             ):
                 reason = "raw curve endpoints do not share one concrete voice"
-            elif (
-                (se.get("step"), se.get("alter"), se.get("octave"))
-                == (te.get("step"), te.get("alter"), te.get("octave"))
-            ):
-                reason = (
-                    "raw curve connects same-pitch notes; the tie case is not "
-                    "asserted here"
-                )
             elif not isinstance(se.get("onset"), str) or not isinstance(te.get("onset"), str):
                 reason = "raw curve endpoint has no known onset"
             elif Fraction(te["onset"]) <= Fraction(se["onset"]):
@@ -1299,6 +1296,44 @@ def _project_slurs(
                     "curve endpoints"
                 )
 
+        if reason is None:
+            same_pitch = (
+                (se.get("step"), se.get("alter"), se.get("octave"))
+                == (te.get("step"), te.get("alter"), te.get("octave"))
+            )
+            if same_pitch:
+                se_duration = se.get("duration")
+                te_duration = te.get("duration")
+                if not (
+                    isinstance(se_duration, str)
+                    and isinstance(te_duration, str)
+                    and isinstance(se.get("type"), str)
+                    and isinstance(te.get("type"), str)
+                ):
+                    reason = (
+                        "same-pitch raw curve endpoints lack concrete written "
+                        "durations"
+                    )
+                else:
+                    try:
+                        first_duration = Fraction(se_duration)
+                        stop_duration = Fraction(te_duration)
+                        next_onset = Fraction(te["onset"])
+                    except (ValueError, ZeroDivisionError):
+                        reason = (
+                            "same-pitch raw curve endpoint durations are not "
+                            "valid rationals"
+                        )
+                    else:
+                        if (
+                            first_duration <= 0 or stop_duration <= 0
+                            or Fraction(se["onset"]) + first_duration != next_onset
+                        ):
+                            reason = (
+                                "same-pitch raw curve endpoints are not "
+                                "contiguous in one voice clock"
+                            )
+
         if reason is not None:
             unresolved_no += 1
             extra_uncertainties.append({
@@ -1313,11 +1348,16 @@ def _project_slurs(
 
         assert start is not None and stop is not None
         se, te = start[2], stop[2]
-        se["slur"] = {"start": True, "stop": False, "kind": "legato"}
-        te["slur"] = {"start": False, "stop": True, "kind": "legato"}
-        affected.add(start[0])
+        if same_pitch:
+            se["tie"] = {"start": True, "stop": False}
+            te["tie"] = {"start": False, "stop": True}
+            affected_ties.add(start[0])
+        else:
+            se["slur"] = {"start": True, "stop": False, "kind": "legato"}
+            te["slur"] = {"start": False, "stop": True, "kind": "legato"}
+            affected_slurs.add(start[0])
 
-    return affected
+    return affected_slurs, affected_ties
 
 
 def _match_raw_note(
@@ -1856,11 +1896,13 @@ def project_semantics(
     # inherited-meter conflict check.  The conflict check deliberately skips
     # measures carrying unprojected relationship semantics, so projecting a
     # slur earlier would suppress an existing independent warning.
-    slur_reconciled_measures = _project_slurs(
+    slur_reconciled_measures, tie_reconciled_measures = _project_curves(
         measure_events, raw_rows, measure_boxes, width, height, extra_uncertainties,
     )
     for mi in slur_reconciled_measures:
         measures_out[mi]["warnings"].append(SLUR_PROJECTED_WARNING)
+    for mi in tie_reconciled_measures:
+        measures_out[mi]["warnings"].append(TIE_PROJECTED_WARNING)
 
     if derived_time and time is not None:
         extra_uncertainties.append({
