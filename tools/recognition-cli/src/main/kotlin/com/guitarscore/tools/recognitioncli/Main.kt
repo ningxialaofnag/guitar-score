@@ -19,7 +19,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 import kotlin.io.path.readBytes
-import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 private data class CliArgs(
     val input: Path,
@@ -290,7 +290,8 @@ object ManifestJson {
     private fun nullable(s: String?): String = if (s == null) "null" else "\"${jsonEsc(s)}\""
     private fun num(d: Double): String {
         require(d.isFinite()) { "manifest 出现非有限数" }
-        val r = (d * 1_000_000.0).roundToInt() / 1_000_000.0
+        // 600dpi 整页坐标远超 Int 上限（2147.483647）；必须用 Long 舍入，否则 bbox 会被饱和成 2147.483647。
+        val r = (d * 1_000_000.0).roundToLong() / 1_000_000.0
         return r.toString()
     }
 }

@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * S1 纯 KMP 页面预处理（V21-102）。
+ * S1 纯 KMP 页面预处理（V21-102；V21-103 按真实页标定行带检测）。
  *
  * 输入是宿主解码后的 8-bit 灰度页；核心不读文件/不调模型/不改原图。
  * 流程：质量度量 → 投影估斜 → 小幅去斜（仅用于检测与裁图）→ 五线谱行检测 →
@@ -166,7 +166,7 @@ class S1PagePreprocessor : PagePreprocessor {
 
         // 5) 投影估斜 + 行带检测。先检测再按 maxDeskew 拒收，避免把歪斜的谱误判成无谱。
         val estimated = estimateSkewDeg(raw, config)
-        val foundRuns = classifyRuns(findLineBands(rowInkProfile(raw, estimated, config.inkThreshold), raw.width, config), config)
+        val foundRuns = classifyRuns(findLineBands(lineProfile(raw, estimated, config), raw.width, config), config)
         val detectedStaff = foundRuns.count { it.bands.size == 5 }
         if (detectedStaff == 0) {
             checks += check(
@@ -200,12 +200,17 @@ class S1PagePreprocessor : PagePreprocessor {
 
         // 小角度（<0.1°）不重采样；记录真实采用的角度。
         val angle = if (abs(estimated) < config.deskewSkipBelowDeg) 0.0 else estimated
-        val bands = findLineBands(rowInkProfile(raw, angle, config.inkThreshold), raw.width, config)
+        val bands = findLineBands(lineProfile(raw, angle, config), raw.width, config)
         val runs = classifyRuns(bands, config)
         val staffs = runs.filter { it.bands.size == 5 }
         val tabCount = runs.count { it.bands.size == 6 }
+        // V21-103：真实吉他谱的 TAB 线距（约 46px@600dpi）大于五线谱线距上限，
+        // 不会被 classifyRuns 当成六线谱。这里独立检测五线谱下方的等距长横线序列（TAB），
+        // 作为裁图下沿的硬护栏，防止把 TAB 线、品位数字或符杠带进系统图。
+        val tabTops = tabLineTops(plainRowProfile(raw, angle, config.inkThreshold), raw.width, config)
         if (angle != 0.0) warnings += "已去斜 ${fmt(angle)}°（小角度重采样，仅作用于派生裁图，原图像素未改）。"
         if (tabCount > 0) warnings += "已跳过 $tabCount 个六线谱（TAB）区域，不送入 S2。"
+        if (tabTops.isNotEmpty()) warnings += "已识别 ${tabTops.size} 个 TAB 区域并从系统图下沿排除。"
         val systems = mutableListOf<ManifestSystem>()
         val crops = linkedMapOf<String, GrayPage>()
         val pngs = linkedMapOf<String, ByteArray>()
@@ -240,22 +245,48 @@ class S1PagePreprocessor : PagePreprocessor {
                 qy--
                 steps++
             }
-            var bottomInk = last.end
-            blank = 0
-            qy = last.end
-            steps = 0
-            while (qy < raw.height && blank <= gapAllow && steps < maxExtension) {
-                if (rowHasInk(raw, angle, qy, extent.first, extent.second, config.inkThreshold)) {
-                    bottomInk = qy + 1
-                    blank = 0
-                } else {
-                    blank++
-                }
-                qy++
-                steps++
-            }
+            // V21-103：左下系统括线/纵线从五线谱一直连到 TAB，若把它算作“谱面内容”，
+            // 向下扩展会贯穿到 TAB 线并把品位数字/扫弦箭头带进来。向下检查时跳过左侧
+            // 约 1.3 个线距的括线带，只按五线谱本体的墨迹判断下沿。
+            val bottomScanLeft = minOf(extent.second, extent.first + max(1, (spacing * 1.3).toInt() + 1))
             val top = max(0, topInk - config.systemPaddingPx)
-            val bottom = minOf(raw.height, bottomInk + config.systemPaddingPx)
+            val tabTop = tabTops.firstOrNull { it > last.end }
+            val bottom: Int
+            if (tabTop != null) {
+                // 以 TAB 顶线为锚，向上把与之相连的品位数字/扫弦箭头等标记载入“TAB 标注簇”；
+                // 簇的第一行即裁图下沿上限。簇上方的五线谱本体内容（力度、踏板线、P.M. 等）
+                // 一直到该上限都保留；两者之间只留正常 padding，不再靠“连续墨迹”判断，
+                // 否则括线桥接会一路吃到 TAB，或长空白会误裁踏线/力度记号。
+                val artifactTop = tabArtifactTop(
+                    raw, angle, last.end, tabTop, bottomScanLeft, extent.second, config.inkThreshold, config,
+                )
+                var lastContent = last.end - 1
+                var ly = artifactTop - 1
+                while (ly >= last.end) {
+                    if (rowHasInk(raw, angle, ly, bottomScanLeft, extent.second, config.inkThreshold)) {
+                        lastContent = ly
+                        break
+                    }
+                    ly--
+                }
+                bottom = minOf(raw.height, artifactTop, lastContent + 1 + config.systemPaddingPx)
+            } else {
+                var bottomInk = last.end
+                blank = 0
+                qy = last.end
+                steps = 0
+                while (qy < raw.height && blank <= gapAllow && steps < maxExtension) {
+                    if (rowHasInk(raw, angle, qy, bottomScanLeft, extent.second, config.inkThreshold)) {
+                        bottomInk = qy + 1
+                        blank = 0
+                    } else {
+                        blank++
+                    }
+                    qy++
+                    steps++
+                }
+                bottom = minOf(raw.height, bottomInk + config.systemPaddingPx)
+            }
             if (right <= left || bottom <= top) continue
             val cropW = right - left
             val cropH = bottom - top
@@ -420,8 +451,70 @@ class S1PagePreprocessor : PagePreprocessor {
         return center
     }
 
-    /** 去斜坐标 q 的行墨水投影；q -> p = C+R(θ)(q-C) 用最近邻，避免插值把细线冲淡。 */
-    private fun rowInkProfile(p: GrayPage, angleDeg: Double, inkThreshold: Int): IntArray {
+    /**
+     * V21-103：谱线行带投影。只累计同一行内长度 >= 页宽×staffLineMinRunRatio 的连续墨迹，
+     * 把密集符头/符干/短符杠排除在谱线候选之外；否则真实拨弦谱中连续成片的短横杠会被误当成谱线。
+     * 谱线本身的连续长度远大于门槛（真实 15 页约 97% 页宽；合成夹具 83% 页宽），不会被删掉。
+     */
+    private fun lineProfile(p: GrayPage, angleDeg: Double, config: PreprocessConfig): IntArray {
+        val minRun = max(1, (p.width * config.staffLineMinRunRatio).roundToInt())
+        val inkThreshold = config.inkThreshold
+        val out = IntArray(p.height)
+        if (angleDeg == 0.0) {
+            for (y in 0 until p.height) {
+                var run = 0
+                var kept = 0
+                val base = y * p.width
+                for (x in 0 until p.width) {
+                    if ((p.pixels[base + x].toInt() and 255) < inkThreshold) {
+                        run++
+                    } else {
+                        if (run >= minRun) kept += run
+                        run = 0
+                    }
+                }
+                if (run >= minRun) kept += run
+                out[y] = kept
+            }
+            return out
+        }
+        val rad = angleDeg * PI / 180.0
+        val c = cos(rad)
+        val s = sin(rad)
+        val cx = (p.width - 1) / 2.0
+        val cy = (p.height - 1) / 2.0
+        for (qy in 0 until p.height) {
+            val dy = qy - cy
+            var px = cx + c * (-cx) - s * dy
+            var py = cy + s * (-cx) + c * dy
+            var run = 0
+            var kept = 0
+            for (qx in 0 until p.width) {
+                val ix = (px + 0.5).toInt()
+                val iy = (py + 0.5).toInt()
+                val ink = ix in 0 until p.width && iy in 0 until p.height &&
+                    (p.pixels[iy * p.width + ix].toInt() and 255) < inkThreshold
+                if (ink) {
+                    run++
+                } else {
+                    if (run >= minRun) kept += run
+                    run = 0
+                }
+                px += c
+                py += s
+            }
+            if (run >= minRun) kept += run
+            out[qy] = kept
+        }
+        return out
+    }
+
+    /**
+     * V21-103：TAB 护栏用的原始行墨迹投影（所有暗像素都计数，不要求长连续段）。
+     * 原因：TAB 线会被品位数字/符干打断，长连续段投影会漏掉顶部数条线；
+     * 而整行墨迹覆盖仍能保留这些被打断的线。候选阈值 tabGuardTopWeakCoverage=0.35。
+     */
+    private fun plainRowProfile(p: GrayPage, angleDeg: Double, inkThreshold: Int): IntArray {
         val out = IntArray(p.height)
         if (angleDeg == 0.0) {
             for (y in 0 until p.height) {
@@ -447,15 +540,101 @@ class S1PagePreprocessor : PagePreprocessor {
             for (qx in 0 until p.width) {
                 val ix = (px + 0.5).toInt()
                 val iy = (py + 0.5).toInt()
-                if (ix in 0 until p.width && iy in 0 until p.height) {
-                    if ((p.pixels[iy * p.width + ix].toInt() and 255) < inkThreshold) count++
-                }
+                if (ix in 0 until p.width && iy in 0 until p.height &&
+                    (p.pixels[iy * p.width + ix].toInt() and 255) < inkThreshold
+                ) count++
                 px += c
                 py += s
             }
             out[qy] = count
         }
         return out
+    }
+
+    /**
+     * V21-103：从整页的行墨迹投影里找 TAB 六线谱候选：至少 tabGuardMinLines 条等距长横线，
+     * 线距 38–60px（600dpi），相邻线距相对首距偏差 <= tabGuardSpacingToleranceRatio。
+     * 返回每个候选中首条线的起始行；裁图下沿由其上方的 TAB 标注簇首行决定（见 tabArtifactTop）。
+     * 仅按几何等距长横线判断；15 页真实样本上每个系统恰好对应一个候选。
+     */
+    private fun tabLineTops(profile: IntArray, width: Int, config: PreprocessConfig): List<Int> {
+        val weak = max(6, ceil(width * config.tabGuardTopWeakCoverage).toInt())
+        val strong = max(6, ceil(width * config.tabGuardRowInkCoverage).toInt())
+        data class RowBand(val y: Double, val start: Int, val end: Int, val peak: Int)
+        val bands = mutableListOf<RowBand>()
+        var y = 0
+        while (y < profile.size) {
+            if (profile[y] < weak) { y++; continue }
+            val start = y
+            var weight = 0L
+            var weighted = 0L
+            var peak = 0
+            while (y < profile.size && profile[y] >= weak) {
+                weight += profile[y].toLong()
+                weighted += profile[y].toLong() * y.toLong()
+                if (profile[y] > peak) peak = profile[y]
+                y++
+            }
+            bands += RowBand(weighted.toDouble() / weight.toDouble(), start, y, peak)
+        }
+        val out = mutableListOf<Int>()
+        var i = 0
+        while (i < bands.size - 1) {
+            val firstGap = bands[i + 1].y - bands[i].y
+            if (firstGap < config.tabGuardLineSpacingMinPx || firstGap > config.tabGuardLineSpacingMaxPx) {
+                i++
+                continue
+            }
+            var j = i + 2
+            while (j < bands.size) {
+                val gap = bands[j].y - bands[j - 1].y
+                if (gap < config.tabGuardLineSpacingMinPx || gap > config.tabGuardLineSpacingMaxPx) break
+                if (abs(gap - firstGap) > config.tabGuardSpacingToleranceRatio * firstGap) break
+                j++
+            }
+            val run = bands.subList(i, j)
+            val strongCount = run.count { it.peak >= strong }
+            if (run.size >= config.tabGuardMinLines && strongCount >= minOf(config.tabGuardMinLines - 1, run.size)) {
+                out += run.first().start
+                i = j
+            } else {
+                i++
+            }
+        }
+        return out
+    }
+
+    /**
+     * V21-103：以 TAB 顶线为锚，找出紧贴其上方的“TAB 标注簇”（品位数字、扫弦箭头、连音弧等）
+     * 的最上一行；没有紧贴的标注时返回 tabTop 本身。
+     * 仅按与顶线的连接关系（相邻墨迹行段间空白 <= tabArtifactJoinGapPx）聚合，不把更远处的
+     * 五线谱力度/踏板/P.M. 记号误判为 TAB。
+     */
+    private fun tabArtifactTop(
+        p: GrayPage, angleDeg: Double, staffBottom: Int, tabTop: Int,
+        xLeft: Int, xRight: Int, inkThreshold: Int, config: PreprocessConfig,
+    ): Int {
+        if (tabTop <= staffBottom || xRight < xLeft) return tabTop
+        val n = tabTop - staffBottom
+        val ink = BooleanArray(n) { rowHasInk(p, angleDeg, staffBottom + it, xLeft, xRight, inkThreshold) }
+        val runs = mutableListOf<IntArray>() // [start, endExclusive]
+        var i = 0
+        while (i < n) {
+            if (!ink[i]) { i++; continue }
+            val start = i
+            while (i < n && ink[i]) i++
+            runs += intArrayOf(staffBottom + start, staffBottom + i)
+        }
+        if (runs.isEmpty()) return tabTop
+        var idx = runs.size - 1
+        if (tabTop - runs[idx][1] > config.tabArtifactTouchGapPx) return tabTop
+        var top = runs[idx][0]
+        idx--
+        while (idx >= 0 && top - runs[idx][1] <= config.tabArtifactJoinGapPx) {
+            top = runs[idx][0]
+            idx--
+        }
+        return top
     }
 
     private fun findLineBands(hist: IntArray, width: Int, config: PreprocessConfig): List<LineBand> {
@@ -621,6 +800,15 @@ class S1PagePreprocessor : PagePreprocessor {
         "minSharpnessVariance=${c.minSharpnessVariance}",
         "staffRowInkCoverage=${c.staffRowInkCoverage}",
         "staffGapToleranceRatio=${c.staffGapToleranceRatio}",
+        "staffLineMinRunRatio=${c.staffLineMinRunRatio}",
+        "tabGuardRowInkCoverage=${c.tabGuardRowInkCoverage}",
+        "tabGuardLineSpacingMinPx=${c.tabGuardLineSpacingMinPx}",
+        "tabGuardLineSpacingMaxPx=${c.tabGuardLineSpacingMaxPx}",
+        "tabGuardSpacingToleranceRatio=${c.tabGuardSpacingToleranceRatio}",
+        "tabGuardMinLines=${c.tabGuardMinLines}",
+        "tabGuardTopWeakCoverage=${c.tabGuardTopWeakCoverage}",
+        "tabArtifactTouchGapPx=${c.tabArtifactTouchGapPx}",
+        "tabArtifactJoinGapPx=${c.tabArtifactJoinGapPx}",
         "horizontalPaddingPx=${c.horizontalPaddingPx}",
         "angleSearchMaxDeg=${c.angleSearchMaxDeg}",
         "angleCoarseStepDeg=${c.angleCoarseStepDeg}",

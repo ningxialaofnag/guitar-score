@@ -97,7 +97,7 @@ class S1PreprocessTest {
         assertEquals(s.cropSizePx, listOf(crop.width, crop.height))
         assertEquals(s.cropSha256, Sha256.hex(out.cropPngs.getValue("p002-s01")))
         assertEquals(s.cropSha256, Sha256.hex(GrayPng.encode(crop)))
-        assertEquals("derived/v21-s1-0.1/p002/p002-s01.png", s.cropRef)
+        assertEquals("derived/v21-s1-0.2/p002/p002-s01.png", s.cropRef)
         // 五条线都在 padding 内，没有被裁掉；裁图包含整条线和空白 padding。
         for (k in 0 until 5) {
             val cy = 28 + k * 16
@@ -244,6 +244,44 @@ class S1PreprocessTest {
         assertEquals("fail", out.manifest.quality.checks.first { it.name == "staff_count" }.status)
     }
 
+    @Test fun tabLinesAndFretDigitsStayOutOfSystemCropWhileStaffMarkingsRemain() {
+        val page = blank(1200, 1600)
+        val staffTop = 260
+        val spacing = 16
+        val tabTop = 720
+        page.staff(top = staffTop, spacing = spacing)
+        // 模拟左下括线：从五线谱一直连到 TAB，老逻辑会靠它把下沿一路扩到 TAB。
+        for (y in staffTop - 4..1000) for (x in 100..103) page.set(x, y, 0)
+        // 五线谱本体的踏板线：与谱表隔了一段空白，但仍属于五线谱要保留的内容。
+        for (x in 220..1000) for (y in 430..432) page.set(x, y, 0)
+        // 六线 TAB（线距 46，大于五线谱线距上限 40）；顶线上方的品位数字块紧贴顶线。
+        page.staff(top = tabTop, spacing = 46, x0 = 100, x1 = 1100, lines = 6)
+        for (x0 in intArrayOf(300, 520, 740, 960)) {
+            for (y in 692..719) for (x in x0 until x0 + 24) page.set(x, y, 0)
+        }
+        val out = engine.preprocess(page)
+        val m = out.manifest
+        assertEquals("pass", m.quality.status)
+        assertEquals(1, m.systems.size)
+        assertTrue(m.warnings.any { it.contains("TAB") })
+        val s = m.systems.single()
+        // 下沿 = 踏板线末行 432 + 1 + padding 28 = 461；TAB 顶线 720 与其数字块 692 都被排除。
+        assertNear(461.0, s.bboxInPage.y1, 1e-6, "crop bottom")
+        assertTrue(s.bboxInPage.y1 <= 692, "fret digits leaked into crop: ${s.bboxInPage}")
+        val crop = out.crops.getValue(s.systemId)
+        val left = s.transform.offsetX.roundToInt()
+        val cropTop = s.transform.offsetY.roundToInt()
+        for (y in 430..432) {
+            assertTrue(crop[500 - left, y - cropTop] < 128, "pedal marking at y=$y was cut")
+        }
+        for (y in crop.height - 27 until crop.height) {
+            // 左侧括线本身仍保留在裁图里，空白检查跳过括线带。
+            for (x in 60 until crop.width step 7) {
+                assertTrue(crop[x, y] > 200, "crop bottom is not blank padding at y=$y")
+            }
+        }
+    }
+
     @Test fun paramsVersionAndThresholdChangeAreRecorded() {
         val page = blank(1200, 1600)
         page.staff(top = 260, spacing = 16)
@@ -251,7 +289,7 @@ class S1PreprocessTest {
         val b = engine.preprocess(page, PreprocessConfig(inkThreshold = 170)).manifest
         val sa = a.stageVersions.first { it.name == "s1-page-geometry" }
         val sb = b.stageVersions.first { it.name == "s1-page-geometry" }
-        assertEquals("v21-s1-0.1", sa.version)
+        assertEquals("v21-s1-0.2", sa.version)
         assertEquals(64, sa.paramsHash!!.length)
         assertNotEquals(sa.paramsHash, sb.paramsHash)
         val c = engine.preprocess(page, PreprocessConfig(preprocessVersion = "v21-s1-0.2-test")).manifest

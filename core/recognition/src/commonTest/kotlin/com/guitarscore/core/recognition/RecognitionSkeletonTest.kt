@@ -45,7 +45,11 @@ class RecognitionSkeletonTest {
         assertEquals(0.6, c.maxDeskewDeg)
         assertEquals(0.1, c.deskewSkipBelowDeg)
         assertEquals(28, c.systemPaddingPx)
-        assertEquals("v21-s1-0.1", c.preprocessVersion)
+        assertEquals("v21-s1-0.2", c.preprocessVersion)
+        assertEquals(0.70, c.staffRowInkCoverage)
+        assertEquals(0.25, c.staffGapToleranceRatio)
+        assertEquals(0.10, c.staffLineMinRunRatio)
+        assertEquals(false, c.backgroundNormalize)
     }
 
     @Test fun grayPageCropKeepsRequestedPixels() {

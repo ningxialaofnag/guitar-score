@@ -1,0 +1,30 @@
+{
+  "schema_version": "recognition.page_manifest/1.0",
+  "page_index": 0,
+  "page_id": "p000",
+  "preprocess_version": "v21-s1-0.2",
+  "render_dpi": 599.9988,
+  "source": {"file_hash": "5bca522c30bf0bc931bd2063e5ca123325ab32df4669bbdf1b8beb98845fa995", "width_px": 4959, "height_px": 7017, "dpi": 599.9988},
+  "systems": [
+    {"system_id": "p000-s01", "order": 1, "bbox_in_page": [64.0, 255.0, 4950.0, 807.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s01.png", "crop_sha256": "8abc39b9d0911c921d7e1978f55a395dccdb899a33d4344706d6d2896ac65530", "crop_size_px": [4886, 552], "transform": {"offset_x": 64.0, "offset_y": 255.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 30.25},
+    {"system_id": "p000-s02", "order": 2, "bbox_in_page": [64.0, 1593.0, 4950.0, 2103.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s02.png", "crop_sha256": "6cf1fcc7f4e19e27e60bcb0ef90dafc1e934d0ded7a3fe1400b15b62fe73ced8", "crop_size_px": [4886, 510], "transform": {"offset_x": 64.0, "offset_y": 1593.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 30.249583},
+    {"system_id": "p000-s03", "order": 3, "bbox_in_page": [64.0, 2743.0, 4950.0, 3357.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s03.png", "crop_sha256": "370b10fb3e753c54b1c05996c83a153bd9cd5e4b1942663ba4583a59e8c04194", "crop_size_px": [4886, 614], "transform": {"offset_x": 64.0, "offset_y": 2743.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 30.125},
+    {"system_id": "p000-s04", "order": 4, "bbox_in_page": [64.0, 3989.0, 4950.0, 4466.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s04.png", "crop_sha256": "3024eb5c88953ec7c69a2b023c829e7066461d82180311ba1ccedb8ddeb6480b", "crop_size_px": [4886, 477], "transform": {"offset_x": 64.0, "offset_y": 3989.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 30.125},
+    {"system_id": "p000-s05", "order": 5, "bbox_in_page": [64.0, 5360.0, 4950.0, 5875.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s05.png", "crop_sha256": "5c102ea0a74e811975c2180795f63969e60183d63bf88021c84c096b49a188d7", "crop_size_px": [4886, 515], "transform": {"offset_x": 64.0, "offset_y": 5360.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 30.25}
+  ],
+  "no_staff": false,
+  "quality": {"status": "pass", "checks": [
+    {"name": "resolution", "status": "pass", "actual": "4959x7017", "expected": ">=600x800", "message": null},
+    {"name": "exposure", "status": "pass", "actual": "mean=240.09", "expected": "mean>=40.0", "message": null},
+    {"name": "contrast", "status": "pass", "actual": "range=255", "expected": "range>=28", "message": null},
+    {"name": "sharpness", "status": "pass", "actual": "lapVar=1211.692", "expected": "lapVar>=40.0", "message": null},
+    {"name": "deskew", "status": "pass", "actual": "angleDeg=0.0", "expected": "abs(angleDeg)<=0.6", "message": null},
+    {"name": "staff_count", "status": "pass", "actual": "systems=5", "expected": "1..12", "message": null}
+  ]},
+  "warnings": ["已识别 5 个 TAB 区域并从系统图下沿排除。"],
+  "stage_versions": [
+    {"name": "s1-page-geometry", "version": "v21-s1-0.2", "params_hash": "71bf771705cb87b6c7e820398d347d5c0ce5423c1eeaef70e199783570a6219b"},
+    {"name": "s1-png-encoder", "version": "stored-deflate-png-1.0", "params_hash": "95c275e7de333075fdd5e7b9feed665a1c83dcd496f24d4ddf667e4359ee8ff3"}
+  ],
+  "original_preserved": true
+}

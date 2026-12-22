@@ -23,8 +23,8 @@
 | 卡号 | 内容 | 交付物 | 验收 | 依赖 | 状态 |
 |---|---|---|---|---|---|
 | V21-101 | `skills/score-image-prep/SKILL.md` + `scripts/prepare_page.py` | 可加载技能说明、输入识别、步骤、阈值、编号编码、失败退回、A/B | 命令可处理 PDF/PNG；生成 PageManifest 与系统无损 PNG；原文件 SHA-256 不变；缺页/无谱/坏图有明确状态 | V21-002 | 已完成（命令行 + 纯 JVM 宿主 `tools/recognition-cli`；PNG/PDF/两页 `--all-pages` 实跑，13 份 manifest 经 draft 2020-12 校验与哈希核对；详见 `S1-IMPLEMENTATION.md`。真实页 A/B 留 V21-103） |
-| V21-102 | 纯 KMP S1 几何核心 | `core/recognition/preprocess/` | 合成谱图：五线谱检测、切行、padding 不切符头/加线、坐标变换可逆、无谱 `no_staff`、过暗/模糊 `reject` | V21-003 | 已完成（JVM 27 项测试 0 失败；0.4°/超限斜页/TAB/空白/过暗/过曝/模糊/加线符头 padding 覆盖；JVM+iOS arm64+sim+Android 编译通过） |
-| V21-103 | 真实页阈值标定与 A/B | `docs/recognition-v2.1/S1-CALIBRATION.md` + 测试 | 清晰印刷 15 页可切行，TAB 不进系统图；参数与版本入 manifest；不靠肉眼宣称 | V21-101/102 | 待开 |
+| V21-102 | 纯 KMP S1 几何核心 | `core/recognition/preprocess/` | 合成谱图：五线谱检测、切行、padding 不切符头/加线、坐标变换可逆、无谱 `no_staff`、过暗/模糊 `reject` | V21-003 | 已完成（v0.2：JVM 28 项测试 0 失败；0.4°/超限斜页/TAB/空白/过暗/过曝/模糊/加线符头 padding/TAB 护栏覆盖；JVM+iOS arm64+sim+Android 编译通过） |
+| V21-103 | 真实页阈值标定与 A/B | `docs/recognition-v2.1/S1-CALIBRATION.md` + 测试 + `evidence/v21-103/` | 清晰印刷 15 页可切行，TAB 不进系统图；参数与版本入 manifest；不靠肉眼宣称 | V21-101/102 | **已完成**：原 PDF 经 CLI 直接 15/15 pass、63 个五线谱系统、63 个 TAB 区域全部排除；15 份 manifest draft 2020-12 校验 0 错误、63 张裁图哈希/尺寸/回投一致；A/B 基线 v0.1 仅 6/15 pass、7 系统，中间态 9 张含 TAB 标注，终版 0 残留；局限与逐页证据见报告（只覆盖该 15 页 600dpi 清晰正立印刷谱） |
 
 ### P2 · S2 识别与 S3 规则校验
 
@@ -61,4 +61,5 @@
 - 2026-12-22 07:31 · 模拟器 debug 包实装并截图：`--skip-guide --settings` 设置页有「识别模型与 API Key → 配置 ›」；`--model-config` 直达配置页，默认 DeepSeek、3 预设、表单、保存/测试按钮全部可见（`evidence/v21-012-*.png`）。无头模拟器不能注入点击，按钮/落盘交互仍只由纯逻辑单测 + 编译覆盖；真实 GLM/豆包需用户密钥后实测。
 - 2026-12-22 · 用户要求模型配置「不仅两三家，国内外和本地的 Ollama 都要支持」。V21-011/012 扩为开放式：31 个可改模板（含 Ollama/LM Studio/vLLM/llama.cpp/SGLang/LocalAI/Jan、国内与国外主流兼容端点、两种自定义）；UI 可按地区筛选；支持免 Key 本地服务、自定义认证头/前缀/请求头；切换供应商自动清旧密钥与私有参数；Azure 查询串端点不重复拼接。`core:llmomr` 传输 8 项、App 模型配置/目录 11 项测试通过；simulator 重打包与全量模板页截图见 `evidence/v21-013-model-catalog-all.png`。仍无真实第三方密钥，联网能力未实测。
 - 2026-12-22 · **V21-102 + V21-101 完成**：纯 KMP S1（质量门、投影估斜、五线/六线分组、内容扩展+padding、坐标回投、SHA-256 与确定性 PNG）落盘；JVM 宿主 CLI 与 `score-image-prep` 技能接通。`core:recognition:jvmTest` 27/27，JVM/iOS arm64/iOS sim/Android 编译与依赖检查通过；合成 PNG/PDF/两页 PDF 真跑，13 份 manifest schema 校验与裁图哈希全对，TAB 跳过/无谱与拒收状态、旧产物不覆盖均已验证。**仍属合成夹具，无真实 15 页标定，未宣称 P1 出口或 K1–K6 通过**；下一步 **V21-103 真实清晰页阈值标定与 A/B**（需可用的 15 页清晰谱样本；先用真实样张记录阈值与切行，不用合成冒充真实）。
+- 2026-12-22 · **V21-103 完成，S1 收尾**：真实《彝族舞曲》15 页 600dpi，原 PDF 直接经 CLI `--all-pages` 与独立灰度渲染逐页两路均 15/15 pass、63 系统；v0.2 行带投影阈值 + TAB 等距线/标注簇护栏落盘，63 个 TAB 全部排除且保留力度/踏板/P.M./指法。`core:recognition:jvmTest` 28/28、CLI 测试 1/1，iOS arm64/sim、Android main 与 `checkCoreDependencies` 通过；校准报告与 manifest/叠加图/边界图证据入库 `docs/recognition-v2.1/evidence/v21-103/`。**按用户指示在 S1 完成后暂停，不自动启动 S2；下一步需讨论开发手册与通宵成果后再定。**
 - 不变边界：未切换产品识别、未删除旧 OMR/homr、未向外部发送新的开发总结、未把 r218 99.62% 写成 K1–K6 验收。
