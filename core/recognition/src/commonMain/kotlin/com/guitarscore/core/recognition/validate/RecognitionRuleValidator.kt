@@ -2,6 +2,7 @@ package com.guitarscore.core.recognition.validate
 
 import com.guitarscore.core.recognition.SystemValidator
 import com.guitarscore.core.recognition.ValidationContext
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
 import com.guitarscore.core.recognition.contracts.BBox
 import com.guitarscore.core.recognition.contracts.Clef
 import com.guitarscore.core.recognition.contracts.KeySignature
@@ -65,8 +66,9 @@ data class RuleLineOutcome(
  *   事件/符号的行内 bbox 放进 evidence.details，V21-401 收到 `ManifestSystem.transform` 后再回投。
  * - 跨行延音线/连音线用 [validateLine] 的 [RuleCarry] 传递；直接实现 [SystemValidator] 的
  *   [validateSystem] 只能检查单行，它把未闭合线视为 error（最后一行语义）。
- * - 冻结 `LineResult` 没有“是否实际印了临时记号/符干方向/独立指法标记框”的字段。R-04/R-05/R-08
- *   只能检查现有字段能证明的矛盾，不能凭音高分布猜缺失的印刷记号；详见 `S3-RULES.md`。
+ * - 1.0 没有“是否实际印了临时记号/符干方向/独立指法标记框”的字段；1.1 的 accidental
+ *   observation 也只在单引用时与该 note 的最终 alter 做点对点一致性检查。R-04/R-05/R-08
+ *   不能凭音高分布、调号或合成小节猜缺失的语义；详见 `S3-RULES.md`。
  */
 class RecognitionRuleValidator(
     private val config: RuleConfig = RuleConfig(),
@@ -220,6 +222,47 @@ class RecognitionRuleValidator(
                     )
                 }
             }
+        }
+        if (result.schemaVersion == RecognitionSchemaVersions.LINE_RESULT_1_1) {
+            checkR04SingleReferenceAccidentalObservations(result, e)
+        }
+    }
+
+    /**
+     * 1.1 accidental observation 的可证最小子例：一个字形只直接指向一个 note 时，
+     * glyph 的绝对变化量必须等于该 note 的最终 alter。多引用语义尚未定义（O-07），
+     * 不在这里猜；key/作用域需要真实小节边界，也不从占位字段推断。
+     */
+    private fun checkR04SingleReferenceAccidentalObservations(result: LineResult, e: Emitter) {
+        val targets = LinkedHashMap<String, Pair<Int, RecognitionEvent>>()
+        for (measure in result.measures) {
+            for (event in measure.events) {
+                if (!targets.containsKey(event.id)) targets[event.id] = measure.number to event
+            }
+        }
+        for (obs in result.observations) {
+            if (obs !is AccidentalObservation || obs.eventIds.size != 1) continue
+            val (measureNumber, event) = targets[obs.eventIds.single()] ?: continue
+            if (event.kind != "note" || event.step == null || event.octave == null || event.alter == null) continue
+            val expectedAlter = when (obs.glyph) {
+                "sharp" -> 1
+                "flat" -> -1
+                "natural" -> 0
+                "double_sharp" -> 2
+                "double_flat" -> -2
+                else -> continue
+            }
+            if (event.alter == expectedAlter) continue
+            e.add(
+                "R-04", measureNumber,
+                "观察项 ${obs.id} 的印刷 ${obs.glyph} 与所指向音符 ${event.id} 的最终 alter=${event.alter} 不一致：" +
+                    "${event.step}${event.octave} 按 ${obs.glyph} 应为 alter=$expectedAlter",
+                expectedAlter.toString(), event.alter.toString(),
+                "rule=accidental_observation_consistency; observation=${obs.id}; glyph=${obs.glyph}; " +
+                    "target_event=${event.id}; step=${event.step}; octave=${event.octave}; " +
+                    "observation_bbox=${obs.bbox.asList()}; target_bbox=${event.bbox.asList()}",
+                event.bbox,
+            )
         }
     }
 

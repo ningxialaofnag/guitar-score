@@ -269,6 +269,143 @@ class RecognitionRuleValidatorTest {
         assertTrue(validator.validateSystem(r, context()).none { it.code == "R-04" })
     }
 
+    @Test
+    fun r04_accidentalObservationConsistentWithSingleTargetPassesForAllGlyphs() {
+        val cases = listOf(
+            "sharp" to 1,
+            "flat" to -1,
+            "natural" to 0,
+            "double_sharp" to 2,
+            "double_flat" to -2,
+        )
+        for ((glyph, alter) in cases) {
+            val r = result(
+                listOf(measure(1, listOf(event("n1", alter = alter)))),
+                schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+                observations = listOf(AccidentalObservation("o1", BOX, 0.99, listOf("n1"), glyph)),
+            )
+            assertTrue(validator.validateSystem(r, context()).none { it.code == "R-04" }, "glyph=$glyph alter=$alter")
+        }
+    }
+
+    @Test
+    fun r04_accidentalObservationMismatchReportsSingleTargetEvidence() {
+        val r = result(
+            listOf(measure(1, listOf(event("n1", alter = 1)))),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(AccidentalObservation("o1", BOX, 0.99, listOf("n1"), "natural")),
+        )
+        val v = validator.validateSystem(r, context()).single { it.code == "R-04" }
+        assertEquals("error", v.severity)
+        assertEquals(1, v.measure)
+        assertEquals("0", v.evidence.expected)
+        assertEquals("1", v.evidence.actual)
+        assertEquals(null, v.bboxInPage)
+        val details = v.evidence.details!!
+        assertTrue(details.contains("rule=accidental_observation_consistency"))
+        assertTrue(details.contains("observation=o1"))
+        assertTrue(details.contains("glyph=natural"))
+        assertTrue(details.contains("target_event=n1"))
+        assertTrue(details.contains("observation_bbox=[0.1, 0.1, 0.2, 0.2]"))
+        assertTrue(details.contains("target_bbox=[0.1, 0.1, 0.2, 0.2]"))
+        assertTrue(details.contains("line_bbox=[0.1, 0.1, 0.2, 0.2]"))
+    }
+
+    @Test
+    fun r04_accidentalObservationMismatchIgnoresConfidenceAndChecksAllGlyphValues() {
+        val mismatches = listOf(
+            "sharp" to 0,
+            "flat" to 0,
+            "natural" to 1,
+            "double_sharp" to 1,
+            "double_flat" to -1,
+        )
+        for ((glyph, alter) in mismatches) {
+            val r = result(
+                listOf(measure(1, listOf(event("n1", alter = alter)))),
+                schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+                observations = listOf(AccidentalObservation("o1", BOX, 0.0, listOf("n1"), glyph)),
+            )
+            assertTrue(validator.validateSystem(r, context()).any { it.code == "R-04" }, "glyph=$glyph alter=$alter")
+        }
+        val matchingLowConfidence = result(
+            listOf(measure(1, listOf(event("n1", alter = 1)))),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(AccidentalObservation("o1", BOX, 0.0, listOf("n1"), "sharp")),
+        )
+        assertTrue(validator.validateSystem(matchingLowConfidence, context()).none { it.code == "R-04" })
+    }
+
+    @Test
+    fun r04_accidentalObservationConflictDoesNotRemoveLegacyScopeViolation() {
+        val r = result(
+            listOf(
+                measure(
+                    1,
+                    listOf(
+                        event("c1", alter = 1),
+                        event("c2", alter = 0, onset = "1"),
+                    ),
+                ),
+            ),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(
+                AccidentalObservation("o-sharp", BOX, 0.99, listOf("c1"), "sharp"),
+                AccidentalObservation("o-natural", BOX, 0.99, listOf("c1"), "natural"),
+            ),
+        )
+        val r04 = validator.validateSystem(r, context()).filter { it.code == "R-04" }
+        assertEquals(2, r04.size)
+        assertTrue(r04.any { it.evidence.details?.contains("changed_event=c2") == true })
+        assertTrue(r04.any { it.message.contains("o-natural") })
+        assertTrue(r04.none { it.message.contains("o-sharp") })
+    }
+
+    @Test
+    fun r04_accidentalObservationDefersMultiReferenceAndLeavesInvalidReferencesToR09() {
+        val twoNotes = result(
+            listOf(measure(1, listOf(event("n1", step = "C", alter = 1), event("n2", step = "D", alter = 0)))),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(AccidentalObservation("o-multi", BOX, 0.99, listOf("n1", "n2"), "sharp")),
+        )
+        assertTrue(validator.validateSystem(twoNotes, context()).none { it.code == "R-04" })
+
+        val rest = restEvent("r1")
+        val invalidReferences = result(
+            listOf(measure(1, listOf(event("n1", alter = 1), rest))),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(
+                AccidentalObservation("o-rest", BOX, 0.99, listOf("r1"), "natural"),
+                AccidentalObservation("o-missing", BOX, 0.99, listOf("missing"), "natural"),
+            ),
+        )
+        val violations = validator.validateSystem(invalidReferences, context())
+        assertTrue(violations.none { it.code == "R-04" })
+        assertTrue(violations.count { it.code == "R-09" } >= 2)
+    }
+
+    @Test
+    fun r04_accidentalObservationPointwiseCheckDoesNotUseKeyOrChangeV10Behaviour() {
+        val gMajor = KeySignature(1, "major")
+        val cautionary = result(
+            listOf(measure(1, listOf(event("f1", step = "F", alter = 1)))),
+            key = gMajor,
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(AccidentalObservation("o1", BOX, 0.99, listOf("f1"), "sharp")),
+        )
+        val gContext = context(initial = LineAttributes(G2, gMajor, FOUR_FOUR))
+        assertTrue(validator.validateSystem(cautionary, gContext).none { it.code == "R-04" })
+
+        val v10 = result(
+            listOf(measure(1, listOf(event("n1", alter = 1)))),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT,
+            observations = listOf(AccidentalObservation("o1", BOX, 0.99, listOf("n1"), "natural")),
+        )
+        val v10Result = validator.validateSystem(v10, context())
+        assertTrue(v10Result.none { it.code == "R-04" })
+        assertTrue(v10Result.any { it.code == "R-09" && it.message.contains("1.0 不得携带") })
+    }
+
     // ---------------------------------------------------------------- R-05
 
     @Test
