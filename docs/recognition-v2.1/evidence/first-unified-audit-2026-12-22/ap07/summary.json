@@ -1,0 +1,298 @@
+{
+  "schema": "first-unified-audit-segment/1",
+  "segment": "第一次统一审计 · 第 10 段 A-P07 识别前检查 → 开始 / 取消 / 重试",
+  "date": "2026-12-22",
+  "planSource": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md -> 第一次统一审计并集中列缺陷台账",
+  "checklistSource": "docs/redesign/gates/A-main-paths.md A-P07",
+  "device": {
+    "name": "GuitarScore-FirstAudit-AP07",
+    "udid": "E6B174DF-0650-443F-8A83-EE5BA9BC84B5",
+    "runtime": "iOS 26.5 (23F77)",
+    "deviceType": "iPad Pro 13-inch (M5) 16GB",
+    "orientation": "portrait",
+    "appearance": "light"
+  },
+  "testedPackage": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "executable": "GuitarScore",
+    "executableBytes": 122925664,
+    "sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "bundleId": "com.guitarscore.app",
+    "version": "0.2.0",
+    "build": "20261219"
+  },
+  "headBeforeEvidenceCommit": "d527f44a457d3de581d843786c36fc59b4f98ea8",
+  "fixtures": {
+    "ap06-proof-pdf.pdf": {
+      "file": "fixtures/ap06-proof-pdf.pdf",
+      "bytes": 395478,
+      "sha256": "9b595584d4560e93e7d9ce6f637f9f78d579c05f6dd827c1929434d7dadc873f"
+    },
+    "r160-lagrima.pdf": {
+      "file": "fixtures/r160-lagrima.pdf",
+      "bytes": 441615,
+      "sha256": "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442"
+    },
+    "r191-no-staff.png": {
+      "file": "fixtures/r191-no-staff.png",
+      "bytes": 75976,
+      "sha256": "1b17862aa0ea8f84a1a6752062ae82bfefbf3deaa45f3d2197e73cfb6e0bdca4"
+    },
+    "three-pages-omr-page.pdf": {
+      "file": "fixtures/three-pages-omr-page.pdf",
+      "bytes": 1185621,
+      "sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e"
+    }
+  },
+  "setup": {
+    "name": "R223AP07AuditTests.test00SeedOriginals",
+    "seconds": 59.829,
+    "result": "passed",
+    "log": "logs/ap07-seed-pass.log",
+    "screenshots": 3
+  },
+  "tests": [
+    {
+      "path": "A-P07",
+      "name": "R223AP07AuditTests.testAP07LongPressPreflightPageSwitchReturnNoWrite",
+      "seconds": 30.79,
+      "result": "passed",
+      "log": "logs/ap07-A-longpress-preflight.log",
+      "screenshots": 4
+    },
+    {
+      "path": "A-P07",
+      "name": "R223AP07AuditTests.testAP07ViewerStartThenCancelDuringRecognition",
+      "seconds": 30.234,
+      "result": "passed",
+      "log": "logs/ap07-B-viewer-start-cancel.log",
+      "screenshots": 4
+    },
+    {
+      "path": "A-P07",
+      "name": "R223AP07AuditTests.testAP07WarningStartFailureRetryAndBack",
+      "seconds": 36.434,
+      "result": "passed",
+      "log": "logs/ap07-C-warning-failure-retry.log",
+      "screenshots": 6
+    },
+    {
+      "path": "A-P07",
+      "name": "R223AP07AuditTests.testAP07WholePDFStartsQueueAndPersistsPending",
+      "seconds": 49.327,
+      "result": "passed",
+      "log": "logs/ap07-D-whole-pdf-queue.log",
+      "screenshots": 2
+    }
+  ],
+  "totalSeconds": 146.785,
+  "setupSeconds": 59.829,
+  "totalElapsedSeconds": 206.614,
+  "testCount": 4,
+  "passedTests": 4,
+  "failedTests": 0,
+  "screenshotCount": 19,
+  "uniqueScreenshotHashes": 17,
+  "newDefects": [],
+  "existingKnownDefectsUnchanged": [
+    "D-096",
+    "D-097",
+    "D-098",
+    "D-099",
+    "D-100"
+  ],
+  "screenshots": {
+    "ap07-01-library-empty.png": {
+      "file": "screens/ap07-01-library-empty.png",
+      "bytes": 136015,
+      "sha256": "af599304fe25756f55a58fff7e637e792dd056cce3d7da1de24a5c01199e9f54"
+    },
+    "ap07-02-imported-real-pdf-card.png": {
+      "file": "screens/ap07-02-imported-real-pdf-card.png",
+      "bytes": 255276,
+      "sha256": "8da20b4b0b99f027091194ce996c92613cf4efbfcca945bc66cdcf80bfe08fce"
+    },
+    "ap07-03-two-imported-originals.png": {
+      "file": "screens/ap07-03-two-imported-originals.png",
+      "bytes": 212781,
+      "sha256": "d32d06354f3f0593f76fa7ac1c3ec8423e4eece5ac17833c0dddf0a474269568"
+    },
+    "ap07-04-longpress-original-menu.png": {
+      "file": "screens/ap07-04-longpress-original-menu.png",
+      "bytes": 249478,
+      "sha256": "53d8be196250b85d15250899c664879261a266ea5767b4f7b30996e65e439fa3"
+    },
+    "ap07-05-longpress-preflight-page1.png": {
+      "file": "screens/ap07-05-longpress-preflight-page1.png",
+      "bytes": 510030,
+      "sha256": "8665a9cc40870bd376996cfc5a9438065f15309b6435f42573b0c9ea1452f3d9"
+    },
+    "ap07-06-preflight-page2-after-switch.png": {
+      "file": "screens/ap07-06-preflight-page2-after-switch.png",
+      "bytes": 519166,
+      "sha256": "7c45b9a348a8a13caaf0b12605e931f55227e25b39826636ef1e023c82b5efbd"
+    },
+    "ap07-07-after-return-from-preflight.png": {
+      "file": "screens/ap07-07-after-return-from-preflight.png",
+      "bytes": 255168,
+      "sha256": "06c58e1f9a13e83fb4de496de60493527e3f08e0c0fd92f15b35f3076dcb2521"
+    },
+    "ap07-08-original-viewer-with-recognize.png": {
+      "file": "screens/ap07-08-original-viewer-with-recognize.png",
+      "bytes": 508460,
+      "sha256": "f87dfaeb7ed0ace88a704696ab5f671538d31967b8a811efd059f05be6b8cf4c"
+    },
+    "ap07-09-viewer-preflight.png": {
+      "file": "screens/ap07-09-viewer-preflight.png",
+      "bytes": 319764,
+      "sha256": "c9643c7d3f7c29eee6a7dc5ddf3a7cfb35521fc7f2ab0ea6cdae6769376036b0"
+    },
+    "ap07-10-recognition-running-top-title.png": {
+      "file": "screens/ap07-10-recognition-running-top-title.png",
+      "bytes": 132295,
+      "sha256": "9b9785dababa5367c67c8af29c3041897e5cb7f4622c5a9cd485f8c9ab6b62b6"
+    },
+    "ap07-11-after-cancel-library.png": {
+      "file": "screens/ap07-11-after-cancel-library.png",
+      "bytes": 212828,
+      "sha256": "e1e578247a557d48d738b81c0da14104d1906472d2a8131c80ee848692718bf8"
+    },
+    "ap07-12-no-staff-quality-warning.png": {
+      "file": "screens/ap07-12-no-staff-quality-warning.png",
+      "bytes": 286232,
+      "sha256": "fd1b03b18256c2230c8703d8a03626b415d456d8fe6dedd2d6f39dc59c0ab316"
+    },
+    "ap07-13-warning-start-running.png": {
+      "file": "screens/ap07-13-warning-start-running.png",
+      "bytes": 129199,
+      "sha256": "56360315b70b646c0a58dcbac0948b49f07fb1e1a5e5bb6043a0d1d94e5b59a9"
+    },
+    "ap07-14-recognition-failed.png": {
+      "file": "screens/ap07-14-recognition-failed.png",
+      "bytes": 130648,
+      "sha256": "66a6176fd8fcc85e03490b03c915a822618c6d4ef053a2280674dc95e41e98de"
+    },
+    "ap07-15-retry-running.png": {
+      "file": "screens/ap07-15-retry-running.png",
+      "bytes": 129199,
+      "sha256": "56360315b70b646c0a58dcbac0948b49f07fb1e1a5e5bb6043a0d1d94e5b59a9"
+    },
+    "ap07-16-retry-failed.png": {
+      "file": "screens/ap07-16-retry-failed.png",
+      "bytes": 130648,
+      "sha256": "66a6176fd8fcc85e03490b03c915a822618c6d4ef053a2280674dc95e41e98de"
+    },
+    "ap07-17-after-failure-back-library.png": {
+      "file": "screens/ap07-17-after-failure-back-library.png",
+      "bytes": 344512,
+      "sha256": "6cdd86f2f3dee232967ce6bd5ce9d9b2b847558e0b3b4b3ce949244dcea8e7ba"
+    },
+    "ap07-18-whole-pdf-queued.png": {
+      "file": "screens/ap07-18-whole-pdf-queued.png",
+      "bytes": 445143,
+      "sha256": "f4d847cb0a8cea76927518d256787ab4355e5bcf2a54e6a3ea29dd6637f48d0b"
+    },
+    "ap07-19-queue-screen-just-after-start.png": {
+      "file": "screens/ap07-19-queue-screen-just-after-start.png",
+      "bytes": 212404,
+      "sha256": "8ded3695ef177abc043c501610d79eebfd95df046de32efa2b60562a4141f086"
+    }
+  },
+  "logs": {
+    "ap07-A-longpress-preflight.log": {
+      "file": "logs/ap07-A-longpress-preflight.log",
+      "bytes": 15929,
+      "sha256": "47ad738c70c715377f635a95833d84508995166e12072e016dd9ca34621c0563"
+    },
+    "ap07-B-viewer-start-cancel.log": {
+      "file": "logs/ap07-B-viewer-start-cancel.log",
+      "bytes": 17192,
+      "sha256": "f799234915056f44d797c31c4168e13cb30cab354956de1978ad744a382cf953"
+    },
+    "ap07-C-warning-failure-retry.log": {
+      "file": "logs/ap07-C-warning-failure-retry.log",
+      "bytes": 17948,
+      "sha256": "4277fd1f8db927c71298e0e7c6bc414d8f60689188f1b58569348bdba2c69754"
+    },
+    "ap07-D-whole-pdf-queue.log": {
+      "file": "logs/ap07-D-whole-pdf-queue.log",
+      "bytes": 17822,
+      "sha256": "a798a552dc6e248e884616c2e9fa09d4f224a50da2f14b649dec80d20bb47bec"
+    },
+    "ap07-seed-pass.log": {
+      "file": "logs/ap07-seed-pass.log",
+      "bytes": 17074,
+      "sha256": "2135fd82313ce98c57bce69da1444a5349d01da5a415331cd62657e1308abe54"
+    },
+    "device-and-app.txt": {
+      "file": "logs/device-and-app.txt",
+      "bytes": 648,
+      "sha256": "ca8ca244738b2b74df1a54ebdf599da5aaa0c1deddd653734499d71d8dfecc0c"
+    },
+    "documents-after-A.sha256": {
+      "file": "logs/documents-after-A.sha256",
+      "bytes": 228,
+      "sha256": "9717a43968b919bd0b679a927dc9b94f3715c844e8f654adb9798a614cbad494"
+    },
+    "documents-after-B.sha256": {
+      "file": "logs/documents-after-B.sha256",
+      "bytes": 228,
+      "sha256": "9717a43968b919bd0b679a927dc9b94f3715c844e8f654adb9798a614cbad494"
+    },
+    "documents-after-C.sha256": {
+      "file": "logs/documents-after-C.sha256",
+      "bytes": 228,
+      "sha256": "9717a43968b919bd0b679a927dc9b94f3715c844e8f654adb9798a614cbad494"
+    },
+    "documents-after-D.sha256": {
+      "file": "logs/documents-after-D.sha256",
+      "bytes": 457,
+      "sha256": "3e772566eede067b45104c937d3fc0697aa386615548d2d7862ece3d9e455e97"
+    },
+    "documents-after-reset.sha256": {
+      "file": "logs/documents-after-reset.sha256",
+      "bytes": 228,
+      "sha256": "9717a43968b919bd0b679a927dc9b94f3715c844e8f654adb9798a614cbad494"
+    },
+    "documents-after-seed.sha256": {
+      "file": "logs/documents-after-seed.sha256",
+      "bytes": 228,
+      "sha256": "9717a43968b919bd0b679a927dc9b94f3715c844e8f654adb9798a614cbad494"
+    },
+    "fixtures-sha256.txt": {
+      "file": "logs/fixtures-sha256.txt",
+      "bytes": 399,
+      "sha256": "e9550f1d503df09f42d3b327e426cf646f29361fc3af3c4976a97100b6904aaa"
+    },
+    "host-state-after-D.txt": {
+      "file": "logs/host-state-after-D.txt",
+      "bytes": 1904,
+      "sha256": "4717bd1b9f6b54fbb90fc1dfe13ed51cfb928b4bffa87383b9c04e01020ce902"
+    },
+    "host-verification.txt": {
+      "file": "logs/host-verification.txt",
+      "bytes": 3376,
+      "sha256": "7833e83f2baa19ddcc54e8041441cd0f0ea5cbd52cf2b5d69223f6a01e241142"
+    },
+    "preferences-after-B.txt": {
+      "file": "logs/preferences-after-B.txt",
+      "bytes": 76,
+      "sha256": "12dd288c947959320609b8435396df1b1e41197a3ad57e537e0774f77d2578fd"
+    },
+    "preferences-after-D.txt": {
+      "file": "logs/preferences-after-D.txt",
+      "bytes": 258,
+      "sha256": "dbdc3d5ebe5ad4df2f87329127ad5a36548210635af47ab7f339020ea140eb64"
+    }
+  },
+  "checks": {
+    "documentsSameAfterPreflightReturn": true,
+    "documentsSameAfterCancel": true,
+    "documentsSameAfterFailureRetryReturn": true,
+    "pendingDecodedAfterHardTerminate": [
+      "5ad764182df73197 three-pages-omr-page.pdf 1 3 R -",
+      "5ad764182df73197 three-pages-omr-page.pdf 2 3 Q -"
+    ],
+    "failureInternalMarkers": []
+  }
+}

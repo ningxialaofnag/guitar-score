@@ -1,0 +1,38 @@
+第一次统一审计 A-P07 宿主对账（2026-12-22）
+
+测试环境与界面点击均为 M5 封存同一最终包 ios/build/GuitarScore-debug.app（可执行文件 SHA-256 789b37bb…40668f）。
+
+1. 初始夹具与两本原谱
+- 初始 Documents 只有 AP07-fixtures/ 下夹具；未写 Originals 或 Library。
+- test00SeedOriginals 通过系统 Files 选择器依次导入 r160-lagrima.pdf、ap06-proof-pdf.pdf 后：
+  Originals/ecb663a88b1ba20a__r160-lagrima.pdf = 441,615 B，SHA-256 ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442
+  Originals/9b595584d4560e93__ap06-proof-pdf.pdf = 395,478 B，SHA-256 9b595584d4560e93e7d9ce6f637f9f78d579c05f6dd827c1929434d7dadc873f
+  无 Library 文件、无 links.tsv、无 recognition.pending。
+- 这成为 A/B/C 的共同起点；documents-after-seed.sha256 记两本原谱的完整哈希清单。
+
+2. 识别前检查、取消、警告启动、失败重试后不写正式稿
+- A 长按 r160-lagrima → 识别前检查（1/2 → 2/2）→ 返回后：
+  documents-after-A.sha256 与 seed 逐字节相同；无 rqp-/mx-book-/links/pending，未写任何正式稿。
+- B ap06-proof-pdf 查看器「识别」→ 开始识别 → 运行中取消后：
+  documents-after-B.sha256 与 seed 逐字节相同；无 rqp-/mx-book-/links/pending。
+  preferences-after-B.txt 只有 com.guitarscore.library.recent = GSR1 original:9b595584d4560e93（打开查看器的浏览记录），没有 recognition.pending。
+- C 识别导入 r191-no-staff.png → 预检警告 → 开始 → 自然失败 → 重试 → 再失败 → 返回后：
+  documents-after-C.sha256 与 seed 逐字节相同；无 rqp-/mx-book-/links/pending。
+  重新安装并恢复 seeded 状态后复跑 D 前 documents-after-reset.sha256 仍与 seed 相同。
+
+3. D 整本入队后硬终止
+- 经「添加 → 识别导入 → 按页识别整本 PDF…」用系统 Files 选 three-pages-omr-page.pdf 后，界面回执：
+  已加入后台识别队列：three-pages-omr-page.pdf 3 页，原乐谱已归档。
+- 测试在运行中的队列页截图后调用 app.terminate() 硬终止（宿主观测进程已不在）。
+- 终止后 Documents（不含测试夹具目录）4 个文件：
+  Originals/5ad764182df73197__three-pages-omr-page.pdf 1,185,621 B SHA-256 5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e
+  Originals/ecb663a88b1ba20a__r160-lagrima.pdf 441,615 B ecb663a8…4545442
+  Originals/9b595584d4560e93__ap06-proof-pdf.pdf 395,478 B 9b595584…dadc873f
+  Library/rqp-5ad764182df73197-0.musicxml 34,013 B SHA-256 6c6b529ca18e8e11e9a71891619b6f9b913db3caf3cd2f000211dac4141728e4
+  Library 共 1 个文件；无 mx-book-*、无 Originals/.links.tsv；0 条链接。已经完成的第 1 页缓存和待续队列并存。
+- 偏好 com.guitarscore.recognition.pending（原文见 preferences-after-D.txt）GSQ1 解码：
+  5ad764182df73197 three-pages-omr-page.pdf 1 3 R -
+  5ad764182df73197 three-pages-omr-page.pdf 2 3 Q -
+  即第 2/3 页运行中（0 起索引 1，状态 R）、第 3/3 页排队（索引 2，状态 Q）；第 1/3 页不在待续清单中。
+- 偏好文件 SHA-256 036aa4ff56e307085b4b7e0d12fd5c0ab6086e5d027cb1fdd30fb9cc5e53ba18；除 recent 浏览记录外只多 pending 队列。
+- 原 PDF 归档副本与夹具 SHA-256 相同（5ad76418…）。完整 stdout/hash/plist/解码见 host-state-after-D.txt。
