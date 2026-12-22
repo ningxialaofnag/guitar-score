@@ -1,0 +1,141 @@
+{
+  "schema": "guitar-score.recognition.v45.accidental-observations-producer/1",
+  "date": "2026-12-22",
+  "scope": "Real local-detector worker through JVM local-detect on S1 p001 (4 systems). Research host evidence, not product S2/K1-K6.",
+  "producer": {
+    "commit_source_sha256": "9d63f20659d474f8b07bb5254078942a54986904505474e2d8079b857a2d243c",
+    "kind": "accidental",
+    "raw_classes_accepted": [
+      "accid_sharp",
+      "accid_natural",
+      "accid_flat"
+    ],
+    "gate": "existing v12 detect_notation_state v7/v9 shape gates; no threshold change",
+    "attachment": "v12 geometry; first note column right of glyph before next barline, nearest y; note events only"
+  },
+  "real_run": {
+    "manifest_page_id": "p001",
+    "systems": [
+      {
+        "system_id": "p001-s01",
+        "events": 63,
+        "uncertainties": 6,
+        "observations": [
+          {
+            "id": "obs-accidental-001",
+            "kind": "accidental",
+            "bbox": [
+              0.172647,
+              0.404104,
+              0.178613,
+              0.525373
+            ],
+            "confidence": 0.997,
+            "event_ids": [
+              "n002"
+            ],
+            "glyph": "sharp"
+          },
+          {
+            "id": "obs-accidental-002",
+            "kind": "accidental",
+            "bbox": [
+              0.423908,
+              0.402239,
+              0.430042,
+              0.522388
+            ],
+            "confidence": 0.984,
+            "event_ids": [
+              "n020"
+            ],
+            "glyph": "sharp"
+          }
+        ],
+        "result_sha256": "e946bcfe4b1c223e920df88b69e3a23fc3e5fefa768c7212347408bc9447c1af"
+      },
+      {
+        "system_id": "p001-s02",
+        "events": 71,
+        "uncertainties": 6,
+        "observations": [
+          {
+            "id": "obs-accidental-001",
+            "kind": "accidental",
+            "bbox": [
+              0.067815,
+              0.461638,
+              0.07416,
+              0.59181
+            ],
+            "confidence": 0.997,
+            "event_ids": [
+              "n001"
+            ],
+            "glyph": "sharp"
+          },
+          {
+            "id": "obs-accidental-002",
+            "kind": "accidental",
+            "bbox": [
+              0.808613,
+              0.546983,
+              0.81479,
+              0.684052
+            ],
+            "confidence": 0.999,
+            "event_ids": [
+              "n063"
+            ],
+            "glyph": "sharp"
+          }
+        ],
+        "result_sha256": "57f576b4cbd5fde94f4df574e874e4dc0b78a0a14e484847b7c3187d2240f4a2"
+      },
+      {
+        "system_id": "p001-s03",
+        "events": 72,
+        "uncertainties": 4,
+        "observations": [
+          {
+            "id": "obs-accidental-001",
+            "kind": "accidental",
+            "bbox": [
+              0.353277,
+              0.473109,
+              0.359538,
+              0.601681
+            ],
+            "confidence": 0.995,
+            "event_ids": [
+              "n021"
+            ],
+            "glyph": "sharp"
+          }
+        ],
+        "result_sha256": "e945d7e99d55f8e0f7019cf7eebcb0d22e18a6fb99e2fd44348c62a6afd4eed3"
+      },
+      {
+        "system_id": "p001-s04",
+        "events": 60,
+        "uncertainties": 0,
+        "observations": [],
+        "result_sha256": "1948d6544d4881f6ed456dffc0fc88e026386e0e558ba834089d8c5191fe0eba"
+      }
+    ],
+    "totals": {
+      "events": 266,
+      "uncertainties": 16,
+      "observations": 5
+    },
+    "all_schema_valid": true
+  },
+  "empty_observations_real_run": {
+    "page_id": "p000",
+    "system_id": "p000-s01",
+    "schema_version": "recognition.line_result/1.1",
+    "events": 30,
+    "observations": []
+  },
+  "repeat_byte_identical": true
+}

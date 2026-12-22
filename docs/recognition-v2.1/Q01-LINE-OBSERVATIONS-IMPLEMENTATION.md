@@ -44,6 +44,6 @@ JAVA_HOME=/Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home \
 
 ## 4. 边界与后续
 
-- v38–v41 的真实证据结论不变：**0/8 类可完整诚实填充 observation**。本次只实现契约/解析/校验/防护，不代表现在能从真实谱页产出观察项；后续缺失 producer（同 kind 分数、实体符干框、手别语义、整对象几何等）仍按 F/Q 台账推进。
+- v38–v41 的真实证据结论在当轮不变：当时 **0/8 类可完整诚实填充 observation**。本次 Q-01 实现只落契约/解析/校验/防护，不代表其余类别已有 producer。**后续 v45 已补首个真实 `accidental` producer 并接入 local-detector worker（真实 p001 4 系统 5 条合法 observations；见 [V21-203-ACCIDENTAL-OBSERVATIONS.md](V21-203-ACCIDENTAL-OBSERVATIONS.md)）**；其余 7 类仍缺同 kind 分数、实体符干框、手别语义、整对象几何等，继续按证据边界推进。
 - 用户已授权继续按既定计划，不再逐项等确认；后续可继续在已批准方向内推进 raw→observations 的正式 producer/验证和 S3/S4/S5 边界，但不得把夹具/合成值冒充真实识别，也不得把历史 99.62% 音高子集当产品验收。
 - 关联：`ROUTE-v2.3` §48–§50、`IMPLEMENTATION-PLAN.md` V21-203、`contracts/recognition/README.md`、v42 接缝审计、v43 夹具矩阵。
