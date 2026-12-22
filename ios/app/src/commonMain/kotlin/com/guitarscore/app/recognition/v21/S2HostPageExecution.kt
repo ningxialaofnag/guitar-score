@@ -378,7 +378,7 @@ private fun reconcile(
 }
 
 /** W-G05 的时间证据要求 RFC3339 的 UTC 时刻；这里只验格式/范围，不向业务层提供默认时钟。 */
-private object S2HostUtcFormat {
+internal object S2HostUtcFormat {
     private val pattern = Regex(
         "^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\\.[0-9]{1,9})?Z$",
     )

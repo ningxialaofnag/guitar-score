@@ -20,9 +20,9 @@
       "title": "并行研究与长线治理"
     }
   ],
-  "recentlyCompleted": "v76 W-B 宿主逐系统执行与调用账目载体（8 测，未接产品）；Gitee 新仓库已恢复两精简快照，GitHub 完整历史已同步",
+  "recentlyCompleted": "v77 W-B S2 账目→EvidenceCall 候选投影/S2+S4 合并（15 测，未接产品）；Gitee 精简镜像与 GitHub 完整历史已恢复同步",
   "pending": [
-    "W-G05：S2账目→EvidenceCall的stage/attempt_id、失败调用与未知usage/token/cost口径待定",
+    "W-G05：S2→EvidenceCall 候选投影有离线测试；传输失败无响应/未知用量仍无无损契约表达，尚未写页证据或接入产品",
     "Q-06：S4 误报消音、观察补丁的自动结案语义待裁定",
     "真实模型校核/终审 reviewer 尚未实现；Q-06 未定前不接自动结案",
     "D-090：native/Android 测试被既有 JVM-only 测试代码阻塞",
@@ -87,8 +87,8 @@
       "id": "B2",
       "stage": "M1",
       "status": "doing",
-      "title": "v76 S2 宿主逐系统执行/账目载体（有测试，未接产品）；W-G05 页证据映射待做",
-      "detail": "v76 App 内部 S2HostPageExecutor/S2HostCallRecord：W-A→S2 顺序/继承、准入/crop 校验、失败无部分页、宿主调用观察对账；8 条离线测试。W-G05 stage/attempt_id/失败与未知 usage 口径未闭环；未调真实模型。"
+      "title": "v76 S2 宿主逐系统执行/账目；v77 EvidenceCall 候选投影/合并（有测试，未接产品）；页证据接线未闭环",
+      "detail": "v76 App 内部 S2HostPageExecutor/S2HostCallRecord：W-A→S2 顺序/继承、准入/crop 校验、失败无部分页、宿主调用观察对账（8 测）。v77 S2HostEvidenceProjector/S2HostEvidenceMerger：initial→s2_initial、后续→s2_line、确定性 attempt_id、18 拒绝码、传输失败/未知用量整份阻塞、S2+S4 按系统合并（15 测）。均未联网/调真实模型/写页证据/接产品；W-G05 端到端未闭环。"
     },
     {
       "id": "B3",
