@@ -533,3 +533,9 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 **5 个接缝**：① `RecognitionSchemaVersions.LINE_RESULT` 仅 1.0、DTO 无 observations、parser 先 exactObject 固定 12 键再查版本；草案 1.1 今天必拒。② R-09 仅接受 1.0，13 条规则无 observation 逻辑；R-04/R-05/R-08 仍只读 event 字段，加字段不会自动激活印刷证据规则。③ S4 四个 patch 中 `RemoveEvent` 只删事件，若顶层 observations 已加入会留悬空引用；无 observation 补丁。④ S4 缓存与证据 bundle 用 `lineResultFingerprint`，其 `canonicalLine` 手写枚举无 observations 分支，未来会漏绑定/串缓存。⑤ `ScoreAssembler` 仍只有接口、无实现，S5 的消费/保留与全局 ID 重写仍属 Q-02。
 
 **新审阅点**：**O-05** S4 删除被引用事件时，是拒绝（最小安全）、加显式审计的 observation 删除/改指向补丁，还是不推荐的无记录级联；**O-06** 每 kind 的 `event_ids` 是否只能指向 note、tuplet 成员可含休止、ReplaceEvent 改语义后是否要求重审。均未实现、非产品缺陷，需用户裁定；O-01–O-04 不变。当前 1.0 基线 `:core:recognition:jvmTest --rerun-tasks` 10 套件/129 测试/0 失败；仅证明现有代码未动。**下一步**：继续只读接入准备/测试方案，不改契约/KMP；Q-01/Q-02 批准后才按 5 接缝实施。
+
+## 49. v43 Q-01 observation 测试夹具矩阵（只读准备，无新 D）
+
+延续 §48，新增 `evidence/route-detector-2026-12-22-v43-observation-fixture-matrix/`（`build_observation_fixture_matrix_v43.py` + 报告 + README）。只以既有 v13 1.0 夹具为底座、按 v37 草案赋合成 observations；未改契约/提案/KMP/产品，未从图像产观察项，未写正式 LineResult/Score/证据。15 例中 **6 例过草案 schema，其中 3 例接受、3 例被引用检查拒绝；9 例被 schema 拒绝**。
+
+**关键发现**：schema 不检查重复 observation id 或悬空 event_ids；`semantic_s4_remove_referenced_event` 删除一个被 8 个 observation 引用的事件后草案 schema 仍通过，引用检查列出 8 条悬挂引用——O-05/O-06 必须由正式解析器/S3 复验解决，不能只靠 JSON Schema。`valid_barre_empty_event_ids` 只是草案允许形态，不代表无作用；`valid_all_eight_kinds_fixture` 是合成夹具，**不改变 v38–v41 的真实 0/8 结论**。冻结 schema、v37 草案和底座的哈希写入报告；脚本异路径输出逐字节同。未新增 D，Q-01/Q-02、O-01–O-06 仍待决。**下一步**：仍按用户指令做未批准前不越界的只读准备；不实现 1.1、不改 KMP/契约。
