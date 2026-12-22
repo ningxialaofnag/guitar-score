@@ -29,3 +29,7 @@ python3 docs/recognition-v2.1/evidence/route-detector-2026-12-22-v40-accidental-
 ```
 
 仓库、`/tmp/v40-alt-a.json`、`/tmp/v40-alt-b.json` 三次输出 `cmp` 逐字节相同。脚本 SHA-256 `383d7b0436ac3fcabefd87bcb5435a1b4b6095d0e2298541f00b856e5199e20d`；报告 SHA-256 `f91e355aab5d2d0b9ec53e3448842a868277c177b18d62167991abcc97e9c2ef`。
+
+## 4. G0 实跑
+
+提交 `64d90fc4` 后执行 `JAVA_HOME=/Users/kevin/tools/jdk-21.0.2.jdk/Contents/Home ROLE=A0 VISUAL_SKIP=1 bash _ci/g0.sh`：KMP jvm/iosArm64 编译、A0 写权、依赖方向/platform、core 无平台依赖、契约快照未变、提交格式、改动规模 **6 文件 / 278 行**、无写权目录均通过；视觉按 `VISUAL_SKIP=1` 跳过。**总门禁只卡既定 `T-XXXX` 卡号检查**（沿用 V21 文档/证据提交惯例，未伪造卡号）；D-085 的 DATA_GLOB 排除问题未修，本轮未触发。G0 不改变上述事实，也未修任何既有缺陷。
