@@ -25,6 +25,7 @@ import com.guitarscore.core.recognition.contracts.UnknownSymbol
 import com.guitarscore.core.recognition.contracts.LineObservation
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.Sha256
+import com.guitarscore.core.recognition.validate.RecognitionRuleValidator
 import com.guitarscore.core.recognition.validate.RuleCarry
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -620,7 +621,7 @@ class S4VerificationEngineTest {
 
     @Test
     fun removeEventReferencedByObservationIsRejectedAndLeavesLineUnchanged() = runTest {
-        val observation = AccidentalObservation("o-acc", M1, 0.9, listOf("n1"), "sharp")
+        val observation = AccidentalObservation("o-acc", M1, 0.9, listOf("n1"), "natural")
         val inputLine = line(
             listOf(measure(5, listOf(BAD))), observations = listOf(observation),
             schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
@@ -644,7 +645,7 @@ class S4VerificationEngineTest {
 
     @Test
     fun replaceReferencedNoteWithRestIsRejectedByObservationSubjectGuard() = runTest {
-        val observation = AccidentalObservation("o-acc", M1, 0.9, listOf("n1"), "sharp")
+        val observation = AccidentalObservation("o-acc", M1, 0.9, listOf("n1"), "natural")
         val inputLine = line(
             listOf(measure(5, listOf(BAD))), observations = listOf(observation),
             schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
@@ -688,5 +689,56 @@ class S4VerificationEngineTest {
         assertTrue(outcome.line.measures.single().events.isEmpty())
         assertEquals(listOf(barre), outcome.line.observations)
         assertEquals(1, outcome.ledger.corrections.size)
+    }
+
+    @Test
+    fun r04BlocksWholePageBeforeReviewerAndPreservesWorklineViolationsAsPending() = runTest {
+        // alter=0 与印刷 sharp（应为 +1）不一致，S3 会新增 R-04 observation-consistency 违规；
+        // 同页还有 BAD 带来的其它红点，必须一起保留人工，不能只阻止 R-04 或先修别的。
+        val observation = AccidentalObservation("o-acc", M1, 0.95, listOf("n1"), "sharp")
+        val inputLine = line(
+            listOf(measure(5, listOf(BAD))),
+            observations = listOf(observation),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+        )
+        val before = RecognitionRuleValidator().validateLine(inputLine, context()).violations
+        assertTrue(before.any { it.code == "R-04" }, "fixture must trigger R-04 before the S4 guard")
+        assertTrue(before.any { it.code != "R-04" }, "fixture must include another S3 red point")
+
+        var reviewerCalls = 0
+        val reviewer = S4RedPointReviewer { request ->
+            reviewerCalls++
+            S4ReviewResult(
+                VerificationAction.RULE_FALSE_POSITIVE,
+                null,
+                "不得执行的测试响应",
+                request.crop.pngSha256,
+                usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(reviewer, baseConfig, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(0, reviewerCalls)
+        assertTrue(outcome.ledger.calls.isEmpty())
+        assertTrue(outcome.ledger.attempts.isEmpty())
+        assertTrue(outcome.ledger.corrections.isEmpty())
+        assertTrue(outcome.ledger.resolvedRedPointIds.isEmpty())
+        assertTrue(outcome.ledger.ruleFalsePositiveViolationIds.isEmpty())
+        assertEquals(inputLine, outcome.line)
+        assertEquals(before, outcome.violations)
+        assertTrue(outcome.initialRedPoints.isNotEmpty())
+        assertEquals(outcome.initialRedPoints.size, outcome.pendingList.size)
+        assertEquals(
+            outcome.initialRedPoints.map { "pending-${it.id}" },
+            outcome.pendingList.map { it.id },
+        )
+        assertTrue(outcome.pendingList.all {
+            it.reason == S4AutomaticReviewGuard.R04_PENDING_REASON
+        })
+        assertFalse(outcome.fullyResolved)
+        assertFalse(outcome.budgetExhausted)
     }
 }

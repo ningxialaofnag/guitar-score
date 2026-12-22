@@ -24,6 +24,23 @@ import com.guitarscore.core.recognition.validate.RuleCarry
 import kotlinx.coroutines.CancellationException
 
 /**
+ * Q-06 未裁定期间的保守入口守卫。
+ *
+ * v81 §6 要求：在 R-04 印刷观察一致性子例具备结构化身份和用户裁定前，所有含 R-04
+ * 的红点组都不得进入真实校核或被自动结案。当前 [RedPointTrigger] 只有规则号，不能
+ * 可靠地把该子例从同号旧规则中拆出，因此这里按整个 R-04 规则号保守阻断。
+ *
+ * 它不是 Q-06 的裁定，也不提供真实 S4 reviewer 或解锁任何真实模型调用。
+ */
+object S4AutomaticReviewGuard {
+    const val R04_PENDING_REASON: String =
+        "Q-06 待决：R-04 印刷观察一致性不自动校核或结案，保留人工复核"
+
+    fun blocksAutomaticReview(violations: List<Violation>): Boolean =
+        violations.any { it.code == "R-04" }
+}
+
+/**
  * V21-402 程序闭环：标红 → 局部裁图 → 校核提案 → 白名单校验/试行 → S3 重验 →
  * 预算内重试/最高档终审 → pendingList，并把每次调用、每次修改与每次拒绝留账。
  *
@@ -89,6 +106,53 @@ class S4VerificationEngine(
                 finalReviews = finalReviews,
             ),
         )
+
+        // Q-06 安全边界：初始 S3 中只要出现 R-04，整页不调用 reviewer/终审、
+        // 不应用任何修正也不按粗粒度规则消音，原稿/违规原样保留，所有红点保持 pending。
+        // 不能只拦某一个 reviewer 返回，因为引擎会在调用前按 code+measure 自动结案。
+        if (S4AutomaticReviewGuard.blocksAutomaticReview(workingViolations)) {
+            val guardedPending = initialRedPoints.map { redPoint ->
+                PendingItem(
+                    id = "pending-${redPoint.id}",
+                    kind = when {
+                        redPoint.triggers.any { it.source == RedPointSource.S3_VIOLATION } -> "violation"
+                        redPoint.triggers.any { it.source == RedPointSource.UNKNOWN_SYMBOL } -> "unknown_symbol"
+                        else -> "uncertain"
+                    },
+                    measure = redPoint.measure,
+                    bboxInPage = redPoint.bboxInPage,
+                    reason = S4AutomaticReviewGuard.R04_PENDING_REASON,
+                    detail = "${redPoint.summary}；同页含 R-04，本次未调用模型、未修改工作稿，原红点保持待人工。",
+                )
+            }.ifEmpty {
+                workingViolations.filter { it.code == "R-04" }.map { v ->
+                    PendingItem(
+                        id = "pending-q06-${v.id}",
+                        kind = "violation",
+                        measure = v.measure,
+                        bboxInPage = v.bboxInPage,
+                        reason = S4AutomaticReviewGuard.R04_PENDING_REASON,
+                        detail = "${v.code} ${v.message}；同页含 R-04，本次未调用模型、未修改工作稿，原违规保持待人工。",
+                    )
+                }
+            }
+            return S4VerificationOutcome(
+                manifest = manifest,
+                line = workingLine,
+                carry = workingCarry,
+                violations = workingViolations,
+                pendingList = guardedPending,
+                ledger = S4AuditLedger(
+                    attempts = emptyList(),
+                    corrections = emptyList(),
+                    calls = emptyList(),
+                    resolvedRedPointIds = emptyList(),
+                    ruleFalsePositiveViolationIds = emptyList(),
+                ),
+                initialRedPoints = initialRedPoints,
+                budgetExhausted = false,
+            )
+        }
 
         val calls = mutableListOf<EvidenceCall>()
         val corrections = mutableListOf<CorrectionRecord>()
