@@ -362,6 +362,55 @@ class RecognitionRuleValidatorTest {
     }
 
     @Test
+    fun r04_exposesStructuredSubcaseIdentityIndependentOfMessageText() {
+        val r = result(
+            listOf(
+                measure(
+                    1,
+                    listOf(
+                        event("c1", alter = 1),
+                        event("c2", alter = 0, onset = "1"),
+                    ),
+                ),
+            ),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(
+                AccidentalObservation("o-natural", BOX, 0.99, listOf("c1"), "natural"),
+            ),
+        )
+        val outcome = validator.validateLine(r, context())
+        val r04 = outcome.violations.filter { it.code == "R-04" }
+        assertEquals(2, r04.size)
+        assertEquals(r04.map { it.id }.toSet(), outcome.r04Subcases.map { it.violationId }.toSet())
+        val scope = outcome.r04Subcases.single { it.subcase is R04Subcase.AccidentalScope }
+        assertEquals(
+            R04Subcase.AccidentalScope(1, "C", 4, "c1", "c2"),
+            scope.subcase,
+        )
+        val observation = outcome.r04Subcases.single {
+            it.subcase is R04Subcase.AccidentalObservationConflict
+        }
+        assertEquals(
+            R04Subcase.AccidentalObservationConflict(1, "o-natural", "c1"),
+            observation.subcase,
+        )
+
+        // 同一输入即使只改文案，身份也不变；消息文本从不进入子例身份。
+        val renamed = r.copy(
+            measures = listOf(
+                r.measures.single().copy(
+                    events = r.measures.single().events.map { it.copy(voice = "renamed") },
+                ),
+            ),
+        )
+        val renamedOutcome = validator.validateLine(renamed, context())
+        assertEquals(
+            outcome.r04Subcases.map { it.subcase }.toSet(),
+            renamedOutcome.r04Subcases.map { it.subcase }.toSet(),
+        )
+    }
+
+    @Test
     fun r04_accidentalObservationDefersMultiReferenceAndLeavesInvalidReferencesToR09() {
         val twoNotes = result(
             listOf(measure(1, listOf(event("n1", step = "C", alter = 1), event("n2", step = "D", alter = 0)))),

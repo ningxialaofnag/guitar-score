@@ -8,6 +8,7 @@ import com.guitarscore.core.recognition.identify.RecognitionModelRequest
 import com.guitarscore.core.recognition.page.PageCanonical
 import com.guitarscore.core.recognition.page.PageLineCanonicalJson
 import com.guitarscore.core.recognition.preprocess.Sha256
+import com.guitarscore.core.recognition.validate.R04Subcase
 
 /** v81 候选请求的可显式覆盖参数；默认值只属于本离线适配，不证明供应商已实调。 */
 data class S4OneShotRequestConfig(
@@ -45,8 +46,8 @@ data class S4OneShotPreparedRequest(
  * 证据。真实模型调用仍受 Q-06、W-G05、W-G07 等门禁约束。
  */
 object S4OneShotRequestFactory {
-    const val PROMPT_VERSION: String = "v21-s4-one-shot-1.0.0"
-    const val REQUEST_VERSION: String = "guitar-score.recognition.s4-one-shot-request/1"
+    const val PROMPT_VERSION: String = "v21-s4-one-shot-2.0.0"
+    const val REQUEST_VERSION: String = "guitar-score.recognition.s4-one-shot-request/2"
 
     private val SYSTEM_PROMPT: String = """
         你是吉他谱单行校核员。你只依据本条 user 消息中的红点、当前 LineResult 完整快照和唯一一张局部 PNG 裁图判断该红点。
@@ -57,12 +58,16 @@ object S4OneShotRequestFactory {
         protocol_version 必须是 "${S4OneShotProposalParser.RESPONSE_VERSION}"，red_point_id 必须等于 red_point.id。
         action 只能是 CORRECTED、RULE_FALSE_POSITIVE、UNCERTAIN。
         UNCERTAIN 与 RULE_FALSE_POSITIVE 的 patch 必须是 null。CORRECTED 必须恰有一个补丁对象。
-        补丁 kind 只能是以下四种且不得带额外键：
+        补丁 kind 只能是以下六种且不得带额外键：
         - replace_event：measure_number 整数、event_id 非空字符串、replacement 是完整事件（22 字段，不能省略）。
         - insert_event：measure_number 整数、index 非负整数、event 是完整事件（22 字段，不能省略）。
         - remove_event：measure_number 整数、event_id 非空字符串。
         - remove_unknown_symbol：measure_number 整数、symbol_id 非空字符串。
-        不得输出 observation 补丁。不得修改事件的 id 或 bbox，也不得自行补造证据；reason 必须是非空说明。
+        - replace_accidental_observation：measure_number 整数、observation_id 非空字符串、replacement 是完整 accidental observation（kind、id、bbox、confidence、event_ids、glyph 六字段，不能省略）；只允许修正 glyph，id、bbox、event_ids 必须原样保留，event_ids 不能为空。
+        - remove_accidental_observation：measure_number 整数、observation_id 非空字符串；只用于有局部图依据的误检印刷 accidental observation。
+        不得输出其它 observation 补丁。不得修改事件的 id 或 bbox，也不得自行补造证据；reason 必须是非空说明。
+        red_point.triggers 中若有 r04_subcase，它是宿主核过的结构化子例身份，必须针对其中指明的音符或 observation，不得改无关对象。若子例是 accidental_observation_conflict，先看图判断：音符读错用 replace_event 改目标音符；印刷字形读错用 replace_accidental_observation 只改该 observation 的 glyph；该处实际是误检符号用 remove_accidental_observation；无法确定用 UNCERTAIN。若子例是 accidental_scope，只能按图修正该小节内的目标音符或说明无法确定。
+        只要该红点含 R-04 触发，就不得选择 RULE_FALSE_POSITIVE 把整组消音；必须给出有依据的修正或 UNCERTAIN。证据不足时只让这一个红点保持 pending，不得连累其它红点。
         模型不得输出 usage、hash、model、缓存或任何宿主字段；这些由宿主从本次真实调用填写。
     """.trimIndent()
 
@@ -119,7 +124,7 @@ object S4OneShotRequestFactory {
 
         val promptHash = Sha256.hex(
             buildString {
-                append("recognition-s4-one-shot-prompt/1\nversion=").append(PROMPT_VERSION)
+                append("recognition-s4-one-shot-prompt/2\nversion=").append(PROMPT_VERSION)
                 append("\nsystem_length=").append(SYSTEM_PROMPT.length).append('\n').append(SYSTEM_PROMPT)
                 append("\nuser_length=").append(userData.length).append('\n').append(userData)
             }.encodeToByteArray(),
@@ -174,9 +179,34 @@ object S4OneShotRequestFactory {
             out.append(','); PageCanonical.appendNullableStringField(out, "event_id", trigger.eventId)
             out.append(','); PageCanonical.appendNullableIntField(out, "measure", trigger.measure)
             out.append(','); PageCanonical.appendNullableStringField(out, "rule_code", trigger.ruleCode)
+            trigger.r04Subcase?.let { subcase ->
+                out.append(','); PageCanonical.appendString(out, "r04_subcase"); out.append(':')
+                writeR04Subcase(out, subcase)
+            }
             out.append('}')
         }
         out.append("]}")
+    }
+
+    private fun writeR04Subcase(out: StringBuilder, subcase: R04Subcase) {
+        out.append('{')
+        when (subcase) {
+            is R04Subcase.AccidentalScope -> {
+                PageCanonical.appendField(out, "kind", "accidental_scope")
+                out.append(','); PageCanonical.appendField(out, "measure_number", subcase.measure)
+                out.append(','); PageCanonical.appendField(out, "step", subcase.step)
+                out.append(','); PageCanonical.appendField(out, "octave", subcase.octave)
+                out.append(','); PageCanonical.appendField(out, "first_event_id", subcase.firstEventId)
+                out.append(','); PageCanonical.appendField(out, "changed_event_id", subcase.changedEventId)
+            }
+            is R04Subcase.AccidentalObservationConflict -> {
+                PageCanonical.appendField(out, "kind", "accidental_observation_conflict")
+                out.append(','); PageCanonical.appendField(out, "measure_number", subcase.measure)
+                out.append(','); PageCanonical.appendField(out, "observation_id", subcase.observationId)
+                out.append(','); PageCanonical.appendField(out, "target_event_id", subcase.targetEventId)
+            }
+        }
+        out.append('}')
     }
 
     private fun writeBBox(out: StringBuilder, bbox: BBox?) {

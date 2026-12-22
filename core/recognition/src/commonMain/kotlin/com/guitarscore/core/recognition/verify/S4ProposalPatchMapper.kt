@@ -1,15 +1,14 @@
 package com.guitarscore.core.recognition.verify
 
 /**
- * W-C 第六段（v83）：把 v81 提案补丁 DTO 原样映射为既有四类 [S4Patch]。
+ * W-C 提案补丁 DTO 到 [S4Patch] 的纯结构映射（v83 四类；v88 加两类 R-04
+ * accidental observation 最小补丁）。
  *
  * 这是纯结构映射，不是校核决定或执行入口：
- * - 只接收非空补丁，不解释动作，不检查 redPointId 绑定、Q-06、最高模型档位或预算；
+ * - 只接收非空补丁，不解释动作，不检查 redPointId 绑定、最高模型档位或预算；
  * - 不构造 S4ReviewResult/S4ReviewUsage，不向引擎提交补丁，不调用模型，不写证据；
- * - 不新增 observation 写权，不校验/改写事件和 id。
- *
- * 调用方若将来接入真实校核，必须先完成解析、权限与引擎前置门；本函数的返回值
- * 只表示字段对应关系，不代表某个补丁可以被执行或接受。
+ * - 不校验/改写对象 id、bbox、引用；是否仅限 R-04、目标是否合法、修改后能否通过重验，
+ *   全部由引擎与规则校验器决定。
  */
 object S4ProposalPatchMapper {
     fun map(patch: S4ProposalPatchV1): S4Patch = when (patch) {
@@ -33,6 +32,17 @@ object S4ProposalPatchMapper {
         is S4ProposalPatchV1.RemoveUnknownSymbol -> S4Patch.RemoveUnknownSymbol(
             measureNumber = patch.measureNumber,
             symbolId = patch.symbolId,
+        )
+
+        is S4ProposalPatchV1.ReplaceAccidentalObservation -> S4Patch.ReplaceAccidentalObservation(
+            measureNumber = patch.measureNumber,
+            observationId = patch.observationId,
+            replacement = patch.replacement,
+        )
+
+        is S4ProposalPatchV1.RemoveAccidentalObservation -> S4Patch.RemoveAccidentalObservation(
+            measureNumber = patch.measureNumber,
+            observationId = patch.observationId,
         )
     }
 }

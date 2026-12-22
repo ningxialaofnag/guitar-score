@@ -1,6 +1,7 @@
 package com.guitarscore.core.recognition.verify
 
 import com.guitarscore.core.recognition.contracts.BBox
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
 import com.guitarscore.core.recognition.contracts.Clef
 import com.guitarscore.core.recognition.contracts.KeySignature
 import com.guitarscore.core.recognition.contracts.LineResult
@@ -17,13 +18,17 @@ import com.guitarscore.core.recognition.contracts.Uncertainty
 import com.guitarscore.core.recognition.contracts.UnknownSymbol
 import com.guitarscore.core.recognition.contracts.Violation
 import com.guitarscore.core.recognition.contracts.ViolationEvidence
+import com.guitarscore.core.recognition.contracts.RecognitionSchemaVersions
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.GrayPng
 import com.guitarscore.core.recognition.preprocess.Sha256
+import com.guitarscore.core.recognition.validate.R04Subcase
+import com.guitarscore.core.recognition.validate.R04ViolationSubcase
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -146,6 +151,45 @@ class RedPointsAndCropTest {
         assertTrue(s3.triggers.all { it.source == RedPointSource.S3_VIOLATION }, "小节级红点不吞并单个音红点")
         assertEquals(rps.size, rps.map { it.id }.toSet().size)
         assertTrue(rps.all { it.id.startsWith("rp-$SYS-") })
+    }
+
+    @Test
+    fun r04StructuredSubcasesRouteToTargetEventAndNeverShareOneRedPoint() {
+        val inputLine = line(
+            measures = listOf(measure(1, listOf(ev("n1", M1)))),
+        ).copy(
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+            observations = listOf(
+                AccidentalObservation("o-sharp", M1, 0.95, listOf("n1"), "sharp"),
+            ),
+        )
+        fun violation(id: String, message: String) = Violation(
+            id = id, code = "R-04", severity = "error", pageIndex = 0, systemId = SYS,
+            measure = 1, bboxInPage = null, message = message,
+            evidence = ViolationEvidence(expected = "1", actual = "0", details = null),
+        )
+        val first = violation("v-1", "完全本地化后的第一条说明")
+        val second = violation("v-2", "任意另一条说明，不能靠文字识别")
+        val subcases = listOf(
+            R04ViolationSubcase(first.id, R04Subcase.AccidentalObservationConflict(1, "o-sharp", "n1")),
+            R04ViolationSubcase(second.id, R04Subcase.AccidentalObservationConflict(1, "o-other", "n1")),
+        )
+        val points = collector.collect(
+            RedPointInput(
+                manifest = manifest(),
+                lines = listOf(inputLine),
+                violations = listOf(first, second),
+                r04Subcases = subcases,
+            ),
+        )
+        assertEquals(2, points.size, "两条不同 R-04 子例即使指向同一音符也必须分别路由")
+        assertEquals(setOf("n1"), points.map { it.eventId }.toSet())
+        assertEquals(
+            subcases.map { it.subcase }.toSet(),
+            points.map { assertIs<R04Subcase.AccidentalObservationConflict>(it.triggers.single().r04Subcase) }.toSet(),
+        )
+        assertEquals(box(28.0, 26.0, 36.0, 34.0), points.first().bboxInPage)
+        assertTrue(points.all { it.measure == 1 })
     }
 
     @Test

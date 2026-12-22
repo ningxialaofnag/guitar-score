@@ -17,6 +17,7 @@ import com.guitarscore.core.recognition.page.PageLineCanonicalJson
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.GrayPng
 import com.guitarscore.core.recognition.preprocess.Sha256
+import com.guitarscore.core.recognition.validate.R04Subcase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -151,7 +152,7 @@ class S4OneShotRequestFactoryTest {
             root.fields.keys,
             "请求只能携带提案列出的字段，不能传送请求里没有的上下文或模型自报字段",
         )
-        assertEquals(RJson.Str("guitar-score.recognition.s4-one-shot-request/1"), root.fields["protocol_version"])
+        assertEquals(RJson.Str(S4OneShotRequestFactory.REQUEST_VERSION), root.fields["protocol_version"])
         assertEquals(RJson.Str("s4_review"), root.fields["stage"])
         assertEquals(RJson.Num(25.0, "25"), root.fields["image_width"])
         assertEquals(RJson.Num(13.0, "13"), root.fields["image_height"])
@@ -177,6 +178,53 @@ class S4OneShotRequestFactoryTest {
         val finalRoot = assertIs<RJson.Obj>(StrictJson.parse(finalReview))
         assertEquals(RJson.Str("s4_final"), finalRoot.fields["stage"])
         assertEquals(RJson.Num(3.0, "3"), finalRoot.fields["round"])
+    }
+
+    @Test
+    fun r04StructuredSubcaseIsSerializedInsideTheSpecificTriggerOnly() {
+        val scope = R04Subcase.AccidentalScope(5, "C", 4, "n1", "n2")
+        val observation = R04Subcase.AccidentalObservationConflict(5, "o-acc", "n1")
+        val original = review()
+        val withSubcases = original.copy(
+            redPoint = original.redPoint.copy(
+                triggers = listOf(
+                    RedPointTrigger(
+                        source = RedPointSource.S3_VIOLATION, referenceId = "v-1", severity = "error",
+                        message = "R-04 作用域子例", eventId = "n2", measure = 5,
+                        ruleCode = "R-04", r04Subcase = scope,
+                    ),
+                    RedPointTrigger(
+                        source = RedPointSource.S3_VIOLATION, referenceId = "v-2", severity = "error",
+                        message = "R-04 印刷观察子例", eventId = "n1", measure = 5,
+                        ruleCode = "R-04", r04Subcase = observation,
+                    ),
+                ),
+            ),
+        )
+        val text = S4OneShotRequestFactory.prepare(withSubcases).request.messages.single().text
+        val root = assertIs<RJson.Obj>(StrictJson.parse(text))
+        val redPoint = assertIs<RJson.Obj>(root.fields["red_point"])
+        val triggers = assertIs<RJson.Arr>(redPoint.fields["triggers"]).items
+        assertEquals(2, triggers.size)
+        val first = assertIs<RJson.Obj>(triggers[0])
+        val firstSubcase = assertIs<RJson.Obj>(first.fields.getValue("r04_subcase"))
+        assertEquals(
+            setOf("kind", "measure_number", "step", "octave", "first_event_id", "changed_event_id"),
+            firstSubcase.fields.keys,
+        )
+        assertEquals(RJson.Str("accidental_scope"), firstSubcase.fields["kind"])
+        assertEquals(RJson.Str("C"), firstSubcase.fields["step"])
+        assertEquals(RJson.Str("n1"), firstSubcase.fields["first_event_id"])
+        assertEquals(RJson.Str("n2"), firstSubcase.fields["changed_event_id"])
+        val second = assertIs<RJson.Obj>(triggers[1])
+        val secondSubcase = assertIs<RJson.Obj>(second.fields.getValue("r04_subcase"))
+        assertEquals(
+            setOf("kind", "measure_number", "observation_id", "target_event_id"),
+            secondSubcase.fields.keys,
+        )
+        assertEquals(RJson.Str("accidental_observation_conflict"), secondSubcase.fields["kind"])
+        assertEquals(RJson.Str("o-acc"), secondSubcase.fields["observation_id"])
+        assertEquals(RJson.Str("n1"), secondSubcase.fields["target_event_id"])
     }
 
     @Test

@@ -55,6 +55,8 @@ data class RuleCarry(
 data class RuleLineOutcome(
     val violations: List<Violation>,
     val carry: RuleCarry,
+    /** 与 `violations` 中 R-04 项一一对应的结构化子例；供 S4 路由/重验精确匹配，不写进冻结 Violation。 */
+    val r04Subcases: List<R04ViolationSubcase> = emptyList(),
 )
 
 /**
@@ -101,7 +103,7 @@ class RecognitionRuleValidator(
         checkR11TextPlacement(result, e)
         checkR12UnknownSymbols(result, e)
         checkR13LineContinuity(result, context, e)
-        return RuleLineOutcome(e.violations, RuleCarry(nextTies, nextSlurs))
+        return RuleLineOutcome(e.violations, RuleCarry(nextTies, nextSlurs), e.r04Subcases)
     }
 
     // ---------------------------------------------------------------- R-01
@@ -219,6 +221,13 @@ class RecognitionRuleValidator(
                         earlier.toString(), alter.toString(),
                         "step=$step octave=$octave first_event=${ref?.id} changed_event=${event.id} bbox=${event.bbox.asList()}",
                         event.bbox,
+                        subcase = R04Subcase.AccidentalScope(
+                            measure = measure.number,
+                            step = step,
+                            octave = octave,
+                            firstEventId = ref?.id ?: "",
+                            changedEventId = event.id,
+                        ),
                     )
                 }
             }
@@ -260,8 +269,13 @@ class RecognitionRuleValidator(
                 expectedAlter.toString(), event.alter.toString(),
                 "rule=accidental_observation_consistency; observation=${obs.id}; glyph=${obs.glyph}; " +
                     "target_event=${event.id}; step=${event.step}; octave=${event.octave}; " +
-                    "observation_bbox=${obs.bbox.asList()}; target_bbox=${event.bbox.asList()}",
+                "observation_bbox=${obs.bbox.asList()}; target_bbox=${event.bbox.asList()}",
                 event.bbox,
+                subcase = R04Subcase.AccidentalObservationConflict(
+                    measure = measureNumber,
+                    observationId = obs.id,
+                    targetEventId = event.id,
+                ),
             )
         }
     }
@@ -791,6 +805,7 @@ class RecognitionRuleValidator(
 
     private class Emitter(private val systemId: String, private val pageIndex: Int) {
         private val out = mutableListOf<Violation>()
+        val r04Subcases = mutableListOf<R04ViolationSubcase>()
 
         val violations: List<Violation> get() = out
 
@@ -803,6 +818,7 @@ class RecognitionRuleValidator(
             details: String?,
             localBbox: BBox? = null,
             severity: String = "error",
+            subcase: R04Subcase? = null,
         ) {
             val detailsWithBox = if (localBbox == null) details else listOfNotNull(details, "line_bbox=${localBbox.asList()}").joinToString("; ")
             val id = "v-$systemId-${out.size + 1}".let { base -> if (out.any { it.id == base }) "$base-${out.size + 1}" else base }
@@ -817,6 +833,7 @@ class RecognitionRuleValidator(
                 message = message,
                 evidence = ViolationEvidence(expected = expected, actual = actual, details = detailsWithBox),
             )
+            if (subcase != null) r04Subcases += R04ViolationSubcase(id, subcase)
         }
     }
 

@@ -1,6 +1,7 @@
 package com.guitarscore.core.recognition.verify
 
 import com.guitarscore.core.recognition.VerificationAction
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
 import com.guitarscore.core.recognition.contracts.RecognitionEvent
 import com.guitarscore.core.recognition.identify.JsonSyntaxException
 import com.guitarscore.core.recognition.identify.LineResultParseException
@@ -20,7 +21,10 @@ data class S4ProposalV1(
     val reason: String,
 )
 
-/** v81 提案的四类补丁；与既有 S4Patch 一一对应但尚无引擎映射/调用。 */
+/**
+ * 一次性 S4 提案补丁 v2：原四类事件/未知符号补丁，加上只用于 R-04 单引用
+ * accidental observation 冲突的两类最小补丁。仍是待引擎校验的提案，不是执行许可。
+ */
 sealed interface S4ProposalPatchV1 {
     val measureNumber: Int
 
@@ -45,6 +49,17 @@ sealed interface S4ProposalPatchV1 {
         override val measureNumber: Int,
         val symbolId: String,
     ) : S4ProposalPatchV1
+
+    data class ReplaceAccidentalObservation(
+        override val measureNumber: Int,
+        val observationId: String,
+        val replacement: AccidentalObservation,
+    ) : S4ProposalPatchV1
+
+    data class RemoveAccidentalObservation(
+        override val measureNumber: Int,
+        val observationId: String,
+    ) : S4ProposalPatchV1
 }
 
 enum class S4ProposalRejectionCode {
@@ -63,6 +78,7 @@ enum class S4ProposalRejectionCode {
     FIELD_TYPE,
     FIELD_RANGE,
     EVENT_INVALID,
+    OBSERVATION_INVALID,
 }
 
 data class S4ProposalRejected(
@@ -84,13 +100,17 @@ sealed interface S4ProposalParseResult {
  * S4ReviewUsage、不写证据、不调用引擎，Accepted 只是“语法和绑定合法”。
  */
 object S4OneShotProposalParser {
-    const val RESPONSE_VERSION: String = "guitar-score.recognition.s4-one-shot-response/1"
+    const val RESPONSE_VERSION: String = "guitar-score.recognition.s4-one-shot-response/2"
 
     private val ROOT_KEYS = setOf("protocol_version", "red_point_id", "action", "patch", "reason")
     private val REPLACE_KEYS = setOf("kind", "measure_number", "event_id", "replacement")
     private val INSERT_KEYS = setOf("kind", "measure_number", "index", "event")
     private val REMOVE_KEYS = setOf("kind", "measure_number", "event_id")
     private val REMOVE_UNKNOWN_KEYS = setOf("kind", "measure_number", "symbol_id")
+    private val REPLACE_ACCIDENTAL_OBSERVATION_KEYS =
+        setOf("kind", "measure_number", "observation_id", "replacement")
+    private val REMOVE_ACCIDENTAL_OBSERVATION_KEYS =
+        setOf("kind", "measure_number", "observation_id")
     private val INTEGER_LEXEME = Regex("^-?(0|[1-9][0-9]*)$")
 
     fun parse(
@@ -262,10 +282,60 @@ object S4OneShotProposalParser {
                     )
                 PatchParse.Accepted(S4ProposalPatchV1.RemoveUnknownSymbol(measure, symbolId))
             }
+            "replace_accidental_observation" -> {
+                keysOrError(fields, REPLACE_ACCIDENTAL_OBSERVATION_KEYS, "$.patch")?.let { return it }
+                val measure = when (val parsed = measureField(fields)) {
+                    is IntParse.Rejected -> return PatchParse.Rejected(parsed.rejection)
+                    is IntParse.Accepted -> parsed.value
+                }
+                val observationId = nonBlankString(fields, "observation_id")
+                    ?: return PatchParse.Rejected(
+                        S4ProposalRejected(
+                            S4ProposalRejectionCode.FIELD_TYPE, "$.patch.observation_id",
+                            "observation_id 必须是非空字符串",
+                        ),
+                    )
+                val observation = when (
+                    val decoded = decodeAccidentalObservation(
+                        fields.getValue("replacement"), "$.patch.replacement",
+                    )
+                ) {
+                    is ObservationDecode.Rejected -> return PatchParse.Rejected(decoded.rejection)
+                    is ObservationDecode.Accepted -> decoded.observation
+                }
+                if (observation.eventIds.isEmpty()) {
+                    return PatchParse.Rejected(
+                        S4ProposalRejected(
+                            S4ProposalRejectionCode.OBSERVATION_INVALID, "$.patch.replacement.event_ids",
+                            "accidental observation 必须至少引用一个 note 事件",
+                        ),
+                    )
+                }
+                PatchParse.Accepted(
+                    S4ProposalPatchV1.ReplaceAccidentalObservation(measure, observationId, observation),
+                )
+            }
+            "remove_accidental_observation" -> {
+                keysOrError(fields, REMOVE_ACCIDENTAL_OBSERVATION_KEYS, "$.patch")?.let { return it }
+                val measure = when (val parsed = measureField(fields)) {
+                    is IntParse.Rejected -> return PatchParse.Rejected(parsed.rejection)
+                    is IntParse.Accepted -> parsed.value
+                }
+                val observationId = nonBlankString(fields, "observation_id")
+                    ?: return PatchParse.Rejected(
+                        S4ProposalRejected(
+                            S4ProposalRejectionCode.FIELD_TYPE, "$.patch.observation_id",
+                            "observation_id 必须是非空字符串",
+                        ),
+                    )
+                PatchParse.Accepted(
+                    S4ProposalPatchV1.RemoveAccidentalObservation(measure, observationId),
+                )
+            }
             else -> PatchParse.Rejected(
                 S4ProposalRejected(
                     S4ProposalRejectionCode.PATCH_KIND, "$.patch.kind",
-                    "未知补丁 kind '${kind.value}'；没有 observation 补丁",
+                    "未知补丁 kind '${kind.value}'；只支持事件/未知符号补丁与两类 accidental observation 补丁",
                 ),
             )
         }
@@ -282,6 +352,21 @@ object S4OneShotProposalParser {
         EventDecode.Rejected(
             S4ProposalRejected(
                 S4ProposalRejectionCode.EVENT_INVALID, e.path, e.message ?: "事件字段不合法",
+            ),
+        )
+    }
+
+    private sealed interface ObservationDecode {
+        data class Accepted(val observation: AccidentalObservation) : ObservationDecode
+        data class Rejected(val rejection: S4ProposalRejected) : ObservationDecode
+    }
+
+    private fun decodeAccidentalObservation(value: RJson, path: String): ObservationDecode = try {
+        ObservationDecode.Accepted(LineResultParser.decodeAccidentalObservation(value, path))
+    } catch (e: LineResultParseException) {
+        ObservationDecode.Rejected(
+            S4ProposalRejected(
+                S4ProposalRejectionCode.OBSERVATION_INVALID, e.path, e.message ?: "accidental observation 字段不合法",
             ),
         )
     }

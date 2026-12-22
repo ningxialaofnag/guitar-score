@@ -1,6 +1,7 @@
 package com.guitarscore.core.recognition.verify
 
 import com.guitarscore.core.recognition.VerificationAction
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
 import com.guitarscore.core.recognition.contracts.BBox
 import com.guitarscore.core.recognition.contracts.RecognitionEvent
 import com.guitarscore.core.recognition.contracts.Slur
@@ -33,6 +34,9 @@ class S4ProposalPatchMapperTest {
         assertEquals(VerificationAction.CORRECTED, result.proposal.action)
         return result.proposal
     }
+
+    private fun observationJson(id: String = "o-acc", glyph: String = "natural"): String =
+        """{"id":"$id","kind":"accidental","bbox":[0.1,0.2,0.3,0.4],"confidence":0.95,"event_ids":["n1"],"glyph":"$glyph"}"""
 
     @Test
     fun replaceEventMapsAllFieldsAndKeepsCompleteReplacementEvent() {
@@ -107,6 +111,50 @@ class S4ProposalPatchMapperTest {
 
         assertEquals(S4Patch.RemoveUnknownSymbol(measureNumber = 27, symbolId = "sym-1"), mapped)
         assertEquals("sym-1", assertIs<S4Patch.RemoveUnknownSymbol>(mapped).symbolId)
+    }
+
+    @Test
+    fun accidentalObservationReplaceAndRemoveMapStrictlyWithoutChangingIdentity() {
+        val replace = acceptedProposal(
+            """{"kind":"replace_accidental_observation","measure_number":__MEASURE__,"observation_id":"o-acc","replacement":${observationJson()}}""",
+            measure = 5,
+        )
+        val replaceDto = assertIs<S4ProposalPatchV1.ReplaceAccidentalObservation>(replace.patch)
+        val replaceMapped = assertIs<S4Patch.ReplaceAccidentalObservation>(
+            S4ProposalPatchMapper.map(replaceDto),
+        )
+        assertEquals(5, replaceMapped.measureNumber)
+        assertEquals("o-acc", replaceMapped.observationId)
+        assertSame(replaceDto.replacement, replaceMapped.replacement)
+        assertEquals("natural", replaceMapped.replacement.glyph)
+        assertEquals(listOf("n1"), replaceMapped.replacement.eventIds)
+
+        val remove = acceptedProposal(
+            """{"kind":"remove_accidental_observation","measure_number":__MEASURE__,"observation_id":"o-acc"}""",
+            measure = 5,
+        )
+        val removeDto = assertIs<S4ProposalPatchV1.RemoveAccidentalObservation>(remove.patch)
+        assertEquals(
+            S4Patch.RemoveAccidentalObservation(5, "o-acc"),
+            S4ProposalPatchMapper.map(removeDto),
+        )
+    }
+
+    @Test
+    fun mapperDoesNotRepairObservationIdentityOrNormalizeObservationIds() {
+        val dto = S4ProposalPatchV1.ReplaceAccidentalObservation(
+            measureNumber = -3,
+            observationId = " ",
+            replacement = AccidentalObservation("o-acc", BBox(0.1, 0.2, 0.3, 0.4), 0.95, listOf("n1"), "flat"),
+        )
+        assertEquals(
+            S4Patch.ReplaceAccidentalObservation(-3, " ", dto.replacement),
+            S4ProposalPatchMapper.map(dto),
+        )
+        assertEquals(
+            S4Patch.RemoveAccidentalObservation(-3, " "),
+            S4ProposalPatchMapper.map(S4ProposalPatchV1.RemoveAccidentalObservation(-3, " ")),
+        )
     }
 
     @Test

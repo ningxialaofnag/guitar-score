@@ -5,6 +5,8 @@ import com.guitarscore.core.recognition.contracts.LineResult
 import com.guitarscore.core.recognition.contracts.PageManifest
 import com.guitarscore.core.recognition.contracts.Violation
 import com.guitarscore.core.recognition.preprocess.PageGeometry
+import com.guitarscore.core.recognition.validate.R04Subcase
+import com.guitarscore.core.recognition.validate.R04ViolationSubcase
 import kotlin.math.max
 import kotlin.math.min
 
@@ -29,6 +31,8 @@ data class RedPointTrigger(
     val measure: Int? = null,
     /** S3 规则编号（R-01…R-13）；其他来源为 null。 */
     val ruleCode: String? = null,
+    /** 仅 R-04 的结构化子例身份；不靠 message/details 文案推断。 */
+    val r04Subcase: R04Subcase? = null,
 )
 
 data class RedPoint(
@@ -66,6 +70,8 @@ data class RedPointInput(
     val missingRecall: List<ExternalRedPointSignal> = emptyList(),
     val blindDifferences: List<ExternalRedPointSignal> = emptyList(),
     val finalReviews: List<ExternalRedPointSignal> = emptyList(),
+    /** 与 S3 `violations` 中 R-04 项对应的结构化子例；缺失时保持旧粗粒度路由。 */
+    val r04Subcases: List<R04ViolationSubcase> = emptyList(),
 )
 
 data class RedPointConfig(
@@ -98,26 +104,40 @@ class RedPointCollector(
             require(pageFromId == manifest.pageIndex) { "系统 ${line.systemId} 与 manifest.pageIndex 不一致" }
         }
         val raw = mutableListOf<Candidate>()
+        val subcaseByViolationId = input.r04Subcases.associateBy { it.violationId }
         for (v in input.violations) {
             require(v.pageIndex == manifest.pageIndex) { "Violation ${v.id} 页序号与 manifest 不一致" }
             require(systems.containsKey(v.systemId)) { "Violation ${v.id} 的 systemId 不在 manifest 中" }
             val line = bySystem[v.systemId]
             val system = systems[v.systemId]
+            val subcase = subcaseByViolationId[v.id]?.subcase
+            val targetEventId = when (val s = subcase) {
+                is R04Subcase.AccidentalScope -> s.changedEventId
+                is R04Subcase.AccidentalObservationConflict -> s.targetEventId
+                null -> null
+            }
+            val targetEvent = targetEventId?.let { id ->
+                line?.measures?.asSequence()?.flatMap { it.events.asSequence() }?.firstOrNull { it.id == id }
+            }
             val derived = if (line != null && system != null) {
                 val boxes = measureBoxes(line, system)
-                v.bboxInPage ?: v.measure?.let { boxes[it] } ?: unionAll(boxes.values)
+                targetEvent?.let { mapLocalBox(system, it.bbox) }
+                    ?: v.bboxInPage
+                    ?: v.measure?.let { boxes[it] }
+                    ?: unionAll(boxes.values)
             } else null
             raw += Candidate(
                 pageIndex = v.pageIndex,
                 systemId = v.systemId,
                 measure = v.measure,
-                eventId = null,
-                bboxInPage = v.bboxInPage ?: derived,
+                eventId = targetEventId,
+                bboxInPage = if (v.bboxInPage != null) v.bboxInPage else derived,
                 source = RedPointSource.S3_VIOLATION,
                 referenceId = v.id,
                 severity = v.severity,
                 message = "${v.code} ${v.message}",
                 ruleCode = v.code,
+                r04Subcase = subcase,
             )
         }
 
@@ -199,6 +219,7 @@ class RedPointCollector(
                 groups += Group(
                     pageIndex = c.pageIndex, systemId = c.systemId, measure = c.measure, eventId = c.eventId,
                     bboxInPage = c.bboxInPage, triggers = mutableListOf(c.trigger()),
+                    r04Subcase = c.r04Subcase,
                 )
             } else {
                 existing.measure = existing.measure ?: c.measure
@@ -211,6 +232,7 @@ class RedPointCollector(
                     else -> union(oldBox, newBox)
                 }
                 existing.triggers += c.trigger()
+                if (existing.r04Subcase == null && c.r04Subcase != null) existing.r04Subcase = c.r04Subcase
             }
         }
         val ordered = groups.sortedWith(
@@ -238,6 +260,8 @@ class RedPointCollector(
 
     private fun canMerge(g: Group, c: Candidate): Boolean {
         if (g.pageIndex != c.pageIndex || g.systemId != c.systemId) return false
+        // 两个不同的 R-04 子例不合并：它们必须各自路由、各自留审计，不能一个补丁借同组名义带走另一个。
+        if (g.r04Subcase != null && c.r04Subcase != null && g.r04Subcase != c.r04Subcase) return false
         if (g.eventId != null && c.eventId != null) return g.eventId == c.eventId
         if (g.measure != null && c.measure != null && g.measure != c.measure) return false
         val a = g.bboxInPage ?: return false
@@ -287,8 +311,9 @@ class RedPointCollector(
         val severity: String?,
         val message: String,
         val ruleCode: String? = null,
+        val r04Subcase: R04Subcase? = null,
     ) {
-        fun trigger() = RedPointTrigger(source, referenceId, severity, message, eventId, measure, ruleCode)
+        fun trigger() = RedPointTrigger(source, referenceId, severity, message, eventId, measure, ruleCode, r04Subcase)
     }
 
     private data class Group(
@@ -298,6 +323,7 @@ class RedPointCollector(
         var eventId: String?,
         var bboxInPage: BBox?,
         val triggers: MutableList<RedPointTrigger>,
+        var r04Subcase: R04Subcase? = null,
     )
 
     private fun measureBoxes(line: LineResult, system: com.guitarscore.core.recognition.contracts.ManifestSystem): Map<Int, BBox> {

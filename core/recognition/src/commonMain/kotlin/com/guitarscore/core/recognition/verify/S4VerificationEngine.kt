@@ -3,6 +3,7 @@ package com.guitarscore.core.recognition.verify
 import com.guitarscore.core.recognition.ModelProfile
 import com.guitarscore.core.recognition.ValidationContext
 import com.guitarscore.core.recognition.VerificationAction
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
 import com.guitarscore.core.recognition.contracts.BBox
 import com.guitarscore.core.recognition.contracts.CorrectionRecord
 import com.guitarscore.core.recognition.contracts.EvidenceCall
@@ -20,24 +21,27 @@ import com.guitarscore.core.recognition.contracts.Violation
 import com.guitarscore.core.recognition.evidence.S4ReviewCacheKeys
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.validate.RecognitionRuleValidator
+import com.guitarscore.core.recognition.validate.R04Subcase
 import com.guitarscore.core.recognition.validate.RuleCarry
 import kotlinx.coroutines.CancellationException
 
 /**
- * Q-06 未裁定期间的保守入口守卫。
+ * Q-06 按用户“自动校核修正为主、仅极少数不确定单处人工”的方向实现后的 R-04 边界。
  *
- * v81 §6 要求：在 R-04 印刷观察一致性子例具备结构化身份和用户裁定前，所有含 R-04
- * 的红点组都不得进入真实校核或被自动结案。当前 [RedPointTrigger] 只有规则号，不能
- * 可靠地把该子例从同号旧规则中拆出，因此这里按整个 R-04 规则号保守阻断。
- *
- * 它不是 Q-06 的裁定，也不提供真实 S4 reviewer 或解锁任何真实模型调用。
+ * R-04 不再整页阻断；每个子例各自标红、各自调用、各自留账。R-04 不允许用
+ * RULE_FALSE_POSITIVE 整组消音，只能有依据地改目标音符、改/删 accidental observation，
+ * 或由模型明确 UNCERTAIN 留作单个 pending。是否接受仍由白名单与 S3 重验决定。
  */
-object S4AutomaticReviewGuard {
-    const val R04_PENDING_REASON: String =
-        "Q-06 待决：R-04 印刷观察一致性不自动校核或结案，保留人工复核"
+object S4R04ReviewPolicy {
+    const val FALSE_POSITIVE_REJECTION: String =
+        "R-04 不能按规则误报整组消音；请修正目标音符或 accidental observation，证据不足用 UNCERTAIN"
+    const val MISSING_SUBCASE_REJECTION: String =
+        "R-04 缺少结构化子例身份，不能安全自动修改；保留待核"
 
-    fun blocksAutomaticReview(violations: List<Violation>): Boolean =
-        violations.any { it.code == "R-04" }
+    fun isR04(trigger: RedPointTrigger): Boolean =
+        trigger.ruleCode == "R-04" || trigger.r04Subcase != null
+
+    fun hasR04(redPoint: RedPoint): Boolean = redPoint.triggers.any(::isR04)
 }
 
 /**
@@ -100,6 +104,7 @@ class S4VerificationEngine(
         var workingCarry = carry
         val initialRules = validator.validateLine(workingLine, context, workingCarry, isFinalLine)
         var workingViolations = initialRules.violations
+        var workingR04Subcases: Set<R04Subcase> = initialRules.r04Subcases.map { it.subcase }.toSet()
         workingCarry = initialRules.carry
         val initialRedPoints = collector.collect(
             RedPointInput(
@@ -109,55 +114,9 @@ class S4VerificationEngine(
                 missingRecall = missingRecall,
                 blindDifferences = blindDifferences,
                 finalReviews = finalReviews,
+                r04Subcases = initialRules.r04Subcases,
             ),
         )
-
-        // Q-06 安全边界：初始 S3 中只要出现 R-04，整页不调用 reviewer/终审、
-        // 不应用任何修正也不按粗粒度规则消音，原稿/违规原样保留，所有红点保持 pending。
-        // 不能只拦某一个 reviewer 返回，因为引擎会在调用前按 code+measure 自动结案。
-        if (S4AutomaticReviewGuard.blocksAutomaticReview(workingViolations)) {
-            val guardedPending = initialRedPoints.map { redPoint ->
-                PendingItem(
-                    id = "pending-${redPoint.id}",
-                    kind = when {
-                        redPoint.triggers.any { it.source == RedPointSource.S3_VIOLATION } -> "violation"
-                        redPoint.triggers.any { it.source == RedPointSource.UNKNOWN_SYMBOL } -> "unknown_symbol"
-                        else -> "uncertain"
-                    },
-                    measure = redPoint.measure,
-                    bboxInPage = redPoint.bboxInPage,
-                    reason = S4AutomaticReviewGuard.R04_PENDING_REASON,
-                    detail = "${redPoint.summary}；同页含 R-04，本次未调用模型、未修改工作稿，原红点保持待人工。",
-                )
-            }.ifEmpty {
-                workingViolations.filter { it.code == "R-04" }.map { v ->
-                    PendingItem(
-                        id = "pending-q06-${v.id}",
-                        kind = "violation",
-                        measure = v.measure,
-                        bboxInPage = v.bboxInPage,
-                        reason = S4AutomaticReviewGuard.R04_PENDING_REASON,
-                        detail = "${v.code} ${v.message}；同页含 R-04，本次未调用模型、未修改工作稿，原违规保持待人工。",
-                    )
-                }
-            }
-            return S4VerificationOutcome(
-                manifest = manifest,
-                line = workingLine,
-                carry = workingCarry,
-                violations = workingViolations,
-                pendingList = guardedPending,
-                ledger = S4AuditLedger(
-                    attempts = emptyList(),
-                    corrections = emptyList(),
-                    calls = emptyList(),
-                    resolvedRedPointIds = emptyList(),
-                    ruleFalsePositiveViolationIds = emptyList(),
-                ),
-                initialRedPoints = initialRedPoints,
-                budgetExhausted = false,
-            )
-        }
 
         val calls = mutableListOf<EvidenceCall>()
         val corrections = mutableListOf<CorrectionRecord>()
@@ -169,7 +128,7 @@ class S4VerificationEngine(
 
         for (redPoint in initialRedPoints) {
             // 前面的修正可能顺带解决了后面的纯机械红点；不能再为已消失的红点浪费调用或挂 pending。
-            if (resolvedByCurrentState(redPoint, workingLine, workingViolations)) {
+            if (resolvedByCurrentState(redPoint, workingLine, workingViolations, workingR04Subcases)) {
                 resolvedIds += redPoint.id
                 continue
             }
@@ -191,6 +150,7 @@ class S4VerificationEngine(
                     workingLine = outcome.newLine
                     workingViolations = outcome.newViolations
                     workingCarry = outcome.newCarry
+                    workingR04Subcases = outcome.newR04Subcases ?: emptySet()
                 }
                 if (outcome.resolved) {
                     resolved = true
@@ -350,6 +310,12 @@ class S4VerificationEngine(
                 if (result.patch != null) {
                     return rejected(call, redPoint, round, stage, result, callIndex, "rejected_patch", "RULE_FALSE_POSITIVE 不得携带修改")
                 }
+                if (S4R04ReviewPolicy.hasR04(redPoint)) {
+                    return rejected(
+                        call, redPoint, round, stage, result, callIndex, "rejected_patch",
+                        S4R04ReviewPolicy.FALSE_POSITIVE_REJECTION,
+                    )
+                }
                 if (redPoint.triggers.isEmpty() || redPoint.triggers.any { it.source != RedPointSource.S3_VIOLATION }) {
                     return rejected(
                         call, redPoint, round, stage, result, callIndex, "rejected_patch",
@@ -405,7 +371,8 @@ class S4VerificationEngine(
                 val newError = revalidation.violations.firstOrNull {
                     it.severity == "error" && violationKey(it) !in oldErrors
                 }
-                val targetGone = triggersResolved(redPoint, applied.line, revalidation.violations)
+                val newR04Subcases = revalidation.r04Subcases.map { it.subcase }.toSet()
+                val targetGone = triggersResolved(redPoint, applied.line, revalidation.violations, newR04Subcases)
                 val passed = newError == null && targetGone
                 val correctionId = "corr-${redPoint.id}-r$round-$correctionNumber"
                 val correction = CorrectionRecord(
@@ -444,6 +411,7 @@ class S4VerificationEngine(
                     newLine = if (passed) applied.line else null,
                     newViolations = if (passed) revalidation.violations else null,
                     newCarry = if (passed) revalidation.carry else null,
+                    newR04Subcases = if (passed) newR04Subcases else null,
                     resolved = passed,
                 )
             }
@@ -498,13 +466,23 @@ class S4VerificationEngine(
         )
     }
 
-    private fun resolvedByCurrentState(redPoint: RedPoint, line: LineResult, violations: List<Violation>): Boolean {
+    private fun resolvedByCurrentState(
+        redPoint: RedPoint,
+        line: LineResult,
+        violations: List<Violation>,
+        currentR04Subcases: Set<R04Subcase>,
+    ): Boolean {
         if (redPoint.triggers.isEmpty()) return false
         for (t in redPoint.triggers) {
             when (t.source) {
                 RedPointSource.S3_VIOLATION -> {
-                    val code = t.ruleCode ?: return false
-                    if (violations.any { it.code == code && (t.measure == null || it.measure == t.measure) }) return false
+                    val subcase = t.r04Subcase
+                    if (subcase != null) {
+                        if (subcase in currentR04Subcases) return false
+                    } else {
+                        val code = t.ruleCode ?: return false
+                        if (violations.any { it.code == code && (t.measure == null || it.measure == t.measure) }) return false
+                    }
                 }
                 RedPointSource.LOW_CONFIDENCE -> {
                     val id = t.eventId ?: return false
@@ -523,12 +501,22 @@ class S4VerificationEngine(
         return true
     }
 
-    private fun triggersResolved(redPoint: RedPoint, line: LineResult, violations: List<Violation>): Boolean {
+    private fun triggersResolved(
+        redPoint: RedPoint,
+        line: LineResult,
+        violations: List<Violation>,
+        currentR04Subcases: Set<R04Subcase>,
+    ): Boolean {
         for (t in redPoint.triggers) {
             when (t.source) {
                 RedPointSource.S3_VIOLATION -> {
-                    val code = t.ruleCode ?: return false
-                    if (violations.any { it.code == code && (t.measure == null || it.measure == t.measure) }) return false
+                    val subcase = t.r04Subcase
+                    if (subcase != null) {
+                        if (subcase in currentR04Subcases) return false
+                    } else {
+                        val code = t.ruleCode ?: return false
+                        if (violations.any { it.code == code && (t.measure == null || it.measure == t.measure) }) return false
+                    }
                 }
                 RedPointSource.LOW_CONFIDENCE -> {
                     val id = t.eventId ?: return false
@@ -560,6 +548,47 @@ class S4VerificationEngine(
             redPoint.triggers.all { it.source == RedPointSource.UNKNOWN_SYMBOL }
         if (redPoint.triggers.any { it.source == RedPointSource.MISSING_RECALL } && patch !is S4Patch.InsertEvent) {
             return PatchApplication.Rejected("漏认红点只能用带依据的 InsertEvent 补回，其他修改类型不能替它结案")
+        }
+        val r04Subcases: List<R04Subcase> = if (S4R04ReviewPolicy.hasR04(redPoint)) {
+            val r04Triggers = redPoint.triggers.filter(S4R04ReviewPolicy::isR04)
+            val bound = r04Triggers.mapNotNull { it.r04Subcase }
+            if (bound.size != r04Triggers.size) {
+                return PatchApplication.Rejected(S4R04ReviewPolicy.MISSING_SUBCASE_REJECTION)
+            }
+            bound
+        } else emptyList()
+        if (r04Subcases.isNotEmpty()) {
+            val rejection = when (patch) {
+                is S4Patch.ReplaceEvent -> {
+                    val targets = r04Subcases.flatMap { subcase ->
+                        when (subcase) {
+                            is R04Subcase.AccidentalScope -> listOf(subcase.firstEventId, subcase.changedEventId)
+                            is R04Subcase.AccidentalObservationConflict -> listOf(subcase.targetEventId)
+                        }
+                    }.toSet()
+                    if (patch.eventId in targets) null
+                    else "R-04 修正只能改该子例指明的目标音符；${patch.eventId} 不在允许目标中"
+                }
+                is S4Patch.ReplaceAccidentalObservation -> {
+                    val matched = r04Subcases.any {
+                        it is R04Subcase.AccidentalObservationConflict &&
+                            it.measure == patch.measureNumber && it.observationId == patch.observationId
+                    }
+                    if (matched) null else "只能替换该 R-04 子例指明的 accidental observation"
+                }
+                is S4Patch.RemoveAccidentalObservation -> {
+                    val matched = r04Subcases.any {
+                        it is R04Subcase.AccidentalObservationConflict &&
+                            it.measure == patch.measureNumber && it.observationId == patch.observationId
+                    }
+                    if (matched) null else "只能移除该 R-04 子例指明的 accidental observation"
+                }
+                is S4Patch.InsertEvent, is S4Patch.RemoveEvent, is S4Patch.RemoveUnknownSymbol ->
+                    "R-04 不能用插删事件/删未知符号绕过；请改目标音符或 accidental observation，证据不足用 UNCERTAIN"
+            }
+            if (rejection != null) return PatchApplication.Rejected(rejection)
+        } else if (patch is S4Patch.ReplaceAccidentalObservation || patch is S4Patch.RemoveAccidentalObservation) {
+            return PatchApplication.Rejected("accidental observation 补丁仅允许用于 R-04 单引用一致性红点")
         }
 
         return when (patch) {
@@ -676,6 +705,60 @@ class S4VerificationEngine(
                     after = null,
                 )
             }
+            is S4Patch.ReplaceAccidentalObservation -> {
+                val subcase = r04Subcases.filterIsInstance<R04Subcase.AccidentalObservationConflict>()
+                    .singleOrNull {
+                        it.measure == patch.measureNumber && it.observationId == patch.observationId
+                    } ?: return PatchApplication.Rejected("R-04 accidental observation 子例不存在或绑定不唯一")
+                val matches = line.observations.withIndex().filter { it.value.id == patch.observationId }
+                if (matches.size != 1) return PatchApplication.Rejected("目标 accidental observation 不存在或 id 不唯一")
+                val original = matches.single().value as? AccidentalObservation
+                    ?: return PatchApplication.Rejected("目标 observation 不是 accidental 类型")
+                if (original.eventIds != listOf(subcase.targetEventId)) {
+                    return PatchApplication.Rejected("原 observation 的事件引用与 R-04 子例目标不一致")
+                }
+                val replacement = patch.replacement
+                if (replacement.id != original.id) return PatchApplication.Rejected("白名单禁止修改 observation id")
+                if (replacement.bbox != original.bbox) return PatchApplication.Rejected("白名单禁止移动印刷 observation 的原图 bbox")
+                if (replacement.eventIds != original.eventIds) {
+                    return PatchApplication.Rejected("印刷 observation 修正只能改 glyph，不能改事件引用")
+                }
+                val beforeAll = observationFields(original)
+                val afterAll = observationFields(replacement)
+                val changed = beforeAll.keys.filter { beforeAll[it] != afterAll[it] }
+                if ("glyph" !in changed) return PatchApplication.Rejected("替换 accidental observation 必须改变 glyph")
+                val observations = line.observations.toMutableList()
+                observations[matches.single().index] = replacement
+                PatchApplication.Applied(
+                    line = line.copy(observations = observations),
+                    measureNumber = measure.number,
+                    eventId = null,
+                    before = changed.associateWith { beforeAll[it] },
+                    after = changed.associateWith { afterAll[it] },
+                )
+            }
+            is S4Patch.RemoveAccidentalObservation -> {
+                val subcase = r04Subcases.filterIsInstance<R04Subcase.AccidentalObservationConflict>()
+                    .singleOrNull {
+                        it.measure == patch.measureNumber && it.observationId == patch.observationId
+                    } ?: return PatchApplication.Rejected("R-04 accidental observation 子例不存在或绑定不唯一")
+                val matches = line.observations.withIndex().filter { it.value.id == patch.observationId }
+                if (matches.size != 1) return PatchApplication.Rejected("目标 accidental observation 不存在或 id 不唯一")
+                val original = matches.single().value as? AccidentalObservation
+                    ?: return PatchApplication.Rejected("目标 observation 不是 accidental 类型")
+                if (original.eventIds != listOf(subcase.targetEventId)) {
+                    return PatchApplication.Rejected("原 observation 的事件引用与 R-04 子例目标不一致")
+                }
+                val observations = line.observations.toMutableList()
+                observations.removeAt(matches.single().index)
+                PatchApplication.Applied(
+                    line = line.copy(observations = observations),
+                    measureNumber = measure.number,
+                    eventId = null,
+                    before = observationFields(original),
+                    after = null,
+                )
+            }
         }
     }
 
@@ -765,6 +848,15 @@ class S4VerificationEngine(
         "confidence" to e.confidence,
     )
 
+    private fun observationFields(o: AccidentalObservation): Map<String, Any?> = linkedMapOf(
+        "id" to o.id,
+        "kind" to o.kind,
+        "bbox" to boxFields(o.bbox),
+        "confidence" to o.confidence,
+        "eventIds" to o.eventIds,
+        "glyph" to o.glyph,
+    )
+
     private fun tieFields(t: Tie): Map<String, Any?> = mapOf("start" to t.start, "stop" to t.stop)
     private fun slurFields(s: Slur): Map<String, Any?> = mapOf("start" to s.start, "stop" to s.stop, "kind" to s.kind)
     private fun tupletFields(t: Tuplet): Map<String, Any?> = mapOf("actual" to t.actual, "normal" to t.normal)
@@ -794,6 +886,7 @@ class S4VerificationEngine(
         val newLine: LineResult? = null,
         val newViolations: List<Violation>? = null,
         val newCarry: RuleCarry? = null,
+        val newR04Subcases: Set<R04Subcase>? = null,
         val resolved: Boolean = false,
         val suppressedViolationIds: List<String> = emptyList(),
         val suppressedFingerprints: List<ViolationFingerprint> = emptyList(),

@@ -23,16 +23,19 @@ import com.guitarscore.core.recognition.contracts.Transform
 import com.guitarscore.core.recognition.contracts.Uncertainty
 import com.guitarscore.core.recognition.contracts.UnknownSymbol
 import com.guitarscore.core.recognition.contracts.LineObservation
+import com.guitarscore.core.recognition.evidence.RecognitionEvidenceJson
 import com.guitarscore.core.recognition.evidence.S4ReviewCacheKeys
 import com.guitarscore.core.recognition.preprocess.GrayPage
 import com.guitarscore.core.recognition.preprocess.Sha256
 import com.guitarscore.core.recognition.validate.RecognitionRuleValidator
+import com.guitarscore.core.recognition.validate.R04Subcase
 import com.guitarscore.core.recognition.validate.RuleCarry
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -83,8 +86,9 @@ private fun event(
     confidence: Double = 0.95,
     step: String = "C",
     octave: Int = 4,
+    alter: Int = 0,
 ) = RecognitionEvent(
-    id = id, kind = "note", step = step, alter = 0, octave = octave,
+    id = id, kind = "note", step = step, alter = alter, octave = octave,
     duration = duration, type = type, dots = 0, rest = false, grace = false,
     voice = "v1", staff = 1, onset = null, tie = null, slur = null, tuplet = null,
     notehead = null, fingerLeft = null, fingerRight = null, tech = null,
@@ -737,27 +741,32 @@ class S4VerificationEngineTest {
         assertFalse(outcome.fullyResolved)
     }
 
-    @Test
-    fun r04BlocksWholePageBeforeReviewerAndPreservesWorklineViolationsAsPending() = runTest {
-        // alter=0 与印刷 sharp（应为 +1）不一致，S3 会新增 R-04 observation-consistency 违规；
-        // 同页还有 BAD 带来的其它红点，必须一起保留人工，不能只阻止 R-04 或先修别的。
-        val observation = AccidentalObservation("o-acc", M1, 0.95, listOf("n1"), "sharp")
-        val inputLine = line(
-            listOf(measure(5, listOf(BAD))),
-            observations = listOf(observation),
-            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
-        )
-        val before = RecognitionRuleValidator().validateLine(inputLine, context()).violations
-        assertTrue(before.any { it.code == "R-04" }, "fixture must trigger R-04 before the S4 guard")
-        assertTrue(before.any { it.code != "R-04" }, "fixture must include another S3 red point")
+    private fun r04Line(glyph: String = "sharp", alter: Int = 0): LineResult = line(
+        listOf(measure(5, listOf(event("n1", M1).copy(alter = alter)))),
+        observations = listOf(AccidentalObservation("o-acc", M1, 0.95, listOf("n1"), glyph)),
+        schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+    )
 
-        var reviewerCalls = 0
+    private val oneCall = baseConfig.copy(maxCalls = 1, maxReviewRoundsBeforeFinal = 1, maxFinalRounds = 0)
+
+    @Test
+    fun r04ObservationConflictAutoCorrectsTheNoteAndRevalidates() = runTest {
+        val observation = AccidentalObservation("o-acc", M1, 0.95, listOf("n1"), "sharp")
+        val inputLine = r04Line()
+        assertTrue(RecognitionRuleValidator().validateLine(inputLine, context()).violations.all { it.code == "R-04" })
+        var seen: S4ReviewRequest? = null
         val reviewer = S4RedPointReviewer { request ->
-            reviewerCalls++
+            seen = request
+            val subcase = assertIs<R04Subcase.AccidentalObservationConflict>(
+                request.redPoint.triggers.single().r04Subcase,
+            )
+            assertEquals(5, request.redPoint.measure)
+            assertEquals("n1", request.redPoint.eventId)
+            assertEquals("o-acc", subcase.observationId)
             S4ReviewResult(
-                VerificationAction.RULE_FALSE_POSITIVE,
-                null,
-                "不得执行的测试响应",
+                VerificationAction.CORRECTED,
+                S4Patch.ReplaceEvent(5, "n1", request.line.measures.single().events.single().copy(alter = 1)),
+                "局部图显示此处印有升号，音符 alter 读错",
                 request.crop.pngSha256,
                 usage(),
             )
@@ -767,24 +776,296 @@ class S4VerificationEngineTest {
             reviewerModel = reviewerModel, finalModel = finalModel,
         )
 
-        assertEquals(0, reviewerCalls)
-        assertTrue(outcome.ledger.calls.isEmpty())
-        assertTrue(outcome.ledger.attempts.isEmpty())
-        assertTrue(outcome.ledger.corrections.isEmpty())
-        assertTrue(outcome.ledger.resolvedRedPointIds.isEmpty())
+        assertNotNull(seen)
+        assertEquals(1, outcome.ledger.calls.size)
+        assertEquals(1, outcome.ledger.corrections.size)
+        assertTrue(outcome.ledger.corrections.single().revalidationPassed)
+        assertEquals(1, outcome.line.measures.single().events.single().alter)
+        assertEquals(listOf(observation), outcome.line.observations)
+        assertTrue(outcome.violations.isEmpty())
+        assertTrue(outcome.fullyResolved)
+        assertTrue(outcome.pendingList.isEmpty())
+    }
+
+    @Test
+    fun r04ObservationConflictAutoCorrectsWrongPrintedGlyph() = runTest {
+        val inputLine = r04Line()
+        val reviewer = S4RedPointReviewer { request ->
+            val original = assertIs<AccidentalObservation>(request.line.observations.single())
+            S4ReviewResult(
+                VerificationAction.CORRECTED,
+                S4Patch.ReplaceAccidentalObservation(5, original.id, original.copy(glyph = "natural")),
+                "局部图没有升号，印刷字形读错",
+                request.crop.pngSha256,
+                usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(reviewer, baseConfig, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(0, outcome.line.measures.single().events.single().alter, "改符号不能顺手改音符")
+        assertEquals("natural", assertIs<AccidentalObservation>(outcome.line.observations.single()).glyph)
+        assertTrue(outcome.violations.isEmpty())
+        assertTrue(outcome.fullyResolved)
+        val correction = outcome.ledger.corrections.single()
+        assertEquals("n1", correction.eventId)
+        assertEquals(mapOf("glyph" to "sharp"), correction.before)
+        assertEquals(mapOf("glyph" to "natural"), correction.after)
+        assertTrue(correction.revalidationPassed)
+        assertEquals(1, outcome.ledger.calls.size)
+        val evidenceJson = RecognitionEvidenceJson.encode(
+            outcome.toRecognitionEvidence("test-cache-policy", wallMs = 120),
+        )
+        assertTrue(evidenceJson.contains("\"glyph\":\"sharp\""))
+        assertTrue(evidenceJson.contains("\"glyph\":\"natural\""))
+        assertTrue(evidenceJson.contains("\"revalidation_passed\":true"))
+    }
+
+    @Test
+    fun r04SpuriousPrintedAccidentalCanBeRemovedAutomatically() = runTest {
+        val inputLine = r04Line()
+        val reviewer = S4RedPointReviewer { request ->
+            S4ReviewResult(
+                VerificationAction.CORRECTED,
+                S4Patch.RemoveAccidentalObservation(5, "o-acc"),
+                "局部图该位置没有印刷临时记号，observation 是误检",
+                request.crop.pngSha256,
+                usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(reviewer, baseConfig, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(0, outcome.line.measures.single().events.single().alter)
+        assertTrue(outcome.line.observations.isEmpty())
+        assertTrue(outcome.violations.isEmpty())
+        assertTrue(outcome.fullyResolved)
+        val correction = outcome.ledger.corrections.single()
+        assertEquals("o-acc", (correction.before as Map<*, *>)["id"])
+        assertNull(correction.after)
+        assertTrue(correction.revalidationPassed)
+    }
+
+    @Test
+    fun r04CannotBeSilencedByRuleFalsePositiveAndRemainsOnePending() = runTest {
+        val inputLine = r04Line()
+        val before = RecognitionRuleValidator().validateLine(inputLine, context()).violations
+        val reviewer = S4RedPointReviewer { request ->
+            S4ReviewResult(
+                VerificationAction.RULE_FALSE_POSITIVE,
+                null,
+                "试图把整组 R-04 判为误报",
+                request.crop.pngSha256,
+                usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(reviewer, oneCall, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(1, outcome.ledger.calls.size)
+        assertEquals("rejected_patch", outcome.ledger.attempts.single().outcome)
+        assertTrue(outcome.ledger.attempts.single().rejection!!.contains("不能按规则误报"))
         assertTrue(outcome.ledger.ruleFalsePositiveViolationIds.isEmpty())
         assertEquals(inputLine, outcome.line)
         assertEquals(before, outcome.violations)
-        assertTrue(outcome.initialRedPoints.isNotEmpty())
-        assertEquals(outcome.initialRedPoints.size, outcome.pendingList.size)
-        assertEquals(
-            outcome.initialRedPoints.map { "pending-${it.id}" },
-            outcome.pendingList.map { it.id },
-        )
-        assertTrue(outcome.pendingList.all {
-            it.reason == S4AutomaticReviewGuard.R04_PENDING_REASON
-        })
+        assertEquals(1, outcome.pendingList.size)
         assertFalse(outcome.fullyResolved)
-        assertFalse(outcome.budgetExhausted)
+    }
+
+    @Test
+    fun r04RejectsAnUnrelatedNotePatchWithoutApplyingIt() = runTest {
+        val first = event("n1", M1, type = "half", duration = "2", alter = 0)
+        val second = event("n2", M2, type = "half", duration = "2", step = "D", alter = 0)
+        val inputLine = line(
+            listOf(measure(5, listOf(first, second))),
+            observations = listOf(AccidentalObservation("o-acc", M1, 0.95, listOf("n1"), "sharp")),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+        )
+        val reviewer = S4RedPointReviewer { request ->
+            S4ReviewResult(
+                VerificationAction.CORRECTED,
+                S4Patch.ReplaceEvent(5, "n2", second.copy(alter = 1)),
+                "尝试改无关音符",
+                request.crop.pngSha256,
+                usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(reviewer, oneCall, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(inputLine, outcome.line)
+        assertEquals("rejected_patch", outcome.ledger.attempts.single().outcome)
+        assertTrue(outcome.ledger.attempts.single().rejection!!.contains("只能改该子例指明的目标音符"))
+        assertTrue(outcome.ledger.corrections.isEmpty())
+        assertTrue(outcome.violations.any { it.code == "R-04" })
+        assertEquals(1, outcome.pendingList.size)
+        assertFalse(outcome.fullyResolved)
+    }
+
+    @Test
+    fun r04WrongNoteCorrectionFailsRevalidationAndRollsBack() = runTest {
+        val inputLine = r04Line()
+        val reviewer = S4RedPointReviewer { request ->
+            S4ReviewResult(
+                VerificationAction.CORRECTED,
+                S4Patch.ReplaceEvent(5, "n1", request.line.measures.single().events.single().copy(alter = 2)),
+                "错误地改成重升",
+                request.crop.pngSha256,
+                usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(reviewer, oneCall, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(inputLine, outcome.line)
+        assertEquals(1, outcome.ledger.corrections.size)
+        assertFalse(outcome.ledger.corrections.single().revalidationPassed)
+        assertEquals("reverted_revalidation_failed", outcome.ledger.attempts.single().outcome)
+        assertTrue(outcome.violations.any { it.code == "R-04" })
+        assertEquals(1, outcome.pendingList.size)
+        assertFalse(outcome.fullyResolved)
+    }
+
+    @Test
+    fun r04ScopeConflictIsAutoCorrectedByChangingItsTargetNote() = runTest {
+        val first = event("c1", M1, type = "half", duration = "2", alter = 1)
+        val second = event("c2", M2, type = "half", duration = "2", alter = 0)
+        val inputLine = line(listOf(measure(5, listOf(first, second))))
+        val initial = RecognitionRuleValidator().validateLine(inputLine, context())
+        assertEquals(listOf("R-04"), initial.violations.map { it.code })
+        val reviewer = S4RedPointReviewer { request ->
+            val subcase = assertIs<R04Subcase.AccidentalScope>(
+                request.redPoint.triggers.single().r04Subcase,
+            )
+            assertEquals(R04Subcase.AccidentalScope(5, "C", 4, "c1", "c2"), subcase)
+            assertEquals("c2", request.redPoint.eventId)
+            S4ReviewResult(
+                VerificationAction.CORRECTED,
+                S4Patch.ReplaceEvent(5, "c2", request.line.measures.single().events[1].copy(alter = 1)),
+                "局部图第二个同音名音符沿用前面的升号",
+                request.crop.pngSha256,
+                usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(reviewer, baseConfig, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(listOf(1, 1), outcome.line.measures.single().events.map { it.alter })
+        assertTrue(outcome.violations.isEmpty())
+        assertTrue(outcome.fullyResolved)
+        assertEquals(1, outcome.ledger.corrections.size)
+        assertTrue(outcome.ledger.corrections.single().revalidationPassed)
+    }
+
+    @Test
+    fun r04SubcasesAreIndependentAndDoNotBlockOtherRedPoints() = runTest {
+        val goodNote = event("n1", M1).copy(alter = 0)
+        val badNote = event("n2", M2, type = "quarter", duration = "1/2")
+        val inputLine = line(
+            listOf(measure(5, listOf(goodNote)), measure(6, listOf(badNote))),
+            observations = listOf(AccidentalObservation("o-acc", M1, 0.95, listOf("n1"), "sharp")),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+        )
+        var r04Calls = 0
+        var otherCalls = 0
+        val reviewer = S4RedPointReviewer { request ->
+            when (request.redPoint.measure) {
+                5 -> {
+                    r04Calls++
+                    assertIs<R04Subcase.AccidentalObservationConflict>(
+                        request.redPoint.triggers.single().r04Subcase,
+                    )
+                    S4ReviewResult(
+                        VerificationAction.CORRECTED,
+                        S4Patch.ReplaceEvent(5, "n1", request.line.measures[0].events.single().copy(alter = 1)),
+                        "改成印刷升号对应的音高",
+                        request.crop.pngSha256,
+                        usage(),
+                    )
+                }
+                6 -> {
+                    otherCalls++
+                    S4ReviewResult(
+                        VerificationAction.CORRECTED,
+                        S4Patch.ReplaceEvent(6, "n2", request.line.measures[1].events.single().copy(type = "whole", duration = "4")),
+                        "时值读错，改回全音符",
+                        request.crop.pngSha256,
+                        usage(),
+                    )
+                }
+                else -> error("unexpected red point measure")
+            }
+        }
+        val outcome = S4VerificationEngine(reviewer, baseConfig, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(1, r04Calls)
+        assertEquals(1, otherCalls)
+        assertEquals(2, outcome.ledger.calls.size)
+        assertEquals(2, outcome.ledger.corrections.size)
+        assertEquals(1, outcome.line.measures[0].events.single().alter)
+        assertEquals("4", outcome.line.measures[1].events.single().duration)
+        assertTrue(outcome.violations.isEmpty())
+        assertTrue(outcome.fullyResolved)
+    }
+
+    @Test
+    fun r04TwoObservationSubcasesAreReviewedAndCorrectedSeparately() = runTest {
+        val inputLine = line(
+            listOf(measure(5, listOf(event("n1", M1).copy(alter = 0)))),
+            observations = listOf(
+                AccidentalObservation("o-sharp", M1, 0.95, listOf("n1"), "sharp"),
+                AccidentalObservation("o-flat", M1, 0.95, listOf("n1"), "flat"),
+            ),
+            schemaVersion = RecognitionSchemaVersions.LINE_RESULT_1_1,
+        )
+        assertEquals(
+            2,
+            RecognitionRuleValidator().validateLine(inputLine, context()).violations.count { it.code == "R-04" },
+        )
+        val reviewed = mutableListOf<String>()
+        val reviewer = S4RedPointReviewer { request ->
+            val subcase = assertIs<R04Subcase.AccidentalObservationConflict>(
+                request.redPoint.triggers.single().r04Subcase,
+            )
+            reviewed += subcase.observationId
+            val original = assertIs<AccidentalObservation>(
+                request.line.observations.single { it.id == subcase.observationId },
+            )
+            S4ReviewResult(
+                VerificationAction.CORRECTED,
+                S4Patch.ReplaceAccidentalObservation(
+                    5, original.id, original.copy(glyph = "natural"),
+                ),
+                "该处印的是还原号，不是升降号",
+                request.crop.pngSha256,
+                usage(),
+            )
+        }
+        val outcome = S4VerificationEngine(reviewer, baseConfig, clock).verify(
+            page(), manifest(), inputLine, context(),
+            reviewerModel = reviewerModel, finalModel = finalModel,
+        )
+
+        assertEquals(setOf("o-sharp", "o-flat"), reviewed.toSet())
+        assertEquals(2, outcome.ledger.calls.size)
+        assertEquals(2, outcome.ledger.corrections.size)
+        assertEquals(setOf("natural"), outcome.line.observations.map { (it as AccidentalObservation).glyph }.toSet())
+        assertTrue(outcome.violations.isEmpty())
+        assertTrue(outcome.fullyResolved)
     }
 }

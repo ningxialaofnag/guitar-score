@@ -74,6 +74,12 @@ class S4OneShotProposalParserTest {
     private fun replacePatch(measure: String = "12"): String =
         """{"kind":"replace_event","measure_number":$measure,"event_id":"n1","replacement":${eventJson()}}"""
 
+    private fun observationJson(
+        id: String = "o-acc",
+        glyph: String = "natural",
+        eventIds: String = "\"n1\"",
+    ): String = """{"id":"$id","kind":"accidental","bbox":[0.1,0.2,0.3,0.4],"confidence":0.95,"event_ids":[$eventIds],"glyph":"$glyph"}"""
+
     @Test
     fun acceptedReplaceEventUsesAllTwentyTwoFieldsFromFrozenDecoder() {
         val value = accepted(proposal(action = "CORRECTED", patch = replacePatch()))
@@ -106,7 +112,7 @@ class S4OneShotProposalParserTest {
     }
 
     @Test
-    fun acceptedInsertRemoveAndRemoveUnknownSymbolAreFourClosedVariants() {
+    fun acceptedInsertRemoveAndRemoveUnknownSymbolAreClosedVariants() {
         val insert = proposal(
             action = "CORRECTED",
             patch = """{"kind":"insert_event","measure_number":2,"index":3,"event":${eventJson("n2")}}""",
@@ -134,6 +140,89 @@ class S4OneShotProposalParserTest {
     }
 
     @Test
+    fun acceptedAccidentalObservationReplaceAndRemoveUseClosedStrictShapes() {
+        val replace = proposal(
+            action = "CORRECTED",
+            patch = """{"kind":"replace_accidental_observation","measure_number":5,"observation_id":"o-acc","replacement":${observationJson()}}""",
+        )
+        val replacePatch = assertIs<S4ProposalPatchV1.ReplaceAccidentalObservation>(accepted(replace).patch)
+        assertEquals(5, replacePatch.measureNumber)
+        assertEquals("o-acc", replacePatch.observationId)
+        assertEquals("natural", replacePatch.replacement.glyph)
+        assertEquals(listOf("n1"), replacePatch.replacement.eventIds)
+
+        val remove = proposal(
+            action = "CORRECTED",
+            patch = """{"kind":"remove_accidental_observation","measure_number":5,"observation_id":"o-acc"}""",
+        )
+        val removePatch = assertIs<S4ProposalPatchV1.RemoveAccidentalObservation>(accepted(remove).patch)
+        assertEquals(5, removePatch.measureNumber)
+        assertEquals("o-acc", removePatch.observationId)
+    }
+
+    @Test
+    fun rejectsMalformedOrNonAccidentalObservationPatches() {
+        val missingId = rejected(
+            proposal(
+                action = "CORRECTED",
+                patch = """{"kind":"replace_accidental_observation","measure_number":5,"replacement":${observationJson()}}""",
+            ),
+        )
+        assertEquals(S4ProposalRejectionCode.PATCH_KEYS, missingId.code)
+        val extra = rejected(
+            proposal(
+                action = "CORRECTED",
+                patch = """{"kind":"remove_accidental_observation","measure_number":5,"observation_id":"o-acc","glyph":"natural"}""",
+            ),
+        )
+        assertEquals(S4ProposalRejectionCode.PATCH_KEYS, extra.code)
+        val blankId = rejected(
+            proposal(
+                action = "CORRECTED",
+                patch = """{"kind":"remove_accidental_observation","measure_number":5,"observation_id":" "}""",
+            ),
+        )
+        assertEquals(S4ProposalRejectionCode.FIELD_TYPE, blankId.code)
+        val wrongKind = rejected(
+            proposal(
+                action = "CORRECTED",
+                patch = """{"kind":"replace_accidental_observation","measure_number":5,"observation_id":"o-acc","replacement":{"id":"o-acc","kind":"stem","bbox":[0.1,0.2,0.3,0.4],"confidence":0.95,"event_ids":["n1"],"direction":"up"}}""",
+            ),
+        )
+        assertEquals(S4ProposalRejectionCode.OBSERVATION_INVALID, wrongKind.code)
+        assertEquals("$.patch.replacement.kind", wrongKind.path)
+        val emptyRefs = rejected(
+            proposal(
+                action = "CORRECTED",
+                patch = """{"kind":"replace_accidental_observation","measure_number":5,"observation_id":"o-acc","replacement":${observationJson(eventIds = "")}}""",
+            ),
+        )
+        assertEquals(S4ProposalRejectionCode.OBSERVATION_INVALID, emptyRefs.code)
+        assertEquals("$.patch.replacement.event_ids", emptyRefs.path)
+        val duplicateRefs = rejected(
+            proposal(
+                action = "CORRECTED",
+                patch = """{"kind":"replace_accidental_observation","measure_number":5,"observation_id":"o-acc","replacement":${observationJson(eventIds = "\"n1\",\"n1\"")}}""",
+            ),
+        )
+        assertEquals(S4ProposalRejectionCode.OBSERVATION_INVALID, duplicateRefs.code)
+        val unknownGlyph = rejected(
+            proposal(
+                action = "CORRECTED",
+                patch = """{"kind":"replace_accidental_observation","measure_number":5,"observation_id":"o-acc","replacement":${observationJson(glyph = "quarter_tone")}}""",
+            ),
+        )
+        assertEquals(S4ProposalRejectionCode.OBSERVATION_INVALID, unknownGlyph.code)
+        val extraNested = rejected(
+            proposal(
+                action = "CORRECTED",
+                patch = """{"kind":"replace_accidental_observation","measure_number":5,"observation_id":"o-acc","replacement":{"id":"o-acc","kind":"accidental","bbox":[0.1,0.2,0.3,0.4],"confidence":0.95,"event_ids":["n1"],"glyph":"natural","extra":1}}""",
+            ),
+        )
+        assertEquals(S4ProposalRejectionCode.OBSERVATION_INVALID, extraNested.code)
+    }
+
+    @Test
     fun rejectsHostOwnedOrExtraRootFieldsInsteadOfTrustingThem() {
         val withUsage = proposal().dropLast(1) + ""","usage":{"tokenIn":0},"evidence_crop_sha256":"${"a".repeat(64)}"}"""
         val r1 = rejected(withUsage)
@@ -155,7 +244,7 @@ class S4OneShotProposalParserTest {
 
     @Test
     fun rejectsWrongVersionAndRedPointBinding() {
-        val badVersion = proposal().replace(version, "guitar-score.recognition.s4-one-shot-response/2")
+        val badVersion = proposal().replace(version, "guitar-score.recognition.s4-one-shot-response/1")
         val r1 = rejected(badVersion)
         assertEquals(S4ProposalRejectionCode.PROTOCOL_VERSION, r1.code)
         assertEquals("$.protocol_version", r1.path)
@@ -188,8 +277,8 @@ class S4OneShotProposalParserTest {
     }
 
     @Test
-    fun rejectsObservationPatchAndUnknownPatchKind() {
-        for (kind in listOf("replace_observation", "delete_observation", "observation", "REPLACE_EVENT")) {
+    fun rejectsGenericOrUnknownObservationPatchAndUnknownPatchKind() {
+        for (kind in listOf("replace_observation", "delete_observation", "observation", "replace_stem_observation", "REPLACE_EVENT")) {
             val r = rejected(
                 proposal(
                     action = "CORRECTED",

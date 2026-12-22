@@ -2,6 +2,7 @@ package com.guitarscore.core.recognition.verify
 
 import com.guitarscore.core.recognition.ModelProfile
 import com.guitarscore.core.recognition.VerificationAction
+import com.guitarscore.core.recognition.contracts.AccidentalObservation
 import com.guitarscore.core.recognition.contracts.CorrectionRecord
 import com.guitarscore.core.recognition.contracts.EvidenceCall
 import com.guitarscore.core.recognition.contracts.EvidenceTotals
@@ -75,6 +76,22 @@ sealed interface S4Patch {
     data class RemoveUnknownSymbol(
         override val measureNumber: Int,
         val symbolId: String,
+    ) : S4Patch
+
+    /**
+     * 仅用于 R-04 单引用 accidental observation 冲突：修正印刷字形，不扩到其它 observation。
+     * id / bbox / event_ids 必须保持；替换后仍由未改的 S3 重验决定是否接受。
+     */
+    data class ReplaceAccidentalObservation(
+        override val measureNumber: Int,
+        val observationId: String,
+        val replacement: AccidentalObservation,
+    ) : S4Patch
+
+    /** 仅用于 R-04 单引用 accidental observation 冲突：删除被证明为误检的印刷 observation。 */
+    data class RemoveAccidentalObservation(
+        override val measureNumber: Int,
+        val observationId: String,
     ) : S4Patch
 }
 

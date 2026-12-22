@@ -208,6 +208,18 @@ object LineResultParser {
         }
     }
 
+    /**
+     * S4 提案只允许替换 accidental observation 时复用完整 observation 严格解码；
+     * 其余类型或任何多余/缺少字段立即拒绝，不在这里做投影或补默认。
+     */
+    internal fun decodeAccidentalObservation(v: RJson, path: String): AccidentalObservation {
+        val decoded = decodeObservation(v, path)
+        if (decoded !is AccidentalObservation) {
+            fail("$path.kind", "只允许 accidental observation，实际 kind=${decoded.kind}")
+        }
+        return decoded
+    }
+
     private fun decodeObservationBase(m: Map<String, RJson>, path: String): ObservationBase {
         val id = string(m, "id", path, requireNonEmpty = true)
         val bbox = strictBox(m.getValue("bbox"), "$path.bbox")
