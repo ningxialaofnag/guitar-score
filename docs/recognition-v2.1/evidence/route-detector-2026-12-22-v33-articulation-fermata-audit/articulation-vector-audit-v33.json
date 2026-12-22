@@ -1,0 +1,815 @@
+{
+ "inputs": {
+  "raw_snapshot": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v20-raw-field-inventory/raw-field-snapshot.json",
+  "raw_snapshot_sha256": "0c16a5c7b52dc61931337c41647274a1124bd4f2e0813db301635866598d331b",
+  "v26_audit": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v26-raw-v25-reconciliation/raw-v25-reconciliation.json",
+  "v26_audit_sha256": "9493d34a557733e3cc7adb78f48fd2d04a65614e36a59450049a2ac7f03ed4a8",
+  "v33_truth": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v33-articulation-fermata-audit/sor-articulation-vector-truth-v33.json",
+  "v33_truth_sha256": "65d244f1ec3b083bfbcbb73775264514fbb4e5c44eff576cbc6c6a886c9f409d"
+ },
+ "limits": [
+  "Six already-seen Sor pages only; no blind/full-book/product accuracy claim.",
+  "Type3 glyph origins are anchored against raw boxes; page-point vs pixel geometry only, no Score/LineResult is produced.",
+  "The 118 digit-one glyph inventory is typographic, not a claim that every occurrence is a confirmed finger assignment; no fingering semantic field is filled.",
+  "The 23 circle-digit annotations are glyph/vector geometry; the audit does not claim every circle is a specific string instruction in the product.",
+  "No LineResult, Score, MusicXML, AcceptedPage, evidence pack, threshold, bridge, contract, model or product code was written."
+ ],
+ "method": {
+  "accent": "Same page/system raw box (0.5 pt tolerance) contains the origin of one Type3 '>' glyph; one-to-one.",
+  "fermata": "Same page/system raw center lies within one closed 0.5-pt two-cubic circle and circle center is within 1 pt; compare centered Type3 digit and bbox IoU. Geometry does not itself assign string-number semantics.",
+  "staccatissimo": "Same page/system raw box contains the origin of one Type3 '1' glyph; one-to-one.",
+  "tenuto": "Same page/system short nonhorizontal 0.5-pt stroke segment has both endpoints inside raw box (+0.5 pt); unique; compare angle/geometry."
+ },
+ "raw_accent_rows": [
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    296.22,
+    60.8881,
+    305.52,
+    104.4246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    296.22,
+    89.0
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s01-accent-03",
+   "origin_minus_raw_bottom_pt": 0.025,
+   "origin_minus_raw_left_pt": 0.27,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    295.95,
+    83.55,
+    305.5,
+    88.975
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.997,
+   "raw_row_id": "p004-s01-det-0022",
+   "raw_xyxy": [
+    1183.8,
+    334.2,
+    1222.0,
+    355.9
+   ],
+   "system": 1,
+   "system_detection_index": 22
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    156.22,
+    63.3881,
+    165.52,
+    106.9246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    156.22,
+    91.5
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s01-accent-05",
+   "origin_minus_raw_bottom_pt": -0.125,
+   "origin_minus_raw_left_pt": 0.27,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    155.95,
+    85.975,
+    165.675,
+    91.625
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.996,
+   "raw_row_id": "p004-s01-det-0024",
+   "raw_xyxy": [
+    623.8,
+    343.9,
+    662.7,
+    366.5
+   ],
+   "system": 1,
+   "system_detection_index": 24
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    231.22,
+    59.3881,
+    240.52,
+    102.9246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    231.22,
+    87.5
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s01-accent-01",
+   "origin_minus_raw_bottom_pt": -0.2,
+   "origin_minus_raw_left_pt": 0.245,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    230.975,
+    82.05,
+    240.575,
+    87.7
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.996,
+   "raw_row_id": "p004-s01-det-0028",
+   "raw_xyxy": [
+    923.9,
+    328.2,
+    962.3,
+    350.8
+   ],
+   "system": 1,
+   "system_detection_index": 28
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    186.97,
+    64.3881,
+    196.27,
+    107.9246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    186.97,
+    92.5
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s01-accent-06",
+   "origin_minus_raw_bottom_pt": -0.225,
+   "origin_minus_raw_left_pt": 0.145,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    186.825,
+    86.925,
+    196.175,
+    92.725
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.995,
+   "raw_row_id": "p004-s01-det-0030",
+   "raw_xyxy": [
+    747.3,
+    347.7,
+    784.7,
+    370.9
+   ],
+   "system": 1,
+   "system_detection_index": 30
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    263.22,
+    60.3881,
+    272.52,
+    103.9246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    263.22,
+    88.5
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s01-accent-02",
+   "origin_minus_raw_bottom_pt": -0.15,
+   "origin_minus_raw_left_pt": 0.045,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    263.175,
+    83.1,
+    272.525,
+    88.65
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.994,
+   "raw_row_id": "p004-s01-det-0036",
+   "raw_xyxy": [
+    1052.7,
+    332.4,
+    1090.1,
+    354.6
+   ],
+   "system": 1,
+   "system_detection_index": 36
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    127.34,
+    61.8881,
+    136.64,
+    105.4246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    127.34,
+    90.0
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s01-accent-04",
+   "origin_minus_raw_bottom_pt": 0.025,
+   "origin_minus_raw_left_pt": 0.14,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    127.2,
+    84.55,
+    136.4,
+    89.975
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.975,
+   "raw_row_id": "p004-s01-det-0047",
+   "raw_xyxy": [
+    508.8,
+    338.2,
+    545.6,
+    359.9
+   ],
+   "system": 1,
+   "system_detection_index": 47
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    204.47,
+    189.3881,
+    213.77,
+    232.9246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    204.47,
+    217.5
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s02-accent-01",
+   "origin_minus_raw_bottom_pt": -0.075,
+   "origin_minus_raw_left_pt": 0.095,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    204.375,
+    212.15,
+    213.775,
+    217.575
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.993,
+   "raw_row_id": "p004-s02-det-0045",
+   "raw_xyxy": [
+    817.5,
+    85.6,
+    855.1,
+    107.3
+   ],
+   "system": 2,
+   "system_detection_index": 45
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    262.84,
+    189.3881,
+    272.14,
+    232.9246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    262.84,
+    217.5
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s02-accent-02",
+   "origin_minus_raw_bottom_pt": 0.075,
+   "origin_minus_raw_left_pt": 0.24,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    262.6,
+    212.15,
+    272.075,
+    217.425
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.992,
+   "raw_row_id": "p004-s02-det-0046",
+   "raw_xyxy": [
+    1050.4,
+    85.6,
+    1088.3,
+    106.7
+   ],
+   "system": 2,
+   "system_detection_index": 46
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    137.78,
+    192.3881,
+    147.08,
+    235.9246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    137.78,
+    220.5
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s02-accent-05",
+   "origin_minus_raw_bottom_pt": -0.2,
+   "origin_minus_raw_left_pt": 0.23,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    137.55,
+    215.175,
+    147.125,
+    220.7
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.991,
+   "raw_row_id": "p004-s02-det-0048",
+   "raw_xyxy": [
+    550.2,
+    97.7,
+    588.5,
+    119.8
+   ],
+   "system": 2,
+   "system_detection_index": 48
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    111.9,
+    190.8881,
+    121.2,
+    234.4246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    111.9,
+    219.0
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s02-accent-04",
+   "origin_minus_raw_bottom_pt": -0.075,
+   "origin_minus_raw_left_pt": 0.075,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    111.825,
+    213.55,
+    121.225,
+    219.075
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.988,
+   "raw_row_id": "p004-s02-det-0052",
+   "raw_xyxy": [
+    447.3,
+    91.2,
+    484.9,
+    113.3
+   ],
+   "system": 2,
+   "system_detection_index": 52
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    232.65,
+    189.8881,
+    241.95,
+    233.4246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    232.65,
+    218.0
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s02-accent-03",
+   "origin_minus_raw_bottom_pt": 0.05,
+   "origin_minus_raw_left_pt": 0.075,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    232.575,
+    212.6,
+    242.5,
+    217.95
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.986,
+   "raw_row_id": "p004-s02-det-0057",
+   "raw_xyxy": [
+    930.3,
+    87.4,
+    970.0,
+    108.8
+   ],
+   "system": 2,
+   "system_detection_index": 57
+  },
+  {
+   "classification": "printed_music_font_accent_greater_than_glyph",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    163.47,
+    193.3881,
+    172.77,
+    236.9246
+   ],
+   "glyph_origin_inside_raw_box_0_5pt_tolerance": true,
+   "glyph_origin_pt": [
+    163.47,
+    221.5
+   ],
+   "has_attrs": false,
+   "matched_accent_id": "p004-s02-accent-06",
+   "origin_minus_raw_bottom_pt": 0.025,
+   "origin_minus_raw_left_pt": -0.005,
+   "page": 4,
+   "printed_glyph_char": ">",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    163.475,
+    216.075,
+    172.525,
+    221.475
+   ],
+   "raw_cls": "artic_acc",
+   "raw_conf": 0.966,
+   "raw_row_id": "p004-s02-det-0066",
+   "raw_xyxy": [
+    653.9,
+    101.3,
+    690.1,
+    122.9
+   ],
+   "system": 2,
+   "system_detection_index": 66
+  }
+ ],
+ "raw_fermata_rows": [
+  {
+   "all_circle_digit_annotations_in_pdf": 23,
+   "center_offset_pt": 0.0443,
+   "circle_bbox_pt": [
+    482.88,
+    400.75,
+    493.31,
+    414.75
+   ],
+   "circle_center_pt": [
+    488.095,
+    407.75
+   ],
+   "classification": "circle_digit_annotation_not_fermata_symbol",
+   "contained_digit_char": "4",
+   "contained_digit_font": "T5",
+   "contained_digit_origin_pt": [
+    485.4772,
+    407.498
+   ],
+   "has_attrs": false,
+   "iou_raw_box_with_circle_bbox": 0.7267,
+   "matched_circle_digit_id": "p004-s03-circle-digit-01",
+   "page": 4,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    482.25,
+    402.15,
+    494.025,
+    413.375
+   ],
+   "raw_box_center_pt": [
+    488.1375,
+    407.7625
+   ],
+   "raw_box_contains_circle_center": true,
+   "raw_box_contains_digit_origin": true,
+   "raw_cls": "fermata",
+   "raw_conf": 0.339,
+   "raw_row_id": "p004-s03-det-0059",
+   "raw_xyxy": [
+    1929.0,
+    324.6,
+    1976.1,
+    369.5
+   ],
+   "system": 3,
+   "system_detection_index": 59
+  }
+ ],
+ "raw_staccatissimo_rows": [
+  {
+   "classification": "printed_digit_one_glyph_not_staccatissimo_wedge",
+   "glyph_font": "T4",
+   "glyph_font_bbox_pt": [
+    134.278,
+    470.6325,
+    135.97,
+    493.11
+   ],
+   "glyph_origin_inside_raw_box": true,
+   "glyph_origin_pt": [
+    134.278,
+    487.4996
+   ],
+   "has_attrs": false,
+   "matched_digit_one_id": "p002-s04-digit-one-02",
+   "page": 2,
+   "printed_glyph_char": "1",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    133.675,
+    484.25,
+    136.25,
+    490.9
+   ],
+   "raw_cls": "artic_stacciss",
+   "raw_conf": 0.447,
+   "raw_row_id": "p002-s04-det-0049",
+   "raw_xyxy": [
+    534.7,
+    135.0,
+    545.0,
+    161.6
+   ],
+   "system": 4,
+   "system_detection_index": 49
+  },
+  {
+   "classification": "printed_digit_one_glyph_not_staccatissimo_wedge",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    136.338,
+    459.6329,
+    138.03,
+    482.1104
+   ],
+   "glyph_origin_inside_raw_box": true,
+   "glyph_origin_pt": [
+    136.338,
+    476.5
+   ],
+   "has_attrs": false,
+   "matched_digit_one_id": "p003-s04-digit-one-02",
+   "page": 3,
+   "printed_glyph_char": "1",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    135.8,
+    473.15,
+    138.2,
+    479.875
+   ],
+   "raw_cls": "artic_stacciss",
+   "raw_conf": 0.118,
+   "raw_row_id": "p003-s04-det-0050",
+   "raw_xyxy": [
+    543.2,
+    141.6,
+    552.8,
+    168.5
+   ],
+   "system": 4,
+   "system_detection_index": 50
+  },
+  {
+   "classification": "printed_digit_one_glyph_not_staccatissimo_wedge",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    364.7084,
+    246.1333,
+    366.4004,
+    272.2552
+   ],
+   "glyph_origin_inside_raw_box": true,
+   "glyph_origin_pt": [
+    364.7084,
+    263.0004
+   ],
+   "has_attrs": false,
+   "matched_digit_one_id": "p004-s02-digit-one-04",
+   "page": 4,
+   "printed_glyph_char": "1",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    364.275,
+    260.05,
+    366.875,
+    265.825
+   ],
+   "raw_cls": "artic_stacciss",
+   "raw_conf": 0.066,
+   "raw_row_id": "p004-s02-det-0074",
+   "raw_xyxy": [
+    1457.1,
+    277.2,
+    1467.5,
+    300.3
+   ],
+   "system": 2,
+   "system_detection_index": 74
+  },
+  {
+   "classification": "printed_digit_one_glyph_not_staccatissimo_wedge",
+   "glyph_font": "T5",
+   "glyph_font_bbox_pt": [
+    198.1488,
+    710.1325,
+    199.8408,
+    736.2544
+   ],
+   "glyph_origin_inside_raw_box": true,
+   "glyph_origin_pt": [
+    198.1488,
+    726.9996
+   ],
+   "has_attrs": false,
+   "matched_digit_one_id": "p004-s06-digit-one-02",
+   "page": 4,
+   "printed_glyph_char": "1",
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    197.9,
+    723.725,
+    200.35,
+    730.125
+   ],
+   "raw_cls": "artic_stacciss",
+   "raw_conf": 0.162,
+   "raw_row_id": "p004-s06-det-0062",
+   "raw_xyxy": [
+    791.6,
+    265.9,
+    801.4,
+    291.5
+   ],
+   "system": 6,
+   "system_detection_index": 62
+  }
+ ],
+ "raw_tenuto_rows": [
+  {
+   "absolute_slope": 0.1323,
+   "classification": "short_oblique_straight_stroke_not_horizontal_tenuto",
+   "drawing_index": 188,
+   "endpoints_pt": [
+    [
+     281.88,
+     489.0
+    ],
+    [
+     289.44,
+     488.0
+    ]
+   ],
+   "has_attrs": false,
+   "item_index": 2,
+   "matched_oblique_segment_id": "p002-s04-short-oblique-01",
+   "page": 2,
+   "raw_attrs": null,
+   "raw_bbox_pdf_pt": [
+    281.5,
+    486.925,
+    289.725,
+    490.275
+   ],
+   "raw_box_contains_both_endpoints": true,
+   "raw_cls": "artic_ten",
+   "raw_conf": 0.111,
+   "raw_row_id": "p002-s04-det-0052",
+   "raw_xyxy": [
+    1126.0,
+    145.7,
+    1158.9,
+    159.1
+   ],
+   "segment_length_pt": 7.6258,
+   "signed_angle_deg": -7.5351,
+   "stroke_width_pt": 0.5,
+   "system": 4,
+   "system_detection_index": 52
+  }
+ ],
+ "schema": "guitar-score.recognition.v33.articulation-vector-audit/1",
+ "scope": "Read-only V21-203 audit of raw artic_acc / artic_stacciss / artic_ten / fermata rows against independent v33 PDF glyph/vector truth on six already-seen Sor pages.",
+ "summary": {
+  "accent": {
+   "classification": "12/12 raw accent rows match printed Type3 '>' glyphs; PDF has exactly 12 such glyphs.",
+   "origin_minus_raw_bottom_range_pt": {
+    "count": 12,
+    "max": 0.075,
+    "min": -0.225
+   },
+   "origin_minus_raw_left_range_pt": {
+    "count": 12,
+    "max": 0.27,
+    "min": -0.005
+   },
+   "raw_conf_range": [
+    0.966,
+    0.997
+   ],
+   "raw_rows": 12,
+   "raw_rows_matched_to_pdf_accent_glyph": 12,
+   "truth_accent_glyphs_total": 12,
+   "truth_accent_glyphs_without_raw": 0,
+   "unmatched_raw_rows": 0
+  },
+  "fermata": {
+   "all_circle_digit_annotations_in_pdf": 23,
+   "circle_digit_histogram": {
+    "2": 2,
+    "3": 13,
+    "4": 6,
+    "5": 2
+   },
+   "classification": "1/1 raw fermata row is centered on a closed circle stroke plus centered Type3 digit '4'; not a fermata arc.",
+   "matched_center_offset_pt": 0.0443,
+   "matched_contained_digit": "4",
+   "matched_iou_with_circle_bbox": 0.7267,
+   "raw_conf": 0.339,
+   "raw_rows": 1,
+   "raw_rows_matched_to_circle_digit_annotation": 1
+  },
+  "raw_rows_by_class": {
+   "artic_acc": 12,
+   "artic_stacciss": 4,
+   "artic_ten": 1,
+   "fermata": 1
+  },
+  "raw_rows_checked_total": 18,
+  "raw_rows_with_any_attrs": 0,
+  "staccatissimo": {
+   "all_digit_one_glyphs_in_pdf_music_fonts": 118,
+   "classification": "4/4 raw artic_stacciss rows match printed Type3 numeral '1' glyphs, not a wedge-shaped staccatissimo.",
+   "distinct_digit_one_glyphs_matched": 4,
+   "raw_conf_range": [
+    0.066,
+    0.447
+   ],
+   "raw_rows": 4,
+   "raw_rows_matched_to_printed_digit_one": 4,
+   "unmatched_raw_rows": 0
+  },
+  "tenuto": {
+   "all_short_oblique_segments_in_pdf": 16,
+   "classification": "1/1 raw artic_ten row contains the only short nonhorizontal vector segment; not a horizontal tenuto stroke.",
+   "matched_absolute_slope": 0.1323,
+   "matched_length_pt": 7.6258,
+   "matched_signed_angle_deg": -7.5351,
+   "raw_conf": 0.111,
+   "raw_rows": 1,
+   "raw_rows_matched_to_short_oblique_vector": 1
+  }
+ },
+ "unmatched_raw_ids": {
+  "artic_acc": [],
+  "artic_stacciss": [],
+  "artic_ten": [],
+  "fermata": []
+ }
+}
