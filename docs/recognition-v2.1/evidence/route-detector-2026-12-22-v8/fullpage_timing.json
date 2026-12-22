@@ -1,0 +1,115 @@
+{
+ "scope": "PyMuPDF render of original PDF page (2380x3368) -> staff-system cut -> v7 recognition/prototype; excludes product IPC/UI/export and K1-K6 fields; not product acceptance",
+ "pages": {
+  "1": {
+   "raster_s": 0.2647,
+   "cut_s": 0.1326,
+   "recognize_s": 14.23,
+   "end_to_end_s": 14.627
+  },
+  "2": {
+   "raster_s": 0.2212,
+   "cut_s": 0.1158,
+   "recognize_s": 12.511,
+   "end_to_end_s": 12.848
+  },
+  "3": {
+   "raster_s": 0.2495,
+   "cut_s": 0.1218,
+   "recognize_s": 12.191,
+   "end_to_end_s": 12.562
+  },
+  "4": {
+   "raster_s": 0.3272,
+   "cut_s": 0.1318,
+   "recognize_s": 13.009,
+   "end_to_end_s": 13.468
+  },
+  "5": {
+   "raster_s": 0.2584,
+   "cut_s": 0.1208,
+   "recognize_s": 15.693,
+   "end_to_end_s": 16.072
+  },
+  "6": {
+   "raster_s": 0.2029,
+   "cut_s": 0.1137,
+   "recognize_s": 11.737,
+   "end_to_end_s": 12.054
+  },
+  "7": {
+   "raster_s": 0.1865,
+   "cut_s": 0.1111,
+   "recognize_s": 12.424,
+   "end_to_end_s": 12.722
+  },
+  "8": {
+   "raster_s": 0.1734,
+   "cut_s": 0.1105,
+   "recognize_s": 11.237,
+   "end_to_end_s": 11.521
+  },
+  "9": {
+   "raster_s": 0.2791,
+   "cut_s": 0.1236,
+   "recognize_s": 11.771,
+   "end_to_end_s": 12.174
+  },
+  "10": {
+   "raster_s": 0.2554,
+   "cut_s": 0.1217,
+   "recognize_s": 13.814,
+   "end_to_end_s": 14.191
+  },
+  "11": {
+   "raster_s": 0.2097,
+   "cut_s": 0.1195,
+   "recognize_s": 12.475,
+   "end_to_end_s": 12.804
+  },
+  "12": {
+   "raster_s": 0.277,
+   "cut_s": 0.1235,
+   "recognize_s": 12.037,
+   "end_to_end_s": 12.438
+  },
+  "13": {
+   "raster_s": 0.3015,
+   "cut_s": 0.1292,
+   "recognize_s": 11.927,
+   "end_to_end_s": 12.358
+  },
+  "14": {
+   "raster_s": 0.3134,
+   "cut_s": 0.1285,
+   "recognize_s": 13.723,
+   "end_to_end_s": 14.165
+  },
+  "15": {
+   "raster_s": 0.2046,
+   "cut_s": 0.1165,
+   "recognize_s": 11.723,
+   "end_to_end_s": 12.044
+  }
+ },
+ "stages": {
+  "raster_total_s": 3.725,
+  "cut_total_s": 1.821,
+  "recognize_total_s": 190.502,
+  "recognition_startup_s": {
+   "detector_load": 0.077,
+   "detector_warmup": 0.789,
+   "evidence_model_load": 0.01
+  },
+  "raster_total_wall_s": 3.743,
+  "cut_total_wall_s": 1.855
+ },
+ "summary": {
+  "end_to_end_min_s": 11.521,
+  "end_to_end_median_s": 12.722,
+  "end_to_end_max_s": 16.072,
+  "end_to_end_sum_s": 196.047,
+  "pages_under_60s": 15,
+  "pipeline_total_wall_sum_s": 196.1
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "pdf": "/Users/kevin/Downloads/\u53e4\u5178\u5409\u4ed6\u8c31\u5168\u96c6/\u5f5d\u65cf\u821e\u66f2\uff08\u6768\u96ea\u970f\u7248\uff09.pdf",
+ "mode": "PyMuPDF Matrix(4,4) alpha=False vs fullscore-trial-v1 2380x3368",
+ "pages": {
+  "1": {
+   "render_s": 0.0342,
+   "encode_save_s": 0.2305,
+   "total_s": 0.2647,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2276095,
+   "sha256": "9e194a15c80ad5fbc3d902cbda4717521743792d77b85b5c2b9a543df233efb3"
+  },
+  "2": {
+   "render_s": 0.0332,
+   "encode_save_s": 0.188,
+   "total_s": 0.2212,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 1789604,
+   "sha256": "c146532c911049cdcaa11e9c21038d49fe6a9e7542ae7e9ea402e9be2938680e"
+  },
+  "3": {
+   "render_s": 0.0329,
+   "encode_save_s": 0.2166,
+   "total_s": 0.2495,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2145148,
+   "sha256": "acd2c15e91aebbd6655a1b69b906f6a2202d11b17bc50b3848e31406c3101de5"
+  },
+  "4": {
+   "render_s": 0.0343,
+   "encode_save_s": 0.2929,
+   "total_s": 0.3272,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2974063,
+   "sha256": "44da464ef3190108bb9665cb7f85d660f34f2b03c4dd97b3b71ff0c27bded943"
+  },
+  "5": {
+   "render_s": 0.0337,
+   "encode_save_s": 0.2247,
+   "total_s": 0.2584,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2189126,
+   "sha256": "9b24c5f399c62683d2b088f8ffc4f31a8df2492ad8054e285ba5775d64528c17"
+  },
+  "6": {
+   "render_s": 0.0327,
+   "encode_save_s": 0.1702,
+   "total_s": 0.2029,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 1723397,
+   "sha256": "9a37a25c48d048d31846cb4275cc0eb554a678860ca31eb390769b43103a418a"
+  },
+  "7": {
+   "render_s": 0.033,
+   "encode_save_s": 0.1535,
+   "total_s": 0.1865,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 1622901,
+   "sha256": "75a5748c8aa9520f16f0545d43f703464dc1e45daa0623b335773fb72e769835"
+  },
+  "8": {
+   "render_s": 0.0351,
+   "encode_save_s": 0.1384,
+   "total_s": 0.1734,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 1432605,
+   "sha256": "8b58cbf9640d3af9a64b35f2583f66bd28ca5113e121e6e17ed38e9d31cde5ab"
+  },
+  "9": {
+   "render_s": 0.0333,
+   "encode_save_s": 0.2458,
+   "total_s": 0.2791,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2451878,
+   "sha256": "92f161e1f76a87d1498bb3209b7d1c372f72cb6ff5cc9c2b57f2118a3a30f40e"
+  },
+  "10": {
+   "render_s": 0.0335,
+   "encode_save_s": 0.2219,
+   "total_s": 0.2554,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2235482,
+   "sha256": "932afe663974b1f16288c07f264fd6a99b599599e386ab9440e1a67e5e3ff0d1"
+  },
+  "11": {
+   "render_s": 0.0332,
+   "encode_save_s": 0.1765,
+   "total_s": 0.2097,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 1793816,
+   "sha256": "9a57687bb1c1feb32e99e86ad9347a1d55c18dd338bc010b10a719b3ea35453a"
+  },
+  "12": {
+   "render_s": 0.0338,
+   "encode_save_s": 0.2433,
+   "total_s": 0.277,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2446067,
+   "sha256": "7c8a93ba3d67b8256a80afbd291820aa71abf5f1ef22532b7c81182e61e2eef6"
+  },
+  "13": {
+   "render_s": 0.0332,
+   "encode_save_s": 0.2683,
+   "total_s": 0.3015,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2643146,
+   "sha256": "f714890d4e6570327fae948659df54cc1867cf6237a38aa99cf6b77c7453469d"
+  },
+  "14": {
+   "render_s": 0.037,
+   "encode_save_s": 0.2764,
+   "total_s": 0.3134,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 2704056,
+   "sha256": "c71936a23ef9a09c0015c8e076e882b80771a58eade08b4918af4b3faf7d4284"
+  },
+  "15": {
+   "render_s": 0.0324,
+   "encode_save_s": 0.1721,
+   "total_s": 0.2046,
+   "width": 2380,
+   "height": 3368,
+   "bytes": 1780513,
+   "sha256": "9bfbfc4d68e83c044a46e90e5e021fdea3d230a8ff965232147c40e3da724933"
+  }
+ },
+ "total_s": 3.743
+}
