@@ -1,0 +1,40 @@
+--- ap11-main observed lines
+R227 LIB buttons=["调音器", "节拍器", "曲目单", "设置", "添加", "全部", "指法谱", "原谱", "清除搜索", "排序（当前：标题）", "显示方式（当前：网格）", "爱的罗曼史, 未知作曲家", "爱的罗曼史, 3 页"]
+R227 TEXT open-hidden=9 个音暂时排不出指法，其余音已生成六线谱
+R227 BTN open-hidden=
+R227 SCROLL screenshot-bytes-changed=true
+R227 SCROLL before=244279 after=243710
+R227 TEXT relaunch-scroll=9 个音暂时排不出指法，其余音已生成六线谱
+R227 BTN relaunch-scroll=
+R227 SWIPE left page=第 6 / 11 页
+R227 SWIPE right page=第 5 / 11 页
+R227 KEY RightArrow page=第 6 / 11 页
+R227 KEY LeftArrow page=第 5 / 11 页
+R227 AP11 MAIN DONE page=(no page text)
+--- ap11-display observed lines
+R227 ZOOM initial=当前缩放 174% wide=按宽　已选 sel=true
+R227 ZOOM after100=当前缩放 100% label=100%　已选 sel=true
+R227 ZOOM other=当前缩放 174% wide=按宽　已选 sel=true
+R227 ZOOM return=当前缩放 100% label=100%　已选 sel=true
+R227 ZOOM plus 100 -> 125 label=当前缩放 125%
+R227 ANNOT afterReload=仅六线谱, 全部选项, ›, 只显示六线谱与品位数字 zoom=当前缩放 125%
+R227 ZOOM afterReload=125 (plus was 125)
+R227 HALF initial=Optional(0)
+R227 HALF on=Optional(1) label=半页翻页, 已开：向后翻先看本页下半和下一页上半，再翻一次才到下一页。拖动分隔线可调整上下分界，位置按页记住；半页时按整页适配，缩放暂不可用。
+R227 HALF afterReload=Optional(1) label=半页翻页, 已开：向后翻先看本页下半和下一页上半，再翻一次才到下一页。拖动分隔线可调整上下分界，位置按页记住；半页时按整页适配，缩放暂不可用。
+R227 AP11 DISPLAY DONE zoom=(no zoom label)
+--- ap11-fault observed lines
+R227 FAILURE card=AP10-three-pages, 未知作曲家
+R227 FAILURE text=AP10-three-pages || 这首谱暂时打不开 || 加载失败：这份曲谱的文件内容无法读取，可能已损坏，或不是受支持的 MusicXML 格式。请返回曲库重新导入原文件。 || 重试 || 返回曲库
+R227 AP11 FAILURE DONE
+--- fault host markers
+R227 MARKER CORRUPT_BOOK
+R227 MARKER RESTORE_BOOK
+R227 MARKER CORRUPT_BOOK_AGAIN
+R227 MARKER RESTORE_BOOK_AGAIN
+WATCH_START book=/Users/kevin/Library/Developer/CoreSimulator/Devices/BD9CF8E2-6EB5-4F82-A695-6B5E6F9E4A81/data/Containers/Data/Application/5345699C-1B5B-4AEF-A0B8-B366072577B2/Documents/Library/mx-book-5ad764182df73197.musicxml sha=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3
+CORRUPT 1 at 23:27:33 bytes=28 sha=63fe073be4e78423ec6cb525fdb7d008d1647d8d71d47325af668a7d56cce998
+RESTORE 1 at 23:27:44 bytes=100725 sha=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3
+CORRUPT 2 at 23:28:08 bytes=28 sha=63fe073be4e78423ec6cb525fdb7d008d1647d8d71d47325af668a7d56cce998
+RESTORE 2 at 23:28:18 bytes=100725 sha=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3
+WATCH_END corruptions=2 restores=2 original_sha=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3 final_sha=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3

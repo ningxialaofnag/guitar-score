@@ -1,0 +1,74 @@
+{
+  "scheme": "AP11UITests",
+  "class": "R227AP11AuditTests",
+  "device": "GuitarScore-FirstAudit-AP11 (iPad Pro 13-inch (M5) 16GB, iPadOS 26.5 / 23F77)",
+  "device_udid": "BD9CF8E2-6EB5-4F82-A695-6B5E6F9E4A81",
+  "app_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "app_executable_bytes": 122925664,
+  "app_version": "0.2.0 (20261219)",
+  "tests": [
+    {
+      "name": "testAP11ReaderTurnScrollAndRestore",
+      "seconds": 110.43,
+      "result": "passed",
+      "covers": "控件默认隐藏/点中间开合；页内滚动 530031px(9.7568%)后杀进程重开0px；边缘/三分区/横滑/方向键5↔6；到第7/11页后重开恢复并回曲库"
+    },
+    {
+      "name": "testAP11ZoomDisplayAndPerScorePersist",
+      "seconds": 221.179,
+      "result": "passed",
+      "covers": "按宽174→100→另一本按宽174→回目标100→＋125%；五档标注选仅六线谱重开0px；半页开关1/缩放禁用、5→5–6→6/左回5、重开仍开、关闭后缩放恢复"
+    },
+    {
+      "name": "testAP11MissingBookLoadFailureRetryAndBack",
+      "seconds": 61.374,
+      "result": "passed",
+      "covers": "坏整本→白话失败卡；坏时重试仍失败；恢复后重试第1/6页；第二次失败卡点返回曲库；原字节恢复"
+    }
+  ],
+  "test_total_seconds": 392.983,
+  "test_failures": 0,
+  "screenshots": 38,
+  "distinct_screenshot_sha256": 35,
+  "new_defects": 0,
+  "reproduced_existing": [
+    "D-096：打开《爱的罗曼史》时第5页提示9个音暂时排不出指法，未修、不另编号"
+  ],
+  "reader_observations": {
+    "initial_page": "第 5 / 11 页",
+    "initial_chrome": "hidden",
+    "scroll_after_drag_changed_pixels_excl_status": 530031,
+    "scroll_change_percent": 9.7568,
+    "scroll_relaunch_changed_pixels": 0,
+    "chrome_hide_again_changed_pixels": 0,
+    "page_after_relaunch": 7,
+    "relaunch_page_hint_changed_pixels": 49245,
+    "relaunch_page_below_420_changed_pixels": 0,
+    "initial_zoom": "按宽 已选 / 174%",
+    "zoom_100_selected": true,
+    "other_book_zoom": "按宽 已选 / 174%",
+    "target_return_zoom": "100% 已选 / 100%",
+    "custom_zoom": 125,
+    "tab_only_summary": "仅六线谱, 只显示六线谱与品位数字",
+    "tab_only_before_after_relaunch_changed_pixels": 0,
+    "half_page_initial": 0,
+    "half_page_on": 1,
+    "half_page_turn_header": "第 5–6 / 11 页 · 半页翻页",
+    "half_page_on_after_relaunch": 1,
+    "half_page_off_final": 0
+  },
+  "host_fault": {
+    "corruptions": 2,
+    "restores": 2,
+    "corrupt_bytes": 28,
+    "corrupt_sha256": "63fe073be4e78423ec6cb525fdb7d008d1647d8d71d47325af668a7d56cce998",
+    "restored_sha256": "1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3",
+    "restored_bytes": 100725
+  },
+  "boundaries": [
+    "浅色竖屏模拟器；预置 M5 已生成整本夹具；不评分识别准确率",
+    "未重验两指捏合/缩放上下限、半页中缝拖动、播放互斥、横屏双页和真机触感",
+    "未另造 0 页夹具；损坏整本白话说明已实测",
+    "D-097–D-100 未在本段重验或修改"
+  ]
+}

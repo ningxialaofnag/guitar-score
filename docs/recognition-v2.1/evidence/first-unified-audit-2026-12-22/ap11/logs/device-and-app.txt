@@ -1,0 +1,12 @@
+UDID=BD9CF8E2-6EB5-4F82-A695-6B5E6F9E4A81
+name=GuitarScore-FirstAudit-AP11
+device=iPad Pro 13-inch (M5) 16GB / iPadOS 26.5 (23F77) / portrait light
+app_path=/Users/kevin/看谱软件/guitar-score/ios/build/GuitarScore-debug.app
+executable_bytes=122925664
+executable_sha256=789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f
+short_version=0.2.0
+build=20261219
+git_head=33851ca2ba28aa8853cabf5cc799aaa4557e1794
+app_data_container=/Users/kevin/Library/Developer/CoreSimulator/Devices/BD9CF8E2-6EB5-4F82-A695-6B5E6F9E4A81/data/Containers/Data/Application/5345699C-1B5B-4AEF-A0B8-B366072577B2
+seed_documents_files=15
+seed_provenance=/private/tmp/ipad-uitest-ap11/seed/PROVENANCE.txt

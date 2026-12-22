@@ -1,0 +1,4 @@
+--- preferences after display test (reset seed -> display test only) ---
+GSP1: mx-book-5ad764182df73197 0 ; mx-book-cae87de2864ec2ba 4
+GSZ1: mx-book-cae87de2864ec2ba custom 0.6373518
+halfPageTurns=false; annotation.level=performance

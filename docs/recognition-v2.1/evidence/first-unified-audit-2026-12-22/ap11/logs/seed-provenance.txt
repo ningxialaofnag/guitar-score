@@ -1,0 +1,1 @@
+Seed for AP11 fresh simulator: baseline /tmp/r152-original-baseline (romance real book, 11 reader pages, page 5 saved) plus M5-audited AP10 generated whole book (mx-book-5ad764182df73197, six reader pages, three linked page drafts). App preference defaults from same baseline. No product source modified.

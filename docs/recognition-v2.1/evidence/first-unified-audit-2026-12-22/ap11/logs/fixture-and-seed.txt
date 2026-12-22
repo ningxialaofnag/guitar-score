@@ -1,0 +1,44 @@
+seed derived for A-P11 fresh simulator; original bytes unchanged after last test restore
+--- source fixtures
+romance_reader_book_sha256=655ff85afd7e4c4a60e142bf716465e73fb597bef3a3a2a9d6fc55ce6aef6fe3
+romance_original_pdf_sha256=cae87de2864ec2bace1fdb85475dbb27ef35db1d34da4043b6748805c48f1ef3
+ap10_reader_book_sha256=1bc2cdbab3b4c642c38fce7c3d1e22b324278121d539e55ebc674ebf381213d3
+ap10_original_pdf_sha256=5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e
+seed_preferences_sha256=31aca3f70e26d94308304e2d0b5ff4d425da91e7e82eae7d2e15f73d8c7e1e49
+seed_preferences_bytes=1414
+--- seeded library
+Library/Cache/mx-book-cae87de2864ec2ba.fingering
+Library/mx-book-5ad764182df73197.musicxml
+Library/mx-book-cae87de2864ec2ba.musicxml
+Library/rqp-5ad764182df73197-0.musicxml
+Library/rqp-5ad764182df73197-1.musicxml
+Library/rqp-5ad764182df73197-2.musicxml
+Library/rqp-cae87de2864ec2ba-0.musicxml
+Library/rqp-cae87de2864ec2ba-1.musicxml
+Library/rqp-cae87de2864ec2ba-2.musicxml
+--- seeded links
+cae87de2864ec2ba	mx-book-cae87de2864ec2ba
+cae87de2864ec2ba#1	mx-book-cae87de2864ec2ba
+cae87de2864ec2ba#2	mx-book-cae87de2864ec2ba
+5ad764182df73197	mx-book-5ad764182df73197
+5ad764182df73197#1	mx-book-5ad764182df73197
+5ad764182df73197#2	mx-book-5ad764182df73197
+--- seeded prefs selected keys
+  "com.guitarscore.annotation.level" => "performance"
+  "com.guitarscore.annotation.penWidth" => "medium"
+  "com.guitarscore.appearance" => "system"
+  "com.guitarscore.fingering.edit.mx-book-cae87de2864ec2ba" => "GSF1
+--
+  "com.guitarscore.library.recent" => "GSR1
+score:mx-book-cae87de2864ec2ba
+original:cae87de2864ec2ba
+"
+--
+  "com.guitarscore.reader.halfPageTurns" => false
+  "com.guitarscore.reader.positions" => "GSP1
+bXgtYm9vay1jYWU4N2RlMjg2NGVjMmJh 4
+"
+  "com.guitarscore.reader.zoomPreferences" => "GSZ1
+"
+  "com.guitarscore.tab.rhythm" => false
+  "com.guitarscore.translation.mode" => "original"

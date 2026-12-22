@@ -1,0 +1,12 @@
+Crop excludes top 120 px status bar (clock may change between screenshots). Threshold: any channel difference >8.
+ap11-01-open-chrome-hidden-page5.png vs ap11-02-page5-scrolled-down.png | vertical drag scrolls page 5 | crop=(0, 120, 2064, 2752) | bbox=(114, 0, 1931, 2253) | changed=530031 | percent=9.7568%
+ap11-02-page5-scrolled-down.png vs ap11-03-relaunch-page5-scroll-restored.png | kill/relaunch restores scrolled position | crop=(0, 120, 2064, 2752) | bbox=None | changed=0 | percent=0.0%
+ap11-01-open-chrome-hidden-page5.png vs ap11-05-chrome-hidden-again.png | center show then hide returns same hidden view | crop=(0, 120, 2064, 2752) | bbox=None | changed=0 | percent=0.0%
+ap11-09-page7-before-relaunch.png vs ap11-10-relaunch-page7-restored.png | relaunch restored page 7; top 120 crop includes temporary hint | crop=(0, 120, 2064, 2752) | bbox=(743, 85, 1322, 231) | changed=49245 | percent=0.9065%
+ap11-09-page7-before-relaunch.png vs ap11-10-relaunch-page7-restored.png | relaunch restored page 7 excluding top 420 px | crop=(0, 420, 2064, 2752) | bbox=None | changed=0 | percent=0.0%
+ap11-22-display-options-default.png vs ap11-23-zoom-100-selected.png | display option 174 fit-width -> 100 selected panel | crop=(0, 120, 2064, 2752) | bbox=(218, 168, 1830, 2113) | changed=234090 | percent=4.3091%
+ap11-31-reader-tab-only.png vs ap11-32-relaunch-tab-only-hidden.png | tab-only hidden before vs after relaunch | crop=(0, 120, 2064, 2752) | bbox=None | changed=0 | percent=0.0%
+ap11-35-half-page-full-start.png vs ap11-36-half-page-5-6.png | full page 5 -> joined 5-6 half pages | crop=(0, 120, 2064, 2752) | bbox=(135, 1, 1930, 2458) | changed=386136 | percent=7.108%
+ap11-36-half-page-5-6.png vs ap11-37-half-page-page6.png | joined 5-6 -> full page 6 | crop=(0, 120, 2064, 2752) | bbox=(135, 1, 1930, 2548) | changed=335456 | percent=6.175%
+
+Files: 38 screenshots, all 2064x2752; distinct SHA-256 = 35.
