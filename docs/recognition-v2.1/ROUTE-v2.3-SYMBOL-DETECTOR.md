@@ -268,3 +268,17 @@
 **结论/登记**：103/103 通过严格解析证明的是形状/字段可读，不是 S3 完整规则通过；R-04 的 56 条也不能冒充定位正确的红点。接入前仍需真实小节边界/起点、独立的有效属性上下文，以及节奏/声部/连线/文字/指法/未知符号等识别结果或明确可评估范围（超出本轮只读评审，未改契约/规则/验证器）。此占位接入缺口登记 **D-051，未修**；D-046–D-050保持未修。不得将本轮数据写成准确率、规则通过率、人工修复量、K1–K6或上线依据。审计两次运行逐字节一致，JSON SHA-256 `fe157a696115a052721a514278d61e1de95b781e373174a2f5b7d2e2f75cb54e`。
 
 **下一步**：继续只读做 **S4 接入评审**——核对现有 `RedPointCollector` / 标红裁图 / `S4VerificationEngine` 对当前占位、167 个桥接 uncertainty 与合成桶输出的可评估范围及阻断；不改契约/规则/引擎/阈值/产品开关，仍不称 S4 真实校核或终审已接入。
+
+## 24. S4 接入评审：能进标红/裁图/闭环，但证据在整行级重复（v18；登记 D-052）
+
+按 §23 下一轮，新增 `evidence/route-detector-2026-12-22-v18-s4-access-review/{README.md,audit_s4_access.py,S4AccessAuditHarness.java,s4-access-audit.json}`。只把同时有严格 `LineResult` 和 S1 `PageManifest`、并能从原 PDF 按 manifest DPI 重渲染核对的系统送入现有 KMP 程序：**v13 63 系统（3159 事件/79 uncertainties）+ v15 Leyenda 4（144/9）+ v15 真实扫描 1（37/0）= 17 页 / 68 系统 / 3340 事件 / 88 uncertainties**。v12 Sor 桥 35 系统/1108 事件/79 uncertainties 只有 `LineResult`、无 `PageManifest` 和 manifest 绑定的原页栅格，现有 S4 三个入口均要求二者，**被阻断未运行、未补造**；v14 复跑4份与v13逐字节同不另计；v15 失败 s01 无产物不计。PDF 只记路径/SHA 不入库，15 份 v13 manifest 与 `/tmp/r5-s1-all` 逐字节同。
+
+**实际程序**：证据专用 Java harness 用 PDFBox 按 manifest `renderDpi` 重渲染并核尺寸，再逐份调用现有冻结 `LineResultParser` → `RecognitionRuleValidator`（v17 自洽占位 `self0final` 上下文）→ `RedPointCollector` → `EvidenceCropPlanner` → `S4VerificationEngine`（固定 `maxCalls=8`、2 轮 review +1 轮 final、低置信 `<0.6`、IoU `0.5`、邻小节±1、2 行距 padding）。reviewer 是进程内 `always_uncertain_no_network` 桩，返回带本次裁图 SHA 的 `UNCERTAIN`、无 patch、0 token/0 费用，**不调模型/网络**；Python审计脚本核对输入哈希并把每页 JVM stdout 连跑两次、整份审计异路径重跑逐字节相同。审计 JSON SHA-256 `c36dc66a457c59b1365c9a741ffea314c2344674d5c731d3e1f7bddc3dcd6dce`。
+
+**实跑结果**：68 系统可进入；其中 **47 个有红点（v13 43 + Leyenda 4），21 个 0 红点（v13 20 + 扫描 1）**，v13 仍有 S3 R-04 33 条、6 个系统。触发合计610：low_confidence489（444纯+45与uncertain合并）、uncertain88（43纯+45合并）、S3 R-04 33；合并后 **538 红点**（每系统0–65，中位3）。6个有R-04系统分别把2/3/3/4/7/14条同桶R-04并成 **6个红点**，不是可独立定位的小节错误。**538次裁图评估全部 `includedMeasures=[0]`；47/47有红点系统的全部红点共用同一张整行级宽幅PNG（每系统恰1张，按系统去重47张，红点/图11.446809×）；宽3561–4608(中位4529)px，为系统框宽72.90%–97.33%(中位92.77%)，高为42.29%–91.95%(中位60.26%)；538次编码PNG合计934,162,567B，去重合计75,808,337B，重复12.322689×。** 这是整系统唯一合成小节桶被 `EvidenceCropPlanner` 按小节扩到全系统事件框的直接结果；红点即使带eventId/bbox也不能得到单音局部图。
+
+**S4 程序闭环**：47有红点系统调用真实引擎 **340次**（review250+final90），340 attempts 全 `unresolved`；调用数3/6/8分别4/8/35系统，35/47预算耗尽；`corrections=0`、`resolvedIds=0`、`ruleFalsePositiveIds=0`、`workingLineChanged=false`（47/47），R-04违规仍33。538红点全部pending（kind uncertain532、violation6）；原因“仍报不确定”125、“预算耗尽未发起校核”413。因桩永远UNCERTAIN，0修正/全unresolved是桩的预期，**不是模型修复率或S4效果**；仅证程序能完成标红→裁图→预算调用→pending留账。21个0红点系统 calls0、pending0、`fullyResolved=true` 是空真空值，不代表正确/通过。
+
+**结论/登记**：68份可解析且47份能走完现有程序，不等于S4可做有意义的逐音校核；上游缺真实小节/单音定位与完整字段使红点合并在整系统桶、证据整行重复且预算提前耗尽；v12 35份又被manifest/整页栅格缺失阻断。登记 **D-052（未修）**，D-046–D-051保持未修；未改KMP/冻结契约/规则/引擎/阈值/模型/产品开关，未调真实模型、未联网、未宣称S4接入或任何K1–K6。审计两次运行逐字节一致。
+
+**下一步**：把 S1→S4 接入阻断（D-051/D-052及D-046–D-050）与处理顺序整理给用户决定；用户明确前不擅自改契约/规则/引擎/阈值、不把占位结果接真实 S4 模型，也不把本轮桩调用写成自动校核已跑通。
