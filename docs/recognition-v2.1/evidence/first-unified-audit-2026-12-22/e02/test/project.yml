@@ -1,0 +1,37 @@
+name: IPadUITestE02
+options:
+  minimumXcodeGenVersion: 2.40.0
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  UITestHost:
+    type: application
+    platform: iOS
+    sources:
+      - Host
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.guitarscore.uitesthost.e02
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      SWIFT_VERSION: "5.0"
+  E02UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests
+    dependencies:
+      - target: UITestHost
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.guitarscore.uitest.e02
+      TEST_TARGET_NAME: UITestHost
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: "5.0"
+schemes:
+  E02UITests:
+    build:
+      targets:
+        UITestHost: all
+        E02UITests: [test]
+    test:
+      targets:
+        - E02UITests

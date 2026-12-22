@@ -1,0 +1,6 @@
+57e47d776badc87a31dbf17fd89ee874aa2a8aef0f5ce077ea75c3e527b825b0  docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e02/artifacts/original-links.tsv
+70ec02810dd56c19f6321652837a09e79f6c448b7648bee7acc9f4679d23a9cb  docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e02/artifacts/saved-fingering-cache.bin
+89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773  docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e02/artifacts/saved-original.png
+af7cc7f44d25b0d328d53326b335bce374bcc56d1d9ee594df7f1286319309df  docs/recognition-v2.1/evidence/first-unified-audit-2026-12-22/e02/artifacts/saved-score.musicxml
+89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773  docs/handoff/prototype/proofreading-v1/original.png
+789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f  ios/build/GuitarScore-debug.app/GuitarScore

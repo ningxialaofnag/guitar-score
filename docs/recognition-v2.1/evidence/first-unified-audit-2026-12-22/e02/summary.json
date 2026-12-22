@@ -1,0 +1,407 @@
+{
+  "schema": "guitar-score-first-unified-audit/segment-5-e02",
+  "date": "2026-12-22",
+  "plan": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md",
+  "phase": "第一次统一审计（只检查、集中登记；不改产品、不修缺陷）",
+  "path": "E-02 识别导入 · 相册 / 相机",
+  "device": {
+    "name": "GuitarScore-FirstAudit-E02",
+    "model": "iPad Pro 13-inch (M5) 16GB",
+    "os": "iPadOS 26.5 (23F77)",
+    "udid": "7176E23A-DFF3-45BF-B775-F89161B82E4E",
+    "note": "新建的专用模拟器；只安装 M5 同一个最终包。启动前 Documents 为 0 个文件；相册测试前再次核对仍为 0 个文件。相机测试的权限提示用 simctl privacy reset all 还原后由系统弹窗真实点按。"
+  },
+  "app": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "source_commit": "a8c42d86",
+    "executable_bytes": 122925664,
+    "executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "after_executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f"
+  },
+  "host": {
+    "base_url": "http://127.0.0.1:18788",
+    "pid": 41473,
+    "identity": {
+      "protocol_version": "local-pitch-detector/1.0",
+      "model_id": "copisteria/copista-28m+v12-geometry",
+      "model_version": "v12",
+      "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+      "source_sha256": "9d63f20659d474f8b07bb5254078942a54986904505474e2d8079b857a2d243c",
+      "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+      "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+      "device": "cpu"
+    },
+    "note": "同一台已运行的 M5 本机识别宿主；完整原文见 logs/host-identity.json。"
+  },
+  "inputs": {
+    "high_resolution_original_page": {
+      "source": "docs/handoff/prototype/proofreading-v1/original.png",
+      "bytes": 109079,
+      "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+      "dimensions": "2380x3368",
+      "seeded_to": "Simulator Photos library via xcrun simctl addmedia before launch",
+      "selected_via": "real system PHPicker from 添加 → 识别导入 → 相册; tapped the first thumbnail (the seeded real page)",
+      "shown_as": "相册照片",
+      "saved_original": "Documents/Originals/89c942fd03f7ffd3__photo-1797944268670.png",
+      "saved_original_sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773",
+      "byte_identical_to_input": true
+    }
+  },
+  "tests": [
+    {
+      "name": "R218E02AuditTests.testE02CameraDeniedShowsPlainMessage",
+      "status": "passed",
+      "seconds": 26.202,
+      "log": "logs/e02-camera-denied.log",
+      "milestones": [
+        "fresh app permission undetermined -> 识别导入 → 相机",
+        "system alert: “吉他谱务”想访问相机。 / 用于拍摄谱面页并识别成乐谱。照片只在本机处理，不上传。 / 不允许·允许",
+        "tap 不允许 -> 识别导入 stays, plain recovery message: 相机不可用：相机权限被拒绝：到「设置 → 隐私与安全性 → 相机」允许「吉他谱务」后再拍，或改用相册/文件导入",
+        "tap 相机 again -> no system alert reprompt, same plain recovery remains"
+      ]
+    },
+    {
+      "name": "R218E02AuditTests.testE02CameraGrantedOpensSystemCameraAndCloseReturns",
+      "status": "passed",
+      "seconds": 34.727,
+      "log": "logs/e02-camera-granted.log",
+      "milestones": [
+        "after simctl privacy reset all -> 相机 -> system permission alert -> 允许",
+        "system camera UI opens (no feed in Simulator); 拍照 button exists",
+        "press 拍照 -> screenshot bytes unchanged, still system camera, no 识别前检查 and no page produced",
+        "关闭 -> back at 识别导入 source page (no draft/error) -> 返回 at library"
+      ]
+    },
+    {
+      "name": "R218E02AuditTests.testE02AlbumRecognitionCheckStartProgressProofreadSaveAndOpen",
+      "status": "passed",
+      "seconds": 50.666,
+      "log": "logs/e02-album-save.log",
+      "milestones": [
+        "empty library -> 添加 -> 识别导入 (file/album/camera sources) -> 相册",
+        "real system PHPicker shows Photos, privacy notice and the seeded real page thumbnail -> single tap selects it and picker dismisses",
+        "识别前检查, subtitle 相册照片, verdict 这张谱面看起来很清楚 -> 开始识别",
+        "正在识别: 新识别：本地检测器读取第 1/6 行 (visible cancel)",
+        "校对乐谱: 相册照片 · 尚未保存; 未发现谱面问题 · 2 个音无指法 (D-096); 0 处需要确认",
+        "保存到乐谱 -> 打开曲谱 -> reader 识别乐谱 第 1 / 2 页"
+      ]
+    },
+    {
+      "name": "R218E02AuditTests.testE02SavedAlbumScoreReopensAfterTerminate",
+      "status": "passed",
+      "seconds": 27.619,
+      "log": "logs/e02-album-restart.log",
+      "milestones": [
+        "terminate and ordinary launch with only --skip-guide",
+        "library search 识别乐谱 -> one generated score card 识别乐谱, 未知作曲家",
+        "tap saved score -> reader 第 1 / 2 页; screenshot byte-identical to the just-saved reader screenshot"
+      ]
+    }
+  ],
+  "summary": {
+    "ui_test_cases": 4,
+    "passed": 4,
+    "failed": 0,
+    "total_ui_test_seconds": 139.214,
+    "screenshots": 18,
+    "unique_screenshot_sha256": 14,
+    "new_product_defects": 0,
+    "existing_candidate_reproduced": [
+      "D-096"
+    ],
+    "product_source_changed": false,
+    "products": {
+      "musicxml": {
+        "path": "Documents/Library/mx-a3e770579afad607b40ac01e0f840d55.musicxml",
+        "bytes": 34025,
+        "sha256": "af7cc7f44d25b0d328d53326b335bce374bcc56d1d9ee594df7f1286319309df"
+      },
+      "original": {
+        "path": "Documents/Originals/89c942fd03f7ffd3__photo-1797944268670.png",
+        "bytes": 109079,
+        "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+      },
+      "links": {
+        "path": "Documents/Originals/.links.tsv",
+        "bytes": 52,
+        "sha256": "57e47d776badc87a31dbf17fd89ee874aa2a8aef0f5ce077ea75c3e527b825b0"
+      },
+      "fingering_cache": {
+        "path": "Documents/Library/Cache/mx-a3e770579afad607b40ac01e0f840d55.fingering",
+        "bytes": 32769,
+        "sha256": "70ec02810dd56c19f6321652837a09e79f6c448b7648bee7acc9f4679d23a9cb"
+      }
+    }
+  },
+  "observations": {
+    "add_menu_recognition_entry": "识别导入（文件 / 相册 / 相机）, 识别谱面并生成指法谱，先校对再保存。",
+    "source_cards": [
+      "文件, 从「文件」里选一张图片或 PDF, 选择 ›",
+      "相册, 从相册选一张拍摄好的谱面照片, 选择 ›",
+      "相机, 当场拍一张谱面照片, 选择 ›"
+    ],
+    "system_photo_picker": {
+      "title": "照片",
+      "privacy_notice": "私密访问照片：你的照片图库会在此处显示，但“吉他谱务”仅可访问你选定的项目。",
+      "result": "tapping seeded real page thumbnail selects and dismisses"
+    },
+    "quality_gate": "这张谱面看起来很清楚",
+    "running": {
+      "heading": "正在识别",
+      "progress_seen": "新识别：本地检测器读取第 1/6 行",
+      "cancel_button_present": true
+    },
+    "proofreading": {
+      "heading": "校对乐谱",
+      "subtitle": "相册照片 · 尚未保存",
+      "issue_count": 0,
+      "notice": "未发现谱面问题 · 2 个音无指法",
+      "save_button": "保存到乐谱",
+      "saved_button": "打开曲谱",
+      "unsaved_marker_absent_after_save": true
+    },
+    "reader_after_save": {
+      "title": "识别乐谱",
+      "page": "第 1 / 2 页"
+    },
+    "after_restart": {
+      "searched": "识别乐谱",
+      "library_cards": [
+        "识别乐谱, 未知作曲家"
+      ],
+      "opened_card": "识别乐谱, 未知作曲家",
+      "reader_page": "第 1 / 2 页",
+      "screenshot_equals_after_save": true
+    },
+    "host_documents": {
+      "before_files": 0,
+      "before_album_files": 0,
+      "after_save_files": 4,
+      "after_restart_files": 4,
+      "manifest_sha256_after_save": "91bdf13940d3f5e2c2175abb0ed52df8c119f7ef06757d3b9a0800a78556e2d8",
+      "manifest_sha256_after_restart": "91bdf13940d3f5e2c2175abb0ed52df8c119f7ef06757d3b9a0800a78556e2d8",
+      "manifest_identical_after_restart": true
+    },
+    "saved_score_structure": {
+      "parts": 1,
+      "measures": 38,
+      "notes": 152,
+      "pitched_notes": 150,
+      "rests": 2,
+      "chords": 0,
+      "canonical_xml_equals_E01_after_only_title_and_generated_id_normalized": true
+    },
+    "camera": {
+      "permission_prompt_title": "“吉他谱务”想访问相机。",
+      "permission_prompt_purpose": "用于拍摄谱面页并识别成乐谱。照片只在本机处理，不上传。",
+      "permission_buttons": [
+        "不允许",
+        "允许"
+      ],
+      "denied_plain_message": "相机不可用：相机权限被拒绝：到「设置 → 隐私与安全性 → 相机」允许「吉他谱务」后再拍，或改用相册/文件导入",
+      "denied_second_tap_prompted_again": false,
+      "granted_system_camera_opened": true,
+      "simulator_camera_feed_present": false,
+      "before_after_shutter_screenshot_sha256": [
+        "ff4a310f86eff9b0a6bcb36eb7c76077553aeddfc318b75b601eee374405a21c",
+        "ff4a310f86eff9b0a6bcb36eb7c76077553aeddfc318b75b601eee374405a21c"
+      ],
+      "shutter_photo_produced": false,
+      "close_returned_to": "识别导入来源页，无预制稿/错误；返回曲库",
+      "boundary": "只证入口、用途提示、拒绝回退、允许后进入系统相机；模拟器无摄像头取景，真实拍照成谱未验，不记通过，不计产品缺陷。"
+    },
+    "bounded_conclusion": "在 M5 同一个最终包、全新专用模拟器上，真实系统相册选择一张 2380×3368 真实排印页→识别前检查→开始→新本地检测器第 1/6 行→校对→保存→打开→终止重开，整条 E-02 相册路径本轮通过；相机权限提示/拒绝回退通过，允许后能打开系统相机但模拟器无取景、按快门不产图，拍照成谱仍是平台边界。"
+  },
+  "artifacts": {
+    "saved_score": {
+      "path": "artifacts/saved-score.musicxml",
+      "bytes": 34025,
+      "sha256": "af7cc7f44d25b0d328d53326b335bce374bcc56d1d9ee594df7f1286319309df"
+    },
+    "saved_original": {
+      "path": "artifacts/saved-original.png",
+      "bytes": 109079,
+      "sha256": "89c942fd03f7ffd3b0830f42a7821be06722e8174608b98f3007715cebeb2773"
+    },
+    "original_links": {
+      "path": "artifacts/original-links.tsv",
+      "bytes": 52,
+      "sha256": "57e47d776badc87a31dbf17fd89ee874aa2a8aef0f5ce077ea75c3e527b825b0",
+      "content": "89c942fd03f7ffd3\tmx-a3e770579afad607b40ac01e0f840d55"
+    },
+    "fingering_cache": {
+      "path": "artifacts/saved-fingering-cache.bin",
+      "bytes": 32769,
+      "sha256": "70ec02810dd56c19f6321652837a09e79f6c448b7648bee7acc9f4679d23a9cb"
+    }
+  },
+  "screenshots": [
+    {
+      "path": "screens/e02-01-library-empty.png",
+      "bytes": 135931,
+      "sha256": "170f0c47958c7530a93f8688b98f1d9e442dff8173a490a80a36eb76a20651ea"
+    },
+    {
+      "path": "screens/e02-03-recognition-import-sources.png",
+      "bytes": 191622,
+      "sha256": "47452dc144a6a13c8d00d155525f912b633c7b260ae16f6b50fede3ddb201f30"
+    },
+    {
+      "path": "screens/e02-04-system-photo-picker-real-page.png",
+      "bytes": 836046,
+      "sha256": "a2185d03c9b602597c5378f8fc18409077ff8b7154399248f4652f08307b53b2"
+    },
+    {
+      "path": "screens/e02-05-preflight-album-photo.png",
+      "bytes": 241242,
+      "sha256": "766bc4837b31f7b522984eb8a0143060d25be1030da7c566abf84965927f4e8c"
+    },
+    {
+      "path": "screens/e02-06-running-new-detector.png",
+      "bytes": 131710,
+      "sha256": "59097c75ef6066a2a91f4139c1090f0090944645dd9701e763a9b6cb045bc09c"
+    },
+    {
+      "path": "screens/e02-07-proofreading-ready.png",
+      "bytes": 303276,
+      "sha256": "f913e205294556abe26e4ee8beea89054ffcdfdeacac5c92dfff5e7b017a65f4"
+    },
+    {
+      "path": "screens/e02-08-all-issues-acknowledged.png",
+      "bytes": 303502,
+      "sha256": "a13d4e5ee8366064a377db0aa98eebf6227a2a2daba2b67ce6d09e6abf885117"
+    },
+    {
+      "path": "screens/e02-09-saved-open-score.png",
+      "bytes": 299397,
+      "sha256": "4c8908d75028d34071a2aaa4689960a85d5c517a25933b6c4001313ce243ae7b"
+    },
+    {
+      "path": "screens/e02-10-opened-saved-score-after-save.png",
+      "bytes": 274454,
+      "sha256": "e5b11a9aad4a64aef3b5161726cbd7773bbf3aa2e7034a1b8ff90fb4752b4982"
+    },
+    {
+      "path": "screens/e02-11-library-saved-score-after-restart.png",
+      "bytes": 173959,
+      "sha256": "880b2aad6aca2c9e21872ea596e990578f9608aa69c25ee1c8c4445a17d0469e"
+    },
+    {
+      "path": "screens/e02-12-reopened-saved-score-after-restart.png",
+      "bytes": 274454,
+      "sha256": "e5b11a9aad4a64aef3b5161726cbd7773bbf3aa2e7034a1b8ff90fb4752b4982"
+    },
+    {
+      "path": "screens/e02-camera-00-library-empty.png",
+      "bytes": 136192,
+      "sha256": "f48ba5bcd0c5a6384409f25886bf73f8a1c55f2705d1cfdc7d977c4a3e9bbe4c"
+    },
+    {
+      "path": "screens/e02-camera-01-permission-usage-prompt.png",
+      "bytes": 259121,
+      "sha256": "a0e0f11b464c809acd27daad358ba78ae84b0a55a27e508cbc61ad652cd5080e"
+    },
+    {
+      "path": "screens/e02-camera-02-denied-plain-recovery.png",
+      "bytes": 215736,
+      "sha256": "b436cdac176bdd87051b665489900bf82f9b55172fa1eaed2edc70f9ddb6c491"
+    },
+    {
+      "path": "screens/e02-camera-03-second-tap-still-denied-no-prompt.png",
+      "bytes": 215736,
+      "sha256": "b436cdac176bdd87051b665489900bf82f9b55172fa1eaed2edc70f9ddb6c491"
+    },
+    {
+      "path": "screens/e02-camera-04-authorized-system-camera-no-feed.png",
+      "bytes": 145818,
+      "sha256": "ff4a310f86eff9b0a6bcb36eb7c76077553aeddfc318b75b601eee374405a21c"
+    },
+    {
+      "path": "screens/e02-camera-05-after-shutter-no-photo.png",
+      "bytes": 145818,
+      "sha256": "ff4a310f86eff9b0a6bcb36eb7c76077553aeddfc318b75b601eee374405a21c"
+    },
+    {
+      "path": "screens/e02-camera-06-closed-back-at-sources.png",
+      "bytes": 191622,
+      "sha256": "47452dc144a6a13c8d00d155525f912b633c7b260ae16f6b50fede3ddb201f30"
+    }
+  ],
+  "logs": [
+    {
+      "path": "logs/app-executable-sha256-after.txt",
+      "bytes": 154,
+      "sha256": "8418d76f9587db7bf3833bdf0927c2a9435df20021e833534d9a088b9cb19929"
+    },
+    {
+      "path": "logs/app-executable-sha256.txt",
+      "bytes": 154,
+      "sha256": "8418d76f9587db7bf3833bdf0927c2a9435df20021e833534d9a088b9cb19929"
+    },
+    {
+      "path": "logs/artifact-sha256.txt",
+      "bytes": 881,
+      "sha256": "d0981723db18b29f8dda8de5c85e669032a94a81abcebbe067d82a8e4debf30c"
+    },
+    {
+      "path": "logs/e02-album-restart.log",
+      "bytes": 12544,
+      "sha256": "fc7acbb43d68a501cc00f54c9fc79758497a87f06fe4eceb6f3ff1ae6555d55c"
+    },
+    {
+      "path": "logs/e02-album-save.log",
+      "bytes": 20700,
+      "sha256": "cd4e0cb7e5d5b92ef5b8496b068abc19bc7b90f65b617486529f00120a0c9bb1"
+    },
+    {
+      "path": "logs/e02-camera-denied.log",
+      "bytes": 35163,
+      "sha256": "74aa287c1a8b96d0ef114dfc7385340db92f42edb3756d71c66383bc402532d4"
+    },
+    {
+      "path": "logs/e02-camera-granted.log",
+      "bytes": 11833,
+      "sha256": "7d5d56d9d50fa26ff372fadcb14dc274cde6f66b5926f9dd17bb3c497878adff"
+    },
+    {
+      "path": "logs/host-documents-after-restart.txt",
+      "bytes": 450,
+      "sha256": "91bdf13940d3f5e2c2175abb0ed52df8c119f7ef06757d3b9a0800a78556e2d8"
+    },
+    {
+      "path": "logs/host-documents-after-save.txt",
+      "bytes": 450,
+      "sha256": "91bdf13940d3f5e2c2175abb0ed52df8c119f7ef06757d3b9a0800a78556e2d8"
+    },
+    {
+      "path": "logs/host-documents-before-album.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/host-documents-before.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "logs/host-identity-after.json",
+      "bytes": 435,
+      "sha256": "54a623fa6902818ab104fcb25032b4ed1b15bfac8327f0a23bcce960aa54b2ff"
+    },
+    {
+      "path": "logs/host-identity.json",
+      "bytes": 435,
+      "sha256": "54a623fa6902818ab104fcb25032b4ed1b15bfac8327f0a23bcce960aa54b2ff"
+    },
+    {
+      "path": "logs/screenshot-sha256.txt",
+      "bytes": 1881,
+      "sha256": "c1e5785a307f6ae8067ae1cbe653c0692cd50377a3a820bef3148be39fc1112a"
+    },
+    {
+      "path": "logs/simulator-udid.txt",
+      "bytes": 37,
+      "sha256": "7cbb557f063d11d75f57349f8f0dd3167b3428c3437cb176561e11c73814e574"
+    }
+  ]
+}
