@@ -1,0 +1,307 @@
+{
+  "schema": "first-unified-audit-segment/1",
+  "segment": "第一次统一审计 · 第 11 段 A-P08 识别队列、中断续跑、失败重试",
+  "date": "2026-12-22",
+  "planSource": "docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md -> 第一次统一审计并集中列缺陷台账",
+  "checklistSource": "docs/redesign/gates/A-main-paths.md A-P08",
+  "device": {
+    "name": "GuitarScore-FirstAudit-AP08",
+    "udid": "4BC5104F-9F50-4BA8-BF64-E736723771A7",
+    "runtime": "iOS 26.5 (23F77)",
+    "deviceType": "iPad Pro 13-inch (M5) 16GB",
+    "orientation": "portrait",
+    "appearance": "light"
+  },
+  "testedPackage": {
+    "path": "ios/build/GuitarScore-debug.app",
+    "executable": "GuitarScore",
+    "executableBytes": 122925664,
+    "sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+    "bundleId": "com.guitarscore.app",
+    "version": "0.2.0",
+    "build": "20261219"
+  },
+  "headBeforeEvidenceCommit": "91dd536d",
+  "fixtures": {
+    "r160-lagrima.pdf": {
+      "file": "fixtures/r160-lagrima.pdf",
+      "bytes": 441615,
+      "sha256": "ecb663a88b1ba20ade7077174093d4ff791a7561951d3b801163f66bb4545442"
+    },
+    "three-pages-omr-page.pdf": {
+      "file": "fixtures/three-pages-omr-page.pdf",
+      "bytes": 1185621,
+      "sha256": "5ad764182df7319724df1be8348b0ca0bdbae4142227e9e8247b45cbc528ed0e"
+    }
+  },
+  "tests": [
+    {
+      "path": "A-P08",
+      "name": "R224AP08AuditTests.testAP08WholePDFQueuesNewDetectorCancelsQueuedPageAndKillsDuringRetry",
+      "seconds": 55.388,
+      "result": "passed",
+      "log": "logs/ap08-A-queue-cancel-kill.log",
+      "screenshots": 9
+    },
+    {
+      "path": "A-P08",
+      "name": "R224AP08AuditTests.testAP08OrdinaryRelaunchResumesOnlyMissingPageMergesAndOpens",
+      "seconds": 30.991,
+      "result": "passed",
+      "log": "logs/ap08-B-relaunch-resume-merge-open.log",
+      "screenshots": 4
+    },
+    {
+      "path": "A-P08",
+      "name": "R224AP08AuditTests.testAP08FailureRetryRunningCancelThenRemove",
+      "seconds": 71.34,
+      "result": "passed",
+      "log": "logs/ap08-C-failure-retry-cancel-remove.log",
+      "screenshots": 12
+    }
+  ],
+  "totalSeconds": 157.719,
+  "testCount": 3,
+  "passedTests": 3,
+  "failedTests": 0,
+  "screenshotCount": 25,
+  "uniqueScreenshotHashes": 19,
+  "newDefects": [],
+  "existingDefectsReproduced": [
+    "D-097",
+    "D-098"
+  ],
+  "existingKnownDefectsUnchanged": [
+    "D-096",
+    "D-097",
+    "D-098",
+    "D-099",
+    "D-100"
+  ],
+  "screenshots": {
+    "ap08-00-library-with-fixture-only.png": {
+      "file": "screens/ap08-00-library-with-fixture-only.png",
+      "bytes": 136104,
+      "sha256": "6ee7e870d7293fcca1d323cce66973cd35f22294d62503c2895e7fff95229731"
+    },
+    "ap08-01-recognition-import-sources.png": {
+      "file": "screens/ap08-01-recognition-import-sources.png",
+      "bytes": 191766,
+      "sha256": "1424e65d5b92d11fd4030ddb27a8c1097a98fe710dbbc8bb49bb42fc1f5bbd2d"
+    },
+    "ap08-02-system-file-picker.png": {
+      "file": "screens/ap08-02-system-file-picker.png",
+      "bytes": 382714,
+      "sha256": "5822d51cae67a62d84c1684fadb852da9b71557941fe764ce835561be866851e"
+    },
+    "ap08-03-library-queue-bar.png": {
+      "file": "screens/ap08-03-library-queue-bar.png",
+      "bytes": 278930,
+      "sha256": "398c6443c42ab6bc05a643241ddd4a92cf4c375164572608f46c71cf2c4ec412"
+    },
+    "ap08-04-whole-pdf-enqueued-notice.png": {
+      "file": "screens/ap08-04-whole-pdf-enqueued-notice.png",
+      "bytes": 239536,
+      "sha256": "5c6c53b12ec6ec934789819ed71fb1e28065df90132c56755c06686be9b38e05"
+    },
+    "ap08-05-first-queue-page-running.png": {
+      "file": "screens/ap08-05-first-queue-page-running.png",
+      "bytes": 212377,
+      "sha256": "983e1841d6188666c16df8bc3886410a7ba211af728e98ecec649e4b93ab7a09"
+    },
+    "ap08-05b-first-observed-new-detector-running.png": {
+      "file": "screens/ap08-05b-first-observed-new-detector-running.png",
+      "bytes": 216155,
+      "sha256": "1deb2c3f0abed37de31385ccd83c6d3e2e3888b8b6c2c463f1a7a162ad0b1f1d"
+    },
+    "ap08-06-page3-cancelled-other-pages-still-running-or-done.png": {
+      "file": "screens/ap08-06-page3-cancelled-other-pages-still-running-or-done.png",
+      "bytes": 219673,
+      "sha256": "79895f21bd4ef4482623925234dccdb8b0ef047fac1c5326de88d2ac0bb64e7f"
+    },
+    "ap08-07-two-pages-done-one-cancelled-no-book.png": {
+      "file": "screens/ap08-07-two-pages-done-one-cancelled-no-book.png",
+      "bytes": 219673,
+      "sha256": "79895f21bd4ef4482623925234dccdb8b0ef047fac1c5326de88d2ac0bb64e7f"
+    },
+    "ap08-11-ordinary-relaunch-restored-queue-bar.png": {
+      "file": "screens/ap08-11-ordinary-relaunch-restored-queue-bar.png",
+      "bytes": 254607,
+      "sha256": "5b0fae1fa373d91e2bc16f97555de343da773b4d0c00c089f4e9ca4f58ec4765"
+    },
+    "ap08-12-restored-queue-only-page3.png": {
+      "file": "screens/ap08-12-restored-queue-only-page3.png",
+      "bytes": 155576,
+      "sha256": "86981c9a0f6e6985807b20066d733ef71cf887daf534bfc99e549f2c7eae3951"
+    },
+    "ap08-13-resumed-page-completes-whole-book-merged.png": {
+      "file": "screens/ap08-13-resumed-page-completes-whole-book-merged.png",
+      "bytes": 155576,
+      "sha256": "86981c9a0f6e6985807b20066d733ef71cf887daf534bfc99e549f2c7eae3951"
+    },
+    "ap08-14-whole-book-merged-open-reader.png": {
+      "file": "screens/ap08-14-whole-book-merged-open-reader.png",
+      "bytes": 283235,
+      "sha256": "fb5735c8a92e235c2f82c7040badad511e444a1338b340ce36573270057045b3"
+    },
+    "ap08-20-clean-library-failure-flow.png": {
+      "file": "screens/ap08-20-clean-library-failure-flow.png",
+      "bytes": 136115,
+      "sha256": "95aa51d01618b541b91daa3c30e40c8d30efbdab9b9f7965069751c2036e495c"
+    },
+    "ap08-21-failing-pdf-enqueued-notice.png": {
+      "file": "screens/ap08-21-failing-pdf-enqueued-notice.png",
+      "bytes": 278930,
+      "sha256": "398c6443c42ab6bc05a643241ddd4a92cf4c375164572608f46c71cf2c4ec412"
+    },
+    "ap08-22-both-pages-failed-retry-remove.png": {
+      "file": "screens/ap08-22-both-pages-failed-retry-remove.png",
+      "bytes": 576402,
+      "sha256": "b4555620a7abf4842fa3cbad844e025a419d18b3cde0f177f0c7cf80ebe7cc6d"
+    },
+    "ap08-23-failed-row-retried-running.png": {
+      "file": "screens/ap08-23-failed-row-retried-running.png",
+      "bytes": 370562,
+      "sha256": "fad83bad37d5d308c1af6cc49f1200b9bd87af8693173308a74c3cfcb76af3c5"
+    },
+    "ap08-24-retry-failed-again.png": {
+      "file": "screens/ap08-24-retry-failed-again.png",
+      "bytes": 576402,
+      "sha256": "b4555620a7abf4842fa3cbad844e025a419d18b3cde0f177f0c7cf80ebe7cc6d"
+    },
+    "ap08-26-running-row-cancelled-and-other-failed.png": {
+      "file": "screens/ap08-26-running-row-cancelled-and-other-failed.png",
+      "bytes": 369544,
+      "sha256": "8d56dcce0b3e4a70fb7a63262c24fa4485bfff3b0b552bdac87ab69a2fcbe1be"
+    },
+    "ap08-27-queue-empty-after-removing-failed-rows.png": {
+      "file": "screens/ap08-27-queue-empty-after-removing-failed-rows.png",
+      "bytes": 136529,
+      "sha256": "a668ad1fecfdc0d9308057c774ac19bff5c2eed1f6e15badee48b68cd5390e4e"
+    },
+    "ap08-28-library-no-queue-ghost.png": {
+      "file": "screens/ap08-28-library-no-queue-ghost.png",
+      "bytes": 270640,
+      "sha256": "ceb513c150c8df2196df9ef9831dab17e7c2598a414467c71ef5e45ee928ac1f"
+    },
+    "ap08-29-relaunch-after-cleanup-no-ghost.png": {
+      "file": "screens/ap08-29-relaunch-after-cleanup-no-ghost.png",
+      "bytes": 257289,
+      "sha256": "09622a4ffe97c5ea2578d3603269dce12b731daae2197f65daa5bc05c60e7141"
+    },
+    "ap08-failure-01-recognition-import-sources.png": {
+      "file": "screens/ap08-failure-01-recognition-import-sources.png",
+      "bytes": 191777,
+      "sha256": "47116d0bc22ddcbcf5a0b3dd6dfc90e1ad8980e3edad6b99ac81c0e87294dcd5"
+    },
+    "ap08-failure-02-system-file-picker.png": {
+      "file": "screens/ap08-failure-02-system-file-picker.png",
+      "bytes": 382714,
+      "sha256": "5822d51cae67a62d84c1684fadb852da9b71557941fe764ce835561be866851e"
+    },
+    "ap08-failure-03-library-queue-bar.png": {
+      "file": "screens/ap08-failure-03-library-queue-bar.png",
+      "bytes": 278930,
+      "sha256": "398c6443c42ab6bc05a643241ddd4a92cf4c375164572608f46c71cf2c4ec412"
+    }
+  },
+  "logs": {
+    "ap08-A-queue-cancel-kill.log": {
+      "file": "logs/ap08-A-queue-cancel-kill.log",
+      "bytes": 28295,
+      "sha256": "68fb9dfe3e766395730f5166e461a2ab20561b008ed8a9b8433fa72b86dad372"
+    },
+    "ap08-B-relaunch-resume-merge-open.log": {
+      "file": "logs/ap08-B-relaunch-resume-merge-open.log",
+      "bytes": 13919,
+      "sha256": "a0465b2cd1909285540096c71e96bcd2a1ba46b0b8c047b195a543c2aec9af9e"
+    },
+    "ap08-C-failure-retry-cancel-remove.log": {
+      "file": "logs/ap08-C-failure-retry-cancel-remove.log",
+      "bytes": 55008,
+      "sha256": "091a49d7ab2e131d095baee0a56c1ed1655a2b83a11dbb25cc2e3da6887896c2"
+    },
+    "ap08-build.log": {
+      "file": "logs/ap08-build.log",
+      "bytes": 25957,
+      "sha256": "b585b9b0cb75e2ead5a1bbe9e205197a74dc3676e4a93be441fb210183caab84"
+    },
+    "device-and-app.txt": {
+      "file": "logs/device-and-app.txt",
+      "bytes": 616,
+      "sha256": "364b9baea610d0c57d4c8d08875fe1a51536c70f2c1603fea73ec9fb4e672a5d"
+    },
+    "documents-after-B.sha256": {
+      "file": "logs/documents-after-B.sha256",
+      "bytes": 979,
+      "sha256": "1a863a25526ac9c62dd70bdb594295bc5a7cf675ae3a84933d169517b6176f79"
+    },
+    "documents-after-C.sha256": {
+      "file": "logs/documents-after-C.sha256",
+      "bytes": 218,
+      "sha256": "545e3d6ff57d766c4d3fd951f01cbf246bce4ddffcf56c379275d4bd78a6b182"
+    },
+    "documents-at-kill.sha256": {
+      "file": "logs/documents-at-kill.sha256",
+      "bytes": 555,
+      "sha256": "c92d8ce011ea402f6bb74bb192198fa68ebff4596fc662c79927e0d00c9f2891"
+    },
+    "documents-before-A.sha256": {
+      "file": "logs/documents-before-A.sha256",
+      "bytes": 218,
+      "sha256": "1e0dcf7e2f1e199f643cde66e3080970933f58006033e76f287fbbb21a969317"
+    },
+    "fixtures-sha256.txt": {
+      "file": "logs/fixtures-sha256.txt",
+      "bytes": 203,
+      "sha256": "cbc949eb6ab9309115daed431d50b7177767f324550f1efc5043f1e3de37c460"
+    },
+    "host-verification.txt": {
+      "file": "logs/host-verification.txt",
+      "bytes": 4736,
+      "sha256": "d0d68b87c9dec3836e568d5e679333bd42875d677177ed14315404f3660555fb"
+    },
+    "preferences-after-B.txt": {
+      "file": "logs/preferences-after-B.txt",
+      "bytes": 164,
+      "sha256": "cc8c3a51a8923afd773b23f1d121e3bd0f697d32d43c7f5e7dab2d95c3654b7e"
+    },
+    "preferences-after-C.plist": {
+      "file": "logs/preferences-after-C.plist",
+      "bytes": 42,
+      "sha256": "9261ecceda608ef174256e5fdc774c1e6e3dcf533409c1bc393d490d01c713f1"
+    },
+    "preferences-after-C.txt": {
+      "file": "logs/preferences-after-C.txt",
+      "bytes": 4,
+      "sha256": "d914176fd50bd7f565700006a31aa97b79d3ad17cee20c8e5ff2061d5cb74817"
+    },
+    "preferences-at-kill.plist": {
+      "file": "logs/preferences-at-kill.plist",
+      "bytes": 157,
+      "sha256": "c7df3c3a90bb7334eff3ec54a635737b59b21ef3fb5a2b8f116509621da5462d"
+    },
+    "preferences-at-kill.txt": {
+      "file": "logs/preferences-at-kill.txt",
+      "bytes": 120,
+      "sha256": "95f78a76296e7dd728e22db781fc0fb060505e085b469abc4f9ec67fe8f0d9cf"
+    }
+  },
+  "checks": {
+    "pendingDecodedAtKill": [
+      "5ad764182df73197 three-pages-omr-page.pdf 2 3 R -"
+    ],
+    "libraryAtKill": [
+      "rqp-5ad764182df73197-0.musicxml",
+      "rqp-5ad764182df73197-1.musicxml"
+    ],
+    "resumedQueueRows": [
+      "第 3/3 页 · 已生成指法谱"
+    ],
+    "readerPageAfterResume": "第 1 / 6 页",
+    "failureTracebackVisible": true,
+    "retryToFailureSeconds": 4.552986979484558,
+    "finalLibraryFileCount": 0,
+    "finalPendingAbsent": true
+  }
+}

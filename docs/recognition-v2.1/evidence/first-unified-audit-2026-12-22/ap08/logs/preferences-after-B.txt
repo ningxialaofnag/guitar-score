@@ -1,0 +1,8 @@
+{
+  "com.guitarscore.library.recent" => "GSR1
+score:mx-book-5ad764182df73197
+"
+  "com.guitarscore.reader.positions" => "GSP1
+bXgtYm9vay01YWQ3NjQxODJkZjczMTk3 0
+"
+}
