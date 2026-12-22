@@ -1,0 +1,54 @@
+{
+  "probe": "half-line blind subagent read, page 11 system 4, one controlled adjustment: explicit staff/key/octave baseline hint",
+  "route": "v2.2 bounded experiment, sole pre-registered follow-up contrast",
+  "reader": "pitch-reader-hint-check",
+  "reader_mode": "fresh independent subagent, no shared history with the first probe, default inherited route",
+  "started": "2026-12-22T09:06:40+08:00",
+  "completed_observed": "2026-12-22T09:10:30+08:00",
+  "elapsed_seconds": 230,
+  "nudge": "one stop-and-output message sent after about 130s; final JSON arrived later",
+  "only_changed_variable": "Appended explicit notation baseline hint only: ordinary treble G clef (second line from bottom is G4); no key-signature sharps or flats at this system start; use written pitch names with middle C=C4 and guitar octave-up notation. No image change, no resize, no truth notes, no correction of individual notes.",
+  "inputs": [
+    {
+      "path": "/Users/kevin/Documents/musvit-eval/out/reader-input/p11-s4a.png",
+      "size": [1320, 614],
+      "sha256": "9002795c3e4b3cbdb85cec41b82829a174ed7ca73063c9a06491058f4b356f59"
+    },
+    {
+      "path": "/Users/kevin/Documents/musvit-eval/out/reader-input/p11-s4b.png",
+      "size": [1200, 614],
+      "sha256": "843972bee45202b22140f9e6db815dc994b17924c26a4a5eccdff35a8459b938"
+    }
+  ],
+  "truth_source": "/Users/kevin/Documents/musvit-eval/out/readers/p11.json systems[3] (r218 verified page-11 system-4 pitch sequence, 20 notes)",
+  "reference_notes": ["A4","G4","A4","A4","E5","A4","E5","G5","G5","E5","D5","E5","G5","E5","G5","E5","D5","B4","A4","A4"],
+  "output": {
+    "notes": ["A4","C5","A4","A4","E5","A4","E5","G5","G5","E5","D5","E5","G5","E5","G5","E5","D5","B4","D5","D5"],
+    "confidence": "high",
+    "uncertain": ""
+  },
+  "match": {
+    "positionwise_correct": 17,
+    "truth_total": 20,
+    "candidate_total": 20,
+    "precision": 0.85,
+    "recall": 0.85,
+    "insertions": 0,
+    "deletions": 0,
+    "substitutions": 3,
+    "mismatches": [
+      {"position": 2, "reference": "G4", "candidate": "C5", "delta_semitones": 5},
+      {"position": 19, "reference": "A4", "candidate": "D5", "delta_semitones": 5},
+      {"position": 20, "reference": "A4", "candidate": "D5", "delta_semitones": 5}
+    ],
+    "errors_exposed_by_uncertain": false
+  },
+  "observations": [
+    "Relative to probe 2 on the same fixed input, pitch accuracy rose from 0/20 to 17/20; note count and order alignment stayed correct at 20 with no insertion or deletion.",
+    "The explicit baseline hint did not clear G0: precision and recall are both 85%, below the >=99% gate; all three substitution errors were returned with confidence=high and an empty uncertain field, so they were not exposed to independent verification routing.",
+    "Observed elapsed time was 230s for one system after a stop-and-output nudge, exceeding both the 60s per-window stop line and the 120s slowest-page gate; G2 not passed.",
+    "All three residual substitutions are a perfect fourth (+5 semitones) above the fixed reference, whereas most of the former systematic fourth-high errors were corrected. This is a mixed result: clear partial gain, no gate pass, and no basis to expand pages or run another hint iteration.",
+    "This is one stochastic independent run, not a product-endpoint measurement or a full-book accuracy claim; G1 was not tested."
+  ],
+  "verdict": "G0 fail, G2 fail, G1 not tested; bounded follow-up exhausted; stop expansion and report route downgrade decision to user"
+}
