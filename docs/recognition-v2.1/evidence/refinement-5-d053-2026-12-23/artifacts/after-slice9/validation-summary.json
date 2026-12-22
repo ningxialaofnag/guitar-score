@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 884,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 55,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "c330f0f0fd03a4e080d2b265468b8983f62bfe561c7ede3652694ac725bba405",
+  "recorded_at": "2026-12-23T05:16:00+08:00",
+  "scope": "D-053 ninth slice: complete 3:2 triplet projection from printed 3 labels, beam groups, voice and meter; still running, not acceptance",
+  "acceptance_claimed": false
+}

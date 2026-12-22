@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-23",
-  "note": "精修 #05 D-053 进行中（2026-12-23，第八段：休止符必须纵向落入小节框已实施，仍未验收）：真实 p000-s03 第1小节左侧、谱表上方的小节号“7”被 raw-adaptive 报成 rest_eighth [101.4,110.3,116.0,126.0] conf.556（高于既有.50门槛）；旧投影只按x附到小节生成r001，把n001 onset推到1/2。该raw框下缘126.0在唯一横向候选小节框上缘131.5之上，纵向间隙-5.5px、无交集。semantic_producer.py现在要求raw rest的y区间与小节框正相交，否则不投影并保留sem-rest-outside-measure-frame-001 missing_evidence；raw/模型/阈值/契约未改。真实s03事件49→48、仅移r001、仅n001.onset 1/2→0、m1 rest warning移除、uncertainties10→11，其余事件及8条缺raw行全不变；s01/s02/s04、D-050、r160 8/8与第七段逐字节相同；Python53/53、App JVM884/884、CLI28/28、iOS模拟器目标编译通过、严格schema13/13、独立审计20/20、acceptance_claimed=false，源码身份91b94536…6cda6c。仍不能关闭：s03仍有8条缺时值/29条onset=null与三连音未投影、s02 m3冲突、s04节奏、key fallback、跨页/tie/slur/tuplet/固定真值/最终入口未做；累计关闭23、公开队列50，G-A/G-B未达标。",
+  "note": "精修 #05 D-053 进行中（2026-12-23，第九段：完整三连音时值/连音/声部投影已实施，仍未验收）：真实 p000-s03 m1四个、m2五个完整三连音组；每组高置信 beam 恰含三个不同候选列、同具体声部、无grace/dots/tie/slur/tuplet，组内恰有一条tupletNum落在beam内、一条tuplet_3与成员框正重叠；全部标记/部分高置信beam一一配对，组外事件时值均已证据化。仅接 observed/inherited 拍号：m1继承2/4四组→每组1/2、每音1/6；m2印3/4五组+四普通32分→(3−4×1/8)/5/3=1/6；1/6×3/2=1/4命中16分，写 type=16th,duration=1/6,tuplet={actual:3,normal:2}，缺失raw行成员同时按组内已证据化声部赋值。tuplet_3不充组范围，组范围只取beam+候选列；不改音高/bbox/confidence/属性/raw/权重/阈值/契约。真实s03仍48事件/ID不变；m1 12/12、m2 19/19的duration+onset全有值（旧8缺duration/29缺onset归零），27个三连音成员全16th/1/6/3:2/voice1，m1总2、m2总3，普通n025–n028仍32nd/1/8/无连音，m3逐字段不变；共31事件仅duration/type/tuplet/voice/onset变化。s01/s02/s04、D-050、r160 8/8逐字节相同；Python55/55、App JVM884/884、CLI28/28、iOS模拟器目标编译通过、严格schema13/13、独立审计27/27、acceptance_claimed=false；源码身份c330f0f0…bba405。仍不能关闭：s03 key fallback、s02 m3冲突、s04节奏/低置信三连音、跨页/tie/slur/tuplet/固定独立真值/最终入口未做；累计关闭23、公开队列50，G-A/G-B未达标。",
   "hardTargets": {
     "accuracy": ">99%",
     "singlePageSeconds": 10
@@ -42,9 +42,9 @@
   ],
   "recentlyCompleted": "精修 #04 D-050「真实扫描裁图找不到谱线」已按原复现的 scan72 p3 裁图验收通过（2026-12-23，本机宿主/CLI阶段）：修复前同一路径退出2、无结果，错误 hint=38.372625；修后同一命令退出0、1/1系统42事件/1小节/0不确定/0观察，严格LineResult 1.1 schema 0错、manifest裁图与模型/身份锁/结果哈希绑定通过。根因是真实扫描最上谱线峰值90.7%、最强线94.2%，相对最强96.5%阈值90.9%误排除仍在既有绝对90%下限之上的最外线；仅在该相对轮失败后用既有90%下限在同一墨迹带重跑原best_grid，线距/拟合/评分守卫未变，未改权重/后处理阈值/音高/置信度/真值。r160-lagrima两页8/8系统147事件，8/8结果SHA与D-098旧宿主结果逐个相同；旧98/D-098 8/D-100 6网格全部不变。Python27/27、App JVM882/882、CLI28/28；重建CLI后9份结果与重建前逐字节同。证据 docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md。G-A/G-B和真机仍未达标。",
   "pending": [
-    "当前唯一进行中：精修 #05 · D-053（P0，running，第八段：休止符小节框纵向归属已实施未验收）— semantic_producer.py要求raw rest与横向候选小节框有正纵向交集，不再把p000-s03的小节号“7”误投影成r001；真实s03事件49→48、仅n001.onset 1/2→0、uncertainties10→11，其他事件/8条缺raw行不变；s01/s02/s04、D-050、r160 8/8逐字节相同；Python53/53、App JVM884/884、CLI28/28、iOS编译通过、严格schema13/13、独立审计20/20、acceptance_claimed=false。仍不能关闭：s03三连音/缺行、s02 m3冲突、s04节奏、key、跨页/tie/slur/tuplet、固定真值与最终模拟器/iPad入口。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §13。",
+    "当前唯一进行中：精修 #05 · D-053（P0，running，第九段：完整三连音投影已实施未验收）— p000-s03 m1/m2共9个完整三连音组由印3+beam三候选列+同声部+拍号总量算术确认16分/每音1/6/3:2；8条缺raw行从组证据恢复时值/声部/onset，31事件仅允许字段变化，s03现48/48事件时值+onset全有值、m1总2/m2总3，m3不变；其他12份真实输出逐字节同。Python55/55、App JVM884/884、CLI28/28、iOS编译通过、schema13/13、独立审计27/27、acceptance_claimed=false。仍不能关闭：s03 key、s02 m3冲突、s04节奏/低置信三连音、跨页/tie/slur/tuplet、固定真值、最终模拟器/iPad。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §14。",
     "剩余公开队列50条中，D-053为当前条，其余49条均todo；随后 #06 D-026 严格对照器语义，后续准确率字段/评测、产品回执与看谱缺陷、工程门禁；完整顺序与验收见 REFINEMENT-REGISTRY.md。",
-    "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前 LineResult 已有真实小节/时值/声部/onset、部分高置信休止候选及跨系统/小节内拍号，但调号仍有 fallback、真实样本还有缺时值/onset，完整字段与全量实测未过，不能把结构计数当准确率。",
+    "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前 LineResult 在真实 p000-s03 已有时值/声部/onset 与九个完整三连音组，但调号 fallback、s02冲突、s04节奏等尚未闭环，完整字段与全量固定真值实测未过，不能把结构计数当准确率。",
     "精修全闭环后：全量统一复查→双硬指标同包同时通过→iPad真机实测→功能审计审核与完善；不新增计划外功能。"
   ],
   "cards": [
@@ -301,7 +301,7 @@
       "stage": "FIX",
       "status": "doing",
       "title": "精修 #05 · D-053 · 输出缺完整记谱字段【进行中】",
-      "detail": "队列第5，P0；2026-12-23 第八段已实施未验收：首段至第七段已补raw语义/真实字段、高置信raw rest、跨系统属性、小节内换拍、孤立单符尾证据、继承拍号时值冲突留证与按声部独立onset。第八段：p000-s03的小节号“7”被raw报成rest_eighth [101.4,110.3,116.0,126.0] conf.556，旧投影只按x生成r001令n001.onset=1/2；该框与小节框y131.5..191.5纵向无交集（间隙-5.5px）；现在raw rest必须纵向与小节框正重叠，否则不投影并记sem-rest-outside-measure-frame-001 missing_evidence。真实s03事件49→48、仅移r001、仅n001.onset 1/2→0、m1 rest warning移除、uncertainties10→11，其余事件及8条缺raw行全不变；s01/s02/s04、D-050、r160 8/8逐字节相同；Python53/53、App JVM884/884、CLI28/28、iOS模拟器目标编译通过、严格schema13/13、独立审计20/20、acceptance_claimed=false，源码身份91b94536…6cda6c。仍不能关闭：s03三连音/缺行、s02冲突、s04节奏、key、跨页/tie/slur/tuplet、固定真值、最终模拟器/iPad。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §13。"
+      "detail": "队列第5，P0；2026-12-23 第九段已实施未验收。首段至第八段已补raw语义/真实字段、高置信rest、跨系统属性、小节内换拍、孤立单符尾、继承拍号冲突留证、按声部独立onset与rest小节框纵向归属。第九段：p000-s03 m1四个、m2五个完整三连音组；每组高置信beam恰含三个不同候选列、同具体声部且无grace/dots/tie/slur/tuplet，组内恰一条tupletNum在beam内、一条tuplet_3与成员正重叠，全部标记/部分高置信beam一一配对，组外事件duration已证据化；仅接observed/inherited拍号。m1继承2/4四组→每组1/2每音1/6；m2印3/4五组+四普通32分→(3−4×1/8)/5/3=1/6；×3/2=1/4命中16分，写type=16th/duration1/6/tuplet3:2；8条缺raw行成员按组内证据填voice/duration/onset。tuplet_3不充组范围。真实s03仍48事件/ID集合不变、m1 12/12与m2 19/19的duration+onset全有值（旧8缺duration、29缺onset归零），m1总2、m2总3、m3不变；31个事件仅duration/type/tuplet/voice/onset变化；普通n025–n028仍32nd/1/8/无连音。其他12份输出逐字节相同；Python55/55、App JVM884/884、CLI28/28、iOS模拟器目标编译通过、严格schema13/13、独立审计27/27、acceptance_claimed=false；源码身份c330f0f0…bba405，权重/params未变。仍缺：s03 key fallback、s02 m3冲突未解决、s04节奏/低置信三连音、跨页/tie/slur/tuplet其它producer、固定独立真值逐字段评分、最终模拟器/iPad入口；G-A/G-B未达标。下一步仍只继续D-053，不开始#06。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §14 与 artifacts/after-slice9/audit-triplet-slice.json。"
     },
     {
       "id": "FIX-D-026",

@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段至第七段 + 休止符小节框纵向归属第八段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第九段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14**。
 
 ## 1. 本轮做到哪里
 
@@ -324,3 +324,44 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - `p000-s02` m3 继承2/4与完整5/2合计的冲突仅显式留证，未裁决/解决；`p000-s04` m1/m2节奏仍不合继承2/4；调号全部 fallback；跨页上下文、tie/slur/tuplet producer、固定独立真值逐字段评分、最终模拟器/iPad 真实入口未做；G-A严格>99%与G-B≤10.0秒仍无同包实测。
 
 **下一轮仍只继续 D-053**：先按真实 raw/原图证据处理 `p000-s03` 的三连音组与缺行节奏（不得修改 raw 检测器、不得以肉眼值硬填），再做 s04、key/跨页/tie/slur/真值与真实入口；不越队开始 #06。
+
+## 14. 第九段：完整三连音组的时值、连音与声部投影（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的 `p000-s03` m1/m2 三连音与8条缺行节奏，没有开始 #06，也没有改 raw 检测器。**
+
+### 14.1 为什么这8行和节奏不能再留空
+
+- 同页原图（[归一化全系统](artifacts/after-slice9/raw-evidence/page-01-sys3.png)）m1 有4个完整组、每组3个音，均为两层符梁的16分音符、组上印3；m2 有5个这样的组，另有1组4个32分音符。m1 继承2/4，m2 本系统印3/4。
+- raw-adaptive 没有这8个中间音的 `note_*` 行（m1 g1/4/7/10、m2 g1/4/7/10 的中间音），而把同位置报成 `tuplet_3`；同时 m1 部分音被错报为 `note_32nd`。所以不能把 raw 行当唯一真值，也不能凭肉眼把空值改成16分。
+- 可独立核对的是：raw 高置信 **12条 beam** 正好框出 m1的4组与 m2的5个三连音组+4个普通32分音符；**9条 tupletNum** 落在这些组的横向范围；**9条 tuplet_3** 与组内成员框有正重叠。`tuplet_3` 不能当组范围（D-058），这里组范围只取 beam 与三列候选；它只作同组“3”的数值佐证。9条组标记和12条 beam 全部配对，无未配对的标记或候选。
+- 算术独立闭合：m1 的4组、无其他音，继承2/4=2个四分音符，所以每组 `2/4=1/2`，每音 `1/2/3=1/6`；m2 的4个32分共 `1/2`，余 `3-1/2=5/2` 分给5组，每组仍 `1/2`、每音 `1/6`。`1/6×3/2=1/4` 正好等于16分音符，故 ratio **3:2**、写16分、奏1/6四分音符；**不是只从数字3猜比例**。
+
+### 14.2 实现（窄门、只改投影字段）
+
+- `semantic_producer.py` 新增 `_reconcile_triplet_measures` 与提取出的 `_assign_measure_onsets`。某小节只有在以下证据全部成立时才纳入：拍号状态为 **observed 或 inherited**（不接受 derived/fallback）；每条高置信 beam 恰含3个不同候选列、都是同声部具体音符且无 grace/dots/tie/slur/tuplet；beam 内恰有一条高置信 tupletNum，且恰有一条 tuplet_3 与成员框正重叠；该小节所有打印 tupletNum/tuplet_3/部分高置信beam 一一配对；组外每个事件已有 concrete duration。任一不满足整小节保持原样，不猜、不半填。
+- 通过后只用上述 **拍号总量算术** 确定每音 effective duration 与 nominal type；只有 nominal 精确命中唯一标准时值且 `nominal=duration×3/2` 时才写 `type=16th,duration=1/6,tuplet={actual:3,normal:2}`。同一组三个成员都取同一已证明值，缺失 `note_*` 行的成员同时从组内已证据化的声部赋值；已有 raw 错类（如 `note_32nd`）在该组内被纠正为16分。只写 `type/duration/tuplet/voice/onset`（以及 dots/grace 清零；本例原本就0/false），**不改音高、bbox、confidence、staff、tie/slur/notehead**，不改拍号/调号/谱号，不改 raw 行/模型/阈值/契约。
+- 新增 warning `triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter` 只加在m1/m2；8条原有 `sem-missing-*` uncertainty 保留为 missing_evidence，但 reason 改为“raw note row missing; triplet duration and voice derived…”；不再说 rhythm/voice not asserted。总数不变（11）。源码身份由 `91b94536…6cda6c` 同步为 **`c330f0f0fd03a4e080d2b265468b8983f62bfe561c7ede3652694ac725bba405`**，`lock.json` 与 App `LocalRecognitionHost.kt` 同值；权重/params哈希未变。Python 新增2条回归（完整2/4四组、缺标记/低置信/fallback/冲突声部均不改），总 **55/55**。
+
+### 14.3 真实样本结果与无回归
+
+- **`p000-s03`**：事件仍48、ID集合不变；m1 **12/12**、m2 **19/19** 现在 `duration`/`onset` 全有值（旧8条缺duration、29条缺onset均归零）。m1的12个、m2的15个三连音成员全部 `type=16th,duration=1/6,tuplet={actual:3,normal:2},voice=1`；m1 onset `0,1/6,…,11/6`、总时长2；m2 前4组+末组的onset也精确落在五组三连音网格、总时长3。m2 普通4个 `n025–n028` 仍 `32nd/1/8/无连音`，只有onset随后面三连音正确后移。m3所有事件、两小节的音高/bbox/confidence等非允许字段、整体事件ID/数量全部不变；仅 duration/type/tuplet/voice/onset 可变化，共31个事件（m1 12 + m2 15个三连音 + m2 4个普通32分），m3零变化。
+- **无回归**：`p000-s01/s02/s04`、D-050 `p002-s01`、`r160-lagrima` 两页 **8/8** 共12份结果与第八段**逐字节相同**；4次真实 `local-detect` 均退出0、stderr空，13份结果SHA与stdout一致、身份绑定通过。
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **55/55 OK**（新增2条：完整三连音投影；缺标记/低置信/fallback/冲突声部不改） | [python-unittest.log](artifacts/after-slice9/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 884/884、CLI 28/28**（0失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL** | [gradle日志](artifacts/after-slice9/logs/gradle-app-cli-ios.log)、[validation-summary.json](artifacts/after-slice9/validation-summary.json) |
+| 真实 p000 四系统（新身份） | 4/4退出0；仅s03 m1/m2共31个事件在允许字段内变化，三连音27个成员3:2/16分/1/6、m1总2、m2总3；s01/s02/s04逐字节同 | [p000目录](artifacts/after-slice9/p000/)、[p000 stdout](artifacts/after-slice9/logs/p000.stdout) |
+| 真实 D-050 / r160 回归 | D-050完全相同；r160两页8/8逐字节同 | [d050](artifacts/after-slice9/d050/p002-s01.json)、[r160 p000](artifacts/after-slice9/r160-p000/)、[r160 p001](artifacts/after-slice9/r160-p001/) |
+| raw 证据 | 高置信 beam12/tupletNum9/tuplet_3 9；仍24条32nd、15条16th、8条组内缺 `note_*` 行（raw未改） | [raw-adaptive](artifacts/after-slice9/raw-evidence/page-01-sys3.json)、[归一化原图](artifacts/after-slice9/raw-evidence/page-01-sys3.png) |
+| 严格 LineResult 1.1 schema | **13/13有效** | [audit-triplet-slice.json](artifacts/after-slice9/audit-triplet-slice.json) |
+| 独立审计 | `expectations_pass=true`（**27/27**）；身份/权重/params/结果SHA/schema/仅允许字段变化/三连音算术闭合全部通过；`acceptance_claimed=false` | [audit-triplet-slice.json](artifacts/after-slice9/audit-triplet-slice.json)、[审计脚本](audit_d053_triplet_slice.py) |
+
+### 14.4 为什么仍不能关闭 D-053
+
+`acceptance_claimed=false`。本轮只让真实 `p000-s03` 的完整三连音小节有了可核对的时值/连音/声部/onset，不等于完整记谱字段全部通过：
+
+- `p000-s03` 调号仍为透明 fallback；`p000-s02` m3 继承2/4与完整5/2合计的冲突只留证未裁决；`p000-s04` 的节奏/低置信三连音仍未处理（其raw tuplet置信低于本段门槛，本轮没有改它）；跨页属性、tie/slur/tuplet在其它小节/符号的producer、固定独立真值逐字段评分、最终模拟器/iPad真实入口仍未做。
+- 同页 m3 已有两声部时钟仍通过；全局 G-A严格>99% / G-B≤10.0秒仍需同一最终包、真实入口、独立固定真值，当前仍没有达标证据。累计仍关闭23、公开队列50；D-053仍唯一running，不能开始 #06。
+
+**下一轮仍只继续 D-053**：先核 `p000-s04` 仍不合继承2/4的节奏/低置信三连音，按可证raw/原图证据处理；s02 m3冲突继续保持透明未决，不凑拍号；之后 key/跨页/tie/slur、固定独立真值与真实入口。不得把本段三连音结构通过外推为整谱准确率或验收通过。

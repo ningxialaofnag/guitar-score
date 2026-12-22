@@ -1,0 +1,407 @@
+{
+  "scope": "D-053 in-progress slice 9: complete 3:2 triplet projection from printed labels, beams, voice and meter",
+  "expectations_pass": true,
+  "expectation_count": 27,
+  "checks": {
+    "new_identity_matches_lock": true,
+    "source_identity_is_new": true,
+    "source_identity_changed_from_old": true,
+    "weights_and_params_unchanged": true,
+    "all_runs_have_empty_stderr": true,
+    "all_runs_match_lock_identity": true,
+    "all_result_hashes_match_stdout": true,
+    "recognized_4_1_4_4_systems": true,
+    "strict_schema_13_of_13": true,
+    "all_other_real_outputs_identical": true,
+    "s03_event_and_measure_counts_unchanged": true,
+    "changed_ids_are_exactly_m1_m2_31_events": true,
+    "only_duration_type_tuplet_voice_onset_changed": true,
+    "all_27_triplet_members_are_16th_sixth_3_to_2_voice1": true,
+    "m1_all_12_onsets_are_sixteenth_triplet_grid": true,
+    "m2_all_19_onsets_are_five_triplets_four_32nds_then_triplet": true,
+    "m1_and_m2_now_total_exact_printed_or_inherited_meter": true,
+    "all_48_events_now_have_duration_and_onset": true,
+    "exactly_the_8_missing_raw_rows_got_triplet_duration_voice_and_onset": true,
+    "ordinary_32nds_keep_type_duration_and_tuplet_only_onset_changes": true,
+    "m3_events_and_first_two_old_measure_content_preserved_except_allowed": true,
+    "uncertainty_count_unchanged_and_only_8_missing_reasons_updated": true,
+    "only_new_warning_is_added_to_m1_and_m2": true,
+    "raw_evidence_has_12_beams_9_printed_labels_9_tuplet3": true,
+    "raw_note_rows_still_omit_the_8_and_keep_contradictory_short_classes": true,
+    "full_meter_arithmetic_establishes_each_group_half_quarter_and_16th_3_to_2": true,
+    "acceptance_not_claimed": true
+  },
+  "schema_valid": 13,
+  "schema_errors": [],
+  "unchanged_other_outputs": {
+    "p000/p000-s01.json": true,
+    "p000/p000-s02.json": true,
+    "p000/p000-s04.json": true,
+    "d050/p002-s01.json": true,
+    "r160-p000/p000-s01.json": true,
+    "r160-p000/p000-s02.json": true,
+    "r160-p000/p000-s03.json": true,
+    "r160-p000/p000-s04.json": true,
+    "r160-p001/p001-s01.json": true,
+    "r160-p001/p001-s02.json": true,
+    "r160-p001/p001-s03.json": true,
+    "r160-p001/p001-s04.json": true
+  },
+  "run_checks": {
+    "p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    },
+    "d050": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 1
+    },
+    "r160-p000": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    },
+    "r160-p001": {
+      "stderr_empty": true,
+      "identity_matches_lock": true,
+      "all_result_hashes_match_stdout": true,
+      "systems": 4
+    }
+  },
+  "changed_event_fields": [
+    {
+      "event_id": "n001",
+      "fields": [
+        "duration",
+        "type",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n002",
+      "fields": [
+        "duration",
+        "type",
+        "voice",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n003",
+      "fields": [
+        "duration",
+        "type",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n004",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n005",
+      "fields": [
+        "duration",
+        "type",
+        "voice",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n006",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n007",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n008",
+      "fields": [
+        "duration",
+        "type",
+        "voice",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n009",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n010",
+      "fields": [
+        "duration",
+        "type",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n011",
+      "fields": [
+        "duration",
+        "type",
+        "voice",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n012",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n013",
+      "fields": [
+        "duration",
+        "type",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n014",
+      "fields": [
+        "duration",
+        "type",
+        "voice",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n015",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n016",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n017",
+      "fields": [
+        "duration",
+        "type",
+        "voice",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n018",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n019",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n020",
+      "fields": [
+        "duration",
+        "type",
+        "voice",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n021",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n022",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n023",
+      "fields": [
+        "duration",
+        "type",
+        "voice",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n024",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n025",
+      "fields": [
+        "onset"
+      ]
+    },
+    {
+      "event_id": "n026",
+      "fields": [
+        "onset"
+      ]
+    },
+    {
+      "event_id": "n027",
+      "fields": [
+        "onset"
+      ]
+    },
+    {
+      "event_id": "n028",
+      "fields": [
+        "onset"
+      ]
+    },
+    {
+      "event_id": "n029",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n030",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    },
+    {
+      "event_id": "n031",
+      "fields": [
+        "duration",
+        "onset",
+        "tuplet"
+      ]
+    }
+  ],
+  "triplet_event_ids": [
+    "n001",
+    "n002",
+    "n003",
+    "n004",
+    "n005",
+    "n006",
+    "n007",
+    "n008",
+    "n009",
+    "n010",
+    "n011",
+    "n012",
+    "n013",
+    "n014",
+    "n015",
+    "n016",
+    "n017",
+    "n018",
+    "n019",
+    "n020",
+    "n021",
+    "n022",
+    "n023",
+    "n024",
+    "n029",
+    "n030",
+    "n031"
+  ],
+  "ordinary_32nd_event_ids": [
+    "n025",
+    "n026",
+    "n027",
+    "n028"
+  ],
+  "missing_raw_event_ids": [
+    "n002",
+    "n005",
+    "n008",
+    "n011",
+    "n014",
+    "n017",
+    "n020",
+    "n023"
+  ],
+  "raw_classes": {
+    "beam": 12,
+    "clef_G2": 1,
+    "tupletNum": 9,
+    "note_32nd": 24,
+    "note_half": 1,
+    "spanEnd_bl": 5,
+    "spanEnd_tr": 4,
+    "spanEnd_tl": 5,
+    "meterSig_3_4": 1,
+    "spanEnd_br": 5,
+    "barLine_single": 1,
+    "measure": 3,
+    "tuplet_3": 9,
+    "note_16th": 15,
+    "meterSig_2_4": 1,
+    "barLine_double": 2,
+    "grpSym_bracket": 1,
+    "barLine_final": 1,
+    "rest_eighth": 1
+  },
+  "old_null_durations": 8,
+  "new_null_durations": 0,
+  "old_null_onsets": 29,
+  "new_null_onsets": 0,
+  "acceptance_claimed": false
+}

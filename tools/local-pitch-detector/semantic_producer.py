@@ -36,9 +36,13 @@ KEY_INHERITED_WARNING = "key_signature_inherited_from_previous_detected_system"
 CLEF_INHERITED_WARNING = "clef_inherited_from_previous_detected_system"
 DURATION_FLAG_EIGHTH_WARNING = "short_note_duration_reconciled_from_isolated_single_flag_raw_evidence"
 MEASURE_DURATION_CONFLICT_WARNING = "inherited_meter_conflicts_with_complete_detected_measure_duration"
+TRIPLET_RECONCILED_WARNING = (
+    "triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
+_TUPLE_BEAM_X_TOLERANCE = 16.0
 _TYPE_TO_FRACTION = {
     # LineResult rational durations use the frozen convention quarter = 1
     # (the same convention as music21 degrees and RecognitionRuleValidator).
@@ -353,6 +357,316 @@ def _flag_only_eighth_note_ids(raw_rows: list[dict[str, Any]]) -> set[int]:
         if any(beam[0] <= note_box[2] and beam[2] >= note_box[0] for beam in beams):
             continue
         out.add(note_id)
+    return out
+
+
+def _assign_measure_onsets(
+    entries: list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]],
+    height: float,
+) -> list[dict[str, Any]]:
+    """Assign per-voice onsets from the candidate columns of one measure.
+
+    A missing duration blocks its own voice from that column onward without
+    preventing an independent voice from advancing.  An unassigned event with
+    no duration blocks the whole measure, because its voice membership is
+    unknown and it must not silently consume zero time in another voice.
+    """
+    entries.sort(key=lambda item: (item[0], item[1], item[2]))
+    group_x: dict[int, list[float]] = {}
+    for entry in entries:
+        candidate = entry[4]
+        group = candidate.get("group") if isinstance(candidate, dict) else None
+        if isinstance(group, int) and not isinstance(group, bool):
+            group_x.setdefault(group, []).append(entry[0])
+    group_centers = {g: sum(xs) / len(xs) for g, xs in group_x.items()}
+    bucket_map: dict[
+        tuple[int, float],
+        list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]],
+    ] = {}
+    for entry in entries:
+        candidate = entry[4]
+        group = candidate.get("group") if isinstance(candidate, dict) else None
+        if isinstance(group, int) and not isinstance(group, bool):
+            key = (0, float(group))
+        elif isinstance(candidate, dict):
+            key = (1, round(entry[0], 1))
+        else:
+            nearest = min(
+                group_centers.items(),
+                key=lambda pair: (abs(pair[1] - entry[0]), pair[0]),
+                default=None,
+            )
+            if nearest is not None and abs(nearest[1] - entry[0]) <= 8.0:
+                key = (0, float(nearest[0]))
+            else:
+                key = (1, round(entry[0], 1))
+        bucket_map.setdefault(key, []).append(entry)
+    buckets: list[
+        tuple[float, list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]]]
+    ] = []
+    for key, bucket_entries in bucket_map.items():
+        if key[0] == 0:
+            column_x = group_centers[int(key[1])]
+        else:
+            column_x = sum(entry[0] for entry in bucket_entries) / len(bucket_entries)
+        buckets.append((column_x, bucket_entries))
+    buckets.sort(key=lambda pair: pair[0])
+    cursors: dict[str, Fraction | None] = {}
+    ownership_unknown = False
+    ordered: list[dict[str, Any]] = []
+    for _, bucket in buckets:
+        durations_by_voice: dict[str, list[Fraction]] = {}
+        blocked_voices: set[str] = set()
+        active_voices: set[str] = set()
+        bucket_has_unknown_voice = any(
+            str(out_event.get("voice") or "unassigned") == "unassigned"
+            and out_event.get("duration") is None
+            for _, _, _, out_event, _ in bucket
+        )
+        for _, _, _, out_event, _ in bucket:
+            voice = str(out_event.get("voice") or "unassigned")
+            if voice == "unassigned" and out_event.get("duration") is None:
+                out_event["onset"] = None
+                continue
+            active_voices.add(voice)
+            cursor = None if ownership_unknown else cursors.get(voice, Fraction(0))
+            duration = out_event.get("duration")
+            if cursor is not None and isinstance(duration, str):
+                out_event["onset"] = _rational(cursor)
+                if not out_event.get("grace"):
+                    durations_by_voice.setdefault(voice, []).append(Fraction(duration))
+            else:
+                out_event["onset"] = None
+                if cursor is not None:
+                    blocked_voices.add(voice)
+        for voice in active_voices:
+            cursor = None if ownership_unknown else cursors.get(voice, Fraction(0))
+            if cursor is None:
+                cursors[voice] = None
+                continue
+            voice_durations = durations_by_voice.get(voice, [])
+            if voice_durations:
+                cursors[voice] = cursor + max(voice_durations)
+            elif voice in blocked_voices:
+                cursors[voice] = None
+        if bucket_has_unknown_voice:
+            ownership_unknown = True
+            for voice in list(cursors):
+                cursors[voice] = None
+        ordered.extend(out_event for _, _, _, out_event, _ in bucket)
+    ordered.sort(key=lambda e: (
+        _fraction_key(e.get("onset")), _y_key(e.get("bbox"), height), e.get("id", ""),
+    ))
+    return ordered
+
+
+def _reconcile_triplet_measures(
+    events_by_measure: list[list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]]],
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    effective_times: list[dict[str, Any]],
+    time_states: list[str],
+    width: float,
+    extra_uncertainties: list[dict[str, Any]],
+) -> set[int]:
+    """Recover complete 3:2 triplet measures from independent detector evidence.
+
+    This is deliberately narrower than a general tuplet reader.  A measure is
+    eligible only when every printed triplet is represented by all of:
+
+    * one confident raw ``beam`` spanning exactly three distinct accepted note
+      columns, with one concrete voice already evidenced by raw note rows;
+    * exactly one confident printed ``tupletNum`` inside that beam's x range;
+    * exactly one confident raw ``tuplet_3`` overlapping a member notehead;
+    * an observed or inherited (never fallback/derived) meter, with every
+      non-triplet event's duration already evidenced by a raw note/rest row.
+
+    Only then does the residual printed-meter duration establish one equal
+    total per complete group.  Its per-note effective duration must yield an
+    exact 3:2 nominal standard note value (for example 1/6 quarter is written
+    as a sixteenth triplet).  The raw note classes in the group are allowed to
+    contradict their own beam and tuplet evidence; the projection reconciles
+    all three members to that proven value, fills an absent raw row's
+    duration/voice, and leaves every other measure untouched.  No threshold,
+    detector row, pitch, confidence, or source artifact is modified.
+    """
+    out: set[int] = set()
+    for mi, entries in enumerate(events_by_measure):
+        if time_states[mi] not in ("observed", "inherited"):
+            continue
+        mbox = measure_boxes[mi]
+
+        def in_measure(row: dict[str, Any]) -> list[float] | None:
+            box = _box(row.get("xyxy"))
+            if box is None:
+                return None
+            center = (box[0] + box[2]) * 0.5
+            return box if mbox[0] - 2.0 <= center <= mbox[2] + 2.0 else None
+
+        beams = [
+            (row, box) for row in raw_rows
+            if row.get("cls") == "beam" and _valid_detector_confidence(row)
+            and (box := in_measure(row)) is not None
+        ]
+        labels = [
+            (row, box) for row in raw_rows
+            if row.get("cls") == "tupletNum" and _valid_detector_confidence(row)
+            and (box := in_measure(row)) is not None
+        ]
+        ratios = [
+            (row, box) for row in raw_rows
+            if row.get("cls") == "tuplet_3" and _valid_detector_confidence(row)
+            and (box := in_measure(row)) is not None
+        ]
+
+        by_members: dict[
+            tuple[int, ...],
+            list[
+                tuple[
+                    list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]],
+                    list[float],
+                ]
+            ],
+        ] = {}
+        for _, beam_box in beams:
+            members = [
+                entry for entry in entries
+                if isinstance(entry[4], dict)
+                and beam_box[0] - _TUPLE_BEAM_X_TOLERANCE <= entry[0]
+                <= beam_box[2] + _TUPLE_BEAM_X_TOLERANCE
+            ]
+            if len(members) != 3:
+                continue
+            groups = [entry[4].get("group") if isinstance(entry[4], dict) else None for entry in members]
+            if not all(isinstance(g, int) and not isinstance(g, bool) for g in groups):
+                continue
+            if len(set(groups)) != 3:
+                continue
+            key = tuple(sorted(entry[2] for entry in members))
+            by_members.setdefault(key, []).append((members, beam_box))
+        if not by_members or any(len(found) != 1 for found in by_members.values()):
+            continue
+
+        matched_labels: set[int] = set()
+        matched_ratios: set[int] = set()
+        grouped_entries: set[int] = set()
+        groups_for_measure: list[
+            tuple[
+                list[tuple[float, float, int, dict[str, Any], dict[str, Any]]],
+                str,
+                list[float],
+            ]
+        ] = []
+        eligible = True
+        for found in by_members.values():
+            members, beam_box = found[0]
+            member_ids = {entry[2] for entry in members}
+            if member_ids & grouped_entries:
+                eligible = False
+                break
+            grouped_entries.update(member_ids)
+            if any(entry[3].get("kind") != "note" for entry in members):
+                eligible = False
+                break
+            member_boxes = [
+                box for entry in members if isinstance(entry[4], dict)
+                and (box := _box(entry[4].get("bbox"))) is not None
+            ]
+            inside_labels = [
+                row for row, box in labels
+                if beam_box[0] <= (box[0] + box[2]) * 0.5 <= beam_box[2]
+            ]
+            touching_ratios = [
+                row for row, box in ratios
+                if any(_iou(box, member_box) > 0.0 for member_box in member_boxes)
+            ]
+            if len(inside_labels) != 1 or len(touching_ratios) != 1:
+                eligible = False
+                break
+            label_id, ratio_id = id(inside_labels[0]), id(touching_ratios[0])
+            if label_id in matched_labels or ratio_id in matched_ratios:
+                eligible = False
+                break
+            matched_labels.add(label_id)
+            matched_ratios.add(ratio_id)
+            voices = []
+            for entry in members:
+                event = entry[3]
+                if (
+                    event.get("grace") or event.get("dots") != 0
+                    or event.get("tie") is not None or event.get("slur") is not None
+                    or event.get("tuplet") is not None
+                ):
+                    eligible = False
+                    break
+                voice = str(event.get("voice") or "")
+                if voice not in ("", "unassigned", "unspecified"):
+                    voices.append(voice)
+            if not eligible or not voices or len(set(voices)) != 1:
+                eligible = False
+                break
+            groups_for_measure.append((members, voices[0], beam_box))
+        if not eligible:
+            continue
+        if len(matched_labels) != len(labels) or len(matched_ratios) != len(ratios):
+            continue
+
+        non_triplet_total = Fraction(0)
+        for entry in entries:
+            if entry[2] in grouped_entries:
+                continue
+            event = entry[3]
+            duration = event.get("duration")
+            if (
+                event.get("grace") or event.get("tie") is not None
+                or event.get("slur") is not None or event.get("tuplet") is not None
+                or not isinstance(duration, str)
+            ):
+                eligible = False
+                break
+            non_triplet_total += Fraction(duration)
+        if not eligible:
+            continue
+
+        meter = effective_times[mi]
+        beats = _finite(meter.get("beats"))
+        beat_type = _finite(meter.get("beat_type"))
+        if beats is None or beat_type is None or beats <= 0 or beat_type <= 0:
+            continue
+        expected = Fraction(int(beats) * 4, int(beat_type))
+        residual = expected - non_triplet_total
+        group_count = len(groups_for_measure)
+        if residual <= 0 or group_count <= 0:
+            continue
+        per_group = residual / group_count
+        per_note = per_group / 3
+        nominal = per_note * Fraction(3, 2)
+        nominal_types = [name for name, value in _TYPE_TO_FRACTION.items() if value == nominal]
+        if len(nominal_types) != 1:
+            continue
+        nominal_type = nominal_types[0]
+
+        recovered_ids: set[str] = set()
+        for members, voice, _ in groups_for_measure:
+            for _, _, _, event, _ in members:
+                event["type"] = nominal_type
+                event["duration"] = _rational(per_note)
+                event["tuplet"] = {"actual": 3, "normal": 2}
+                event["voice"] = voice
+                event["dots"] = 0
+                event["grace"] = False
+                if isinstance(event.get("id"), str):
+                    recovered_ids.add(event["id"])
+        out.add(mi)
+        for uncertainty in extra_uncertainties:
+            if (
+                str(uncertainty.get("id", "")).startswith("sem-missing-")
+                and uncertainty.get("event_id") in recovered_ids
+            ):
+                uncertainty["reason"] = (
+                    "v12 raw note row missing; triplet duration and voice derived "
+                    "from printed 3 label and complete beam group with printed or inherited meter"
+                )
     return out
 
 
@@ -904,6 +1218,13 @@ def project_semantics(
         effective_times.append(effective_time or top_level_time)
         time_states.append(state if effective_time is not None else "fallback")
 
+    triplet_reconciled_measures = _reconcile_triplet_measures(
+        events_by_measure, raw_rows, measure_boxes, effective_times,
+        time_states, width, extra_uncertainties,
+    )
+    for mi in triplet_reconciled_measures:
+        measure_events[mi] = _assign_measure_onsets(events_by_measure[mi], height)
+
     measures_out: list[dict[str, Any]] = []
     for mi, box in enumerate(measure_boxes):
         ordered = measure_events[mi]
@@ -912,6 +1233,8 @@ def project_semantics(
             m_warnings.append("rest_projected_from_high_confidence_raw_rows")
         if mi in flag_reconciled_measures:
             m_warnings.append(DURATION_FLAG_EIGHTH_WARNING)
+        if mi in triplet_reconciled_measures:
+            m_warnings.append(TRIPLET_RECONCILED_WARNING)
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
         if time_states[mi] == "derived":

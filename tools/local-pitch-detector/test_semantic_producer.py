@@ -61,6 +61,54 @@ def event(eid: str, x: float, y: float):
     }
 
 
+def triplet_rows_and_inputs(*, ratio_conf: float = 0.70, printed_meter: bool = True,
+                            second_voice_at: int | None = None):
+    """Four complete 16th-triplet groups in one 2/4 measure.
+
+    Raw note classes deliberately contradict the two-beam/printed-3 evidence
+    (32nd on the first and third notes); one middle raw note row per group is
+    absent.  Geometry mirrors the observed p000-s03 structure on a 1000px line.
+    """
+    xs = [
+        80, 125, 170,
+        250, 295, 340,
+        420, 465, 510,
+        590, 635, 680,
+    ]
+    rows = [
+        raw("measure", 0, 20, 1000, 95),
+        *( [raw("meterSig_2_4", 10, 10, 30, 90)] if printed_meter else [] ),
+    ]
+    events, candidates = [], []
+    for index, x in enumerate(xs):
+        events.append(event(f"n{index + 1:03d}", x, 40))
+        # candidate.group is the detector's same-onset column, one per note
+        # here; it is not the beamed tuplet group membership.
+        candidates.append(candidate(index, x, 40, index))
+        if index in (second_voice_at,):
+            continue
+    for group in range(4):
+        members = xs[group * 3:group * 3 + 3]
+        rows.append(raw("beam", members[0] - 10, 50, members[-1] + 10, 70, conf=0.99))
+        rows.append(raw("tupletNum", members[1] - 6, 5, members[1] + 6, 20, conf=0.99))
+        rows.append(raw("tuplet_3", members[1] - 12, 32, members[1] + 12, 48, conf=ratio_conf))
+        for member in range(3):
+            index = group * 3 + member
+            if member == 1:
+                continue
+            voice = "2" if index == second_voice_at else "1"
+            rows.append(raw(
+                "note_32nd" if member in (0, 2) else "note_16th",
+                xs[index] - 10, 32, xs[index] + 10, 48, voice_slot=voice,
+            ))
+    if second_voice_at is not None and second_voice_at % 3 != 1:
+        rows.append(raw(
+            "note_16th", xs[second_voice_at] - 10, 32, xs[second_voice_at] + 10, 48,
+            voice_slot="2",
+        ))
+    return rows, events, candidates
+
+
 class SemanticProducerTests(unittest.TestCase):
     def test_projects_measure_membership_duration_voice_onset_and_attributes(self):
         rows = [
@@ -683,6 +731,59 @@ class SemanticProducerTests(unittest.TestCase):
                 self.assertNotIn(
                     producer.DURATION_FLAG_EIGHTH_WARNING, out["measures"][0]["warnings"],
                 )
+
+    def test_complete_triplet_measure_reconciles_printed_3_beams_and_voice(self):
+        rows, events, cands = triplet_rows_and_inputs()
+        out = producer.project_semantics(line(events), rows, cands, width=W, height=H)
+        measure = out["measures"][0]
+        self.assertIn(producer.TRIPLET_RECONCILED_WARNING, measure["warnings"])
+        self.assertEqual(len(measure["events"]), 12)
+        self.assertEqual([e["id"] for e in measure["events"]], [f"n{i:03d}" for i in range(1, 13)])
+        for index, event_out in enumerate(measure["events"]):
+            self.assertEqual(event_out["type"], "16th")
+            self.assertEqual(event_out["duration"], "1/6")
+            self.assertEqual(event_out["tuplet"], {"actual": 3, "normal": 2})
+            self.assertEqual(event_out["voice"], "1")
+            self.assertEqual(event_out["onset"], producer._rational(producer.Fraction(index, 6)))
+        self.assertIsNone(measure["events"][-1]["tie"])
+        self.assertEqual(measure["events"][-1]["bbox"], events[-1]["bbox"])
+        recovered = {
+            u["event_id"]: u for u in out["uncertainties"]
+            if str(u["id"]).startswith("sem-missing-")
+        }
+        self.assertEqual(set(recovered), {"n002", "n005", "n008", "n011"})
+        self.assertTrue(all("derived from printed 3 label" in u["reason"] for u in recovered.values()))
+
+    def test_triplet_reconciliation_requires_full_labels_and_supported_evidence(self):
+        base_rows, events, cands = triplet_rows_and_inputs()
+
+        missing_ratio = copy.deepcopy(base_rows)
+        missing_ratio[:] = [
+            row for row in missing_ratio
+            if not (row["cls"] == "tuplet_3" and row["xyxy"][1] == 32 and row["xyxy"][0] < 170)
+        ]
+        cases = {
+            "missing one ratio row": (missing_ratio, events, cands),
+            "low confidence ratio": (
+                triplet_rows_and_inputs(ratio_conf=0.49)[0], events, cands,
+            ),
+            "fallback meter": (
+                triplet_rows_and_inputs(printed_meter=False)[0], events, cands,
+            ),
+            "conflicting known voices": (
+                triplet_rows_and_inputs(second_voice_at=0)[0], events, cands,
+            ),
+        }
+        for name, (rows, case_events, case_cands) in cases.items():
+            with self.subTest(name=name):
+                out = producer.project_semantics(
+                    line(case_events), rows, case_cands, width=W, height=H,
+                )
+                measure = out["measures"][0]
+                self.assertNotIn(producer.TRIPLET_RECONCILED_WARNING, measure["warnings"])
+                recovered = [e for e in measure["events"] if e["id"] in {"n002", "n005", "n008", "n011"}]
+                self.assertTrue(all(e["duration"] is None for e in recovered))
+                self.assertTrue(all(e["tuplet"] is None for e in recovered))
 
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]
