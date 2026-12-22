@@ -1,0 +1,85 @@
+{
+  "scope": "independent draft 2020-12 schema + manifest/lock binding validation of host outputs on unseen samples; shape/identity only, NOT pitch accuracy or product acceptance",
+  "schema_sha256": "cb807454e38b5a160bc789df7af4e09c2e6fbdcbf97ca0fd35ab86cbe17b1101",
+  "worker_identity_sha256": "d3d0cc25cf0914a46cde94c0205dcf92f8def89821737d3f64d2ab0e745e475a",
+  "worker_identity_equals_lock": true,
+  "files_checked": 5,
+  "schema_error_count": 0,
+  "results": [
+    {
+      "file": "leyenda-p1/per-system/p000-s02.json",
+      "sha256": "1a605f34e861e10d976038071ea5e5cad6c0f5ff8eae00ca730d90c0b09fb019",
+      "system_id": "p000-s02",
+      "events": 36,
+      "uncertainties": 2,
+      "schema_errors": [],
+      "binding": {
+        "manifest_has_system": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      }
+    },
+    {
+      "file": "leyenda-p1/per-system/p000-s03.json",
+      "sha256": "a10ad1a0f48843a952f16c7674abd1fed6b6d69512a7b0c21e235eb39ba3e96d",
+      "system_id": "p000-s03",
+      "events": 36,
+      "uncertainties": 2,
+      "schema_errors": [],
+      "binding": {
+        "manifest_has_system": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      }
+    },
+    {
+      "file": "leyenda-p1/per-system/p000-s04.json",
+      "sha256": "3fae19976bfbd67efc04f78f8fc855b1fb0d8b70e43c548516f9df11b026c189",
+      "system_id": "p000-s04",
+      "events": 36,
+      "uncertainties": 3,
+      "schema_errors": [],
+      "binding": {
+        "manifest_has_system": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      }
+    },
+    {
+      "file": "leyenda-p1/per-system/p000-s05.json",
+      "sha256": "ff779b35252fc483caa50bd3b49595c4cb174c98b3bd8b1f1cef253c45cd60f6",
+      "system_id": "p000-s05",
+      "events": 36,
+      "uncertainties": 2,
+      "schema_errors": [],
+      "binding": {
+        "manifest_has_system": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      }
+    },
+    {
+      "file": "scan72-p4/p003-s01.json",
+      "sha256": "655525f24341974bac99b5bfcba65422f3a64951056c5cc356d143cfb4460430",
+      "system_id": "p003-s01",
+      "events": 37,
+      "uncertainties": 0,
+      "schema_errors": [],
+      "binding": {
+        "manifest_has_system": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      }
+    }
+  ]
+}

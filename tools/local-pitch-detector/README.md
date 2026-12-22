@@ -81,9 +81,11 @@ PY=/Users/kevin/Documents/musvit-eval/copisteria/.venv/bin/python
 
 当前实测见 `docs/recognition-v2.1/evidence/route-detector-2026-12-22-v14-host-boundary/README.md`：真实 p000 四系统经 JVM 宿主得到 173 个音高事件，4/4 严格可读，输出与 v13 逐字节相同；Kotlin 边界测试 15/15、Python worker 测试 6/6；全部 CLI 22/22、core recognition JVM 129/129，三端/依赖检查通过。
 
+未用数字印刷版 / 真实扫描复核见 `docs/recognition-v2.1/evidence/route-detector-2026-12-22-v15-host-unseen-review/README.md`：Leyenda 第 1 页 S1 切出 5 系统，但整页在 s01 以 `INFERENCE_FAILED` 失败（D-047）；逐系统单跑 s02–s05 得到 4 份严格结果。真实扫描 `scan72` 第 4 页 S1 只切出 1 个系统（D-049），该系统经宿主得到 1 份 37 事件结果；第 3 页同一路径在适配器五线定位失败（D-050）；含 JBIG2 的扫描 PDF 经当前 CLI 渲染全白（D-048）。5 份结果独立 draft 2020-12/schema/身份绑定校验通过，仅证明格式与绑定，无新样本真值、不报准确率；本轮未修不绕行。
+
 ## 6. 已知限制
 
 - 每个 `recognize` 目前都启动一次 v13 适配器子进程并重新加载模型；4 系统一页实测 14.97 s（本机 Mac，不含预留缓存命中，非 iPad/产品端到端）。缓存只省同键重复调用。
 - 冻结 v12 的页级入口无条件预热 `page-01-sys1.png`。worker 为了处理单系统 `order>1`，在内部临时 manifest 里加同裁图 order-1 预热垫片；只返回目标系统结果，不影响目标裁图的独立检测（4 系统已实测与 v13 全页逐字节相同）。这只是对冻结研究 runner 的兼容，不是产品设计。
 - `LineResult` 仍是音高里程碑：`clef/key/time/小节/时值/声部/文字/指法` 等占位/null 明示，不是 K1–K6；置信度仍是 detector-local 未标定，review 与严格 uncertain 不等价。
-- 不支持非默认 Copisteria 路径、非 2380 检测宽度、未做持久缓存/跨进程缓存、未做并发/多条 worker 池、未做真扫描/歪斜/拍照或未用印刷版验证；D-046（S1 默认 600dpi 拒收紧密 Sor 六页）保持登记状态，本组件未绕行或调阈值。
+- 不支持非默认 Copisteria 路径、非 2380 检测宽度、未做持久缓存/跨进程缓存、未做并发/多条 worker 池；v15 的有界未用样本复核已暴露真实扫描/未见印刷版的输入与检测缺口（D-047–D-050），不能据 p000 或 5 份格式可读宣称通用边界通过；D-046 保持登记，均未修、未绕行、未调阈值。

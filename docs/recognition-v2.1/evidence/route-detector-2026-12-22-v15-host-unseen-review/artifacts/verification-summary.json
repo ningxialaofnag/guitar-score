@@ -1,0 +1,68 @@
+{
+  "scope": "unseen-sample host-boundary recheck; failures are recorded, not fixed in this round",
+  "leyenda_p1": {
+    "s1": {
+      "quality": "pass",
+      "systems": 5,
+      "warnings": [
+        "已识别 5 个 TAB 区域并从系统图下沿排除。"
+      ]
+    },
+    "full_page": {
+      "exit": "2",
+      "error_class": "INFERENCE_FAILED",
+      "first_line": "recognition-cli: 检测器拒绝请求 [INFERENCE_FAILED]: detector subprocess failed (exit 1): ector runner failed (1); log=/var/folders/qf/qzxyhpbj3qz00pl25dhhhmxh0000gn/T/guitar-score-local-detector-713zsch9/work/detector.log"
+    },
+    "per_system": {
+      "p000-s01": "exit=2",
+      "p000-s02": "exit=0",
+      "p000-s03": "exit=0",
+      "p000-s04": "exit=0",
+      "p000-s05": "exit=0"
+    },
+    "successful_result_rows": [
+      {
+        "system_id": "p000-s02",
+        "events": 36,
+        "uncertainties": 2,
+        "sha256": "1a605f34e861e10d976038071ea5e5cad6c0f5ff8eae00ca730d90c0b09fb019"
+      },
+      {
+        "system_id": "p000-s03",
+        "events": 36,
+        "uncertainties": 2,
+        "sha256": "a10ad1a0f48843a952f16c7674abd1fed6b6d69512a7b0c21e235eb39ba3e96d"
+      },
+      {
+        "system_id": "p000-s04",
+        "events": 36,
+        "uncertainties": 3,
+        "sha256": "3fae19976bfbd67efc04f78f8fc855b1fb0d8b70e43c548516f9df11b026c189"
+      },
+      {
+        "system_id": "p000-s05",
+        "events": 36,
+        "uncertainties": 2,
+        "sha256": "ff779b35252fc483caa50bd3b49595c4cb174c98b3bd8b1f1cef253c45cd60f6"
+      }
+    ]
+  },
+  "scan72_p4": {
+    "s1": {
+      "quality": "pass",
+      "systems": 1,
+      "warnings": [
+        "已识别 3 个 TAB 区域并从系统图下沿排除。"
+      ]
+    },
+    "host_exit": "exit=0",
+    "successful_result_rows": [
+      {
+        "system_id": "p003-s01",
+        "events": 37,
+        "uncertainties": 0,
+        "sha256": "655525f24341974bac99b5bfcba65422f3a64951056c5cc356d143cfb4460430"
+      }
+    ]
+  }
+}

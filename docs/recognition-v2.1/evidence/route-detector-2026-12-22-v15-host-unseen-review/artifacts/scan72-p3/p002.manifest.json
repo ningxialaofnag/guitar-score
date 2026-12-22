@@ -1,0 +1,26 @@
+{
+  "schema_version": "recognition.page_manifest/1.0",
+  "page_index": 2,
+  "page_id": "p002",
+  "preprocess_version": "v21-s1-0.2",
+  "render_dpi": 600.0,
+  "source": {"file_hash": "2f4eaac2ab7959c8c46ea644ad0f1449773291b71f3a130d261b0d0491cf4f2b", "width_px": 4958, "height_px": 7016, "dpi": 600.0},
+  "systems": [
+    {"system_id": "p002-s01", "order": 1, "bbox_in_page": [355.523227, 4758.611899, 4667.768998, 5392.263366], "crop_ref": "derived/v21-s1-0.2/p002/p002-s01.png", "crop_sha256": "44cbf4ade0a8b1343c4288d4f6eb21b4652a21afdca31c17b5c2b672e797bb50", "crop_size_px": [4311, 625], "transform": {"offset_x": 355.523227, "offset_y": 4767.264625, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": -0.115, "perspective": null}, "line_spacing_px": 38.372625}
+  ],
+  "no_staff": false,
+  "quality": {"status": "pass", "checks": [
+    {"name": "resolution", "status": "pass", "actual": "4958x7016", "expected": ">=600x800", "message": null},
+    {"name": "exposure", "status": "pass", "actual": "mean=235.967", "expected": "mean>=40.0", "message": null},
+    {"name": "contrast", "status": "pass", "actual": "range=255", "expected": "range>=28", "message": null},
+    {"name": "sharpness", "status": "pass", "actual": "lapVar=1035.497", "expected": "lapVar>=40.0", "message": null},
+    {"name": "deskew", "status": "pass", "actual": "angleDeg=-0.115", "expected": "abs(angleDeg)<=0.6", "message": null},
+    {"name": "staff_count", "status": "pass", "actual": "systems=1", "expected": "1..12", "message": null}
+  ]},
+  "warnings": ["已去斜 -0.115°（小角度重采样，仅作用于派生裁图，原图像素未改）。", "已识别 4 个 TAB 区域并从系统图下沿排除。"],
+  "stage_versions": [
+    {"name": "s1-page-geometry", "version": "v21-s1-0.2", "params_hash": "71bf771705cb87b6c7e820398d347d5c0ce5423c1eeaef70e199783570a6219b"},
+    {"name": "s1-png-encoder", "version": "stored-deflate-png-1.0", "params_hash": "95c275e7de333075fdd5e7b9feed665a1c83dcd496f24d4ddf667e4359ee8ff3"}
+  ],
+  "original_preserved": true
+}

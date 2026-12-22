@@ -1,0 +1,16 @@
+recognition-cli: 检测器拒绝请求 [INFERENCE_FAILED]: detector subprocess failed (exit 1): ector runner failed (1); log=/var/folders/qf/qzxyhpbj3qz00pl25dhhhmxh0000gn/T/guitar-score-local-detector-qy6eiigt/work/detector.log
+Traceback (most recent call last):
+  File "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/run_v12.py", line 1163, in <module>
+    main()
+  File "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/run_v12.py", line 1008, in main
+    v, tr, tf = build_system(pn, s, sx, raw_a, raw_h, im, model, read_fn, front_mod)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/run_v12.py", line 440, in build_system
+    r = refined_cy(im, x0, y0, x1, y1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/route-detector-2026-12-22-v12/run_v12.py", line 114, in refined_cy
+    left = im[y, max(0, int(math.floor(x0)) - 6):max(0, int(math.floor(x0)) - 1)]
+           ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: index 136 is out of bounds for axis 0 with size 136
+
+

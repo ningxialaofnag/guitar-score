@@ -1,0 +1,348 @@
+{
+  "scope": "bounded convenience screening of available unseen PDFs, NOT a random or representative sample; default S1 prepare CLI (600 dpi, no parameter changes); candidates selected from visual contact sheets, then default S1 run",
+  "sources": [
+    {
+      "tag": "leyenda",
+      "path": "/Users/kevin/Downloads/【精品】《阿斯图利亚传奇》古典吉他谱.pdf",
+      "sha256": "66ca2647c29735239b0b14b5bf3a7fa95fe5280abf76375ce818ed32b4be77ef",
+      "bytes": 1684833,
+      "pages_total": 14,
+      "tested": [
+        {
+          "pdf_page_1based": 1,
+          "page_id": "p000",
+          "s1_quality": "pass",
+          "systems": 5
+        },
+        {
+          "pdf_page_1based": 3,
+          "page_id": "p002",
+          "s1_quality": "pass",
+          "systems": 4
+        }
+      ]
+    },
+    {
+      "tag": "scan72",
+      "path": "/Users/kevin/Downloads/吉他独奏曲合集精编72首第二集沈学朋.pdf",
+      "sha256": "2f4eaac2ab7959c8c46ea644ad0f1449773291b71f3a130d261b0d0491cf4f2b",
+      "bytes": 91699555,
+      "pages_total": 153,
+      "tested": [
+        {
+          "pdf_page_1based": 3,
+          "page_id": "p002",
+          "s1_quality": "pass",
+          "systems": 1,
+          "quality_checks": {
+            "exposure": "mean=235.967",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1035.497",
+            "deskew": "angleDeg=-0.115"
+          }
+        },
+        {
+          "pdf_page_1based": 4,
+          "page_id": "p003",
+          "s1_quality": "pass",
+          "systems": 1,
+          "quality_checks": {
+            "exposure": "mean=231.52",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1330.344",
+            "deskew": "angleDeg=-0.025"
+          }
+        },
+        {
+          "pdf_page_1based": 5,
+          "page_id": "p004",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=235.572",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1084.609",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 6,
+          "page_id": "p005",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=243.067",
+            "contrast": "range=255",
+            "sharpness": "lapVar=649.217",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 7,
+          "page_id": "p006",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=234.353",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1241.94",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 8,
+          "page_id": "p007",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=233.238",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1143.775",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 9,
+          "page_id": "p008",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=239.41",
+            "contrast": "range=255",
+            "sharpness": "lapVar=935.171",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 10,
+          "page_id": "p009",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=240.237",
+            "contrast": "range=255",
+            "sharpness": "lapVar=833.812",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 13,
+          "page_id": "p012",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=234.341",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1290.313",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 16,
+          "page_id": "p015",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=232.277",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1273.765",
+            "deskew": "angleDeg=-0.1"
+          }
+        },
+        {
+          "pdf_page_1based": 23,
+          "page_id": "p022",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=235.835",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1035.783",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 33,
+          "page_id": "p032",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=231.716",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1330.774",
+            "staff_detection": "systems=0"
+          }
+        },
+        {
+          "pdf_page_1based": 48,
+          "page_id": "p047",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=232.066",
+            "contrast": "range=255",
+            "sharpness": "lapVar=1362.309",
+            "staff_detection": "systems=0"
+          }
+        }
+      ]
+    },
+    {
+      "tag": "duxiu80",
+      "path": "/Users/kevin/Downloads/吉他之王一生必弹的80首古典吉他名曲 (杨永喜主编, 杨永喜主编, 杨永喜) .pdf",
+      "sha256": "332a30521c40401c23e887c1a3964315e1dc3bff8fe679aecfa4a16d76f4d2fb",
+      "bytes": 45251397,
+      "pages_total": 258,
+      "tested": [
+        {
+          "pdf_page_1based": 1,
+          "page_id": "p000",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=53.132",
+            "contrast": "range=254",
+            "sharpness": "lapVar=117.79",
+            "staff_detection": "systems=0"
+          },
+          "cli_render_blank": false
+        },
+        {
+          "pdf_page_1based": 2,
+          "page_id": "p001",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=43.634",
+            "contrast": "range=254",
+            "sharpness": "lapVar=159.1",
+            "staff_detection": "systems=0"
+          },
+          "cli_render_blank": false
+        },
+        {
+          "pdf_page_1based": 4,
+          "page_id": "p003",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=255.0",
+            "contrast": "range=0",
+            "sharpness": "lapVar=0.0",
+            "staff_detection": "systems=0"
+          },
+          "cli_render_blank": true
+        },
+        {
+          "pdf_page_1based": 7,
+          "page_id": "p006",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=255.0",
+            "contrast": "range=0",
+            "sharpness": "lapVar=0.0",
+            "staff_detection": "systems=0"
+          },
+          "cli_render_blank": true
+        },
+        {
+          "pdf_page_1based": 25,
+          "page_id": "p024",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=255.0",
+            "contrast": "range=0",
+            "sharpness": "lapVar=0.0",
+            "staff_detection": "systems=0"
+          },
+          "cli_render_blank": true
+        },
+        {
+          "pdf_page_1based": 35,
+          "page_id": "p034",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=255.0",
+            "contrast": "range=0",
+            "sharpness": "lapVar=0.0",
+            "staff_detection": "systems=0"
+          },
+          "cli_render_blank": true
+        },
+        {
+          "pdf_page_1based": 50,
+          "page_id": "p049",
+          "s1_quality": "skipped",
+          "systems": 0,
+          "quality_checks": {
+            "exposure": "mean=255.0",
+            "contrast": "range=0",
+            "sharpness": "lapVar=0.0",
+            "staff_detection": "systems=0"
+          },
+          "cli_render_blank": true
+        }
+      ]
+    },
+    {
+      "tag": "scan82",
+      "path": "/Users/kevin/Downloads/吉他独奏曲合集精选82首沈学朋第一集.pdf",
+      "sha256": "c1d5b80623d63e472b230072625824fa690505890f9e2c7031612306ae427235",
+      "bytes": 105802931,
+      "pages_total": 195,
+      "tested": [
+        {
+          "pdf_page_1based": 47,
+          "page_id": "p046",
+          "s1_quality": "skipped",
+          "systems": 0
+        },
+        {
+          "pdf_page_1based": 48,
+          "page_id": "p047",
+          "s1_quality": "skipped",
+          "systems": 0
+        },
+        {
+          "pdf_page_1based": 50,
+          "page_id": "p049",
+          "s1_quality": "skipped",
+          "systems": 0
+        },
+        {
+          "pdf_page_1based": 67,
+          "page_id": "p066",
+          "s1_quality": "skipped",
+          "systems": 0
+        },
+        {
+          "pdf_page_1based": 68,
+          "page_id": "p067",
+          "s1_quality": "skipped",
+          "systems": 0
+        },
+        {
+          "pdf_page_1based": 87,
+          "page_id": "p086",
+          "s1_quality": "skipped",
+          "systems": 0
+        },
+        {
+          "pdf_page_1based": 117,
+          "page_id": "p116",
+          "s1_quality": "skipped",
+          "systems": 0
+        },
+        {
+          "pdf_page_1based": 120,
+          "page_id": "p119",
+          "s1_quality": "skipped",
+          "systems": 0
+        }
+      ]
+    }
+  ]
+}
