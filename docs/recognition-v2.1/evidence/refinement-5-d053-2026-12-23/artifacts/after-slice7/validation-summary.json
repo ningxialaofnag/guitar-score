@@ -1,0 +1,29 @@
+{
+  "app_jvmTest": {
+    "files": 111,
+    "tests": 884,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "0 failures/0 errors/0 skips"
+  },
+  "python_unittest": {
+    "ran": 52,
+    "status": "OK"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "source_identity": "84c7ed88c6fdfdfee9ed2c986b84de557779f9b0c134aa6ccd0ab13db64faf72",
+  "recorded_at": "2026-12-23T05:00:13+08:00",
+  "scope": "D-053 seventh slice: independent per-voice onset clocks; still running, not acceptance",
+  "acceptance_claimed": false
+}

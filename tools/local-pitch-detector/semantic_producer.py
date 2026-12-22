@@ -691,8 +691,12 @@ def project_semantics(
         events_by_measure[mi].append((cx, cy, len(old_events) + raw_index, rest_event, None))
 
     # Onsets: v12's candidate group is the detector's same-onset column.
-    # Only groups with a concrete duration advance the clock.  A missing
-    # duration leaves onset null rather than fabricating a default value.
+    # Every voice has its own clock inside a measure: a long held note in
+    # voice 2 (for example a half note below running 32nds in voice 1) must
+    # not postpone the other voice's next onset.  Only groups with a concrete
+    # duration advance that voice's clock.  A missing duration makes that
+    # voice's onset unknown from that column onward rather than fabricating a
+    # default value, without blocking an independent voice.
     measure_events: list[list[dict[str, Any]]] = []
     for mi, entries in enumerate(events_by_measure):
         entries.sort(key=lambda item: (item[0], item[1], item[2]))
@@ -734,24 +738,51 @@ def project_semantics(
                 column_x = sum(entry[0] for entry in bucket_entries) / len(bucket_entries)
             buckets.append((column_x, bucket_entries))
         buckets.sort(key=lambda pair: pair[0])
-        cursor: Fraction | None = Fraction(0)
+        cursors: dict[str, Fraction | None] = {}
+        ownership_unknown = False
         ordered: list[dict[str, Any]] = []
         for _, bucket in buckets:
-            bucket_durations: list[Fraction] = []
+            durations_by_voice: dict[str, list[Fraction]] = {}
+            blocked_voices: set[str] = set()
+            active_voices: set[str] = set()
+            bucket_has_unknown_voice = any(
+                str(out_event.get("voice") or "unassigned") == "unassigned"
+                and out_event.get("duration") is None
+                for _, _, _, out_event, _ in bucket
+            )
             for _, _, _, out_event, _ in bucket:
+                voice = str(out_event.get("voice") or "unassigned")
+                if voice == "unassigned" and out_event.get("duration") is None:
+                    # Missing raw rows have no reliable voice membership.  They
+                    # cannot silently belong to a separate voice and let the
+                    # other voices advance through an unknown span.
+                    out_event["onset"] = None
+                    continue
+                active_voices.add(voice)
+                cursor = None if ownership_unknown else cursors.get(voice, Fraction(0))
                 duration = out_event.get("duration")
                 if cursor is not None and isinstance(duration, str):
                     out_event["onset"] = _rational(cursor)
                     if not out_event.get("grace"):
-                        bucket_durations.append(Fraction(duration))
+                        durations_by_voice.setdefault(voice, []).append(Fraction(duration))
                 else:
                     out_event["onset"] = None
-            if cursor is not None and bucket_durations:
-                cursor += max(bucket_durations)
-            elif cursor is not None and any(
-                out_event.get("onset") is None for _, _, _, out_event, _ in bucket
-            ):
-                cursor = None
+                    if cursor is not None:
+                        blocked_voices.add(voice)
+            for voice in active_voices:
+                cursor = None if ownership_unknown else cursors.get(voice, Fraction(0))
+                if cursor is None:
+                    cursors[voice] = None
+                    continue
+                voice_durations = durations_by_voice.get(voice, [])
+                if voice_durations:
+                    cursors[voice] = cursor + max(voice_durations)
+                elif voice in blocked_voices:
+                    cursors[voice] = None
+            if bucket_has_unknown_voice:
+                ownership_unknown = True
+                for voice in list(cursors):
+                    cursors[voice] = None
             ordered.extend(out_event for _, _, _, out_event, _ in bucket)
         # Deterministic same-onset ordering: low candidate index then top-to-bottom.
         ordered.sort(key=lambda e: (

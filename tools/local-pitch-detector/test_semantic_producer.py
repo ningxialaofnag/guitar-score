@@ -132,18 +132,27 @@ class SemanticProducerTests(unittest.TestCase):
         rows = [
             raw("meterSig_4_4", 10, 10, 30, 90),
             raw("measure", 0, 20, 1000, 95),
-            raw("note_eighth", 100, 30, 120, 50),
+            raw("note_eighth", 100, 30, 120, 50, voice_slot="1"),
+            raw("note_quarter", 490, 30, 510, 50, voice_slot="1"),
         ]
         out = producer.project_semantics(
-            line([event("n001", 110, 40), event("n002", 310, 40)]),
-            rows, [candidate(0, 110, 40, 0), candidate(1, 310, 40, 1)], width=W, height=H,
+            line([event("n001", 110, 40), event("n002", 310, 40), event("n003", 500, 40)]),
+            rows,
+            [candidate(0, 110, 40, 0), candidate(1, 310, 40, 1), candidate(2, 500, 40, 2)],
+            width=W, height=H,
         )
         events = out["measures"][0]["events"]
         missing = next(e for e in events if e["id"] == "n002")
+        after = next(e for e in events if e["id"] == "n003")
         self.assertIsNone(missing["duration"])
         self.assertIsNone(missing["type"])
         self.assertIsNone(missing["onset"])
         self.assertEqual(missing["voice"], "unassigned")
+        # The later known-voice note must not silently advance through the
+        # unknown span as if the missing row did not consume any time.
+        self.assertEqual(after["duration"], "1")
+        self.assertEqual(after["voice"], "1")
+        self.assertIsNone(after["onset"])
         self.assertTrue(any(
             u["event_id"] == "n002" and u["kind"] == "missing_evidence"
             for u in out["uncertainties"]
@@ -240,6 +249,39 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertEqual([e["onset"] for e in events], ["0", "0", "1/2"])
         self.assertEqual([e["voice"] for e in events], ["1", "2", "1"])
         self.assertEqual(events[1]["bbox"], [0.09, 0.6, 0.106, 0.8])
+
+    def test_voices_have_independent_onset_clocks_in_the_same_measure(self):
+        rows = [
+            raw("meterSig_2_4", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_32nd", 90, 30, 110, 50, voice_slot="1"),
+            raw("note_quarter", 90, 60, 110, 80, voice_slot="2"),
+            raw("note_32nd", 190, 30, 210, 50, voice_slot="1"),
+            raw("note_32nd", 290, 30, 310, 50, voice_slot="1"),
+            raw("note_eighth", 290, 60, 310, 80, voice_slot="2"),
+        ]
+        out = producer.project_semantics(
+            line([
+                event("n001", 100, 40), event("n002", 100, 70),
+                event("n003", 200, 40), event("n004", 300, 40),
+                event("n005", 300, 70),
+            ]),
+            rows,
+            [
+                candidate(0, 100, 40, 0), candidate(1, 100, 70, 0),
+                candidate(2, 200, 40, 1), candidate(3, 300, 40, 2),
+                candidate(4, 300, 70, 2),
+            ],
+            width=W, height=H,
+        )
+        events = out["measures"][0]["events"]
+        self.assertEqual([e["id"] for e in events], ["n001", "n002", "n003", "n004", "n005"])
+        self.assertEqual([e["voice"] for e in events], ["1", "2", "1", "1", "2"])
+        self.assertEqual(
+            [e["onset"] for e in events],
+            ["0", "0", "1/8", "1/4", "1"],
+        )
+        self.assertEqual([e["duration"] for e in events], ["1/8", "1", "1/8", "1/8", "1/2"])
 
     def test_low_conf_rest_reclassified_as_note_is_not_reported_again(self):
         rows = [

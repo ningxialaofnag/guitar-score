@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段 + 休止符第二段 + 属性继承第三段 + 小节内换拍第四段 + 单符尾时值证据第五段 + 继承拍号时值冲突留证第六段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第六段 + 小节内按声部独立 onset 时钟第七段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12**。
 
 ## 1. 本轮做到哪里
 
@@ -260,3 +260,33 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 `acceptance_claimed=false`。高分裁图和 raw 都支持 m3 的记谱内容确为5/2，但本系统没有新印拍号；把5/8当已识别或用2/4凑时值都会造假。现在至少由机器结果显式报告了该冲突，不再只由下游 App 的校验器间接发现。仍未完成：这个冲突需要的独立谱面/权威真值裁决或产品对不规则小节的合法处理；`p000-s03` 的缺时值/onset 与三连音；`p000-s04` 的合计/多声部/三连音；调号全部 fallback；跨页上下文；tie/slur/tuplet producer；固定独立真值逐字段评分；最终模拟器/iPad 真实入口；G-A 严格 >99% 与 G-B ≤10.0 秒仍无同包实测。
 
 **下一轮仍只继续 D-053**：先处理真实 `p000-s03` 里证据清楚的缺失时值/onset（例如三连音/多声部时钟），把能证明的字段补齐；m3冲突保持显式未决，不凑拍号、不开始 #06。
+
+## 12. 第七段：小节内按声部独立推进 onset 时钟（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的多声部 onset 错位，没有开始 #06。**
+
+### 12.1 根因与实现
+
+- 真实 `p000-s03` 第3小节（印有继承观察的2/4）同时有：voice 1 的 **16 个32分音符**（各 `1/8` 四分音符）和 voice 2 的 **1 个二分音符**（`2`）。两者在首个候选列同 onset=0。旧实现全小节共用 `cursor`，第一列取跨声部的 `max(duration)`（`max(1/8,2)=2`），于是voice 1第二个音 `n034` 被推到 **2**，整串 vo1 onset 推到 `2…15/4`，vo1 结束到 **31/8**；实际vo2只占0–2，不能把另一个声部的时值加到vo1。这不是音高或时值缺失，纯粹是共用一个时钟造成的错位。
+- `semantic_producer.py` 把每小节单一 `cursor` 改为按 `voice` 维护的 `cursors`：每个候选列上，每个具体voice只从自己的cursor取onset；同一声部同列和弦仍取同onset，并按该声部该列最大时值前进一步；grace不推进；某声部在列上缺时值只阻断该声部之后的onset，不阻断独立声部。
+- 保守处理未知归属：仍缺raw note行的声部为 `unassigned` 且 `duration=null`；它不是可忽略的独立声部。该事件保持onset=null，并把该小节所有声部此后的onset统一置null，绝不把“未知时值”当作零而悄悄穿过（防止把真实缺音误报成已知onset）。有确定时值但无voice_slot的旧兼容事件仍按其自身`unassigned`时钟处理，单声部既有结果不变。
+- **未改**音高、时值、类型、voice、小节/拍号/调号/谱号、置信度、模型权重/阈值、真值或契约；仅onset及按onset排序的同onset次序可变化。源码身份由 `37310381…86aa7d` 同步为 **`84c7ed88c6fdfdfee9ed2c986b84de557779f9b0c134aa6ccd0ab13db64faf72`**，`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值；权重/params哈希未变。新增2条Python回归（独立voice时钟；未知voice缺失raw行阻断后续而不静默穿过），并扩充原缺行用例。
+
+### 12.2 真实样本结果
+
+- **`p000-s03`**：正好 **15个事件**变化，全部只在onset，且全部是第3小节voice 1的 `n034–n048`；`n032=0`、voice 2 `n033=half/2/onset0` 未变，16个voice1 onset 由旧 `2,17/8,…,15/4` 变为 **`1/8,1/4,…,15/8`**（整体即 `i/8`，`i=0…15`）。voice1 小节结束由 **31/8** 回到 **2**；voice2仍结束 **2**，两声部各自自洽。声部/时值/音高/bbox/confidence/属性/警告/不确定性逐项不变。第1、2小节与第六段**JSON完全相同**，仍8条缺raw行仍全为 `type/duration/onset=null`，`p000-s03` 全系统 null onset 仍29条，未凑未知时值。
+- **`p000-s04`**：**55个事件**仅onset变化（另有m1/m2因onset重排而事件ID顺序变化），其余事件字段/小节属性/warnings/uncertainties逐项不变。按声部独立推进后，每小节每个voice均从0开始连续无空档无重叠：m1 vo1=0–2、vo2=0–15/8；m2 vo1/vo2均0–5/2；m3 vo1/vo2均0–2。旧共用时钟的跨声部最大值被另一声部时值抬到 **29/8、19/4、31/8**，现小节结束为 **2、5/2、2**。这仍不通过D-053：s04继承2/4，m1 vo2还差1/8、m2两声部都到5/2（>2）；三连音未投影，不能把独立时钟自洽冒充节奏真值。
+- **无回归**：`p000-s01`、`p000-s02`、D-050 `p002-s01`、`r160-lagrima`两页8/8系统结果与第六段**JSON/逐字节完全相同**；4次真实CLI运行退出0、stderr空、结果SHA与stdout逐个一致，身份/权重/params绑定通过。`p000-s03` 与 `s04` 的原始检测证据保留在 [raw-evidence/page-01-sys3.json](artifacts/after-slice7/raw-evidence/page-01-sys3.json) 与 [归一化原图](artifacts/after-slice7/raw-evidence/page-01-sys3.png)（与第四段保存的原件SHA相同；weights/params未变）。
+
+### 12.3 验证与仍不能关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **52/52 OK**（新增2条并扩充缺raw行阻断用例） | [python-unittest.log](artifacts/after-slice7/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 884/884、CLI 28/28**（0失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL** | [gradle-app-cli-ios.log](artifacts/after-slice7/logs/gradle-app-cli-ios.log)、[validation-summary.json](artifacts/after-slice7/validation-summary.json) |
+| 真实 p000 四系统（新身份） | 4/4退出0；s03仅15个onset变化、m3两声部各自结束2；s04 55个onset变化、每声部连续；s01/s02不变 | [p000 目录](artifacts/after-slice7/p000/)、[p000 stdout](artifacts/after-slice7/logs/p000.stdout) |
+| 真实 D-050 / r160 回归 | D-050完全相同；r160两页8/8逐字节相同 | [d050](artifacts/after-slice7/d050/p002-s01.json)、[r160 p000](artifacts/after-slice7/r160-p000/)、[r160 p001](artifacts/after-slice7/r160-p001/) |
+| 严格 LineResult 1.1 schema | **13/13有效** | [audit-voice-clock-slice.json](artifacts/after-slice7/audit-voice-clock-slice.json) |
+| 独立审计 | `expectations_pass=true`（15/15）；identity/weights/params/结果SHA/schema/仅onset变化/逐声部连续全过；`acceptance_claimed=false` | [audit-voice-clock-slice.json](artifacts/after-slice7/audit-voice-clock-slice.json)、[审计脚本](audit_d053_voice_clock_slice.py) |
+
+`acceptance_claimed=false`。仍不能关闭：`p000-s02` m3 5/2对继承2/4的冲突已显式报告但未解决；`p000-s03` m1/m2仍有8条缺时值、29条onset=null及未投影三连音；`p000-s04` m1/m2节奏仍与继承2/4不符（新时钟只消除了跨声部误加）；调号全部fallback；跨页属性、tie/slur/tuplet producer、固定独立真值逐字段评分、最终模拟器/iPad真实入口未做；G-A严格>99%与G-B≤10.0秒无同包实测。下一轮仍只继续 D-053：先处理真实 raw 把音头误标 `tuplet_3` 导致的缺行（本轮实证8个缺行中7个与 `tuplet_3` 框IoU≥0.57，1个与宽框部分重叠；D-058边界只登记/不改raw）或三连音比例，不越队开始#06。

@@ -1,0 +1,253 @@
+{
+  "scope": "D-053 seventh slice: independent per-voice onset clocks",
+  "acceptance_claimed": false,
+  "status": "running; D-053 not closed",
+  "source_identity": "84c7ed88c6fdfdfee9ed2c986b84de557779f9b0c134aa6ccd0ab13db64faf72",
+  "identity_checks": {
+    "worker_matches_lock": true,
+    "weights_sha256_unchanged": true,
+    "params_hash_unchanged": true,
+    "runs": {
+      "p000": {
+        "stderr_empty": true,
+        "identity_matches_lock": true,
+        "result_files": 4,
+        "result_sha256_all_match_stdout": true
+      },
+      "d050": {
+        "stderr_empty": true,
+        "identity_matches_lock": true,
+        "result_files": 1,
+        "result_sha256_all_match_stdout": true
+      },
+      "r160-p000": {
+        "stderr_empty": true,
+        "identity_matches_lock": true,
+        "result_files": 4,
+        "result_sha256_all_match_stdout": true
+      },
+      "r160-p001": {
+        "stderr_empty": true,
+        "identity_matches_lock": true,
+        "result_files": 4,
+        "result_sha256_all_match_stdout": true
+      }
+    }
+  },
+  "schema_rows": [
+    {
+      "system_id": "p000-s01",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p000-s02",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p000-s03",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p000-s04",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p002-s01",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p000-s01",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p000-s02",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p000-s03",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p000-s04",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p001-s01",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p001-s02",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p001-s03",
+      "valid": true,
+      "errors": 0
+    },
+    {
+      "system_id": "p001-s04",
+      "valid": true,
+      "errors": 0
+    }
+  ],
+  "p000_s03": {
+    "changed_event_count": 15,
+    "changed_fields": [
+      "onset"
+    ],
+    "changed_events": [
+      "n034",
+      "n035",
+      "n036",
+      "n037",
+      "n038",
+      "n039",
+      "n040",
+      "n041",
+      "n042",
+      "n043",
+      "n044",
+      "n045",
+      "n046",
+      "n047",
+      "n048"
+    ],
+    "old_m3_voice1_end": "31/8",
+    "old_m3_voice2_end": "2",
+    "new_m3_voice1_end": "2",
+    "new_m3_voice2_end": "2",
+    "new_m3_voice1_onsets": [
+      "0",
+      "1/8",
+      "1/4",
+      "3/8",
+      "1/2",
+      "5/8",
+      "3/4",
+      "7/8",
+      "1",
+      "9/8",
+      "5/4",
+      "11/8",
+      "3/2",
+      "13/8",
+      "7/4",
+      "15/8"
+    ],
+    "new_m3_voice2": [
+      {
+        "id": "n033",
+        "type": "half",
+        "duration": "2",
+        "onset": "0"
+      }
+    ],
+    "missing_raw_row_events": 8,
+    "null_onsets_before_after": [
+      29,
+      29
+    ]
+  },
+  "p000_s04": {
+    "changed_event_count": 55,
+    "changed_fields": [
+      "onset"
+    ],
+    "event_order_changed_measures": [
+      1,
+      2
+    ],
+    "old_all_voices_ended_at_measure_duration_not_separate_clocks": true,
+    "new_voice_sequences": {
+      "1": {
+        "1": {
+          "events": 16,
+          "starts_at_zero": true,
+          "contiguous_without_gaps_or_overlap": true,
+          "end": "2"
+        },
+        "2": {
+          "events": 6,
+          "starts_at_zero": true,
+          "contiguous_without_gaps_or_overlap": true,
+          "end": "15/8"
+        }
+      },
+      "2": {
+        "1": {
+          "events": 17,
+          "starts_at_zero": true,
+          "contiguous_without_gaps_or_overlap": true,
+          "end": "5/2"
+        },
+        "2": {
+          "events": 5,
+          "starts_at_zero": true,
+          "contiguous_without_gaps_or_overlap": true,
+          "end": "5/2"
+        }
+      },
+      "3": {
+        "1": {
+          "events": 16,
+          "starts_at_zero": true,
+          "contiguous_without_gaps_or_overlap": true,
+          "end": "2"
+        },
+        "2": {
+          "events": 1,
+          "starts_at_zero": true,
+          "contiguous_without_gaps_or_overlap": true,
+          "end": "2"
+        }
+      }
+    },
+    "still_not_accepted": [
+      "m1 voice2 ends at 15/8 while voice1 and inherited 2/4 reach 2 quarters",
+      "m2 both voices end at 5/2 while inherited 2/4 implies 2 quarters",
+      "tuplets are still unprojected; voice totals only prove independent clocks, not truth"
+    ]
+  },
+  "unchanged_regressions": {
+    "p000-s01": true,
+    "p000-s02": true,
+    "d050": true,
+    "r160_8_systems": true
+  },
+  "expectations": {
+    "source_identity_is_new_lock": true,
+    "weights_and_params_unchanged": true,
+    "all_four_real_runs_have_clean_stderr_and_bound_result_hashes": true,
+    "strict_line_result_1_1_schema_13_of_13": true,
+    "only_p000_s03_and_s04_changed": true,
+    "s03_only_15_voice1_m3_onsets_changed": true,
+    "s03_nothing_but_event_onsets_changed": true,
+    "s03_m3_voice1_is_16_32nds_at_eighth_spaced_onsets": true,
+    "s03_m3_voice2_half_stays_at_zero": true,
+    "s03_old_voice1_end_31_8_new_both_voices_end_at_2_quarters": true,
+    "s03_missing_rows_still_have_no_fabricated_duration_or_onset": true,
+    "s04_only_55_onsets_changed_nothing_else": true,
+    "s04_each_voice_is_contiguous_from_zero_independently": true,
+    "raw_sys3_evidence_is_unchanged_and_shows_real_dense_measure": true,
+    "validation_summary_matches_this_slice_and_counts": true
+  },
+  "expectations_pass": true,
+  "still_open": [
+    "p000-s03 m1/m2 still have 8 missing raw rows and 29 null onsets",
+    "p000-s04 m1/m2 measured voice totals still disagree with printed meter",
+    "tuplets/tie/slur remain unprojected; key fallback and cross-page context remain",
+    "fixed independent truth per-field scoring and final simulator/iPad entry not done",
+    "G-A >99% and G-B <=10.0s remain unmeasured on one final package"
+  ]
+}
