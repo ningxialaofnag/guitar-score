@@ -1,0 +1,45 @@
+{
+  "expectations_pass": true,
+  "expectation_count": 21,
+  "failed": [],
+  "observed": {
+    "systems": 4,
+    "truth_notes": 173,
+    "pitch_exact": 173,
+    "measure_exact": 173,
+    "all_declared_note_fields_exact": 173,
+    "sequence_exact_systems": 4,
+    "candidate_uncertainties": 16,
+    "fields_scored": [
+      "system_order",
+      "pitched_note_order",
+      "pitch_step_alter_octave",
+      "printed_measure_assignment"
+    ],
+    "fields_not_scored": [
+      "duration",
+      "type",
+      "dots",
+      "onset",
+      "voice",
+      "grace",
+      "tuplet",
+      "tie",
+      "slur",
+      "rest",
+      "notehead",
+      "finger_left",
+      "finger_right",
+      "tech",
+      "bbox",
+      "confidence",
+      "clef",
+      "key",
+      "time",
+      "barline_end"
+    ],
+    "full_field_accuracy_claim": false,
+    "g_a_achieved": false,
+    "g_b_achieved": false
+  }
+}

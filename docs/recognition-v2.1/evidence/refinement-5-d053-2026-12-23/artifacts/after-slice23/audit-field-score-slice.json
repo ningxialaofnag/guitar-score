@@ -1,0 +1,160 @@
+{
+  "schema": "d053-field-score-slice-audit/1.0",
+  "recorded_at": "2026-12-23T07:31:09+08:00",
+  "slice": 23,
+  "scope": "first fixed independent truth per-field score on real p000 outputs; declared fields only; D-053 still running",
+  "acceptance_claimed": false,
+  "source_identity": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "truth_file_sha256": "e370187316a30fb23455017b4ee357b10a04f41f56181abc97e84926a329830d",
+  "field_score_file_sha256": "2bc036a466b0981d4d1899efe08f27e90343a153dcf7e9bfd64340a7496b7cec",
+  "expectations_pass": true,
+  "expectation_count": 21,
+  "failed": [],
+  "checks": [
+    {
+      "id": "human_transcription_source_hash",
+      "passed": true,
+      "detail": "sha256=f106c86ed48bf1bc1ded39d8e27a9b48aad2cdef4cb69d9d0b3181868eb7049c"
+    },
+    {
+      "id": "human_final_notes_source_hash",
+      "passed": true,
+      "detail": "sha256=8c137bb118313982e0f5cd3cc4bb8c93768edc145ccbf24bd9b77d572e32b069"
+    },
+    {
+      "id": "frozen_pitch_truth_hash",
+      "passed": true,
+      "detail": "sha256=4c9ab54adb1d78dc6170ff5bdc54d8945e4373faeaed59a75f4eb51bfa08fc49"
+    },
+    {
+      "id": "human_source_page1_consistency",
+      "passed": true,
+      "detail": "tsv_rows=173 final_notes=173 frozen_pitch_truth=173"
+    },
+    {
+      "id": "generated_truth_hash_matches_report",
+      "passed": true,
+      "detail": "truth_sha256=e370187316a30fb23455017b4ee357b10a04f41f56181abc97e84926a329830d"
+    },
+    {
+      "id": "truth_schema_scope_and_provenance",
+      "passed": true,
+      "detail": "schema/scope/all three independent source hashes are bound"
+    },
+    {
+      "id": "truth_adjudicates_only_declared_fields",
+      "passed": true,
+      "detail": "truth notes contain only index/pitch/printed_measure; rhythm, voice, rest and curves stay not adjudicated"
+    },
+    {
+      "id": "truth_has_four_systems_and_173_notes",
+      "passed": true,
+      "detail": "lengths=[30, 34, 48, 61]"
+    },
+    {
+      "id": "truth_rebuilt_exactly_from_human_source",
+      "passed": true,
+      "detail": "all systems/order/pitch/measure lists match r218 TSV + frozen grouping"
+    },
+    {
+      "id": "report_is_explicitly_not_full_or_acceptance",
+      "passed": true,
+      "detail": "score names itself a partial field score only"
+    },
+    {
+      "id": "report_coverage_is_truth_bounded",
+      "passed": true,
+      "detail": "report preserves the exact scored/not-scored field boundary"
+    },
+    {
+      "id": "exact_four_real_p000_results",
+      "passed": true,
+      "detail": "files=['p000-s01.json', 'p000-s02.json', 'p000-s03.json', 'p000-s04.json']"
+    },
+    {
+      "id": "candidate_file_hashes_match_report",
+      "passed": true,
+      "detail": "all four scored candidate SHA-256 values match surviving files"
+    },
+    {
+      "id": "independent_pitch_score_173_exact_no_add_drop",
+      "passed": true,
+      "detail": "pitch_exact=173, candidate_notes=173"
+    },
+    {
+      "id": "independent_measure_assignment_173_exact",
+      "passed": true,
+      "detail": "measure_exact=173/173"
+    },
+    {
+      "id": "independent_all_declared_note_fields_173_exact",
+      "passed": true,
+      "detail": "both_exact=173/173"
+    },
+    {
+      "id": "independent_sequence_exact_all_four_systems",
+      "passed": true,
+      "detail": "systems=4/4"
+    },
+    {
+      "id": "report_totals_match_independent_recount",
+      "passed": true,
+      "detail": "summary exactly matches independent direct recount"
+    },
+    {
+      "id": "candidate_uncertainties_reported_not_excluded",
+      "passed": true,
+      "detail": "uncertainties=16; all 173 notes remain in the scoring denominator"
+    },
+    {
+      "id": "scored_outputs_still_bound_to_current_identity",
+      "passed": true,
+      "detail": "source_identity=b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed"
+    },
+    {
+      "id": "slice_did_not_claim_target_or_next_defect",
+      "passed": true,
+      "detail": "field subset score is real but D-053/G-A remain open"
+    }
+  ],
+  "observed": {
+    "systems": 4,
+    "truth_notes": 173,
+    "pitch_exact": 173,
+    "measure_exact": 173,
+    "all_declared_note_fields_exact": 173,
+    "sequence_exact_systems": 4,
+    "candidate_uncertainties": 16,
+    "fields_scored": [
+      "system_order",
+      "pitched_note_order",
+      "pitch_step_alter_octave",
+      "printed_measure_assignment"
+    ],
+    "fields_not_scored": [
+      "duration",
+      "type",
+      "dots",
+      "onset",
+      "voice",
+      "grace",
+      "tuplet",
+      "tie",
+      "slur",
+      "rest",
+      "notehead",
+      "finger_left",
+      "finger_right",
+      "tech",
+      "bbox",
+      "confidence",
+      "clef",
+      "key",
+      "time",
+      "barline_end"
+    ],
+    "full_field_accuracy_claim": false,
+    "g_a_achieved": false,
+    "g_b_achieved": false
+  }
+}

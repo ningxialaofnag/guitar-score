@@ -1,0 +1,176 @@
+{
+  "recorded_at": "2026-12-23T07:31:13+08:00",
+  "scope": "D-053 slice 23: first real field score against fixed independent human truth on p000 page 1; declared fields only; still running, not acceptance.",
+  "acceptance_claimed": false,
+  "product_source_changed": false,
+  "source_identity_before": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "source_identity_after": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "truth": {
+    "path": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p000-fields.json",
+    "sha256": "e370187316a30fb23455017b4ee357b10a04f41f56181abc97e84926a329830d",
+    "schema": "recognition-field-truth/1.0",
+    "scope": "human_adjudicated_pitched_note_sequence_pitch_order_and_printed_measure_only",
+    "reference_transcription_sha256": "f106c86ed48bf1bc1ded39d8e27a9b48aad2cdef4cb69d9d0b3181868eb7049c",
+    "final_notes_sha256": "8c137bb118313982e0f5cd3cc4bb8c93768edc145ccbf24bd9b77d572e32b069",
+    "pitch_truth_file_sha256": "4c9ab54adb1d78dc6170ff5bdc54d8945e4373faeaed59a75f4eb51bfa08fc49",
+    "systems": 4,
+    "notes": 173,
+    "adjudicated_fields": [
+      "system_order",
+      "pitched_note_order",
+      "pitch_step_alter_octave",
+      "printed_measure_assignment"
+    ],
+    "not_adjudicated_fields": [
+      "duration",
+      "type",
+      "dots",
+      "onset",
+      "voice",
+      "grace",
+      "tuplet",
+      "tie",
+      "slur",
+      "rest",
+      "notehead",
+      "finger_left",
+      "finger_right",
+      "tech",
+      "bbox",
+      "confidence",
+      "clef",
+      "key",
+      "time",
+      "barline_end"
+    ]
+  },
+  "field_score": {
+    "path": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice23/field-score-p000.json",
+    "sha256": "2bc036a466b0981d4d1899efe08f27e90343a153dcf7e9bfd64340a7496b7cec",
+    "summary": {
+      "systems_expected": 4,
+      "systems_scored": 4,
+      "systems_missing": 0,
+      "invalid_results": 0,
+      "truth_notes_total": 173,
+      "candidate_note_events_total": 173,
+      "pitch_exact": 173,
+      "pitch_wrong": 0,
+      "pitch_missing": 0,
+      "pitch_extra": 0,
+      "measure_exact": 173,
+      "measure_wrong": 0,
+      "all_adjudicated_note_fields_exact": 173,
+      "pitched_note_order_exact_systems": 4,
+      "pitch_exact_rate": 1.0,
+      "measure_exact_rate": 1.0,
+      "all_adjudicated_note_fields_exact_rate": 1.0,
+      "candidate_uncertainties_total": 16,
+      "scoring_complete_for_adjudicated_fields": true,
+      "full_field_accuracy_claim": false,
+      "acceptance_claimed": false
+    },
+    "per_system": [
+      {
+        "system_id": "p000-s01",
+        "truth_notes": 30,
+        "candidate_note_events": 30,
+        "pitch_exact": 30,
+        "pitch_wrong": 0,
+        "pitch_missing": 0,
+        "pitch_extra": 0,
+        "pitched_note_order_exact": true,
+        "measure_exact": 30,
+        "measure_wrong": 0,
+        "all_adjudicated_note_fields_exact": 30,
+        "candidate_uncertainties_total": 0
+      },
+      {
+        "system_id": "p000-s02",
+        "truth_notes": 34,
+        "candidate_note_events": 34,
+        "pitch_exact": 34,
+        "pitch_wrong": 0,
+        "pitch_missing": 0,
+        "pitch_extra": 0,
+        "pitched_note_order_exact": true,
+        "measure_exact": 34,
+        "measure_wrong": 0,
+        "all_adjudicated_note_fields_exact": 34,
+        "candidate_uncertainties_total": 2
+      },
+      {
+        "system_id": "p000-s03",
+        "truth_notes": 48,
+        "candidate_note_events": 48,
+        "pitch_exact": 48,
+        "pitch_wrong": 0,
+        "pitch_missing": 0,
+        "pitch_extra": 0,
+        "pitched_note_order_exact": true,
+        "measure_exact": 48,
+        "measure_wrong": 0,
+        "all_adjudicated_note_fields_exact": 48,
+        "candidate_uncertainties_total": 11
+      },
+      {
+        "system_id": "p000-s04",
+        "truth_notes": 61,
+        "candidate_note_events": 61,
+        "pitch_exact": 61,
+        "pitch_wrong": 0,
+        "pitch_missing": 0,
+        "pitch_extra": 0,
+        "pitched_note_order_exact": true,
+        "measure_exact": 61,
+        "measure_wrong": 0,
+        "all_adjudicated_note_fields_exact": 61,
+        "candidate_uncertainties_total": 3
+      }
+    ],
+    "candidate_files": {
+      "p000-s01": "9748e6c7d5d294b3e2386047b56ec39ad5e42f4919a26e7f0ffced8ad6ab9779",
+      "p000-s02": "28d7ede76644093a6f4d841da79c37d327755c4a289eff34c27981e3c7381ae4",
+      "p000-s03": "298af2666e87639ac335d2ae0e5d0fd41f69686743cfa4e01866f46bc4cd633e",
+      "p000-s04": "05f3d5e1bd7ffd98edfe72d9561bf970c63adae583859c806a980cbc519a0ff7"
+    }
+  },
+  "real_detection_rerun": {
+    "performed": false,
+    "reason": "No recognition product source, weights or thresholds changed in slice 23; archived after-slice22 real p000 outputs already bind the unchanged current source identity.",
+    "archived_identity": "artifacts/after-slice22/logs/worker-identity.json"
+  },
+  "scorer_unit_tests": {
+    "command": "python3 -m unittest -v test_score_d053_field_truth.py",
+    "ran": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "OK",
+    "log": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice23/scorer-unit-tests.log",
+    "log_sha256": "65a51158ff1d18ae6c79dfd695aeecdd3446692b8f32f110fecb1482decd0a1e"
+  },
+  "independent_audit": {
+    "path": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice23/audit-field-score-slice.json",
+    "sha256": "c5948ff0f54d07bba5e87d49d0ac2e5e934b15138e1acbd488f45494e99bd60c",
+    "expectations_pass": true,
+    "expectation_count": 21,
+    "failed": []
+  },
+  "product_suites_not_rerun": [
+    "python semantic suite",
+    "App JVM suite",
+    "recognition-cli suite",
+    "iOS simulator compile"
+  ],
+  "limits": {
+    "full_field_accuracy_claim": false,
+    "g_a_achieved": false,
+    "g_b_achieved": false,
+    "note": "Only system order, pitched-note order, pitch and printed-measure assignment were adjudicated by the fixed source truth. Duration/type/dots/onset/voice/grace/tuplet/rest/tie/slur and other fields remain unscored; the 16 candidate uncertainties stayed in the denominator."
+  },
+  "next": "D-053 remains running. Continue with independent truth coverage for rhythm/voice/rest/curves and the still-missing multi-note/chord, low/long/open arc cases; do not start #06."
+}

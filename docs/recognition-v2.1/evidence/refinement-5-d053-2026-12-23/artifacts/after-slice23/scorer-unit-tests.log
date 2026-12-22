@@ -1,0 +1,11 @@
+test_missing_and_extra_are_kept_in_score (test_score_d053_field_truth.FieldTruthScoreTest.test_missing_and_extra_are_kept_in_score) ... ok
+test_only_known_fields_are_counted (test_score_d053_field_truth.FieldTruthScoreTest.test_only_known_fields_are_counted) ... ok
+test_sharp_spelling_is_compared_not_enharmonicised (test_score_d053_field_truth.FieldTruthScoreTest.test_sharp_spelling_is_compared_not_enharmonicised) ... ok
+test_uncertainty_does_not_exclude_a_correct_value (test_score_d053_field_truth.FieldTruthScoreTest.test_uncertainty_does_not_exclude_a_correct_value) ... ok
+test_wrong_measure_is_not_maskable_by_correct_pitch (test_score_d053_field_truth.FieldTruthScoreTest.test_wrong_measure_is_not_maskable_by_correct_pitch) ... ok
+test_wrong_pitch_is_not_maskable_by_correct_measure (test_score_d053_field_truth.FieldTruthScoreTest.test_wrong_pitch_is_not_maskable_by_correct_measure) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK

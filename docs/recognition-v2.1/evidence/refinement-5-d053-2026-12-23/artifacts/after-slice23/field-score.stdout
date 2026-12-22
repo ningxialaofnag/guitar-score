@@ -1,0 +1,23 @@
+{
+  "systems_expected": 4,
+  "systems_scored": 4,
+  "systems_missing": 0,
+  "invalid_results": 0,
+  "truth_notes_total": 173,
+  "candidate_note_events_total": 173,
+  "pitch_exact": 173,
+  "pitch_wrong": 0,
+  "pitch_missing": 0,
+  "pitch_extra": 0,
+  "measure_exact": 173,
+  "measure_wrong": 0,
+  "all_adjudicated_note_fields_exact": 173,
+  "pitched_note_order_exact_systems": 4,
+  "pitch_exact_rate": 1.0,
+  "measure_exact_rate": 1.0,
+  "all_adjudicated_note_fields_exact_rate": 1.0,
+  "candidate_uncertainties_total": 16,
+  "scoring_complete_for_adjudicated_fields": true,
+  "full_field_accuracy_claim": false,
+  "acceptance_claimed": false
+}

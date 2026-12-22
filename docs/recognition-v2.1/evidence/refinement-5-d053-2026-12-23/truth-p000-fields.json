@@ -1,0 +1,951 @@
+{
+  "schema": "recognition-field-truth/1.0",
+  "scope": "human_adjudicated_pitched_note_sequence_pitch_order_and_printed_measure_only",
+  "page_number": 1,
+  "reference_transcription_sha256": "f106c86ed48bf1bc1ded39d8e27a9b48aad2cdef4cb69d9d0b3181868eb7049c",
+  "final_notes_sha256": "8c137bb118313982e0f5cd3cc4bb8c93768edc145ccbf24bd9b77d572e32b069",
+  "pitch_truth_file_sha256": "4c9ab54adb1d78dc6170ff5bdc54d8945e4373faeaed59a75f4eb51bfa08fc49",
+  "adjudicated_fields": [
+    "system_order",
+    "pitched_note_order",
+    "pitch_step_alter_octave",
+    "printed_measure_assignment"
+  ],
+  "not_adjudicated_fields": [
+    "duration",
+    "type",
+    "dots",
+    "onset",
+    "voice",
+    "grace",
+    "tuplet",
+    "tie",
+    "slur",
+    "rest",
+    "notehead",
+    "finger_left",
+    "finger_right",
+    "tech",
+    "bbox",
+    "confidence",
+    "clef",
+    "key",
+    "time",
+    "barline_end"
+  ],
+  "systems": [
+    {
+      "system_id": "p000-s01",
+      "page_number": 1,
+      "order_in_page": 1,
+      "printed_measures": [
+        "1",
+        "2",
+        "3"
+      ],
+      "notes": [
+        {
+          "index": 0,
+          "pitch": "D6",
+          "printed_measure": "1"
+        },
+        {
+          "index": 1,
+          "pitch": "D6",
+          "printed_measure": "1"
+        },
+        {
+          "index": 2,
+          "pitch": "D6",
+          "printed_measure": "1"
+        },
+        {
+          "index": 3,
+          "pitch": "C6",
+          "printed_measure": "1"
+        },
+        {
+          "index": 4,
+          "pitch": "A5",
+          "printed_measure": "1"
+        },
+        {
+          "index": 5,
+          "pitch": "D6",
+          "printed_measure": "1"
+        },
+        {
+          "index": 6,
+          "pitch": "D6",
+          "printed_measure": "1"
+        },
+        {
+          "index": 7,
+          "pitch": "D6",
+          "printed_measure": "1"
+        },
+        {
+          "index": 8,
+          "pitch": "C6",
+          "printed_measure": "1"
+        },
+        {
+          "index": 9,
+          "pitch": "A5",
+          "printed_measure": "1"
+        },
+        {
+          "index": 10,
+          "pitch": "D6",
+          "printed_measure": "2"
+        },
+        {
+          "index": 11,
+          "pitch": "D6",
+          "printed_measure": "2"
+        },
+        {
+          "index": 12,
+          "pitch": "D6",
+          "printed_measure": "2"
+        },
+        {
+          "index": 13,
+          "pitch": "C6",
+          "printed_measure": "2"
+        },
+        {
+          "index": 14,
+          "pitch": "A5",
+          "printed_measure": "2"
+        },
+        {
+          "index": 15,
+          "pitch": "D6",
+          "printed_measure": "2"
+        },
+        {
+          "index": 16,
+          "pitch": "D6",
+          "printed_measure": "2"
+        },
+        {
+          "index": 17,
+          "pitch": "D6",
+          "printed_measure": "2"
+        },
+        {
+          "index": 18,
+          "pitch": "C6",
+          "printed_measure": "2"
+        },
+        {
+          "index": 19,
+          "pitch": "A5",
+          "printed_measure": "2"
+        },
+        {
+          "index": 20,
+          "pitch": "D6",
+          "printed_measure": "3"
+        },
+        {
+          "index": 21,
+          "pitch": "D6",
+          "printed_measure": "3"
+        },
+        {
+          "index": 22,
+          "pitch": "D6",
+          "printed_measure": "3"
+        },
+        {
+          "index": 23,
+          "pitch": "C6",
+          "printed_measure": "3"
+        },
+        {
+          "index": 24,
+          "pitch": "A5",
+          "printed_measure": "3"
+        },
+        {
+          "index": 25,
+          "pitch": "D6",
+          "printed_measure": "3"
+        },
+        {
+          "index": 26,
+          "pitch": "D6",
+          "printed_measure": "3"
+        },
+        {
+          "index": 27,
+          "pitch": "D6",
+          "printed_measure": "3"
+        },
+        {
+          "index": 28,
+          "pitch": "C6",
+          "printed_measure": "3"
+        },
+        {
+          "index": 29,
+          "pitch": "A5",
+          "printed_measure": "3"
+        }
+      ]
+    },
+    {
+      "system_id": "p000-s02",
+      "page_number": 1,
+      "order_in_page": 2,
+      "printed_measures": [
+        "4",
+        "5",
+        "6"
+      ],
+      "notes": [
+        {
+          "index": 0,
+          "pitch": "D6",
+          "printed_measure": "4"
+        },
+        {
+          "index": 1,
+          "pitch": "D6",
+          "printed_measure": "4"
+        },
+        {
+          "index": 2,
+          "pitch": "D6",
+          "printed_measure": "4"
+        },
+        {
+          "index": 3,
+          "pitch": "C6",
+          "printed_measure": "4"
+        },
+        {
+          "index": 4,
+          "pitch": "A5",
+          "printed_measure": "4"
+        },
+        {
+          "index": 5,
+          "pitch": "D6",
+          "printed_measure": "4"
+        },
+        {
+          "index": 6,
+          "pitch": "D6",
+          "printed_measure": "4"
+        },
+        {
+          "index": 7,
+          "pitch": "D6",
+          "printed_measure": "4"
+        },
+        {
+          "index": 8,
+          "pitch": "C6",
+          "printed_measure": "4"
+        },
+        {
+          "index": 9,
+          "pitch": "A5",
+          "printed_measure": "4"
+        },
+        {
+          "index": 10,
+          "pitch": "D6",
+          "printed_measure": "5"
+        },
+        {
+          "index": 11,
+          "pitch": "D6",
+          "printed_measure": "5"
+        },
+        {
+          "index": 12,
+          "pitch": "D6",
+          "printed_measure": "5"
+        },
+        {
+          "index": 13,
+          "pitch": "C6",
+          "printed_measure": "5"
+        },
+        {
+          "index": 14,
+          "pitch": "A5",
+          "printed_measure": "5"
+        },
+        {
+          "index": 15,
+          "pitch": "D6",
+          "printed_measure": "5"
+        },
+        {
+          "index": 16,
+          "pitch": "D6",
+          "printed_measure": "5"
+        },
+        {
+          "index": 17,
+          "pitch": "D6",
+          "printed_measure": "5"
+        },
+        {
+          "index": 18,
+          "pitch": "C6",
+          "printed_measure": "5"
+        },
+        {
+          "index": 19,
+          "pitch": "A5",
+          "printed_measure": "5"
+        },
+        {
+          "index": 20,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 21,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 22,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 23,
+          "pitch": "C6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 24,
+          "pitch": "A5",
+          "printed_measure": "6"
+        },
+        {
+          "index": 25,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 26,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 27,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 28,
+          "pitch": "C6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 29,
+          "pitch": "A5",
+          "printed_measure": "6"
+        },
+        {
+          "index": 30,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 31,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 32,
+          "pitch": "D6",
+          "printed_measure": "6"
+        },
+        {
+          "index": 33,
+          "pitch": "C6",
+          "printed_measure": "6"
+        }
+      ]
+    },
+    {
+      "system_id": "p000-s03",
+      "page_number": 1,
+      "order_in_page": 3,
+      "printed_measures": [
+        "7",
+        "8",
+        "9"
+      ],
+      "notes": [
+        {
+          "index": 0,
+          "pitch": "C6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 1,
+          "pitch": "C6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 2,
+          "pitch": "C6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 3,
+          "pitch": "D6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 4,
+          "pitch": "D6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 5,
+          "pitch": "D6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 6,
+          "pitch": "D6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 7,
+          "pitch": "D6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 8,
+          "pitch": "D6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 9,
+          "pitch": "C6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 10,
+          "pitch": "C6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 11,
+          "pitch": "C6",
+          "printed_measure": "7"
+        },
+        {
+          "index": 12,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 13,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 14,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 15,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 16,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 17,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 18,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 19,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 20,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 21,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 22,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 23,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 24,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 25,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 26,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 27,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 28,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 29,
+          "pitch": "E6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 30,
+          "pitch": "C6",
+          "printed_measure": "8"
+        },
+        {
+          "index": 31,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 32,
+          "pitch": "A3",
+          "printed_measure": "9"
+        },
+        {
+          "index": 33,
+          "pitch": "C6",
+          "printed_measure": "9"
+        },
+        {
+          "index": 34,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 35,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 36,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 37,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 38,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 39,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 40,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 41,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 42,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 43,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 44,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 45,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 46,
+          "pitch": "A5",
+          "printed_measure": "9"
+        },
+        {
+          "index": 47,
+          "pitch": "A5",
+          "printed_measure": "9"
+        }
+      ]
+    },
+    {
+      "system_id": "p000-s04",
+      "page_number": 1,
+      "order_in_page": 4,
+      "printed_measures": [
+        "10",
+        "11",
+        "12"
+      ],
+      "notes": [
+        {
+          "index": 0,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 1,
+          "pitch": "G4",
+          "printed_measure": "10"
+        },
+        {
+          "index": 2,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 3,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 4,
+          "pitch": "A4",
+          "printed_measure": "10"
+        },
+        {
+          "index": 5,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 6,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 7,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 8,
+          "pitch": "G4",
+          "printed_measure": "10"
+        },
+        {
+          "index": 9,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 10,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 11,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 12,
+          "pitch": "E4",
+          "printed_measure": "10"
+        },
+        {
+          "index": 13,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 14,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 15,
+          "pitch": "G4",
+          "printed_measure": "10"
+        },
+        {
+          "index": 16,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 17,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 18,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 19,
+          "pitch": "E4",
+          "printed_measure": "10"
+        },
+        {
+          "index": 20,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 21,
+          "pitch": "A5",
+          "printed_measure": "10"
+        },
+        {
+          "index": 22,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 23,
+          "pitch": "D4",
+          "printed_measure": "11"
+        },
+        {
+          "index": 24,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 25,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 26,
+          "pitch": "E4",
+          "printed_measure": "11"
+        },
+        {
+          "index": 27,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 28,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 29,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 30,
+          "pitch": "D4",
+          "printed_measure": "11"
+        },
+        {
+          "index": 31,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 32,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 33,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 34,
+          "pitch": "C4",
+          "printed_measure": "11"
+        },
+        {
+          "index": 35,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 36,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 37,
+          "pitch": "D4",
+          "printed_measure": "11"
+        },
+        {
+          "index": 38,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 39,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 40,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 41,
+          "pitch": "C4",
+          "printed_measure": "11"
+        },
+        {
+          "index": 42,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 43,
+          "pitch": "A5",
+          "printed_measure": "11"
+        },
+        {
+          "index": 44,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 45,
+          "pitch": "A3",
+          "printed_measure": "12"
+        },
+        {
+          "index": 46,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 47,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 48,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 49,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 50,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 51,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 52,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 53,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 54,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 55,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 56,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 57,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 58,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 59,
+          "pitch": "A5",
+          "printed_measure": "12"
+        },
+        {
+          "index": 60,
+          "pitch": "A5",
+          "printed_measure": "12"
+        }
+      ]
+    }
+  ]
+}
