@@ -6,11 +6,11 @@
   "frozen_product_commit": "a8c42d864cc60245f646d8a7535b6906df85548b",
   "counts": {
     "total": 106,
-    "closed": 22,
+    "closed": 23,
     "archive": 33,
-    "queue": 51
+    "queue": 50
   },
-  "first_queue_item": "D-050",
+  "first_queue_item": "D-053",
   "entries": [
     {
       "id": "D-001",
@@ -667,16 +667,16 @@
       "title": "五线谱识别 · v13 S1适配器在真实扫描裁图上找不到五线谱线",
       "phenomenon": "真实扫描 `scan72` 第3页 S1 唯一留出的系统 `p002-s01`（线距提示38.372625px、裁图4311×625）进入 v14 宿主后退出2/无 LineResult，类型为 `INFERENCE_FAILED`；worker 在既有 v13 `run_s1_local_adapter.py:221 prepare_norm_inputs → find_five_staff_lines` 抛 `ValueError: cannot find five regularly spaced staff lines; hint=38.372625, long-dark-row centers=[]`，尽管裁图肉眼可见完整五线谱。未调门槛、未绕过。",
       "evidence": "[v15 复核 README](recognition-v2.1/evidence/route-detector-2026-12-22-v15-host-unseen-review/README.md) §3；`artifacts/scan72-p3/host.stderr.txt`、`artifacts/scan72-p3/p002.manifest.json`",
-      "ledger_status": "已登记（未修）",
-      "class": "queue",
+      "ledger_status": "**已修复精修 #04（2026-12-23，scan72 p3 真实扫描裁图本机宿主/CLI 路径验收通过；见 DEFECTS 追加回执）**",
+      "class": "closed",
       "priority": "P0",
       "owner": "v13 S1 适配器 / 当前检测器",
       "impact": "真实扫描裁图 p002-s01 明明可见五线谱，适配器却找不到五条规则谱线；与 D-098 同类，验收时一并复查。",
       "acceptance": "复原 scan72 p3 p002-s01 裁图；适配器找到谱线并通过真实宿主产出严格 LineResult；同时复跑 r160-lagrima 两页确认与 D-098 的同根问题未只修单例。",
       "disposition": "进入公开修复队列，按验收通过才关闭",
       "queue_position": 4,
-      "repair_status": "running",
-      "repair_note": "精修 #04 当前唯一进行中；2026-12-23 接续，尚未开始改码。"
+      "repair_status": "done",
+      "repair_note": "精修 #04 验收通过并关闭（2026-12-23，scan72 p3 p002-s01 真实扫描裁图本机宿主/CLI；G-A/G-B与真机未达标）；下一条 D-053 running，尚未开始改码。"
     },
     {
       "id": "D-051",
@@ -718,7 +718,9 @@
       "impact": "当前本地适配器只产音高与变音观测，时值/拍号/小节/声部/连音等大量为空或合成占位；不能把它当完整 Score 来宣称整谱 >99%。",
       "acceptance": "最终真实入口产出的 Score/MusicXML 含真实可核对的时值、小节归属、声部、拍号/调号和约定记谱语义；严禁合成默认值或把占位当已识别；通过严格 schema 与同一固定真值逐字段评分。",
       "disposition": "进入公开修复队列，按验收通过才关闭",
-      "queue_position": 5
+      "queue_position": 5,
+      "repair_status": "running",
+      "repair_note": "精修 #05 当前唯一进行中；2026-12-23 接续，尚未开始改码。"
     },
     {
       "id": "D-054",
@@ -1563,17 +1565,18 @@
   ],
   "initial_first_queue_item": "D-098",
   "progress": {
-    "refinement": "#03",
+    "refinement": "#04",
     "updated": "2026-12-23",
     "completed": [
       "D-098",
       "D-100",
-      "D-047"
+      "D-047",
+      "D-050"
     ],
-    "current": "D-050",
+    "current": "D-053",
     "current_status": "running",
-    "remaining_queue": 51,
-    "evidence": "recognition-v2.1/evidence/refinement-3-d047-2026-12-23/README.md",
+    "remaining_queue": 50,
+    "evidence": "recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md",
     "g_a": "not_met",
     "g_b": "not_met"
   }

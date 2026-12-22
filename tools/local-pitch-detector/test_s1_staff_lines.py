@@ -39,6 +39,18 @@ class StaffLineLocatorTests(unittest.TestCase):
         # anti-aliased into the 160..180 ink band after the A4 PDF round-trip.
         self.assertEqual(adapter.find_five_staff_lines(gray, 18.374968), (112.5, 186.0))
 
+    def test_real_d050_scanned_staff_finds_the_weaker_outer_line_at_the_absolute_floor(self):
+        crop = REPO / (
+            "docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/"
+            "input/derived/v21-s1-0.2/p002/p002-s01.png"
+        )
+        gray = cv2.imread(str(crop), cv2.IMREAD_GRAYSCALE)
+        self.assertEqual(gray.shape, (625, 4311))
+        # At gray<180 the lower four rows pass the 96.5%-of-strongest cut, but
+        # the top line peaks at 90.7% versus the 94.2% strongest line.  The
+        # absolute 90% floor and the unchanged spacing/fit gates recover all 5.
+        self.assertEqual(adapter.find_five_staff_lines(gray, 38.372625), (186.0, 338.0))
+
     def test_faint_rows_above_the_antialias_ink_limit_are_not_promoted(self):
         gray = np.full((120, 1000), 255, np.uint8)
         for i in range(5):

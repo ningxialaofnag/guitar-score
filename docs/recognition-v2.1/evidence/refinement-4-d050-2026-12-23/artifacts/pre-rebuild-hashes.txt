@@ -1,0 +1,9 @@
+06120ad7e439cb613656f29153e11883d76a4826ca022d7df953eb38baa319d8  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/after-results/p002-s01.json
+09bd66028b0a4c277befae5b7c1a9406c18c4cb6a752e28b0fa85d79add831a2  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/d098-rerun/p000/p000-s01.json
+fe82f21585c399b67d471039263363bfc6ef7b30aab7b75fc3f38f6bb3259d04  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/d098-rerun/p000/p000-s02.json
+de91b6750eff3dede4a46769474090ec62d0083149f22647228464cd6fa4169a  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/d098-rerun/p000/p000-s03.json
+efdc88437e323306dfb378c9f46c3dcfe996605a594db2f650c6e7b3635b96c8  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/d098-rerun/p000/p000-s04.json
+cf5c85214fc140c5b9b2f95dd0be43c7d8a405c4b013469d58d6b0ff08fc116e  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/d098-rerun/p001/p001-s01.json
+08ad4d500bf934be58173c97e903b72b846607d4b26af549ce23a9aa09fcfd6d  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/d098-rerun/p001/p001-s02.json
+f0bf6093d548e94caa6a61715fdfa04303a0d40d7b4d33021c8af836fc5dc828  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/d098-rerun/p001/p001-s03.json
+a88ffd8541cb2388873d6ee91c9e68de69137d25544f3c953156c8171b135b0e  docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/artifacts/d098-rerun/p001/p001-s04.json

@@ -144,8 +144,14 @@ def find_five_staff_lines(gray: np.ndarray, spacing_hint: float) -> tuple[float,
     anti-aliased staff line whose pixels are mostly 160..180 rather than
     <160 (D-100: the fifth line still spans 97.2% of the crop).  Only after
     both ordinary passes fail, retry once with that anti-alias ink band, using
-    the same coverage, spacing, fit and score gates.  D-050's scanned crop
-    remains below the gates at this ink limit.
+    the same coverage, spacing, fit and score gates.
+
+    In a real scan one outer staff line can be slightly weaker than the
+    strongest line, so the 96.5% relative cut can omit it even though it still
+    meets the absolute 90% coverage floor (D-050: four lower lines fit the
+    spacing hint, the top line peaks at 90.7%).  If that relative pass finds no
+    grid, retry at the absolute floor; the spacing, fit and score gates remain
+    unchanged, and rows below 90% are never promoted.
     """
     h, w = gray.shape
 
@@ -186,6 +192,11 @@ def find_five_staff_lines(gray: np.ndarray, spacing_hint: float) -> tuple[float,
                 if adaptive < 0.95:
                     centers = dark_band_centers(adaptive)
                     fitted = best_grid(centers)
+                if fitted is None and adaptive > 0.90:
+                    absolute = dark_band_centers(0.90)
+                    candidate = best_grid(absolute)
+                    if candidate is not None:
+                        fitted, centers = candidate, absolute
         return fitted, centers
 
     fitted, centers = fit_at_ink_limit(160)

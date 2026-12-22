@@ -1,0 +1,16 @@
+{
+  "app": {
+    "files": 111,
+    "tests": 882,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cli": {
+    "files": 8,
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
