@@ -239,3 +239,15 @@
 **真实扫描书《吉他之王一生必弹的80首古典吉他名曲》（258页）**：第25、35、50页 PyMuPDF 可正常渲染为含多行五线的页面，但当前 `recognition-cli prepare` 的 PDFBox 3.0.5 默认600dpi 渲染全白（exposure mean=255.0 / contrast range=0 / sharpness lapVar=0.0），3/3页 `skipped, systems=0`；其图像 Filter 为 `/JBIG2Decode` 1-bit DeviceGray，当前 CLI 构建只声明 pdfbox、无单独JBIG2解码依赖，登记 **D-048**（具体根因待统一梳理）。
 
 **独立核验**：5份成功产物（Leyenda 4 + 扫描 p4 1）经仓库冻结 `LineResult` schema draft 2020-12 校验 errors=0，且逐份与原始 S1 manifest、lock 的系统/裁图哈希/模型版本绑定相符；worker identity 与 lock 相等。本轮新样本没有独立音高真值，**不报召回/精确率，不称K1–K6、不称三端可携带产品S2**。代码/冻结契约/KMP/产品开关均未改；D-046–D-050全部只登记不修不绕行。下一轮：对未用样本复核作结论并报告处理顺序，等待用户决定期间不擅自改阈值、不放宽验收。
+
+## 22. 置信度 / review 旗标只读审计（v16；`置信度/不确定建模`前置评估）
+
+按 §18 承接的「置信度/不确定建模」和 v12 bridge §2.1 的进入产品前置项①②，在**已冻结的 v12 Sor 六页**上做只读审计，不跑新推理、不改检测器/阈值/提示词/契约/core/宿主，也不修 D-046–D-050。新增 `evidence/route-detector-2026-12-22-v16-confidence-audit/{README.md,audit_v12_confidence.py,confidence-audit.json}`，输入是已入库 `v12/bridge/score-report.json`（SHA-256 `d3877bde…f1d815`）与 35 份 `bridge/line-results/*.json`（清单 `77198cc0…1a59c9d`）；脚本仅用 Python 标准库，核对计数一致，连续两次输出逐字节相同（审计 JSON `40f316a5…4cb207c`）。
+
+**口径**：冻结评分摘要仍 `matched=1008 / wrong=4 / uncertain=96 / extra=0 / missing=0`。审计另以冻结 diff 的 `actual==expected`（`expected!=null`）作事后诊断标签 `exact_match`，不是新官方准确率：1108 个候选中 **1099 exact_match、9 mismatch**（1107 对齐参考 + 1 多出 E6）；冻结 `uncertain` 96 个中 91 一致、5 mismatch（含该 extra）。9 个 mismatch 来自 p000-s05 n008/n012（A#5→A5，.999，无 review）、p003-s02 n022（D5→D#5，.994，无 review）、p003-s03 n020/n021（A4→B4 .477 / B4→A4 .995，均无 review）、p004-s01 n040（多出 E6，0.0，review `low_conf,morph_only`）、p004-s05 n006/n010/n014（G5→G#5，.991/.98/.984，review `accidental_applied,accidental_low_conf`）。
+
+**分布**：置信分桶 `[0,.25)/[.25,.5)/[.5,.6)/[.6,.85)/[.85,.95)/[.95,.99)/[.99,1]` 的候选数/其中 mismatch 依次为 2/1、4/1、13/0、40/0、68/0、266/2、715/5；**7/9 mismatch 的 `det_conf≥0.95`**。≥0.95 共981候选、7 mismatch，71个有 review 仅抓到其中3个；**910个“≥0.95且未标红”中仍有4个 mismatch**。2个 morph-only 的 `0.0` 是没有 detector 分数而不是0概率（1对1多出E6）。故局部 `det_conf` 不能直接当产品音高正确概率，不能据这张已见六页/9个 mismatch 定阈值或宣称已标定，也不能把未标红的≥.95候选称确定正确。
+
+**旗标异质**：79个 review 候选中仅4个 mismatch（另75个一致）；按原因组合：`accidental_applied` 56/56一致，`accidental_applied,accidental_natural_cancelled` 9/9一致，`borderline_shape,key_signature_applied` 6/6一致，`borderline_shape` 3/3一致，`accidental_applied,accidental_low_conf` 3/3 mismatch，`low_conf,morph_only` 2个中1个 mismatch（多出E6）；无 review 1029个中5个 mismatch。现有严格 `uncertain` 口径（review 或 conf<0.6）标出96个、覆盖5/9 mismatch、漏4个（均为高置信且无 review）；只看 review 覆盖4/9，只看 low-conf<0.6 覆盖2/9。故 `uncertain` 是保守单列口径但不是“全部错误已捕获”，review 也不等于低置信/错误率。
+
+**建模约束（本轮未实现）**：未来置信度须独立定义目标并在独立样本上校准；保留原因类别分开建模，不能全裁成一个 `ambiguous`（但不得擅改冻结 `LineResult` 字段，须走正式契约/适配评审）；缺失分数与低概率分开；不能在已见六页上继续调阈值/旗标。下一步做 **S3 接入评审**（只读检查本地检测器严格输出在既有 `RecognitionRuleValidator`/`ValidationContext` 下哪些规则不可评估或被占位值误导）；D-046–D-050保持登记不修。
