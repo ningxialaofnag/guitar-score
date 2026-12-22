@@ -4,7 +4,7 @@
 
 一份乐谱从「发黄模糊的一张纸」到「弹对的那一遍」，中间只有三件事：**看谱**、**识谱与制谱**、**实时校准**。这个项目把这三件事做成一条链，共用同一份标准乐谱数据。
 
-> **当前进展（2026-12-22）：产品识谱主链路已切换为 DeepSeek Flash 驱动的程序化多模态闭环（模型层可替换、最高档终审、硬校验不合格不输出），当前默认模型与许可见下文「许可与合规」；按页严格实测见 [R213 报告](docs/quality/R213.md)，真实进度与下一步见 [项目进度计划](docs/PROGRESS-PLAN.md)（细则见 [v2.1 实施计划](docs/recognition-v2.1/IMPLEMENTATION-PLAN.md)）。**
+> **当前进展（2026-12-22）：产品识谱主链路已切换为经本机宿主承载的已验证本地检测器（`copisteria/copista-28m+v12-geometry`），不再调用旧大模型识别或读取旧模型配置。替代计划 M1–M4 已完成，当前待做 M5 整体验收与封存；见 [识别替代 · 产品闭环计划](docs/recognition-v2.1/REPLACEMENT-CLOSURE-PLAN.md) 与 [项目进度计划](docs/PROGRESS-PLAN.md)。**
 >
 > **先读：[产品化重做总览：逐屏对照、差距清单与每轮截图](docs/redesign/README.md) · [目标信息架构与操作习惯](docs/redesign/PLAN.md) · [最新批次 R205](docs/redesign/R205.md)。**
 >
@@ -12,10 +12,10 @@
 
 | 项 | 现状 |
 |---|---|
-| 阶段 | **R213 大模型识谱主链路**：模型/端点通过应用私有 `llm-provider.json` 配置；流水线=校正/清理/分行→初识→独立盲读→差异校准→最高推理终审→独立复核/再修→硬校验；不合规不出终稿 |
+| 阶段 | **识别替代闭环（M1–M4 已完成，M5 待做）**：新识别经本机宿主承载的已验证本地检测器；文件、相册、相机、原谱查看器、队列、重试都只走新链路，旧 LLM 识别与旧模型配置入口已删除 |
 | 目标 | iPad 端达到可交付水准：参考 forScore、看谱（Sheetopia）与成熟六线谱软件逐屏对照，见 [产品化重做总览](docs/redesign/README.md) · [目标架构与操作习惯](docs/redesign/PLAN.md) |
 | 形态 | 大屏平板三端同构（**iPad 首发**、安卓、鸿蒙 NEXT），离线优先，不做服务端 |
-| 许可 | 应用主体 Apache-2.0（[LICENSE](LICENSE)）；默认识谱模型 DeepSeek-V4.1-Flash（MIT，通过 API 调用，不随包分发权重） |
+| 许可 | 应用主体 Apache-2.0（[LICENSE](LICENSE)）；当前识谱使用已验证本地检测器，不再使用应用内配置的视觉模型 |
 | 文档 | **[产品化重做总览](docs/redesign/README.md) · [目标信息架构](docs/redesign/PLAN.md) · [最新批次 R205](docs/redesign/R205.md)** · [详细方案 v1.3](docs/spec/古典吉他智能谱务系统-详细方案%28定稿版%29-v1.3.pdf) · [开发手册 v1.2](docs/spec/古典吉他智能谱务系统-开发手册-v1.2.pdf) |
 
 ---

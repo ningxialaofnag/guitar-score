@@ -42,6 +42,19 @@ sealed interface RecognitionPickResult {
 }
 
 /**
+ * 识别导入来源选择的结果文案：用户取消时静默返回原页，不可用/失败要带来源名和原因。
+ * 文件、相册、相机三个入口共用这一处，避免某个来源失败后没有提示。
+ */
+internal fun recognitionPickFailureMessage(
+    source: RecognitionSource,
+    result: RecognitionPickResult,
+): String? = when (result) {
+    is RecognitionPickResult.Picked, RecognitionPickResult.Cancelled -> null
+    is RecognitionPickResult.Unavailable -> "${source.label}不可用：${result.message}"
+    is RecognitionPickResult.Failed -> "${source.label}失败：${result.message}"
+}
+
+/**
  * R82：扫描原谱时从相册一次挑多张照片。与单张的 [RecognitionPickResult] 分开，
  * 避免识别导入（一次只处理一份）误以为多张还能照旧走单文件流程。
  *

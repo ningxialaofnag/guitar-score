@@ -13,7 +13,7 @@ import com.guitarscore.core.recognition.contracts.LineResult
  * 真实产品入口使用的新识别引擎（M1 更正）：解码页 → v2.1 S1 → 已验证本地检测器
  * `copisteria/copista-28m+v12-geometry`（经本机宿主承载）→ 冻结严格 LineResult。
  *
- * 不再调用未验证的 S2 大模型提示词链路，也不读取旧 `LlmRecognitionEngine` 的输出，
+ * 不再调用未验证的 S2 大模型提示词链路，也不读取旧大模型识别引擎的输出，
  * 失败时不改调旧识别。LineResult 仍是已登记的 `milestone_pitch_only` 音高里程碑：
  * 节奏/声部等语义由适配层显式占位，不能把本引擎的输出当成 K1–K6 或完整乐谱准确率。
  */

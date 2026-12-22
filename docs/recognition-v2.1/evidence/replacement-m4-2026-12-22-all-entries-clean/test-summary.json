@@ -1,0 +1,23 @@
+{
+  "command": "./gradlew :ios:app:jvmTest --rerun-tasks",
+  "result": "BUILD SUCCESSFUL",
+  "test_suites": 111,
+  "tests": 882,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "m4_new_suites": [
+    "RecognitionEntryReplacementGuardTest[jvm]",
+    "RecognitionEntryMessageTest[jvm]"
+  ],
+  "retained_recognition_suites": [
+    "NewRecognitionAdapterTest[jvm]",
+    "NewRecognitionRealInputTest[jvm]"
+  ],
+  "removed_obsolete_config_tests": {
+    "LlmProviderConfigTest.kt": 4,
+    "ModelProviderCatalogTest.kt": 6,
+    "ModelProviderEditorTest.kt": 5,
+    "reason": "旧大模型识别模型/API Key 配置入口与实现已删除；对应旧功能测试一并删除，不是改断言求绿"
+  }
+}

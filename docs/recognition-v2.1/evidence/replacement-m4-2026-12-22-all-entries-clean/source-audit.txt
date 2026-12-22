@@ -1,0 +1,33 @@
+M4 production-source audit (ios/app/src: commonMain, iosMain, androidMain, jvmMain only)
+
+1) Legacy recognition / old recognition-model config symbols
+$ rg -n 'recognizeWithLlm|LlmOmrAdapter|LlmRecognitionEngine|ModelProviderScreen|llm-provider.json|GUITAR_SCORE_LLM_CONFIG|--model-config|识别模型与 API Key' ios/app/src/commonMain ios/app/src/iosMain ios/app/src/androidMain ios/app/src/jvmMain
+(no matches; rg exit 1)
+
+2) Every product call of recognizePickedFile
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1276:                val model = recognizePickedFile(
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1518:            val model = recognizePickedFile(
+ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/OmrProofreading.kt:4241:suspend fun recognizePickedFile(
+
+3) The only new-recognition runtime call
+ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/OmrProofreading.kt:4271:        val draft = NewRecognitionRuntime.recognize(
+
+4) Entry / retry / source-selection markers
+ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/PageRecognition.kt:48:internal fun recognitionPickFailureMessage(
+ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/PageRecognition.kt:85:expect fun pickRecognitionSource(
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1232:    fun startRecognition(
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1335:    fun openProofreadingPage(
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1428:    fun chooseRecognitionSource(source: RecognitionSource) {
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1440:                -> importError = recognitionPickFailureMessage(source, result)
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1515:    suspend fun runQueueJob(job: RecognitionJob<QueuedProofreading>) {
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1603:    fun ensureQueueWorker() {
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1623:    fun cancelQueueJob(id: String) {
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1631:    fun retryQueueJob(id: String) {
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1658:    fun enqueueRecognitionFile(file: PickedRecognitionFile, allPages: Boolean) {
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:1697:    fun chooseQueueFile(allPages: Boolean) {
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:3335:            onRecognizeOriginal = { original ->
+ios/app/src/commonMain/kotlin/com/guitarscore/app/App.kt:4062:                    onRecognizeThisPage = { page ->
+
+5) Historical old-recognition modules left in repo but not called by App production sources
+core/llmomr/src/commonMain/kotlin/com/guitarscore/core/llmomr/LlmRecognitionEngine.kt
+(these modules do not appear in the app production imports/calls above; old app adapter+LLM bridge+config UI were deleted in M4)

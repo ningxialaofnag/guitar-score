@@ -1,0 +1,12 @@
+{
+  "build_command": "OMR_TEST_PAGE=$PWD/docs/handoff/prototype/proofreading-v1/original.png bash ios/build_app.sh",
+  "build_result": "built",
+  "app_path": "ios/build/GuitarScore-debug.app",
+  "executable": "ios/build/GuitarScore-debug.app/GuitarScore",
+  "executable_bytes": 122925664,
+  "executable_sha256": "789b37bb535d072fa297db06c0c6930a6c89eecd4ae065100ecf32523c40668f",
+  "compile_command": "./gradlew :ios:app:compileKotlinIosArm64 :ios:app:compileKotlinIosSimulatorArm64 :ios:app:compileAndroidMain",
+  "compile_result": "BUILD SUCCESSFUL",
+  "simulator_install_and_run_by_m4": false,
+  "note": "M4 only requires production wiring and successful build; real-page app acceptance belongs to M5."
+}

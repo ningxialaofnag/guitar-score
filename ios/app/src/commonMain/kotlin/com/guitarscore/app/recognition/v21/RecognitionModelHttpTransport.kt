@@ -1,8 +1,5 @@
 package com.guitarscore.app.recognition.v21
 
-import com.guitarscore.app.llm.currentLlmModelConfig
-import com.guitarscore.app.llm.encodeBase64Llm
-import com.guitarscore.app.llm.platformPostJson
 import com.guitarscore.core.llmomr.Base64Encoder
 import com.guitarscore.core.llmomr.HttpWireResponse
 import com.guitarscore.core.llmomr.HttpWireTransport
@@ -528,14 +525,3 @@ class RecognitionModelTransportException(
     val httpStatus: Int? = null,
     cause: Throwable? = null,
 ) : Exception(message, cause)
-
-/** 产品入口仍走旧 `currentLlmTransport`；此工厂只给新内部边界注入，不改变任何 UI/识别流程。 */
-internal fun currentV21ModelTransport(config: ModelConfig = currentLlmModelConfig()): RecognitionModelTransport =
-    RecognitionModelHttpTransport(
-        config = config,
-        http = object : HttpWireTransport {
-            override suspend fun post(url: String, headers: Map<String, String>, body: String, timeoutMs: Long): HttpWireResponse =
-                platformPostJson(url, headers, body, timeoutMs)
-        },
-        base64 = Base64Encoder(::encodeBase64Llm),
-    )

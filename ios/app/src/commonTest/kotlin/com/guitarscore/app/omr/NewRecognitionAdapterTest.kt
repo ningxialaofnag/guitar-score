@@ -130,18 +130,20 @@ class NewRecognitionAdapterTest {
 
     @Test
     fun emptyOrPitchlessNewRecognitionIsRejectedExplicitly() {
-        assertFailsWith<IllegalArgumentException> {
+        val noLines = assertFailsWith<IllegalArgumentException> {
             NewRecognitionAdapter.toProofreadingPage(
                 NewRecognitionPageDraft(emptyList()), raster, 0, 0, "", 1000, 2000,
             )
         }
-        assertFailsWith<IllegalArgumentException> {
+        assertTrue(noLines.message.orEmpty().contains("没有返回任何系统行"))
+        val noNotes = assertFailsWith<IllegalArgumentException> {
             NewRecognitionAdapter.toProofreadingPage(
                 NewRecognitionPageDraft(listOf(line("p000-s01", emptyList()))),
                 raster, 0, 0, "", 1000, 2000,
             )
         }
-        assertFailsWith<IllegalArgumentException> {
+        assertTrue(noNotes.message.orEmpty().contains("没有可写入校对页的有音高音符"))
+        val wrongPage = assertFailsWith<IllegalArgumentException> {
             val manifest = PageManifest(
                 2, "p002", "v21-s1-0.2", 600.0, SourceInfo("e".repeat(64), 1000, 2000, null),
                 emptyList(), false, PageQuality("pass", emptyList()), emptyList(), emptyList(),
@@ -151,5 +153,6 @@ class NewRecognitionAdapterTest {
                 raster, 0, 0, "", 1000, 2000,
             )
         }
+        assertTrue(wrongPage.message.orEmpty().contains("页号不一致"))
     }
 }

@@ -39,7 +39,6 @@ fun MainViewController(): UIViewController {
     val scanDemo = LaunchArguments.parseScanDemo(arguments)
     val originalDemo = LaunchArguments.parseOriginalDemoName(arguments)
     val settings = LaunchArguments.parseSettings(arguments)
-    val modelConfig = LaunchArguments.parseModelConfig(arguments)
     val annotationLevel = LaunchArguments.parseAnnotationLevel(arguments)
     val about = LaunchArguments.parseAbout(arguments)
     val page = LaunchArguments.parsePage(arguments)
@@ -77,8 +76,7 @@ fun MainViewController(): UIViewController {
             initialImportSource = importSource,
             initialScanDemo = scanDemo,
             initialOriginalDemo = originalDemo,
-            initialSettings = settings || modelConfig,
-            initialModelConfig = modelConfig,
+            initialSettings = settings,
             initialAnnotationLevel = annotationLevel,
             initialAbout = about,
             initialPage = page,

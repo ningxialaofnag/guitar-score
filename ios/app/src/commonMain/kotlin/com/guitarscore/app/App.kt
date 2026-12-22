@@ -99,6 +99,7 @@ import com.guitarscore.app.omr.inspectPickedPage
 import com.guitarscore.app.omr.pickRecognitionPhotos
 import com.guitarscore.app.omr.pickRecognitionSource
 import com.guitarscore.app.omr.recognitionPageCount
+import com.guitarscore.app.omr.recognitionPickFailureMessage
 import com.guitarscore.app.omr.recognizePickedFile
 import com.guitarscore.app.omr.withoutDecoded
 import com.guitarscore.app.performance.PerformanceKeyHub
@@ -279,9 +280,6 @@ object LaunchArguments {
 
     /** 调试/验收：启动即打开「设置」页（无头模拟器截图验收用）。 */
     const val SETTINGS_FLAG = "--settings"
-    /** 调试/验收：启动即打开「设置 → 识别模型与 API Key」页（无头模拟器截图验收用）。 */
-    const val MODEL_CONFIG_FLAG = "--model-config"
-
     /** 调试/验收：`--annotation-level <full|performance|minimal|none>` 指定谱面标注层级。 */
     const val ANNOTATION_LEVEL_FLAG = "--annotation-level"
 
@@ -411,9 +409,6 @@ object LaunchArguments {
 
     /** 调试/验收用：`--settings` 启动直接进设置页。 */
     fun parseSettings(args: List<String>): Boolean = SETTINGS_FLAG in args
-    /** 调试/验收用：`--model-config` 启动直接进识别模型配置页（同时保留设置为其返回页）。 */
-    fun parseModelConfig(args: List<String>): Boolean = MODEL_CONFIG_FLAG in args
-
     /**
      * 调试/验收用：`--annotation-level <full|performance|minimal|none>`。
      *
@@ -525,7 +520,6 @@ fun GuitarScoreApp(
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
     initialSettings: Boolean = false,
-    initialModelConfig: Boolean = false,
     initialAnnotationLevel: AnnotationLevel? = null,
     initialAbout: Boolean = false,
     initialTuner: Boolean = false,
@@ -570,7 +564,6 @@ fun GuitarScoreApp(
             initialScanDemo = initialScanDemo,
             initialOriginalDemo = initialOriginalDemo,
             initialSettings = initialSettings,
-            initialModelConfig = initialModelConfig,
             initialAnnotationLevel = initialAnnotationLevel,
             initialAbout = initialAbout,
             initialTuner = initialTuner,
@@ -620,7 +613,6 @@ private fun GuitarScoreAppContent(
     initialScanDemo: Boolean = false,
     initialOriginalDemo: String? = null,
     initialSettings: Boolean = false,
-    initialModelConfig: Boolean = false,
     initialAnnotationLevel: AnnotationLevel? = null,
     initialAbout: Boolean = false,
     initialTuner: Boolean = false,
@@ -685,7 +677,6 @@ private fun GuitarScoreAppContent(
     }
     var showAbout by remember { mutableStateOf(initialAbout) }
     var showSettings by remember { mutableStateOf(initialSettings) }
-    var showModelConfig by remember { mutableStateOf(initialModelConfig) }
     LaunchedEffect(showSettings) {
         // 从曲库重新进入设置从开头看；设置 → 关于 → 返回时 showSettings 不变，不回顶。
         if (showSettings) settingsScrollState.scrollTo(0)
@@ -1192,7 +1183,7 @@ private fun GuitarScoreAppContent(
     // 安卓系统返回键（T-0303）：按当前最上层界面回退；无界面可退时交给系统退出。
     // 顺序与下面的界面分支一致：速览 → 关于 → 设置 → 识别校对 → 看谱 → 曲库。
     PlatformBackHandler(
-        enabled = pendingScanPhotos != null || guideVisible || tunerOpen || metronomeOpen || showAbout || showModelConfig || showSettings ||
+        enabled = pendingScanPhotos != null || guideVisible || tunerOpen || metronomeOpen || showAbout || showSettings ||
             showQueue || omrState != null || importChooser || selectedOriginal != null ||
             selectedId != null || showSetlists,
     ) {
@@ -1208,7 +1199,6 @@ private fun GuitarScoreAppContent(
             tunerOpen -> tunerOpen = false
             metronomeOpen -> metronomeOpen = false
             showAbout -> showAbout = false // 回到设置
-            showModelConfig -> showModelConfig = false // 回到设置
             showQueue -> showQueue = false
             showSettings -> showSettings = false
             omrState != null -> {
@@ -1445,8 +1435,9 @@ private fun GuitarScoreAppContent(
                     startRecognition(result.file, 0, stopAtQualityGate = true)
                 }
                 RecognitionPickResult.Cancelled -> Unit
-                is RecognitionPickResult.Unavailable -> importError = "${source.label}不可用：${result.message}"
-                is RecognitionPickResult.Failed -> importError = "${source.label}失败：${result.message}"
+                is RecognitionPickResult.Unavailable,
+                is RecognitionPickResult.Failed,
+                -> importError = recognitionPickFailureMessage(source, result)
             }
         }
     }
@@ -2066,11 +2057,6 @@ private fun GuitarScoreAppContent(
         return
     }
 
-    if (showModelConfig) {
-        ModelProviderScreen(onBack = { showModelConfig = false })
-        return
-    }
-
     if (showSettings) {
         SettingsScreen(
             annotationLevel = annotationLevel,
@@ -2095,7 +2081,6 @@ private fun GuitarScoreAppContent(
             onSelectAppearance = onSelectAppearance,
             onAbout = { showAbout = true },
             onOpenGuide = { guideVisible = true },
-            onOpenModelConfig = { showModelConfig = true },
             onBack = { showSettings = false },
             scrollState = settingsScrollState,
         )

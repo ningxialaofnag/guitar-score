@@ -4235,8 +4235,8 @@ object ProofreadingEdits {
 }
 
 /**
- * R213 产品识谱主入口：解码/质量检查 → 纯 Kotlin 预处理 → 大模型程序化闭环 → 契约/校对模型。
- * 不再载入任何 homr/ONNX 模型；模型提供方、端点、推理档来自应用私有 llm-provider.json。
+ * 产品识谱唯一入口：解码/质量检查 → 新识别运行时（S1 + 本机宿主已验证检测器）
+ * → 新识别适配层 → 校对模型。旧识别已移除；新识别失败直接报错，不回退旧识别。
  */
 suspend fun recognizePickedFile(
     file: PickedRecognitionFile,
