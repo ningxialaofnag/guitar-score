@@ -1,0 +1,742 @@
+{
+  "schema": "guitar-score.recognition.v46.accidental-semantic-design-audit/1",
+  "date": "2026-12-22",
+  "scope": "Read-only design audit. Existing KMP validator is called unchanged; proposed R-04 pointwise extension is simulated only.",
+  "input": {
+    "v45_summary": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v45-accidental-observations-producer/real-run-summary.json",
+    "result_files": {
+      "p001-s01.json": {
+        "sha256": "e946bcfe4b1c223e920df88b69e3a23fc3e5fefa768c7212347408bc9447c1af",
+        "matches_v45_summary": true
+      },
+      "p001-s02.json": {
+        "sha256": "57f576b4cbd5fde94f4df574e874e4dc0b78a0a14e484847b7c3187d2240f4a2",
+        "matches_v45_summary": true
+      },
+      "p001-s03.json": {
+        "sha256": "e945d7e99d55f8e0f7019cf7eebcb0d22e18a6fb99e2fd44348c62a6afd4eed3",
+        "matches_v45_summary": true
+      },
+      "p001-s04.json": {
+        "sha256": "1948d6544d4881f6ed456dffc0fc88e026386e0e558ba834089d8c5191fe0eba",
+        "matches_v45_summary": true
+      }
+    },
+    "all_hashes_match_v45_summary": true,
+    "all_four_strictly_parsed_by_current_kmp": true
+  },
+  "current_kmp_self0final": {
+    "context_note": "Synthetic one-measure pitch-only lines; self0final context copied from v17 is for observing current validator behavior, not truth.",
+    "repeat_harness_stdout_identical": true,
+    "total_violations": 14,
+    "by_code": {
+      "R-04": 14
+    },
+    "by_severity": {
+      "error": 14
+    },
+    "r04_violations": 14
+  },
+  "real_v45_observations": {
+    "total": 5,
+    "proposed_predicate_counts": {
+      "consistent": 5
+    },
+    "all_are_single_reference_accidental": true,
+    "all_glyphs_sharp": true,
+    "all_target_alters_one": true,
+    "all_consistent_under_pointwise_map": true
+  },
+  "per_system": [
+    {
+      "file": "p001-s01.json",
+      "system_id": "p001-s01",
+      "schema_version": "recognition.line_result/1.1",
+      "measure_count": 1,
+      "measure_numbers": [
+        0
+      ],
+      "measure_attributes_present": 0,
+      "top_key": {
+        "fifths": 0,
+        "mode": null
+      },
+      "event_count": 63,
+      "observation_count": 2,
+      "observations": [
+        {
+          "system_id": "p001-s01",
+          "observation": {
+            "id": "obs-accidental-001",
+            "kind": "accidental",
+            "bbox": [
+              0.172647,
+              0.404104,
+              0.178613,
+              0.525373
+            ],
+            "confidence": 0.997,
+            "event_ids": [
+              "n002"
+            ],
+            "glyph": "sharp"
+          },
+          "target": {
+            "measure": 0,
+            "id": "n002",
+            "kind": "note",
+            "step": "D",
+            "alter": 1,
+            "octave": 4,
+            "bbox": [
+              0.18084,
+              0.442164,
+              0.187437,
+              0.487687
+            ],
+            "confidence": 0.612
+          },
+          "predicate": {
+            "status": "consistent",
+            "measure": 0,
+            "target_event": "n002",
+            "step": "D",
+            "octave": 4,
+            "glyph": "sharp",
+            "expected_alter": 1,
+            "actual_alter": 1,
+            "confidence_ignored_by_predicate": true
+          }
+        },
+        {
+          "system_id": "p001-s01",
+          "observation": {
+            "id": "obs-accidental-002",
+            "kind": "accidental",
+            "bbox": [
+              0.423908,
+              0.402239,
+              0.430042,
+              0.522388
+            ],
+            "confidence": 0.984,
+            "event_ids": [
+              "n020"
+            ],
+            "glyph": "sharp"
+          },
+          "target": {
+            "measure": 0,
+            "id": "n020",
+            "kind": "note",
+            "step": "D",
+            "alter": 1,
+            "octave": 4,
+            "bbox": [
+              0.431975,
+              0.444403,
+              0.438235,
+              0.486567
+            ],
+            "confidence": 0.582
+          },
+          "predicate": {
+            "status": "consistent",
+            "measure": 0,
+            "target_event": "n020",
+            "step": "D",
+            "octave": 4,
+            "glyph": "sharp",
+            "expected_alter": 1,
+            "actual_alter": 1,
+            "confidence_ignored_by_predicate": true
+          }
+        }
+      ],
+      "current_kmp_self0final": {
+        "strict_parse_and_validate_completed": true,
+        "violation_count": 3,
+        "by_code": {
+          "R-04": 3
+        },
+        "violations": [
+          {
+            "id": "v-p001-s01-1",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 D4 先为 alter=1，后一个事件 n019 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=D octave=4 first_event=n002 changed_event=n019 bbox=[0.423529, 0.429104, 0.430252, 0.5]; line_bbox=[0.423529, 0.429104, 0.430252, 0.5]"
+          },
+          {
+            "id": "v-p001-s01-2",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 D4 先为 alter=1，后一个事件 n048 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=D octave=4 first_event=n002 changed_event=n048 bbox=[0.810336, 0.445522, 0.819454, 0.505597]; line_bbox=[0.810336, 0.445522, 0.819454, 0.505597]"
+          },
+          {
+            "id": "v-p001-s01-3",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 D4 先为 alter=1，后一个事件 n050 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=D octave=4 first_event=n002 changed_event=n050 bbox=[0.83021, 0.446269, 0.838908, 0.503358]; line_bbox=[0.83021, 0.446269, 0.838908, 0.503358]"
+          }
+        ]
+      }
+    },
+    {
+      "file": "p001-s02.json",
+      "system_id": "p001-s02",
+      "schema_version": "recognition.line_result/1.1",
+      "measure_count": 1,
+      "measure_numbers": [
+        0
+      ],
+      "measure_attributes_present": 0,
+      "top_key": {
+        "fifths": 0,
+        "mode": null
+      },
+      "event_count": 71,
+      "observation_count": 2,
+      "observations": [
+        {
+          "system_id": "p001-s02",
+          "observation": {
+            "id": "obs-accidental-001",
+            "kind": "accidental",
+            "bbox": [
+              0.067815,
+              0.461638,
+              0.07416,
+              0.59181
+            ],
+            "confidence": 0.997,
+            "event_ids": [
+              "n001"
+            ],
+            "glyph": "sharp"
+          },
+          "target": {
+            "measure": 0,
+            "id": "n001",
+            "kind": "note",
+            "step": "C",
+            "alter": 1,
+            "octave": 4,
+            "bbox": [
+              0.076176,
+              0.502586,
+              0.081891,
+              0.550862
+            ],
+            "confidence": 0.829
+          },
+          "predicate": {
+            "status": "consistent",
+            "measure": 0,
+            "target_event": "n001",
+            "step": "C",
+            "octave": 4,
+            "glyph": "sharp",
+            "expected_alter": 1,
+            "actual_alter": 1,
+            "confidence_ignored_by_predicate": true
+          }
+        },
+        {
+          "system_id": "p001-s02",
+          "observation": {
+            "id": "obs-accidental-002",
+            "kind": "accidental",
+            "bbox": [
+              0.808613,
+              0.546983,
+              0.81479,
+              0.684052
+            ],
+            "confidence": 0.999,
+            "event_ids": [
+              "n063"
+            ],
+            "glyph": "sharp"
+          },
+          "target": {
+            "measure": 0,
+            "id": "n063",
+            "kind": "note",
+            "step": "G",
+            "alter": 1,
+            "octave": 3,
+            "bbox": [
+              0.816975,
+              0.594397,
+              0.822605,
+              0.64181
+            ],
+            "confidence": 0.714
+          },
+          "predicate": {
+            "status": "consistent",
+            "measure": 0,
+            "target_event": "n063",
+            "step": "G",
+            "octave": 3,
+            "glyph": "sharp",
+            "expected_alter": 1,
+            "actual_alter": 1,
+            "confidence_ignored_by_predicate": true
+          }
+        }
+      ],
+      "current_kmp_self0final": {
+        "strict_parse_and_validate_completed": true,
+        "violation_count": 7,
+        "by_code": {
+          "R-04": 7
+        },
+        "violations": [
+          {
+            "id": "v-p001-s02-1",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=1，后一个事件 n029 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=C octave=4 first_event=n001 changed_event=n029 bbox=[0.348908, 0.503879, 0.357521, 0.572414]; line_bbox=[0.348908, 0.503879, 0.357521, 0.572414]"
+          },
+          {
+            "id": "v-p001-s02-2",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=1，后一个事件 n031 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=C octave=4 first_event=n001 changed_event=n031 bbox=[0.365462, 0.503879, 0.374244, 0.572414]; line_bbox=[0.365462, 0.503879, 0.374244, 0.572414]"
+          },
+          {
+            "id": "v-p001-s02-3",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=1，后一个事件 n037 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=C octave=4 first_event=n001 changed_event=n037 bbox=[0.447143, 0.490517, 0.456134, 0.574138]; line_bbox=[0.447143, 0.490517, 0.456134, 0.574138]"
+          },
+          {
+            "id": "v-p001-s02-4",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=1，后一个事件 n039 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=C octave=4 first_event=n001 changed_event=n039 bbox=[0.470168, 0.503448, 0.478697, 0.574138]; line_bbox=[0.470168, 0.503448, 0.478697, 0.574138]"
+          },
+          {
+            "id": "v-p001-s02-5",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=1，后一个事件 n045 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=C octave=4 first_event=n001 changed_event=n045 bbox=[0.542773, 0.502586, 0.551807, 0.573707]; line_bbox=[0.542773, 0.502586, 0.551807, 0.573707]"
+          },
+          {
+            "id": "v-p001-s02-6",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=1，后一个事件 n049 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=C octave=4 first_event=n001 changed_event=n049 bbox=[0.591513, 0.503448, 0.60042, 0.572845]; line_bbox=[0.591513, 0.503448, 0.60042, 0.572845]"
+          },
+          {
+            "id": "v-p001-s02-7",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=1，后一个事件 n053 改为 alter=0；临时记号不能在小节内无依据改变其作用域",
+            "expected": "1",
+            "actual": "0",
+            "details": "step=C octave=4 first_event=n001 changed_event=n053 bbox=[0.623782, 0.503017, 0.632647, 0.572845]; line_bbox=[0.623782, 0.503017, 0.632647, 0.572845]"
+          }
+        ]
+      }
+    },
+    {
+      "file": "p001-s03.json",
+      "system_id": "p001-s03",
+      "schema_version": "recognition.line_result/1.1",
+      "measure_count": 1,
+      "measure_numbers": [
+        0
+      ],
+      "measure_attributes_present": 0,
+      "top_key": {
+        "fifths": 0,
+        "mode": null
+      },
+      "event_count": 72,
+      "observation_count": 1,
+      "observations": [
+        {
+          "system_id": "p001-s03",
+          "observation": {
+            "id": "obs-accidental-001",
+            "kind": "accidental",
+            "bbox": [
+              0.353277,
+              0.473109,
+              0.359538,
+              0.601681
+            ],
+            "confidence": 0.995,
+            "event_ids": [
+              "n021"
+            ],
+            "glyph": "sharp"
+          },
+          "target": {
+            "measure": 0,
+            "id": "n021",
+            "kind": "note",
+            "step": "C",
+            "alter": 1,
+            "octave": 4,
+            "bbox": [
+              0.361345,
+              0.518067,
+              0.367227,
+              0.564706
+            ],
+            "confidence": 0.763
+          },
+          "predicate": {
+            "status": "consistent",
+            "measure": 0,
+            "target_event": "n021",
+            "step": "C",
+            "octave": 4,
+            "glyph": "sharp",
+            "expected_alter": 1,
+            "actual_alter": 1,
+            "confidence_ignored_by_predicate": true
+          }
+        }
+      ],
+      "current_kmp_self0final": {
+        "strict_parse_and_validate_completed": true,
+        "violation_count": 4,
+        "by_code": {
+          "R-04": 4
+        },
+        "violations": [
+          {
+            "id": "v-p001-s03-1",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=0，后一个事件 n021 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+            "expected": "0",
+            "actual": "1",
+            "details": "step=C octave=4 first_event=n001 changed_event=n021 bbox=[0.361345, 0.518067, 0.367227, 0.564706]; line_bbox=[0.361345, 0.518067, 0.367227, 0.564706]"
+          },
+          {
+            "id": "v-p001-s03-2",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=0，后一个事件 n026 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+            "expected": "0",
+            "actual": "1",
+            "details": "step=C octave=4 first_event=n001 changed_event=n026 bbox=[0.414328, 0.515546, 0.420504, 0.563025]; line_bbox=[0.414328, 0.515546, 0.420504, 0.563025]"
+          },
+          {
+            "id": "v-p001-s03-3",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=0，后一个事件 n031 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+            "expected": "0",
+            "actual": "1",
+            "details": "step=C octave=4 first_event=n001 changed_event=n031 bbox=[0.466303, 0.516807, 0.472731, 0.563866]; line_bbox=[0.466303, 0.516807, 0.472731, 0.563866]"
+          },
+          {
+            "id": "v-p001-s03-4",
+            "code": "R-04",
+            "severity": "error",
+            "measure": 0,
+            "message": "小节 0 的 C4 先为 alter=0，后一个事件 n036 改为 alter=1；临时记号不能在小节内无依据改变其作用域",
+            "expected": "0",
+            "actual": "1",
+            "details": "step=C octave=4 first_event=n001 changed_event=n036 bbox=[0.517479, 0.516807, 0.523109, 0.561765]; line_bbox=[0.517479, 0.516807, 0.523109, 0.561765]"
+          }
+        ]
+      }
+    },
+    {
+      "file": "p001-s04.json",
+      "system_id": "p001-s04",
+      "schema_version": "recognition.line_result/1.1",
+      "measure_count": 1,
+      "measure_numbers": [
+        0
+      ],
+      "measure_attributes_present": 0,
+      "top_key": {
+        "fifths": 0,
+        "mode": null
+      },
+      "event_count": 60,
+      "observation_count": 0,
+      "observations": [],
+      "current_kmp_self0final": {
+        "strict_parse_and_validate_completed": true,
+        "violation_count": 0,
+        "by_code": {},
+        "violations": []
+      }
+    }
+  ],
+  "design_matrix_only_not_product_tests": [
+    {
+      "case": "consistent_sharp",
+      "predicate": {
+        "status": "consistent",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "sharp",
+        "expected_alter": 1,
+        "actual_alter": 1,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "consistent_flat",
+      "predicate": {
+        "status": "consistent",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "flat",
+        "expected_alter": -1,
+        "actual_alter": -1,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "consistent_natural",
+      "predicate": {
+        "status": "consistent",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "natural",
+        "expected_alter": 0,
+        "actual_alter": 0,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "consistent_double_sharp",
+      "predicate": {
+        "status": "consistent",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "double_sharp",
+        "expected_alter": 2,
+        "actual_alter": 2,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "consistent_double_flat",
+      "predicate": {
+        "status": "consistent",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "double_flat",
+        "expected_alter": -2,
+        "actual_alter": -2,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "mismatch_sharp_alter_0",
+      "predicate": {
+        "status": "proposed_R04_mismatch",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "sharp",
+        "expected_alter": 1,
+        "actual_alter": 0,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "mismatch_flat_alter_0",
+      "predicate": {
+        "status": "proposed_R04_mismatch",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "flat",
+        "expected_alter": -1,
+        "actual_alter": 0,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "mismatch_natural_alter_1",
+      "predicate": {
+        "status": "proposed_R04_mismatch",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "natural",
+        "expected_alter": 0,
+        "actual_alter": 1,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "mismatch_double_sharp_alter_1",
+      "predicate": {
+        "status": "proposed_R04_mismatch",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "double_sharp",
+        "expected_alter": 2,
+        "actual_alter": 1,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "mismatch_double_flat_alter_-1",
+      "predicate": {
+        "status": "proposed_R04_mismatch",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "double_flat",
+        "expected_alter": -2,
+        "actual_alter": -1,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "low_confidence_mismatch_still_checked",
+      "predicate": {
+        "status": "proposed_R04_mismatch",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "C",
+        "octave": 4,
+        "glyph": "sharp",
+        "expected_alter": 1,
+        "actual_alter": 0,
+        "confidence_ignored_by_predicate": true
+      }
+    },
+    {
+      "case": "two_conflicting_observations_checked_independently",
+      "predicate": [
+        {
+          "status": "consistent",
+          "measure": 1,
+          "target_event": "n1",
+          "step": "C",
+          "octave": 4,
+          "glyph": "sharp",
+          "expected_alter": 1,
+          "actual_alter": 1,
+          "confidence_ignored_by_predicate": true
+        },
+        {
+          "status": "proposed_R04_mismatch",
+          "measure": 1,
+          "target_event": "n1",
+          "step": "C",
+          "octave": 4,
+          "glyph": "natural",
+          "expected_alter": 0,
+          "actual_alter": 1,
+          "confidence_ignored_by_predicate": true
+        }
+      ]
+    },
+    {
+      "case": "multi_reference_deferred_O07",
+      "predicate": {
+        "status": "deferred_O07",
+        "reason": "accidental reference cardinality > 1 is unresolved"
+      }
+    },
+    {
+      "case": "rest_reference_left_to_R09",
+      "predicate": {
+        "status": "skipped_invalid_reference",
+        "reason": "R-09 owns wrong subject kind"
+      }
+    },
+    {
+      "case": "dangling_reference_left_to_R09",
+      "predicate": {
+        "status": "skipped_invalid_reference",
+        "reason": "R-09 owns dangling reference"
+      }
+    },
+    {
+      "case": "key_signature_not_used_pointwise_cautionary_F_sharp_in_G",
+      "predicate": {
+        "status": "consistent",
+        "measure": 1,
+        "target_event": "n1",
+        "step": "F",
+        "octave": 4,
+        "glyph": "sharp",
+        "expected_alter": 1,
+        "actual_alter": 1,
+        "confidence_ignored_by_predicate": true
+      }
+    }
+  ],
+  "limits": [
+    "Only four seen p001 systems and five observations are audited; not a new blind test or accuracy claim.",
+    "The pointwise consistency check uses observation.glyph and the referenced note's final alter. It does not prove detection was correct.",
+    "Key-signature scope and accidentals affecting later same-pitch notes are not evaluated here because the real outputs have one synthetic measure bucket and placeholder key attributes.",
+    "The current validator's 14 R-04 results are scope artifacts of that synthetic bucket and are not corrected or suppressed by this design.",
+    "The design matrix is a pure spec illustration, not executed KMP tests.",
+    "S4 remediation of a mismatching observation is not designed or authorized here; S4 still has no observation edit/delete patch under O-05."
+  ]
+}
