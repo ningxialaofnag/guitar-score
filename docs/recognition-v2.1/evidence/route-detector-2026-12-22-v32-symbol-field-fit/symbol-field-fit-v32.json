@@ -1,0 +1,608 @@
+{
+ "contract_readback": {
+  "barline_end_enum": [
+   "single",
+   "double",
+   "final",
+   "repeat_forward",
+   "repeat_backward",
+   "none",
+   "unknown"
+  ],
+  "clef_octave_change_schema": {
+   "maximum": 2,
+   "minimum": -2,
+   "type": "integer"
+  },
+  "clef_properties": [
+   "line",
+   "octave_change",
+   "sign"
+  ],
+  "event_octave_schema": {
+   "maximum": 9,
+   "minimum": 0,
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "event_properties": [
+   "alter",
+   "bbox",
+   "confidence",
+   "dots",
+   "duration",
+   "finger_left",
+   "finger_right",
+   "grace",
+   "id",
+   "kind",
+   "notehead",
+   "octave",
+   "onset",
+   "rest",
+   "slur",
+   "staff",
+   "step",
+   "tech",
+   "tie",
+   "tuplet",
+   "type",
+   "voice"
+  ],
+  "event_tech_types": [
+   "string",
+   "null"
+  ],
+  "key_properties": [
+   "fifths",
+   "mode"
+  ],
+  "line_attributes_properties": [
+   "clef",
+   "key",
+   "time"
+  ],
+  "line_result_field_names_absent": [
+   "barre",
+   "volta",
+   "ottava",
+   "octave_line",
+   "octave_shift",
+   "ending",
+   "span_end",
+   "tuplet_group",
+   "barre_position"
+  ],
+  "line_result_properties": [
+   "clef",
+   "coordinate_space",
+   "crop_sha256",
+   "key",
+   "measures",
+   "model_id",
+   "model_version",
+   "prompt_version",
+   "schema_version",
+   "system_id",
+   "time",
+   "uncertainties"
+  ],
+  "measure_properties": [
+   "attributes",
+   "barline_end",
+   "events",
+   "number",
+   "texts",
+   "unknown_symbols",
+   "warnings"
+  ],
+  "recognition_text_kind_enum": [
+   "title",
+   "composer",
+   "editor",
+   "publisher",
+   "tempo",
+   "instruction",
+   "page_number",
+   "copyright",
+   "chord",
+   "other"
+  ],
+  "recognition_text_properties": [
+   "bbox",
+   "confidence",
+   "id",
+   "kind",
+   "text"
+  ],
+  "tuplet_properties": [
+   "actual",
+   "normal"
+  ],
+  "unknown_symbol_properties": [
+   "bbox",
+   "confidence",
+   "description",
+   "id"
+  ]
+ },
+ "inputs": {
+  "contract_kotlin": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/contracts/RecognitionContracts.kt",
+  "contract_kotlin_sha256": "af37851ccf6879421c6f9b912a6f5fcd979bd704a1952e5d383c7b37d7c64137",
+  "decision_brief": "docs/recognition-v2.1/V21-ROUTE-DECISION-BRIEF.md",
+  "decision_brief_sha256": "1687ddff13fb75ad8d654780f080e310d774913ad3ede464dad572029165425c",
+  "line_result_schema": "contracts/recognition/schema/line-result.schema.json",
+  "line_result_schema_sha256": "cb807454e38b5a160bc789df7af4e09c2e6fbdcbf97ca0fd35ab86cbe17b1101",
+  "v29_matrix": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v29-field-adaptation-matrix/field-adaptation-matrix-v29.json",
+  "v29_matrix_sha256": "e4e1a41501ff1ac040dc4e9e30fd2d83d2dc2b23d4c53a08522d20a69bbdf7ba",
+  "v30_audit": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v30-clef-keysig-audit/clef-keysig-audit-v30.json",
+  "v30_audit_sha256": "23f46bb00793e4c17c077c52fac5c52e21e1279e54ccb50f99e3af72e91f962d",
+  "v30_truth": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v30-clef-keysig-audit/sor-clef-keysig-truth-v30.json",
+  "v30_truth_sha256": "c8eb11f51604ab9221b73bc3779c1bc1230dd3ca15a498ac79768f1620f78ac6",
+  "v31_audit": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v31-remaining-symbols-audit/remaining-symbols-audit-v31.json",
+  "v31_audit_sha256": "acbf9c8238f95784346086609567a19adf78ba23486e042f7da7a2d6833fd8bf",
+  "v31_truth": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v31-remaining-symbols-audit/sor-remaining-symbols-truth-v31.json",
+  "v31_truth_sha256": "6b944822dd8c999535be78cd6a4f4af7f2345912a51f5dc341d50a4e530765a1"
+ },
+ "limits": [
+  "Read-only field-fit analysis of already-seen six-page Sor evidence; no accuracy/blind/full-book claim.",
+  "The schema readback proves field names/enums only; it is not a new RFC or a proposed schema patch.",
+  "v31 coordinates are PDF page points and v31 confidence is not a detector confidence; no normalized crop bbox or score was fabricated.",
+  "D-073–D-075 and D-070–D-072 stay registered/unfixed. No detector, threshold, bridge, contract, product, Score, MusicXML, AcceptedPage or evidence bundle was produced."
+ ],
+ "rows": [
+  {
+   "blockers": [
+    "属性对象只能承载最终 sign/line/octave_change，不是逐框证据表",
+    "octave_change 未独立验证"
+   ],
+   "decision_reference": "无需新用户问题；若要求逐字形证据字段，属既有 Q-01/RFC 边界，本轮不写 LineResult",
+   "evidence": [
+    "v30"
+   ],
+   "existing_field_candidates": [
+    {
+     "allowed_fields": [
+      "sign (G/F/C)",
+      "line (1..5)",
+      "octave_change (-2..2)"
+     ],
+     "can_carry": "35个系统首可见 '&' 字形可形成 sign=G、line=2 的候选，字段类型/枚举允许；已有 raw 35/35一一命中，无多框/漏系统。",
+     "does_not_carry": [
+      "每系统字形 bbox、IoU、conf 的独立属性级证据（schema 不允许附加证据键）",
+      "octave_change 的独立可见真值：v30 只证 '&' 字形，未把普通高音谱号的八度移位独立赋值；不能凭raw类名补值",
+      "35个字形候选清单；LineResult只留一个属性对象，不留逐框候选"
+     ],
+     "field_path": "LineResult.clef / RecognitionMeasure.attributes.clef",
+     "write_ready_from_raw_alone": false
+    }
+   ],
+   "id": "clef_glyphs",
+   "status": "existing_attribute_field_shape_partial_truth",
+   "visible_facts": {
+    "iou_range": [
+     0.7735,
+     0.9268
+    ],
+    "matched_rows": 35,
+    "one_per_system": true,
+    "raw_clef_rows": 35,
+    "raw_conf_range": [
+     0.982,
+     0.998
+    ],
+    "truth_clef_glyphs": 35,
+    "zero_extra_and_missing": true
+   }
+  },
+  {
+   "blockers": [
+    "D-070",
+    "D-071",
+    "D-072",
+    "mode/作用域未证",
+    "属性对象不是调号组证据表"
+   ],
+   "decision_reference": "无需新用户问题；逐调号组/末尾预告证据若要入契约属既有 Q-01/RFC 边界",
+   "evidence": [
+    "v30"
+   ],
+   "existing_field_candidates": [
+    {
+     "allowed_fields": [
+      "fifths (-7..7)",
+      "mode (major/minor/null)"
+     ],
+     "can_carry": "35个系统首组的有效#数1/2/3/4可作为正fifths数值候选，且fifths范围允许；mode可空。字段形状可承载每系统一个key属性。",
+     "does_not_carry": [
+      "38组调号字形证据清单、组bbox/原点/面积覆盖与conf；属性对象没有这些字段",
+      "3个末尾预告组与系统首调号的distinct放置语义：LineResult/attributes只有一个key对象，无placement/courtesy字段；不能把3条都当新行首调号",
+      "调名/调式：有效#与n字形没有独立mode真值，只能用null，不能写major/minor",
+      "中途调号变更的多个key组：没有列表/作用域字段"
+     ],
+     "field_path": "LineResult.key / RecognitionMeasure.attributes.key",
+     "write_ready_from_raw_alone": false
+    }
+   ],
+   "id": "key_signature_groups",
+   "status": "existing_attribute_field_with_gaps",
+   "visible_facts": {
+    "all_group_raw_class_number_matches": "37/38",
+    "header_count_matches": "35/35",
+    "header_groups": 35,
+    "matched_rows": 38,
+    "raw_box_iou_range": [
+     0.3073,
+     0.5167
+    ],
+    "raw_key_rows": 38,
+    "raw_mismatch_id": "p002-s04-det-0041",
+    "trailing_courtesy_groups": 3,
+    "trailing_group_issues": "3/3在最后小节线后、0音头后且等于下一系统首组；raw无placement；D-071",
+    "truth_key_groups": 38
+   }
+  },
+  {
+   "blockers": [
+    "无柱标结构化字段",
+    "D-073",
+    "D-074",
+    "D-075",
+    "跨系统品数继承仅3条无局部标签，未证"
+   ],
+   "decision_reference": "若要把柱标写入 LineResult，需在既有 Q-01 下由 A0 提 RFC（新结构化字段/语义）；本轮不私改契约",
+   "evidence": [
+    "v31",
+    "D-073",
+    "D-074",
+    "D-075"
+   ],
+   "existing_field_candidates": [
+    {
+     "allowed_fields": [
+      "tech (string|null)"
+     ],
+     "can_carry": "仅单音事件的自由技术字符串，可写某个词的标签（如果要另产识别结果）",
+     "does_not_carry": [
+      "横跨多音/小节的柱标跨度、起止x、附着钩、连续多个位置",
+      "局部罗马数字与柱线/跨系统续行的结构关联",
+      "raw octave_8a 的候选不能改名为 barre 放到 tech：类名与几何语义都错（D-073）",
+      "黑盒自由字符串不是可验证的结构化柱标事实"
+     ],
+     "field_path": "RecognitionEvent.tech",
+     "write_ready_from_raw_alone": false
+    },
+    {
+     "allowed_fields": [
+      "id",
+      "kind",
+      "text",
+      "bbox",
+      "confidence"
+     ],
+     "can_carry": "21个局部Times罗马数字可仅作为 instruction/other 的印刷文字候选（如果另有文字检测与坐标转换）",
+     "does_not_carry": [
+      "文字与柱标的父子关系、线起止、右钩、柱标动作范围",
+      "raw没有text/barre类；v31只从PDF取真值，没有可入库raw文字行/模型conf",
+      "bbox须line_crop_normalized 0..1，v31为page pt；没有可合法输出的统一行坐标"
+     ],
+     "field_path": "RecognitionMeasure.texts[]",
+     "write_ready_from_raw_alone": false
+    },
+    {
+     "allowed_fields": [
+      "id",
+      "bbox",
+      "description",
+      "confidence"
+     ],
+     "can_carry": "只可保留未解决的通用框（若已有可靠检测行）",
+     "does_not_carry": [
+      "结构化柱标/位置/跨度/父关联；description是无schema约束的自由文本",
+      "23条错类的 octave_8a 不能因可放description就变成已识别barre或有效八度",
+      "p005-s05 无任何raw框，无法凭空生成unknownSymbol"
+     ],
+     "field_path": "RecognitionMeasure.unknownSymbols[]",
+     "write_ready_from_raw_alone": false
+    },
+    {
+     "allowed_fields": [
+      "octave_change"
+     ],
+     "can_carry": "不承载；该字段是谱号自身的八度移位属性，不是横按柱标或八度线",
+     "does_not_carry": [
+      "柱标跨度/位置",
+      "八度线起止/持续范围"
+     ],
+     "field_path": "LineResult.clef.octave_change",
+     "write_ready_from_raw_alone": false
+    }
+   ],
+   "id": "barre_indications",
+   "status": "blocked_new_structured_field_q01",
+   "visible_facts": {
+    "barre_spans": 24,
+    "barre_spans_without_raw_octave": 1,
+    "raw_octave_conf_range": [
+     0.053,
+     0.743
+    ],
+    "raw_octave_rows": 23,
+    "raw_octave_rows_matching_barre": 23,
+    "raw_octave_rows_supported_as_octave": 0,
+    "right_hooks": 13,
+    "with_local_roman_label": 21,
+    "without_local_roman_label": 3
+   }
+  },
+  {
+   "blockers": [
+    "event.tuplet只有逐事件actual/normal，无组结构",
+    "D-058",
+    "D-075",
+    "无比例/范围/onset/tick独立真值"
+   ],
+   "decision_reference": "若需括号组事实入契约，属既有 Q-01/RFC；时值/组范围未证部分继续留账，不写tuplet",
+   "evidence": [
+    "v31",
+    "v23",
+    "v29"
+   ],
+   "existing_field_candidates": [
+    {
+     "allowed_fields": [
+      "actual (int>=1)",
+      "normal (int>=1)"
+     ],
+     "can_carry": "字段语义是单个事件所属连音的actual/normal整数对",
+     "does_not_carry": [
+      "括号组id/范围/bbox、包含哪些事件、左右端/编号父关联",
+      "normal/比例：只有印刷数字3与3个短括号，未独立证明normal=2或整组实际比例",
+      "组内onset/duration/voice/tick；不能用形状猜时值偷时",
+      "6条spanEnd端点行混三类且无父id，不能直接分配给具体事件"
+     ],
+     "field_path": "RecognitionEvent.tuplet",
+     "write_ready_from_raw_alone": false
+    },
+    {
+     "allowed_fields": [
+      "id",
+      "bbox",
+      "description",
+      "confidence"
+     ],
+     "can_carry": "可保留未解决的单框；不足以表达括号-数字-事件组",
+     "does_not_carry": [
+      "组关系/比例/包含事件/onset"
+     ],
+     "field_path": "RecognitionMeasure.unknownSymbols[]",
+     "write_ready_from_raw_alone": false
+    }
+   ],
+   "id": "tuplet_bracket_structure",
+   "status": "blocked_new_group_structure_q01_plus_semantics",
+   "visible_facts": {
+    "bracket_hook_endpoints": 6,
+    "brackets_with_printed_numeral_3": 3,
+    "raw_parent_link_fields": 0,
+    "raw_span_end_rows_hitting_brackets": 6,
+    "tuplet_brackets": 3,
+    "v23_printed_numeral_3_total": 20,
+    "v29_ratio_group_onset_tick_established": false
+   }
+  },
+  {
+   "blockers": [
+    "无volta/结尾结构字段",
+    "D-075：4个括号端与2个数字无raw父子关联",
+    "反复次数/路线未证"
+   ],
+   "decision_reference": "若要写入LineResult需在既有Q-01下走RFC；本轮只读证据",
+   "evidence": [
+    "v31"
+   ],
+   "existing_field_candidates": [
+    {
+     "allowed_fields": [
+      "single",
+      "double",
+      "final",
+      "repeat_forward",
+      "repeat_backward",
+      "none",
+      "unknown"
+     ],
+     "can_carry": "只表达小节末尾小节线的有限类别",
+     "does_not_carry": [
+      "第1/第2结尾的编号、括号起止、括号范围覆盖哪些小节",
+      "反复次数/播放路径/D.C./Fine"
+     ],
+     "field_path": "RecognitionMeasure.barline_end",
+     "write_ready_from_raw_alone": false
+    },
+    {
+     "allowed_fields": [
+      "id",
+      "kind",
+      "text",
+      "bbox",
+      "confidence"
+     ],
+     "can_carry": "可将印刷 '1.'/'2.' 仅作为 instruction/other 的字面文本候选",
+     "does_not_carry": [
+      "文字属于哪个volta括号/覆盖范围/反复路径",
+      "raw没有text类；v31真值无模型conf、坐标为page pt而非规范化行crop"
+     ],
+     "field_path": "RecognitionMeasure.texts[]",
+     "write_ready_from_raw_alone": false
+    },
+    {
+     "allowed_fields": [
+      "id",
+      "bbox",
+      "description",
+      "confidence"
+     ],
+     "can_carry": "只能留通用未解决框/自由描述",
+     "does_not_carry": [
+      "括号数字/父子/反复结构；不能把自填description当契约化volta字段"
+     ],
+     "field_path": "RecognitionMeasure.unknownSymbols[]",
+     "write_ready_from_raw_alone": false
+    }
+   ],
+   "id": "volta_ending_brackets_and_numbers",
+   "status": "blocked_new_structured_field_q01",
+   "visible_facts": {
+    "bracket_hook_endpoints": 4,
+    "printed_ending_labels": 2,
+    "raw_ending_conf": {
+     "ending_1": 0.995,
+     "ending_2": 0.936
+    },
+    "raw_ending_iou_with_font_span_range": {
+     "count": 2,
+     "max": 0.7042,
+     "min": 0.4998
+    },
+    "raw_ending_rows_matching_labels": 2,
+    "raw_parent_link_fields": 0,
+    "raw_span_end_rows_hitting_volta": 4,
+    "volta_brackets": 2
+   }
+  },
+  {
+   "blockers": [
+    "0条有效octave_8a候选（23/23是柱标）",
+    "契约无八度线跨度/方向字段",
+    "无独立8va正例，不能造移八度"
+   ],
+   "decision_reference": "当前不写；若以后遇到真实8va且需结构化，沿用Q-01/RFC，不把柱标或黑盒tech冒充八度线",
+   "evidence": [
+    "v31"
+   ],
+   "existing_field_candidates": [
+    {
+     "allowed_fields": [
+      "octave (integer 0..9|null)"
+     ],
+     "can_carry": "最终音高事件的音高级整数，由已确认的记谱音高产生",
+     "does_not_carry": [
+      "八度移位线的起止/跨度/方向",
+      "不能因为 raw octave_8a 的误报就改 event.octave（D-073）"
+     ],
+     "field_path": "RecognitionEvent.octave",
+     "write_ready_from_raw_alone": false
+    },
+    {
+     "allowed_fields": [
+      "octave_change (-2..2, required int)"
+     ],
+     "can_carry": "谱号自身可带八度属性（如低八度高音谱号）",
+     "does_not_carry": [
+      "局部的8va/8vb线及其中途起止/恢复loco",
+      "不是横按柱标的载体；当前六页已有柱标证据不得写到这里"
+     ],
+     "field_path": "LineResult.clef.octave_change",
+     "write_ready_from_raw_alone": false
+    }
+   ],
+   "id": "octave_displacement_8va",
+   "status": "no_valid_candidate_and_no_octave_span_field",
+   "visible_facts": {
+    "octave_abbreviation_text_spans": 0,
+    "raw_octave_rows": 23,
+    "raw_rows_matching_barre_stroke": 23,
+    "valid_octave_rows": 0
+   }
+  },
+  {
+   "blockers": [
+    "raw无文字检测类",
+    "无normalized bbox/可信置信",
+    "语义父关联缺失"
+   ],
+   "decision_reference": "不写LineResult；若只做文字候选接入，另一条能力/坐标转换问题，不改冻结契约",
+   "evidence": [
+    "v31",
+    "v20"
+   ],
+   "existing_field_candidates": [
+    {
+     "allowed_fields": [
+      "id",
+      "kind",
+      "text",
+      "bbox",
+      "confidence"
+     ],
+     "can_carry": "字面字符串/框/置信的通用容器，kind可用instruction或other",
+     "does_not_carry": [
+      "无 raw text类；不能从38条错类/23条spanEnd直接得到这23个印刷文字",
+      "没有原页→行裁图normalized bbox和可报告置信度（PDF真值不是模型置信）",
+      "没有柱标/volta/三连音括号的语义、父关联、范围；其他kind(tempo/title等)不能随便用"
+     ],
+     "field_path": "RecognitionMeasure.texts[]",
+     "write_ready_from_raw_alone": false
+    }
+   ],
+   "id": "printed_symbol_text_literals",
+   "status": "literal_text_shape_only_no_detector_or_normalized_bbox",
+   "visible_facts": {
+    "barre_roman_literals": 21,
+    "ending_literals": 2,
+    "raw_rows_parent_link_fields": 0,
+    "raw_text_or_fingering_classes": 0,
+    "truth_coordinates": "PDF page points, not line_crop_normalized [0,1]"
+   }
+  }
+ ],
+ "schema": "guitar-score.recognition.v32.symbol-field-fit/1",
+ "scope": "Read-only v32 V21-203 closeout: fit v30 clef/key and v31 barre/spanEnd/ending visible facts into the current frozen LineResult contract and v29 matrix. No contract, bridge, detector, model or product change; no LineResult/Score/evidence written.",
+ "summary": {
+  "answer_to_v21_203_fit_question": "现有冻结LineResult的clef/key属性对象只对最终属性值有形状，可承载部分真实候选数值但raw仍需清理且无逐框证据；barre、tuplet括号组、volta结尾在现有结构化字段中没有位置，RecognitionText仅可放字面字符串、event.tech是单事件自由文本、unknownSymbols只是通用未解决框，均不能代替结构化父/范围/语义；octave_8a的23条是柱标误报，没有有效8va可写，且clef.octave_change/事件octave都不是八度线载体。因此本轮从raw到LineResult可写行=0；需要新结构时走既有Q-01/RFC，S5仍不造Score/证据。",
+  "existing_fields_do_not_supply_these_structures": true,
+  "line_result_written": false,
+  "new_contract_structures_needed_for_these_facts": [
+   "barre span with local fret-position text/continuation and attached hooks",
+   "tuplet bracket group extent/parent relation (separate from per-event actual/normal)",
+   "volta repeated-ending bracket/number/range and repeat route",
+   "octave-displacement line span/direction if a real 8va is later encountered"
+  ],
+  "rows": 7,
+  "rows_blocked_on_new_structured_contract_field": 4,
+  "rows_requiring_literal_text_only_assessment": 2,
+  "rows_with_existing_attribute_field_shape_but_gaps": 2,
+  "rows_with_valid_structured_raw_to_LineResult_path_now": 0,
+  "score_or_evidence_written": false,
+  "v29_overlay": {
+   "clef_key_attributes": {
+    "new_assessment": "v30 adds visible glyph/group truth; clef35/35, key38/38 but D-070–D-072 prevent direct raw ingestion into attributes",
+    "old_status": "unverified",
+    "still_not": "mode, scope, all-group evidence list, placement field"
+   },
+   "still_blocked_after_v32": [
+    "Q-01: any new structured LineResult field or change to existing semantics",
+    "Q-02: S5 ScoreAssembler/RecognitionEvidence persistence and AcceptedPage",
+    "Q-03/Q-04/Q-05 unchanged",
+    "Not all possible raw classes outside the v29 list were audited here; v32 only overlays v30/v31 facts"
+   ],
+   "texts": {
+    "new_assessment": "v31 independently sees 21 Roman +2 ending printed literals in PDF, but raw still has no text class and no normalized bbox/confidence",
+    "old_status": "blocked_missing_detector",
+    "still_not": "detector text candidate / semantic parent"
+   },
+   "tuplets": {
+    "new_assessment": "v31 adds 3 bracket geometries/6 hooks and bracket-contained numeral3; per-event ratio/group/onset unchanged",
+    "old_status": "unresolved_semantics",
+    "still_not": "tuplet group contract / actual-normal / onset / tick"
+   },
+   "v29_remaining_minimal_nonblocked_work_addressed": [
+    "key/clef raw candidates now have v30 independent glyph/group truth",
+    "other v29-listed raw classes octave_8a/spanEnd_tr/spanEnd_tl/ending_1/ending_2 now have v31 independent geometry/text truth"
+   ]
+  }
+ }
+}

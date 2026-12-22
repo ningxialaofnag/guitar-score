@@ -435,3 +435,12 @@ D-046–D-069保持未修，D-070–D-072只登记未修；本轮无新增须用
 - `ending_1` conf .995 对 p004-s02 的 `1.`、`ending_2` conf .936 对 `2.`，**2/2 命中**，各对应各自的 volta 括号；raw 与字体 advance span bbox IoU **.4998/.7042** 且两框均在 span bbox 内（advance bbox 非墨迹框，不据此报裁字缺陷）。数字标签自身无新增缺陷，但无父括号/类型字段的通用边界并入 D-075。
 
 **范围与留账**：可独立验证的是13个柱标右钩/三连音短括号6端/volta括号4端/结尾数字2个；不能据此确立三连音比例与 onset/duration/tick、柱标持续时值、跨系统品数继承、volta反复次数/播放路线或八度移位语义。六页为已见 Sor 切片，非新盲测/整本/扫描准确率。D-046–D-072保持未修，D-073–D-075只登记未修；Q-01–Q-05 未变，本轮无新增须用户裁决项。**下一轮仍在 V21-203**：结合 `V21-ROUTE-DECISION-BRIEF.md` 的 Q-01–Q-05 与 v29 字段矩阵，只读清点上述可见符号事实在现有冻结 `LineResult` 中的可承载字段/缺口与待用户裁决契约点；不改契约/阈值/桥接/模型/产品，不写 Score/证据、不跳 V21-501。
+## 38. V21-203 符号事实字段适配收尾（v32；无新缺陷编号）
+
+按 §37 下一步，新增 `evidence/route-detector-2026-12-22-v32-symbol-field-fit/`（标准库 `build_symbol_field_fit_v32.py`、`symbol-field-fit-v32.json`、README）。只读 v29–v31 证据与当前冻结 `RecognitionContracts.kt` / `line-result.schema.json`；未运行 detector/模型/PDF，未改契约/桥接/规则/阈值/产品，未写 LineResult/Score/MusicXML/AcceptedPage/证据。脚本两次异路径输出与仓库 `cmp` 逐字节同；哈希见 README。
+
+**契约读回**：schema 断言没有 `barre/volta/ottava/octave_line/octave_shift/ending/span_end/tuplet_group/barre_position` 字段；`event.tuplet` 仅 `{actual,normal}`（单事件），`measure.barline_end` 枚举不含结尾编号/括号，`texts[]` 仅字面字符串/框/置信/kind，`event.tech` 仅单事件自由字符串，`unknownSymbols[]` 仅通用框/自由description；`clef.octave_change` 是谱号自身属性，`event.octave` 是最终音高整数，均非八度位移线跨度。
+
+**7行只读适配**：① clef35字形：`sign=G,line=2` 属性形状可承载部分候选；`octave_change` 无独立可见赋值/对象不留逐字形证据。② key38组：35系统首的有效#数1–4可作正fifths候选且mode可空，但D-070–D-072、mode/作用域/末尾预告放置未决，无38组证据清单字段。③ 柱标24条（21局部罗马数字+3无局部、13右钩）：无结构化字段；`tech`单事件自由文本、`texts`仅字面、`unknownSymbols`仅通用框均不够；D-073–D-075。④ 三连音3短括号/6端（各含印刷3）：`event.tuplet`只逐事件actual/normal，无组id/范围/包含事件，比例/组内onset/duration/tick未证，D-058/D-075。⑤ volta2括号/4端/2数字：`barline_end`无ending编号/括号范围/路线，`texts`只字面且raw无text类/无normalized bbox/无模型conf；D-075。⑥ 八度位移：23条raw octave_8a全是柱标，有效8va=0；现有octave字段均非八度线，无span字段，不写移八度。⑦ 印刷字面文字：21罗马数字+2结尾数字的PDF真值可见，`RecognitionText`可存instruction/other字面串但raw无text类/坐标/置信/父语义，不能从现有raw写入。汇总：**0组可从raw直接写LineResult**；属性形状部分2、需新结构4、字面文本专项1。v29标为unverified的clef/key及另列剩余octave/spanEnd/ending后续证据已补；mode/scope、tuplet/tie/slur、声部/onset/tick、S5证据等旧缺口不变。
+
+无新增缺陷编号（D-070–D-075保持未修，D-046–D-069仍留账）；无新用户问题编号：若要把barre/volta/三连音括号组/未来真实八度线写进LineResult，沿用 Q-01 由 A0 走 RFC，本轮仅报告；Q-02的S5/证据生产仍阻断，Q-03–Q-05不变。**下一轮仍在V21-203**：只读清点v20 raw尚未独立审计的演奏法/装饰类，优先 `artic_acc`12、`artic_stacciss`4、`artic_ten`1、`fermata`1（共18行）的独立PDF字形/几何真值；随后处理 `accid_*`65行候选；只登记，不改阈值/契约/桥接/Score、不跳V21-501。
