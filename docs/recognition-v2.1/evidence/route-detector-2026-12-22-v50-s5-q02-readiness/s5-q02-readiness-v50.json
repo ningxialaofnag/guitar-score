@@ -1,0 +1,844 @@
+{
+  "accepted_page_readiness": {
+    "accepted_pages_constructible_without_fabrication": 0,
+    "manifest_backed_research_pages_with_complete_lines": 16,
+    "observation_kind_count_for_p001": 1,
+    "observations_1_1_count_for_p001": 5,
+    "page_finalizer_implementations": 0,
+    "recognition_evidence_documents": 0,
+    "score_assembler_implementations": 0,
+    "v45_p001_lines_manifest_complete": true,
+    "why_observations_do_not_unlock_s5": "Observations are auxiliary printed evidence, not measure/tick/voice/rhythm/playback semantics; only accidental is produced (5 total), Q-06 unresolved, and no real measure/rhythm/metadata/evidence page exists."
+  },
+  "conclusions": {
+    "accepted_pages_constructible": 0,
+    "new_defect": "D-088",
+    "observations_progress_does_not_equate_s5": true,
+    "q02_still_user_decision": true,
+    "q02a_context_as_written_insufficient_for_Score_parts": true,
+    "q02b_page_finalizer_needed": true,
+    "real_evidence_documents": 0,
+    "s5_not_implemented": true
+  },
+  "current_v45_p001_snapshot": {
+    "all_crop_hashes_match_manifest": true,
+    "all_result_hashes_match_v45_summary": true,
+    "counts": {
+      "barline_unknown": 4,
+      "events": 266,
+      "line_results": 4,
+      "measure_attributes_null": 4,
+      "measure_numbers_0": 4,
+      "measures": 4,
+      "observations": 5,
+      "texts": 0,
+      "uncertainties": 16,
+      "unknown_symbols": 0,
+      "warnings": 16
+    },
+    "event_field_distributions": {
+      "dots": {
+        "0": 266
+      },
+      "grace": {
+        "false": 266
+      },
+      "kind": {
+        "note": 266
+      },
+      "rest": {
+        "false": 266
+      },
+      "staff": {
+        "1": 266
+      },
+      "voice": {
+        "unspecified": 266
+      }
+    },
+    "manifest_covered_complete": true,
+    "manifest_page_id": "p001",
+    "manifest_page_index": 1,
+    "manifest_path": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p001.manifest.json",
+    "manifest_preprocess_version": "v21-s1-0.2",
+    "manifest_systems_declared": 4,
+    "note": "These are the same v45 p001 research outputs copied byte-for-byte for this audit, not new recognition or v45 accuracy.",
+    "null_field_counts": {
+      "duration": 266,
+      "finger_left": 266,
+      "finger_right": 266,
+      "notehead": 266,
+      "onset": 266,
+      "slur": 266,
+      "tech": 266,
+      "tie": 266,
+      "tuplet": 266,
+      "type": 266
+    },
+    "observations": {
+      "all_event_ids_resolve": true,
+      "by_kind": {
+        "accidental": 5
+      },
+      "total": 5
+    },
+    "placeholders_block_score": true,
+    "schema_versions": {
+      "recognition.line_result/1.1": 4
+    },
+    "source_snapshot": [
+      {
+        "bytes": 45918,
+        "path": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v50-s5-q02-readiness/inputs/v45-p001/p001-s01.json",
+        "sha256": "e946bcfe4b1c223e920df88b69e3a23fc3e5fefa768c7212347408bc9447c1af"
+      },
+      {
+        "bytes": 51365,
+        "path": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v50-s5-q02-readiness/inputs/v45-p001/p001-s02.json",
+        "sha256": "57f576b4cbd5fde94f4df574e874e4dc0b78a0a14e484847b7c3187d2240f4a2"
+      },
+      {
+        "bytes": 51248,
+        "path": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v50-s5-q02-readiness/inputs/v45-p001/p001-s03.json",
+        "sha256": "e945d7e99d55f8e0f7019cf7eebcb0d22e18a6fb99e2fd44348c62a6afd4eed3"
+      },
+      {
+        "bytes": 41804,
+        "path": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v50-s5-q02-readiness/inputs/v45-p001/p001-s04.json",
+        "sha256": "1948d6544d4881f6ed456dffc0fc88e026386e0e558ba834089d8c5191fe0eba"
+      }
+    ],
+    "system_ids_ordered": [
+      "p001-s01",
+      "p001-s02",
+      "p001-s03",
+      "p001-s04"
+    ],
+    "top_level_values_not_truth_claims": {
+      "clef": {
+        "{\"line\": 2, \"octave_change\": 0, \"sign\": \"G\"}": 4
+      },
+      "key": {
+        "{\"fifths\": 0, \"mode\": null}": 4
+      },
+      "time": {
+        "{\"beat_type\": 4, \"beats\": 4}": 4
+      },
+      "warning_key_time_clef_placeholders_not_claims_count": 4
+    },
+    "v45_lines": 4,
+    "warnings": {
+      "key_time_clef_placeholders_not_claims": 4,
+      "milestone_pitch_only": 4,
+      "pipeline_v2.3_v12_s1_adapter": 4,
+      "treble_only": 4
+    }
+  },
+  "date": "2026-12-22",
+  "implementations_and_evidence": {
+    "book_runner": {
+      "accepts_mismatched_evidence_identity_or_hash": true,
+      "artifact_contains_lines": false,
+      "artifact_fields": {
+        "fields": [
+          "pageIndex",
+          "pageId",
+          "resultJson",
+          "evidence",
+          "costUsd",
+          "elapsedMs"
+        ],
+        "optional_default": [],
+        "required": [
+          "pageIndex",
+          "pageId",
+          "resultJson",
+          "evidence",
+          "costUsd",
+          "elapsedMs"
+        ]
+      },
+      "does_not_validate": [
+        "evidence.pageId == requested pageId",
+        "evidence.sourceHash/preprocessVersion linked to manifest",
+        "evidence.resultJsonSha256 == sha256(artifact.resultJson)",
+        "artifact.resultJson decodes to lines/evidence",
+        "every manifest system present exactly once in artifact"
+      ],
+      "evidence_validation_anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionBookRunner.kt",
+        "line": 159,
+        "snippet": "require(artifact.evidence.pageIndex == page.pageIndex)"
+      },
+      "existing_mismatch_test_anchor": {
+        "file": "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/evidence/RecognitionEvidenceCacheTest.kt",
+        "line": 419,
+        "snippet": "fun bookRunnerMarksWrongPageIdentityAsPageFailureNotCrash()"
+      },
+      "existing_mismatch_test_only_changes_artifact_page_id_with_evidence": true,
+      "note": "This is a static validation-surface finding in the in-memory research runner; no production store was modified and no real evidence was fabricated.",
+      "validates_artifact_page_index_and_page_id": true,
+      "validates_evidence_page_index_only": true,
+      "validation_anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionBookRunner.kt",
+        "line": 156,
+        "snippet": "require(artifact.pageIndex == page.pageIndex && artifact.pageId == page.pageId)"
+      }
+    },
+    "bundle_builder": {
+      "build_anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionEvidenceJson.kt",
+        "line": 240,
+        "snippet": "fun build("
+      },
+      "checks_result_json_hash": true,
+      "has_canonical_line_json_encoder_in_core_main": false,
+      "has_page_list_overload": false,
+      "line_fingerprint_single_line": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionEvidenceJson.kt",
+        "line": 251,
+        "snippet": "val lineFingerprint = lineResultFingerprint(line)"
+      },
+      "requires": [
+        "RecognitionEvidence evidence",
+        "LineResult line",
+        "optional resultJson"
+      ],
+      "signature_single_line_only": true
+    },
+    "page_finalizer": {
+      "hits": [],
+      "implementation_count": 0,
+      "terms_searched": [
+        "RecognitionPageFinalizer",
+        "RecognitionPageEvidenceAssembler",
+        "PageRecognitionFinalizer"
+      ]
+    },
+    "recognition_evidence_documents": {
+      "count": 0,
+      "evidence_tree_json_files_matching_schema": [],
+      "note": "Only actual JSON documents with schema_version recognition.evidence/1.0 count; audit summaries or S4 stub outputs are not evidence."
+    },
+    "s4_to_evidence": {
+      "anchor": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationTypes.kt",
+        "line": 181,
+        "snippet": "fun toRecognitionEvidence("
+      },
+      "has_page_aggregator": false,
+      "returns_one_page_shaped_evidence_per_line": true,
+      "single_outcome_fields": [
+        "manifest.pageIndex",
+        "manifest.pageId",
+        "manifest.source.fileHash",
+        "manifest.preprocessVersion",
+        "this outcome ledger calls/violations/corrections/pending"
+      ]
+    },
+    "score_assembler": {
+      "assemble_score_signature": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/RecognitionServices.kt",
+        "line": 110,
+        "snippet": "fun assembleScore(pages: List<AcceptedPage>): AssembledDraft"
+      },
+      "implementation_count": 0,
+      "interface": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/RecognitionServices.kt",
+        "line": 109,
+        "snippet": "interface ScoreAssembler {"
+      },
+      "production_implementations": [],
+      "reference_files": [
+        {
+          "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/RecognitionServices.kt",
+          "lines": [
+            109
+          ]
+        }
+      ],
+      "takes_context": false
+    },
+    "v19_baseline_reverified_from_committed_json": {
+      "accepted_pages_possible_without_fabricating_evidence": 0,
+      "events_total": 4448,
+      "line_results_total": 103,
+      "manifest_complete_pages": 16,
+      "manifest_pages": 17,
+      "note": "v19 totals are historical baseline over v12/v13/v15; v45 p001 is a 1.1 update of one already-seen v13 page, not a new page.",
+      "recognition_evidence_files_for_these_pages": 0,
+      "score_assembler_implementations": 0,
+      "uncertainties_total": 167
+    }
+  },
+  "inputs": {
+    "contracts/idl/Model.kt": {
+      "bytes": 46493,
+      "sha256": "790d7b0dd4923442215d6627c3edb28e7a155aed0419683e2035bfc50769b67f"
+    },
+    "contracts/recognition/schema/recognition-evidence.schema.json": {
+      "bytes": 6406,
+      "sha256": "861535df59373f608d972a7854b35732b8952c770664d907396698c86a4bdd75"
+    },
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/RecognitionServices.kt": {
+      "bytes": 3816,
+      "sha256": "182f46df819e3de869cd681ce81803797c0930f70661e242924fb7180106ec5a"
+    },
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/contracts/RecognitionContracts.kt": {
+      "bytes": 11061,
+      "sha256": "f42b3be09c1b3971b3788849ffbf896bf002dc8f48dd1bbcebbda523f799fecc"
+    },
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionBookRunner.kt": {
+      "bytes": 7676,
+      "sha256": "29f1d8d69387b09e88e07194458fee7040dcc20d3ecbc990ce6d33cfe4ccd848"
+    },
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/evidence/RecognitionEvidenceJson.kt": {
+      "bytes": 12314,
+      "sha256": "ff5d564ecf513ef86e25720fee691dc7612e1f58c568bf830945671977458945"
+    },
+    "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/verify/S4VerificationTypes.kt": {
+      "bytes": 8653,
+      "sha256": "4dde4e57215b8d8a899575dd60b366b2ade2f32450f1b80b78632616a4fe3ae7"
+    },
+    "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/evidence/RecognitionEvidenceCacheTest.kt": {
+      "bytes": 22815,
+      "sha256": "d83f1e0d39b815d71b34a1cc8125f40f335b4f05b00a8797a5a67f0f458c4c3e"
+    },
+    "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v18-s4-access-review/inputs/v13-s1-manifests/p001.manifest.json": {
+      "bytes": 3129,
+      "sha256": "7232e4a74c0f2f361b5f71d99dbed15e5f8862402c67dbbb827af60be3b1b71a"
+    },
+    "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v19-s5-access-review/s5-access-audit.json": {
+      "bytes": 44360,
+      "sha256": "18b21c9af026f38c5f0ee292f9cd587f61c1e16dac8f946e64afee4d84371fbc"
+    },
+    "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v45-accidental-observations-producer/real-run-summary.json": {
+      "bytes": 3790,
+      "sha256": "1c01b6615cd7d1c15e56cd8d7838c4a6e287180ee4748fee209dc0bda450bda4"
+    },
+    "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v50-s5-q02-readiness/inputs/v45-p001/p001-s01.json": {
+      "bytes": 45918,
+      "sha256": "e946bcfe4b1c223e920df88b69e3a23fc3e5fefa768c7212347408bc9447c1af"
+    },
+    "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v50-s5-q02-readiness/inputs/v45-p001/p001-s02.json": {
+      "bytes": 51365,
+      "sha256": "57f576b4cbd5fde94f4df574e874e4dc0b78a0a14e484847b7c3187d2240f4a2"
+    },
+    "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v50-s5-q02-readiness/inputs/v45-p001/p001-s03.json": {
+      "bytes": 51248,
+      "sha256": "e945d7e99d55f8e0f7019cf7eebcb0d22e18a6fb99e2fd44348c62a6afd4eed3"
+    },
+    "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v50-s5-q02-readiness/inputs/v45-p001/p001-s04.json": {
+      "bytes": 41804,
+      "sha256": "1948d6544d4881f6ed456dffc0fc88e026386e0e558ba834089d8c5191fe0eba"
+    },
+    "docs/recognition-v2.1/proposals/Q-02-S5-BOUNDARY-PROPOSAL.md": {
+      "bytes": 6560,
+      "sha256": "84c7457be9e37efc5d64bb58a4e6d666b185e2f9259ba8bb99d481e0cd9ff510"
+    }
+  },
+  "limits": [
+    "Read-only audit; no KMP/contract/producer/threshold/model/product change.",
+    "v45 four p001 outputs are an exact copied snapshot, already-seen research data; not new blind test, accuracy, or a Score.",
+    "No AcceptedPage, Score, MusicXML, RecognitionEvidence, or evidence bundle is constructed or written as product/result data.",
+    "Q-02 remains unapproved/unimplemented; recommendations here are decision input, not authorization.",
+    "v19 historical totals remain the broad dataset audit; adding v45 observations does not make S5 inputs pass."
+  ],
+  "q02_decision_gaps_exposed_by_v50": [
+    {
+      "id": "Q02-G1",
+      "issue": "Proposed ScoreAssemblyContext covers 7 of 18 required Score fields; parts is not included and no approved derivation exists (Part needs part_id/name/instrument/staff_count).",
+      "needed_decision_or_design": "Add parts to explicit context or approve a deterministic part derivation; define Score.version constant and initial revision_history policy."
+    },
+    {
+      "id": "Q02-G2",
+      "issue": "playback_map / tempo_map / rehearsal_marks / unparsed_nodes have no honest current source or approved empty/default policy; measures/slurs/key/time still require real music structure.",
+      "needed_decision_or_design": "Keep missing facts blocking rather than filling defaults; specify which upstream recognizer produces them and how V21-203/V21-501 hand off; do not let page evidence finalizer imply Score completeness."
+    },
+    {
+      "id": "Q02-G3",
+      "issue": "RecognitionEvidence has one page identity/result_json_sha256 but existing producer returns one page-shaped evidence per line (S4 outcome) and bundle builder takes exactly one LineResult + computes lineFingerprint.",
+      "needed_decision_or_design": "Define canonical page result JSON (ordered multiple systems incl. observations), a page-level fingerprint, and one page RecognitionEvidence aggregator; then page-level bundle. Proposal Q-02B direction only, schema/behavior still to be approved/designed."
+    },
+    {
+      "id": "Q02-G4",
+      "issue": "RecognitionBookRunner accepts an artifact whose pageId matches but evidence pageId/source/preprocess/result hash may disagree; it only checks evidence.pageIndex; artifact has resultJson/evidence but no lines.",
+      "needed_decision_or_design": "Register D-088 (unfixed). Any page finalizer/AcceptedPage intake must revalidate manifest page/system order/crop hashes, evidence identity/source/hash, and result JSON/evidence pairing before acceptance; runner must not be treated as an accepted-page validator."
+    }
+  ],
+  "schema": "guitar-score.recognition.v50.s5-q02-readiness/1",
+  "scope": "Read-only S5/Q-02 input readiness after LineResult 1.1/v45; static and evidence checks, no S5 implementation/calls.",
+  "score_schema_and_context": {
+    "accepted_page_and_draft": {
+      "accepted_page": {
+        "anchor": {
+          "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/RecognitionServices.kt",
+          "line": 95,
+          "snippet": "data class AcceptedPage("
+        },
+        "fields": [
+          "manifest",
+          "lines",
+          "evidence"
+        ],
+        "optional_default": [],
+        "required": [
+          "manifest",
+          "lines",
+          "evidence"
+        ]
+      },
+      "assembled_draft": {
+        "anchor": {
+          "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/RecognitionServices.kt",
+          "line": 101,
+          "snippet": "data class AssembledDraft("
+        },
+        "fields": [
+          "score",
+          "pendingList",
+          "evidence",
+          "warnings"
+        ],
+        "optional_default": [],
+        "required": [
+          "score",
+          "pendingList",
+          "evidence",
+          "warnings"
+        ]
+      },
+      "context_parameter_present": false,
+      "score_assembler_interface": {
+        "file": "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/RecognitionServices.kt",
+        "line": 110,
+        "snippet": "fun assembleScore(pages: List<AcceptedPage>): AssembledDraft"
+      }
+    },
+    "event_class": {
+      "anchor": {
+        "file": "contracts/idl/Model.kt",
+        "line": 384,
+        "snippet": "data class Event("
+      },
+      "fields": [
+        "note_id",
+        "measure_index",
+        "voice_index",
+        "staff_index",
+        "onset_tick",
+        "duration_tick",
+        "pitch_midi",
+        "pitch_name",
+        "step",
+        "alter",
+        "octave",
+        "accidental_display",
+        "is_rest",
+        "is_grace",
+        "grace_steal_time",
+        "chord_id",
+        "tie",
+        "slur_ids",
+        "articulations",
+        "ornaments",
+        "techniques",
+        "dynamics",
+        "velocity",
+        "stem_direction",
+        "beam_group_id",
+        "string_id",
+        "fret",
+        "left_finger",
+        "right_finger",
+        "fingering_confidence",
+        "fingering_source",
+        "review_status",
+        "dots",
+        "grace_type",
+        "grace_slash"
+      ],
+      "optional_default": [
+        "dots",
+        "grace_type",
+        "grace_slash"
+      ],
+      "required": [
+        "note_id",
+        "measure_index",
+        "voice_index",
+        "staff_index",
+        "onset_tick",
+        "duration_tick",
+        "pitch_midi",
+        "pitch_name",
+        "step",
+        "alter",
+        "octave",
+        "accidental_display",
+        "is_rest",
+        "is_grace",
+        "grace_steal_time",
+        "chord_id",
+        "tie",
+        "slur_ids",
+        "articulations",
+        "ornaments",
+        "techniques",
+        "dynamics",
+        "velocity",
+        "stem_direction",
+        "beam_group_id",
+        "string_id",
+        "fret",
+        "left_finger",
+        "right_finger",
+        "fingering_confidence",
+        "fingering_source",
+        "review_status"
+      ]
+    },
+    "measure_fields": {
+      "fields": [
+        "measure_index",
+        "number",
+        "start_tick",
+        "duration_ticks",
+        "voices"
+      ],
+      "optional_default": [],
+      "required": [
+        "measure_index",
+        "number",
+        "start_tick",
+        "duration_ticks",
+        "voices"
+      ]
+    },
+    "part_fields": {
+      "fields": [
+        "part_id",
+        "name",
+        "instrument",
+        "staff_count"
+      ],
+      "optional_default": [],
+      "required": [
+        "part_id",
+        "name",
+        "instrument",
+        "staff_count"
+      ]
+    },
+    "score_assembly_context_proposal": {
+      "anchor": {
+        "file": "docs/recognition-v2.1/proposals/Q-02-S5-BOUNDARY-PROPOSAL.md",
+        "line": 20,
+        "snippet": "data class ScoreAssemblyContext("
+      },
+      "fields": [
+        "scoreId",
+        "scoreRevision",
+        "meta",
+        "source",
+        "tuning",
+        "capo",
+        "ticksPerQuarter"
+      ],
+      "optional_default": [],
+      "required": [
+        "scoreId",
+        "scoreRevision",
+        "meta",
+        "source",
+        "tuning",
+        "capo",
+        "ticksPerQuarter"
+      ],
+      "status": "proposed_not_approved_implemented"
+    },
+    "score_class": {
+      "anchor": {
+        "file": "contracts/idl/Model.kt",
+        "line": 99,
+        "snippet": "data class Score("
+      },
+      "fields": [
+        "version",
+        "score_id",
+        "score_revision",
+        "meta",
+        "source",
+        "tuning",
+        "capo",
+        "ticks_per_quarter",
+        "parts",
+        "measures",
+        "playback_map",
+        "slurs",
+        "tempo_map",
+        "key_signatures",
+        "time_signatures",
+        "rehearsal_marks",
+        "revision_history",
+        "unparsed_nodes",
+        "harmonies"
+      ],
+      "optional_default": [
+        "harmonies"
+      ],
+      "required": [
+        "version",
+        "score_id",
+        "score_revision",
+        "meta",
+        "source",
+        "tuning",
+        "capo",
+        "ticks_per_quarter",
+        "parts",
+        "measures",
+        "playback_map",
+        "slurs",
+        "tempo_map",
+        "key_signatures",
+        "time_signatures",
+        "rehearsal_marks",
+        "revision_history",
+        "unparsed_nodes"
+      ]
+    },
+    "score_field_matrix": [
+      {
+        "classification": "contract_constant_needs_policy",
+        "field": "version",
+        "kotlin_required": true,
+        "note": "数据模型 semver 常量，不是识别事实；Q-02A 提案未列由谁/哪个常量写，需固定为事实而非猜识别值。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "proposed_context",
+        "field": "score_id",
+        "kotlin_required": true,
+        "note": "ScoreAssemblyContext.scoreId",
+        "proposal_context_field": "scoreId"
+      },
+      {
+        "classification": "proposed_context",
+        "field": "score_revision",
+        "kotlin_required": true,
+        "note": "ScoreAssemblyContext.scoreRevision",
+        "proposal_context_field": "scoreRevision"
+      },
+      {
+        "classification": "proposed_context",
+        "field": "meta",
+        "kotlin_required": true,
+        "note": "ScoreAssemblyContext.meta（title/composer/arranger/copyright/source_note 由调用方显式给，不能从图片猜）",
+        "proposal_context_field": "meta"
+      },
+      {
+        "classification": "proposed_context",
+        "field": "source",
+        "kotlin_required": true,
+        "note": "ScoreAssemblyContext.source（provenance/type/source_file_ref/musicxml_version/raw_assets 由调用方给）",
+        "proposal_context_field": "source"
+      },
+      {
+        "classification": "proposed_context",
+        "field": "tuning",
+        "kotlin_required": true,
+        "note": "ScoreAssemblyContext.tuning（Tuning 含 version/tuning_id/name/6 弦；调用方显式给）",
+        "proposal_context_field": "tuning"
+      },
+      {
+        "classification": "proposed_context",
+        "field": "capo",
+        "kotlin_required": true,
+        "note": "ScoreAssemblyContext.capo",
+        "proposal_context_field": "capo"
+      },
+      {
+        "classification": "proposed_context",
+        "field": "ticks_per_quarter",
+        "kotlin_required": true,
+        "note": "ScoreAssemblyContext.ticksPerQuarter；全曲唯一，不能由占位拍号推",
+        "proposal_context_field": "ticksPerQuarter"
+      },
+      {
+        "classification": "missing_non_derivable_policy",
+        "field": "parts",
+        "kotlin_required": true,
+        "note": "Score.required parts: List<Part>；Part 需 part_id/name/instrument/staff_count。AcceptedPage/LineResult/提案上下文都没有声部信息，也没有批准默认单古典吉他声部。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "blocked_from_real_lines",
+        "field": "measures",
+        "kotlin_required": true,
+        "note": "需真实连续 measure_index/number/start_tick/duration_ticks/voices；当前每系统只 1 个 number=0 合成桶，无真实 tick/小节。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "missing_non_derivable_source",
+        "field": "playback_map",
+        "kotlin_required": true,
+        "note": "Score 必填 repeats/voltas/jumps；LineResult 只有粗 barline_end，observations 只有不完整 volta 类型且当前只产 accidental，不能合并/跳转。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "blocked_from_real_lines",
+        "field": "slurs",
+        "kotlin_required": true,
+        "note": "Score 需全曲 Slur 对象，events 仅逐音 start/stop/kind 占位；当前 266/266 slur=null，无跨页/全局 ID 装配。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "missing_non_derivable_source",
+        "field": "tempo_map",
+        "kotlin_required": true,
+        "note": "需真实速度文字/位置；当前 texts=0，LineResult 无速度字段/解析，不能推断默认 BPM。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "blocked_from_real_lines",
+        "field": "key_signatures",
+        "kotlin_required": true,
+        "note": "当前唯一 key 仅档位占位 fifths=0/mode=null 且无真实 measure_index；需真实调号与小节位置。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "blocked_from_real_lines",
+        "field": "time_signatures",
+        "kotlin_required": true,
+        "note": "当前唯一 time 仅占位 4/4，无真实 measure_index/变化；需真实拍号与小节位置。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "missing_non_derivable_source",
+        "field": "rehearsal_marks",
+        "kotlin_required": true,
+        "note": "需真实排练标记/位置；当前 texts=0，无结构字段。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "missing_non_derivable_policy",
+        "field": "revision_history",
+        "kotlin_required": true,
+        "note": "Score 必填；上下文没有修订历史/创建条目策略，Q-02A 未说明初始 revision_history 由谁给。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "missing_non_derivable_policy",
+        "field": "unparsed_nodes",
+        "kotlin_required": true,
+        "note": "Score 必填原始未解析节点保留；当前 unknown_symbols=0，尚无转换保留策略/节点身份，不能默认丢。",
+        "proposal_context_field": null
+      },
+      {
+        "classification": "optional_default_empty",
+        "field": "harmonies",
+        "kotlin_required": false,
+        "note": "Kotlin 默认 emptyList；可选容量，不等于所有真实 harmony 已覆盖；当前未建模。",
+        "proposal_context_field": null
+      }
+    ],
+    "score_field_summary": {
+      "classification_counts_including_optional_harmonies": {
+        "blocked_from_real_lines": 4,
+        "contract_constant_needs_policy": 1,
+        "missing_non_derivable_policy": 3,
+        "missing_non_derivable_source": 3,
+        "optional_default_empty": 1,
+        "proposed_context": 7
+      },
+      "harmonies_optional_default_empty": true,
+      "missing_kinds_breakdown": {
+        "blocked_from_real_lines": 4,
+        "contract_constant_needs_policy": 1,
+        "missing_non_derivable_policy": 3,
+        "missing_non_derivable_source": 3
+      },
+      "proposed_context_fields": 7,
+      "required_covered_by_proposed_context": 7,
+      "required_fields": 18,
+      "required_not_covered_by_proposed_context": [
+        "version",
+        "parts",
+        "measures",
+        "playback_map",
+        "slurs",
+        "tempo_map",
+        "key_signatures",
+        "time_signatures",
+        "rehearsal_marks",
+        "revision_history",
+        "unparsed_nodes"
+      ]
+    },
+    "score_meta_fields": {
+      "fields": [
+        "title",
+        "composer",
+        "arranger",
+        "copyright",
+        "source_note"
+      ],
+      "optional_default": [],
+      "required": [
+        "title",
+        "composer",
+        "arranger",
+        "copyright",
+        "source_note"
+      ]
+    },
+    "score_source_fields": {
+      "fields": [
+        "provenance",
+        "type",
+        "source_file_ref",
+        "musicxml_version",
+        "raw_assets"
+      ],
+      "optional_default": [],
+      "required": [
+        "provenance",
+        "type",
+        "source_file_ref",
+        "musicxml_version",
+        "raw_assets"
+      ]
+    },
+    "tuning_fields": {
+      "fields": [
+        "version",
+        "tuning_id",
+        "name",
+        "strings"
+      ],
+      "optional_default": [],
+      "required": [
+        "version",
+        "tuning_id",
+        "name",
+        "strings"
+      ]
+    },
+    "voice_fields": {
+      "fields": [
+        "voice_index",
+        "part_id",
+        "staff_index",
+        "events"
+      ],
+      "optional_default": [],
+      "required": [
+        "voice_index",
+        "part_id",
+        "staff_index",
+        "events"
+      ]
+    }
+  }
+}
