@@ -1,0 +1,276 @@
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileKotlinJvm UP-TO-DATE
+> Task :core:model:compileJvmMainJava NO-SOURCE
+> Task :core:model:jvmProcessResources NO-SOURCE
+> Task :core:model:processJvmMainResources SKIPPED
+> Task :core:model:jvmMainClasses UP-TO-DATE
+> Task :core:model:jvmJar UP-TO-DATE
+> Task :core:musicxml:kmpPartiallyResolvedDependenciesChecker
+> Task :core:layout:kmpPartiallyResolvedDependenciesChecker
+> Task :contracts:kmpPartiallyResolvedDependenciesChecker
+> Task :core:audio:kmpPartiallyResolvedDependenciesChecker
+> Task :core:layout:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:righthand:kmpPartiallyResolvedDependenciesChecker
+> Task :core:musicxml:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:righthand:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:audio:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :contracts:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:fingering:kmpPartiallyResolvedDependenciesChecker
+> Task :core:theory:kmpPartiallyResolvedDependenciesChecker
+> Task :core:layout:jvmProcessResources NO-SOURCE
+> Task :core:righthand:jvmProcessResources NO-SOURCE
+> Task :core:semantic:kmpPartiallyResolvedDependenciesChecker
+> Task :core:musicxml:jvmProcessResources NO-SOURCE
+> Task :core:righthand:processJvmMainResources SKIPPED
+> Task :core:fingering:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:audio:jvmProcessResources NO-SOURCE
+> Task :core:musicxml:processJvmMainResources SKIPPED
+> Task :core:theory:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:semantic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:audio:processJvmMainResources SKIPPED
+> Task :tools:recognition-cli:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:theory:jvmProcessResources NO-SOURCE
+> Task :core:semantic:jvmProcessResources NO-SOURCE
+> Task :core:layout:processJvmMainResources SKIPPED
+> Task :tools:recognition-cli:processResources NO-SOURCE
+> Task :core:theory:processJvmMainResources SKIPPED
+> Task :core:fingering:jvmProcessResources NO-SOURCE
+> Task :core:semantic:processJvmMainResources SKIPPED
+> Task :tools:recognition-cli:processTestResources NO-SOURCE
+> Task :core:fingering:processJvmMainResources SKIPPED
+> Task :contracts:compileKotlinJvm UP-TO-DATE
+> Task :contracts:compileJvmMainJava NO-SOURCE
+> Task :core:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :contracts:jvmProcessResources NO-SOURCE
+> Task :core:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :contracts:processJvmMainResources SKIPPED
+> Task :contracts:jvmMainClasses UP-TO-DATE
+> Task :core:recognition:jvmProcessResources NO-SOURCE
+> Task :core:recognition:processJvmMainResources SKIPPED
+> Task :contracts:jvmJar UP-TO-DATE
+> Task :core:layout:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:musicxml:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:model:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:theory:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:audio:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:righthand:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:recognition:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:semantic:compileKotlinJvm UP-TO-DATE
+> Task :core:layout:compileKotlinJvm UP-TO-DATE
+> Task :core:theory:compileKotlinJvm UP-TO-DATE
+> Task :core:fingering:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :contracts:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:theory:compileJvmMainJava NO-SOURCE
+> Task :contracts:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:layout:compileJvmMainJava NO-SOURCE
+> Task :core:theory:jvmMainClasses UP-TO-DATE
+> Task :core:fingering:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:semantic:compileJvmMainJava NO-SOURCE
+> Task :core:layout:jvmMainClasses UP-TO-DATE
+> Task :core:audio:compileKotlinJvm UP-TO-DATE
+> Task :core:recognition:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:semantic:jvmMainClasses UP-TO-DATE
+> Task :core:righthand:compileKotlinJvm UP-TO-DATE
+> Task :core:audio:compileJvmMainJava NO-SOURCE
+> Task :core:audio:jvmMainClasses UP-TO-DATE
+> Task :core:musicxml:compileKotlinJvm UP-TO-DATE
+> Task :core:theory:jvmJar UP-TO-DATE
+> Task :core:layout:jvmJar UP-TO-DATE
+> Task :core:musicxml:compileJvmMainJava NO-SOURCE
+> Task :core:musicxml:jvmMainClasses UP-TO-DATE
+> Task :core:theory:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:righthand:compileJvmMainJava NO-SOURCE
+> Task :core:audio:jvmJar UP-TO-DATE
+> Task :core:semantic:jvmJar UP-TO-DATE
+> Task :ui:checkJvmMainComposeLibrariesCompatibility
+> Task :core:musicxml:jvmJar UP-TO-DATE
+> Task :core:audio:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:righthand:jvmMainClasses UP-TO-DATE
+> Task :core:layout:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :ios:app:checkJvmMainComposeLibrariesCompatibility
+> Task :core:musicxml:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:righthand:jvmJar UP-TO-DATE
+> Task :core:llmomr:kmpPartiallyResolvedDependenciesChecker
+> Task :core:semantic:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:llmomr:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:righthand:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:semantic:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:recognition:compileKotlinJvm UP-TO-DATE
+> Task :core:recognition:compileJvmMainJava NO-SOURCE
+> Task :core:recognition:jvmMainClasses UP-TO-DATE
+> Task :core:recognition:jvmJar UP-TO-DATE
+> Task :core:llmomr:compileKotlinJvm UP-TO-DATE
+> Task :core:fingering:compileKotlinJvm UP-TO-DATE
+> Task :core:llmomr:compileJvmMainJava NO-SOURCE
+> Task :core:fingering:compileJvmMainJava NO-SOURCE
+> Task :core:fingering:jvmMainClasses UP-TO-DATE
+> Task :core:llmomr:jvmProcessResources NO-SOURCE
+> Task :core:llmomr:processJvmMainResources SKIPPED
+> Task :core:llmomr:jvmMainClasses UP-TO-DATE
+> Task :core:fingering:jvmJar UP-TO-DATE
+> Task :core:llmomr:jvmJar UP-TO-DATE
+> Task :core:llmomr:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :core:llmomr:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :tools:recognition-cli:compileKotlin UP-TO-DATE
+> Task :tools:recognition-cli:compileJava NO-SOURCE
+> Task :tools:recognition-cli:classes UP-TO-DATE
+> Task :tools:recognition-cli:jar UP-TO-DATE
+> Task :tools:recognition-cli:compileTestKotlin UP-TO-DATE
+> Task :tools:recognition-cli:compileTestJava NO-SOURCE
+> Task :tools:recognition-cli:testClasses UP-TO-DATE
+> Task :tools:recognition-cli:test UP-TO-DATE
+> Task :ui:kmpPartiallyResolvedDependenciesChecker
+> Task :ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForCommonMain SKIPPED
+> Task :ui:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForJvmMain SKIPPED
+> Task :ui:convertXmlValueResourcesForSkikoMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForSkikoMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForSkikoMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForSkikoMain SKIPPED
+> Task :ui:generateActualResourceCollectorsForJvmMain SKIPPED
+> Task :ui:generateComposeResClass SKIPPED
+> Task :ui:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :ui:compileKotlinJvm UP-TO-DATE
+> Task :ui:compileJvmMainJava NO-SOURCE
+> Task :ui:assembleJvmMainResources UP-TO-DATE
+> Task :ui:jvmProcessResources UP-TO-DATE
+> Task :ui:processJvmMainResources SKIPPED
+> Task :ui:jvmMainClasses UP-TO-DATE
+> Task :ui:jvmJar UP-TO-DATE
+> Task :ui:checkIosSimulatorArm64MainComposeLibrariesCompatibility
+> Task :ui:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :ui:convertXmlValueResourcesForAppleMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForAppleMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForAppleMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForAppleMain SKIPPED
+> Task :ui:convertXmlValueResourcesForIosMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForIosMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForIosMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForIosMain SKIPPED
+> Task :ui:convertXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForIosSimulatorArm64Main NO-SOURCE
+> Task :ui:generateResourceAccessorsForIosSimulatorArm64Main SKIPPED
+> Task :ui:convertXmlValueResourcesForNativeMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForNativeMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForNativeMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForNativeMain SKIPPED
+> Task :ui:generateActualResourceCollectorsForIosSimulatorArm64Main SKIPPED
+> Task :ui:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :core:model:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:model:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements UP-TO-DATE
+> Task :ios:app:kmpPartiallyResolvedDependenciesChecker
+> Task :ios:app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ios:app:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :contracts:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :ios:app:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForCommonMain SKIPPED
+> Task :ios:app:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForJvmMain SKIPPED
+> Task :ios:app:generateActualResourceCollectorsForJvmMain SKIPPED
+> Task :ios:app:generateComposeResClass SKIPPED
+> Task :ios:app:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :core:audio:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:musicxml:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:theory:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:righthand:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:layout:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:semantic:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:llmomr:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:recognition:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :core:fingering:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :ui:compileKotlinIosSimulatorArm64 UP-TO-DATE
+> Task :ios:app:checkJvmTestComposeLibrariesCompatibility
+> Task :ios:app:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForCommonTest SKIPPED
+> Task :ios:app:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForJvmTest SKIPPED
+> Task :ios:app:assembleJvmMainResources UP-TO-DATE
+> Task :ios:app:jvmProcessResources UP-TO-DATE
+> Task :ios:app:processJvmMainResources SKIPPED
+> Task :ios:app:assembleJvmTestResources UP-TO-DATE
+> Task :ios:app:jvmTestProcessResources UP-TO-DATE
+> Task :ios:app:processJvmTestResources SKIPPED
+> Task :ios:app:checkIosSimulatorArm64MainComposeLibrariesCompatibility
+> Task :ios:app:downloadKotlinNativeDistribution UP-TO-DATE
+> Task :ios:app:convertXmlValueResourcesForAppleMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForAppleMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForAppleMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForAppleMain SKIPPED
+> Task :ios:app:convertXmlValueResourcesForIosMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForIosMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForIosMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForIosMain SKIPPED
+> Task :ios:app:convertXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForIosSimulatorArm64Main NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForIosSimulatorArm64Main SKIPPED
+> Task :ios:app:convertXmlValueResourcesForNativeMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForNativeMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForNativeMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForNativeMain SKIPPED
+> Task :ios:app:generateActualResourceCollectorsForIosSimulatorArm64Main SKIPPED
+
+> Task :ios:app:compileKotlinIosSimulatorArm64
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/LibraryHome.kt:1106:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/LibraryScoreInfoDialog.kt:276:17 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/SetlistsScreen.kt:826:21 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:681:25 Condition is always 'true'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:756:59 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:757:52 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:2677:87 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/LibrarySorting.ios.kt:7:21 This cast can never succeed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalInkPdfExport.ios.kt:96:49 Elvis operator (?:) always returns the left operand of non-nullable type 'PDFDocument'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalInkPdfExport.ios.kt:185:50 Elvis operator (?:) always returns the left operand of non-nullable type 'UIImage'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalLibrary.ios.kt:59:70 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalPageEditing.ios.kt:49:47 Elvis operator (?:) always returns the left operand of non-nullable type 'PDFDocument'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalPageEditing.ios.kt:82:57 Elvis operator (?:) always returns the left operand of non-nullable type 'PDFDocument'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalPageEditing.ios.kt:83:55 Elvis operator (?:) always returns the left operand of non-nullable type 'PDFDocument'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/UserLibrary.ios.kt:101:76 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/UserLibrary.ios.kt:168:74 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/annotation/AnnotationStore.ios.kt:62:69 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/annotation/OriginalInkStore.ios.kt:62:69 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/omr/Sha256.ios.kt:13:52 Redundant call of conversion method.
+
+> Task :ios:app:compileKotlinJvm
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/LibraryHome.kt:1106:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/LibraryScoreInfoDialog.kt:276:17 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/SetlistsScreen.kt:826:21 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:681:25 Condition is always 'true'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:756:59 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:757:52 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:2677:87 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmMain/kotlin/com/guitarscore/app/MetadataTranslation.jvm.kt:11:26 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+
+> Task :ios:app:compileJvmMainJava NO-SOURCE
+> Task :ios:app:jvmMainClasses
+> Task :ios:app:jvmJar
+> Task :ios:app:compileTestKotlinJvm UP-TO-DATE
+> Task :ios:app:compileJvmTestJava NO-SOURCE
+> Task :ios:app:jvmTestClasses UP-TO-DATE
+> Task :ios:app:jvmTest
+
+[Incubating] Problems report is available at: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 30s
+94 actionable tasks: 22 executed, 72 up-to-date

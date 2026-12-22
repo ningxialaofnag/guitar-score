@@ -84,6 +84,10 @@ class DetectorWorker:
         self.copisteria = copisteria.resolve()
         self.request_timeout_s = request_timeout_s
         self._identity: dict[str, Any] | None = None
+        # Detector-recognized clef/key/time from the immediately preceding
+        # physical system, keyed by (page_id, order).  A fallback line default
+        # is never stored here (see semantic_producer.resolved_attribute_carry).
+        self._attribute_carry: dict[tuple[str, int], dict[str, Any]] = {}
         default_copisteria = (Path.home() / "Documents/musvit-eval/copisteria").resolve()
         if require_default_copisteria and self.copisteria != default_copisteria:
             raise WorkerError(
@@ -289,15 +293,31 @@ class DetectorWorker:
             for key, value in expected_fields.items():
                 if result_obj.get(key) != value:
                     raise WorkerError("OUTPUT_INVALID", f"LineResult {key} is not bound to this request")
+            raw_evidence = (
+                work_dir / "detector-raw" / "raw-adaptive" / f"page-01-sys{order}.json"
+            ).is_file()
+            previous_attributes = (
+                self._attribute_carry.get((page_id, order - 1)) if raw_evidence and order > 1 else None
+            )
             try:
                 result_obj = semantic_producer.enrich_from_detector_files(
                     result_obj,
                     work_dir,
                     order=order,
                     detector_width=DETECTOR_WIDTH,
+                    inherited_attributes=previous_attributes,
                 )
             except semantic_producer.ProducerError as exc:
                 raise WorkerError("OUTPUT_INVALID", f"semantic producer failed: {exc}") from exc
+            if raw_evidence:
+                # Re-recognizing a system invalidates any later cached-in-this-
+                # process context for the same page; it must be rebuilt by the
+                # caller in physical order rather than reusing stale attributes.
+                for key in [k for k in self._attribute_carry if k[0] == page_id and k[1] >= order]:
+                    del self._attribute_carry[key]
+                self._attribute_carry[(page_id, order)] = semantic_producer.resolved_attribute_carry(
+                    result_obj
+                )
             try:
                 result_obj = observation_producer.enrich_from_detector_files(
                     result_obj,

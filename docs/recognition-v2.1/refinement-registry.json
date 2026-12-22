@@ -720,7 +720,7 @@
       "disposition": "进入公开修复队列，按验收通过才关闭",
       "queue_position": 5,
       "repair_status": "running",
-      "repair_note": "精修 #05 当前唯一进行中；2026-12-23 接续，尚未开始改码。"
+      "repair_note": "精修 #05 唯一 running，第三段（跨系统谱号/调号/拍号继承）已实施但仍未验收：真实 p000 s01观察2/4→s02继承2/4、s03观察3/4→s04继承3/4；D-050 与 r160 8/8 回归不变；key 仍 fallback、s02第3小节时值7/4、s03缺时值/onset、跨页上下文/tie/slur/tuplet/固定真值评分/最终入口仍未完成。"
     },
     {
       "id": "D-054",
@@ -1565,7 +1565,7 @@
   ],
   "initial_first_queue_item": "D-098",
   "progress": {
-    "refinement": "#04",
+    "refinement": "#05",
     "updated": "2026-12-23",
     "completed": [
       "D-098",
@@ -1576,7 +1576,7 @@
     "current": "D-053",
     "current_status": "running",
     "remaining_queue": 50,
-    "evidence": "recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md",
+    "evidence": "recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md",
     "g_a": "not_met",
     "g_b": "not_met"
   }

@@ -1,7 +1,7 @@
-# 精修 #05 · D-053 实施记录（首段 + 休止符第二段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段 + 休止符第二段 + 属性继承第三段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
-> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7**。
+> 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8**。
 
 ## 1. 本轮做到哪里
 
@@ -96,8 +96,8 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 
 - **D-050 scan72 p3 `p002-s01`（真实扫描 4311×625）**：低置信 `rest_eighth`（conf=0.138，低于 v12 0.50 门槛）不被投影，输出仍为 42 音符 / 0 休止 / 6 小节，42/42 有 duration/type/onset；新增一条透明 `sem-rest-low-confidence-001`；音高 ID/bbox/confidence 与原基线逐 ID 相同。结果见 [d050-p002-s01.json](artifacts/after-slice2/d050-p002-s01.json)。
 - **r160-lagrima 两页 8/8 系统**：结果与首段 8 份 **逐字节相等**（147 音符 / 32 小节 / 8 份 1.1 schema）；无回归。见 [after-slice2/r160](artifacts/after-slice2/r160/)。
-- **Sor 已见六页样本 `r5-s1-all p004-s01`（真实 raw）**：修复前 53 音符、0 休止；本轮 **53 音符 + 1 个真实四分之一休止（raw `rest_quarter`）**：`id=r001`、`type=quarter`、`duration=1`、`voice=2`、`onset=5/4`、`confidence=0.999`。2 小节 / 54 事件全部有 duration/type/onset；音高按 ID 与 v13 基线 53/53 不变。**App JVM 真实输入测试**把这份 LineResult 装配为 Score：53 音符 + 1 休止、休止 `onset_tick=600` / `duration_tick=480`、音高字段为 null；同时仍如实报 1 条 `MEASURE_DURATION_MISMATCH`（第 2 小节因 4/4 仍是未验证 fallback），说明字段已进谱但拍号还没验收。见 [p004-s01.json](artifacts/after-slice2/sor-p004/p004-s01.json) 与 [NewRecognitionRealInputTest.kt](../../../../ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt)。
-- **Sor `r5-s1-all p001-s01`（真实多休止样本，未通过完整节奏）**：成功投影 2 个高置信休止（eighth conf .971、16th conf .998）且 65 事件 = 63 音符 + 2 休止；但仍有 1 条音符缺时值、45 条 onset 为 null（unmatched raw note rows 阻断同小节时钟）。这证明休止投影已接上，但 D-053 仍不能关闭。见 [p001-s01.json](artifacts/after-slice2/sor-p001-partial/p001-s01.json)。
+- **`r5-s1-all`（彝族舞曲 15 页）`p004-s01`（真实 raw）**：修复前 53 音符、0 休止；本轮 **53 音符 + 1 个真实四分之一休止（raw `rest_quarter`）**：`id=r001`、`type=quarter`、`duration=1`、`voice=2`、`onset=5/4`、`confidence=0.999`。2 小节 / 54 事件全部有 duration/type/onset；音高按 ID 与 v13 基线 53/53 不变。**App JVM 真实输入测试**把这份 LineResult 装配为 Score：53 音符 + 1 休止、休止 `onset_tick=600` / `duration_tick=480`、音高字段为 null；同时仍如实报 1 条 `MEASURE_DURATION_MISMATCH`（第 2 小节因 4/4 仍是未验证 fallback），说明字段已进谱但拍号还没验收。见 [p004-s01.json](artifacts/after-slice2/sor-p004/p004-s01.json) 与 [NewRecognitionRealInputTest.kt](../../../../ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt)。**样本归属更正**：这里和原目录名沿用的“Sor/sor”是上一段笔误，真实 PDF 是 `r5-s1-all` 的彝族舞曲（SHA-256 `36f29a89…`）；产物本身不受影响。
+- **`r5-s1-all`（彝族舞曲）`p001-s01`（真实多休止样本，未通过完整节奏）**：成功投影 2 个高置信休止（eighth conf .971、16th conf .998）且 65 事件 = 63 音符 + 2 休止；但仍有 1 条音符缺时值、45 条 onset 为 null（unmatched raw note rows 阻断同小节时钟）。这证明休止投影已接上，但 D-053 仍不能关闭。见 [p001-s01.json](artifacts/after-slice2/sor-p001-partial/p001-s01.json)。
 
 ### 7.3 验证
 
@@ -107,8 +107,8 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 | `:ios:app:jvmTest` | **884/884，0 失败/错误/跳过**（新增真实 p004-s01 休止进 Score 用例） | [gradle-final2.log](artifacts/after-slice2/gradle-final2.log) |
 | `:tools:recognition-cli:test` | **28/28，0 失败/错误/跳过** | 同上 |
 | `:ios:app:compileKotlinIosSimulatorArm64` | **BUILD SUCCESSFUL** | 同上 |
-| 严格 LineResult 1.1 schema | **14/14 有效**（D-050 1 + r160 8 + Sor p001 4 + Sor p004 1） | [audit-rest-slice.json](artifacts/audit-rest-slice.json) |
-| 真实 CLI 当前身份复跑 | D-050 1/1、r160 两页 8/8、Sor p001 4/4、Sor p004 4/4 全部退出 0，身份 `85eeb3b6…f971607a` | [identity-final.json](artifacts/after-slice2/identity-final.json) 与各 run.stdout |
+| 严格 LineResult 1.1 schema | **14/14 有效**（D-050 1 + r160 8 + 彝族舞曲 p001 4 + 彝族舞曲 p004 1） | [audit-rest-slice.json](artifacts/audit-rest-slice.json) |
+| 真实 CLI 当前身份复跑 | D-050 1/1、r160 两页 8/8、彝族舞曲 p001 4/4、彝族舞曲 p004 4/4 全部退出 0，身份 `85eeb3b6…f971607a` | [identity-final.json](artifacts/after-slice2/identity-final.json) 与各 run.stdout |
 
 ### 7.4 为什么仍不能关闭 D-053
 
@@ -119,3 +119,39 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - 尚无固定独立真值逐字段评分；尚无最终模拟器/iPad 产品入口验收；G-A >99% 与 G-B ≤10.0 秒仍无同包实测。
 
 **下一轮仍只继续 D-053**：补真实拍号/调号上下文与 tie/slur/tuplet、未匹配 raw 行的节奏缺口，再做固定真值逐字段评分；通过前不进入 #06 D-026。
+
+## 8. 第三段：跨系统谱号/调号/拍号继承（2026-12-23，仍 running，未验收）
+
+**本轮只推进 D-053 的“缺少真实谱号/调号/拍号”缺口，没有开始 #06。**
+
+### 8.1 实现
+
+- `tools/local-pitch-detector/semantic_producer.py` 支持只从**同一页、紧邻前一个物理系统**已经解析出的谱号/调号/拍号继承：当前系统没观察到新属性时，才用前一个系统已观察（或按同规则已继承）的值；当前 crop 的印刷证据优先。
+  - 第一页第一个系统没有前序可继承值时，仍保留原 fallback/derived 行为和透明 warning/uncertainty；**不会把默认 4/4/0 当已观察值向后复制**。
+  - `time_signature_derived_from_uniform_detected_durations_not_printed` 的时长派生拍号不向后复制；下一系统只能继承真正检测到（或链式继承）的值。
+  - 应用继承后移除该属性的 fallback warning，改加 `time_signature_inherited_from_previous_detected_system` / `key_signature_inherited_from_previous_detected_system` / `clef_inherited_from_previous_detected_system` 明确 warning 与 `sem-time-inherited-001` 等 `missing_evidence`（说明是继承，不是本 crop 重新印刷）。
+- `worker.py` 在同一 worker 进程内按 `(page_id, order)` 保存上一物理系统的解析态；只在实际读到了 `raw-adaptive/page-01-sys{order}.json` 时更新，重跑某个系统会清掉该页后续旧状态，要求顺序重建；默认回退态不入 carry。未改模型/权重/阈值/检测算法。
+- 检测器源码身份由 `85eeb3b6…f971607a` 同步为 **`3070037481a4b8de6a6473882e847b13de308a6fbcdc9583c09b4c9cf9f0c796`**；`lock.json` 与 App `VERIFIED_LOCAL_DETECTOR_IDENTITY` 同值，权重/params 哈希未变。
+
+### 8.2 真实样本（`r5-s1-all` 彝族舞曲第一页四系统）
+
+- **修复前**：`p000-s02` 的 raw 没有拍到拍号，输出 `time=4/4` 但带 `time_signature_not_observed...` fallback；`p000-s01` 实际检测到印刷 **2/4**。同一 S1/manifest 复跑完整四系统后：
+  - `p000-s01`：**time=2/4 本系统观察**（无 time fallback/继承）；key 仍无印刷证据，明确 fallback。
+  - `p000-s02`：**time=2/4，来自 s01 继承**；time fallback warning/uncertainty 消失，新增继承 warning 和 `sem-time-inherited-001`。34 事件/3 小节及音高身份（ID/bbox/confidence）与修复前逐项相同；但第 3 小节检测时值合计仍为 **7/4**，对继承的 2/4 不一致，未通过 D-053。
+  - `p000-s03`：本系统检测到 **3/4**（无 time fallback/继承），key 仍 fallback；仍存在 8 条缺时值、29 条 onset=null（含 tuplet 等后续缺口），未通过。
+  - `p000-s04`：**time=3/4，来自 s03 继承**（前两系统为 2/4、后两系统为 3/4，按原物理行序）；各小节检测时值合计仍有 29/8、19/4、31/8，未通过 D-053。
+- **回归**：同一 D-050 单系统 `p002-s01` 结果 JSON 与第二段 **逐项完全相同**（3/4 仍为时长派生、42 事件/6 小节）；r160 两页 **8/8 系统**结果与第二段 **逐字节/JSON 完全相同**（147 事件/32 小节、time 仍 fallback/派生），说明无观察前序时行为未变。
+
+### 8.3 验证与边界
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 本地检测器单测 | **42/42 OK**（新增 4 条继承/印刷优先/派生优先/不复制 fallback） | [python-unittest.log](artifacts/after-slice3/logs/python-unittest.log) |
+| App JVM / CLI 单测 | **App 884/884、CLI 28/28**（0 失败/错误/跳过）；`:ios:app:compileKotlinIosSimulatorArm64` BUILD SUCCESSFUL | [gradle-app-cli-ios.log](artifacts/after-slice3/logs/gradle-app-cli-ios.log) |
+| 真实 p000 四系统 | 退出 0；s01 2/4 观察、s02 继承 2/4、s03 3/4 观察、s04 继承 3/4 | [p000 目录](artifacts/after-slice3/p000/)、[p000 stdout](artifacts/after-slice3/logs/p000.stdout) |
+| 真实 D-050 回归 | 与第二段 JSON 完全相同 | [d050](artifacts/after-slice3/d050/p002-s01.json)、[审计](artifacts/after-slice3/audit-attribute-slice.json) |
+| 真实 r160 两页 8 系统回归 | 8/8 与第二段 JSON 完全相同 | [r160](artifacts/after-slice3/r160/)、[审计](artifacts/after-slice3/audit-attribute-slice.json) |
+| 严格 LineResult 1.1 schema | **13/13 有效**（p000 4 + D-050 1 + r160 8） | [audit-attribute-slice.json](artifacts/after-slice3/audit-attribute-slice.json) |
+| 独立审计 | `acceptance_claimed=false`；身份锁匹配 | [audit-attribute-slice.json](artifacts/after-slice3/audit-attribute-slice.json) |
+
+仍不能关闭 D-053：真实 p000 四系统的 key 仍全部无印刷证据/fallback；p000-s02 第 3 小节节奏、s03 缺时值/onset、s04 小节时值还不对；跨**页**上下文未做（API 逐页），首个系统无印刷属性仍只能 fallback；`tie/slur/tuplet` producer、固定独立真值逐字段评分、最终模拟器/iPad 入口未做；G-A >99% / G-B ≤10.0 秒仍无同一最终包实测。下一轮仍只继续 D-053。

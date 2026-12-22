@@ -1,0 +1,100 @@
+{
+  "acceptance_claimed": false,
+  "app_jvmTest": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "status": "0 failures/errors/skips",
+    "tests": 884
+  },
+  "identity_matches_lock": true,
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task_present": true
+  },
+  "python_unittest": {
+    "ran": 42,
+    "status": "OK"
+  },
+  "recognition_cli_test": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "status": "0 failures/errors/skips",
+    "tests": 28
+  },
+  "recorded_at": "2026-12-23T04:33:05+08:00",
+  "scope": "D-053 third slice: cross-system clef/key/time carry; still running, not acceptance",
+  "source_identity": "3070037481a4b8de6a6473882e847b13de308a6fbcdc9583c09b4c9cf9f0c796",
+  "strict_line_result_1_1": {
+    "per_result": [
+      {
+        "errors": 0,
+        "system_id": "p000-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p002-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s04",
+        "valid": true
+      }
+    ],
+    "total": 13,
+    "valid": 13
+  }
+}

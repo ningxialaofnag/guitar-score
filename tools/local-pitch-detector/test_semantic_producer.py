@@ -270,6 +270,109 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertEqual(len(unsupported), 1)
         self.assertEqual(unsupported[0]["kind"], "missing_evidence")
 
+    def test_missing_printed_attributes_inherit_only_from_previous_detected_state(self):
+        rows = [
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_eighth", 100, 30, 120, 50, voice_slot="1"),
+        ]
+        inherited = {
+            "clef": {"sign": "G", "line": 2, "octave_change": 0},
+            "key": {"fifths": 4, "mode": None},
+            "time": {"beats": 2, "beat_type": 4},
+        }
+        out = producer.project_semantics(
+            line([event("n001", 110, 40)]), rows,
+            [candidate(0, 110, 40, 0)], width=W, height=H,
+            inherited_attributes=inherited,
+        )
+        self.assertEqual(out["clef"], inherited["clef"])
+        self.assertEqual(out["key"], inherited["key"])
+        self.assertEqual(out["time"], inherited["time"])
+        warnings = out["measures"][0]["warnings"]
+        self.assertIn(producer.CLEF_INHERITED_WARNING, warnings)
+        self.assertIn(producer.KEY_INHERITED_WARNING, warnings)
+        self.assertIn(producer.TIME_INHERITED_WARNING, warnings)
+        for absent in (
+            producer.CLEF_FALLBACK_WARNING,
+            producer.KEY_FALLBACK_WARNING,
+            producer.TIME_FALLBACK_WARNING,
+            producer.TIME_DERIVED_WARNING,
+        ):
+            self.assertNotIn(absent, warnings)
+        ids = {u["id"] for u in out["uncertainties"]}
+        self.assertEqual(
+            ids, {"sem-time-inherited-001", "sem-key-inherited-001", "sem-clef-inherited-001"},
+        )
+        carry = producer.resolved_attribute_carry(out)
+        self.assertEqual(carry, inherited)
+
+    def test_printed_attributes_in_this_crop_override_inherited_state(self):
+        rows = [
+            raw("clef_G2", 10, 10, 30, 90),
+            raw("meterSig_3_4", 40, 10, 60, 90),
+            raw("keySig_2s", 70, 10, 85, 90),
+            raw("measure", 100, 20, 1000, 95),
+            raw("note_quarter", 200, 30, 220, 50, voice_slot="1"),
+        ]
+        inherited = {
+            "clef": {"sign": "F", "line": 4, "octave_change": 0},
+            "key": {"fifths": -3, "mode": None},
+            "time": {"beats": 2, "beat_type": 4},
+        }
+        out = producer.project_semantics(
+            line([event("n001", 210, 40)]), rows,
+            [candidate(0, 210, 40, 0)], width=W, height=H,
+            inherited_attributes=inherited,
+        )
+        self.assertEqual(out["clef"], {"sign": "G", "line": 2, "octave_change": 0})
+        self.assertEqual(out["key"], {"fifths": 2, "mode": None})
+        self.assertEqual(out["time"], {"beats": 3, "beat_type": 4})
+        warnings = out["measures"][0]["warnings"]
+        self.assertNotIn(producer.KEY_INHERITED_WARNING, warnings)
+        self.assertNotIn(producer.TIME_INHERITED_WARNING, warnings)
+        self.assertNotIn(producer.CLEF_INHERITED_WARNING, warnings)
+        self.assertEqual(out["uncertainties"], [])
+
+    def test_inherited_meter_wins_without_deriving_a_second_meter(self):
+        rows = [
+            raw("measure", 0, 20, 500, 95),
+            raw("measure", 503, 20, 1000, 95),
+            raw("note_eighth", 90, 30, 110, 50),
+            raw("note_eighth", 150, 30, 170, 50),
+            raw("note_eighth", 210, 30, 230, 50),
+            raw("note_eighth", 590, 30, 610, 50),
+            raw("note_eighth", 650, 30, 670, 50),
+            raw("note_eighth", 710, 30, 730, 50),
+        ]
+        events = [event(f"n{i:03d}", x, 40) for i, x in enumerate((100, 160, 220, 600, 660, 720), 1)]
+        cands = [candidate(i, x, 40, i) for i, x in enumerate((100, 160, 220, 600, 660, 720))]
+        out = producer.project_semantics(
+            line(events), rows, cands, width=W, height=H,
+            inherited_attributes={"time": {"beats": 2, "beat_type": 4}},
+        )
+        self.assertEqual(out["time"], {"beats": 2, "beat_type": 4})
+        warnings = out["measures"][0]["warnings"]
+        self.assertIn(producer.TIME_INHERITED_WARNING, warnings)
+        self.assertNotIn(producer.TIME_DERIVED_WARNING, warnings)
+        ids = {u["id"] for u in out["uncertainties"]}
+        self.assertNotIn("sem-time-derived-001", ids)
+        self.assertIn("sem-time-inherited-001", ids)
+
+    def test_fallback_defaults_are_not_carried_as_detected_attributes(self):
+        rows = [
+            raw("clef_G2", 10, 10, 30, 90),
+            raw("measure", 0, 20, 1000, 95),
+            raw("note_quarter", 100, 30, 120, 50),
+        ]
+        out = producer.project_semantics(
+            line([event("n001", 110, 40)]), rows,
+            [candidate(0, 110, 40, 0)], width=W, height=H,
+        )
+        carry = producer.resolved_attribute_carry(out)
+        self.assertEqual(carry["clef"], {"sign": "G", "line": 2, "octave_change": 0})
+        self.assertIsNone(carry["key"])
+        self.assertIsNone(carry["time"])
+
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]
         with self.assertRaises(producer.ProducerError):

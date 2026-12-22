@@ -26,6 +26,13 @@ from typing import Any
 LINE_RESULT_10 = "recognition.line_result/1.0"
 DETECTOR_WIDTH = 2380
 REST_CONFIDENCE_MIN = 0.5
+TIME_FALLBACK_WARNING = "time_signature_not_observed_in_this_crop_retained_line_default"
+KEY_FALLBACK_WARNING = "key_signature_not_observed_in_this_crop_retained_line_default"
+CLEF_FALLBACK_WARNING = "clef_not_observed_in_this_crop_retained_line_default"
+TIME_DERIVED_WARNING = "time_signature_derived_from_uniform_detected_durations_not_printed"
+TIME_INHERITED_WARNING = "time_signature_inherited_from_previous_detected_system"
+KEY_INHERITED_WARNING = "key_signature_inherited_from_previous_detected_system"
+CLEF_INHERITED_WARNING = "clef_inherited_from_previous_detected_system"
 _TYPE_TO_FRACTION = {
     # LineResult rational durations use the frozen convention quarter = 1
     # (the same convention as music21 degrees and RecognitionRuleValidator).
@@ -329,8 +336,16 @@ def project_semantics(
     *,
     width: float = float(DETECTOR_WIDTH),
     height: float,
+    inherited_attributes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Return an enriched copy; input objects are not mutated."""
+    """Return an enriched copy; input objects are not mutated.
+
+    ``inherited_attributes`` is the detector-recognized state of the immediately
+    preceding physical system on the same page.  It is supplied only when the
+    previous system's attribute was actually observed (or itself inherited in
+    this same ordered run); a line-default fallback on the first system is never
+    copied forward.  A printed value in this crop always wins.
+    """
     if line_result.get("schema_version") != LINE_RESULT_10:
         raise ProducerError("semantic producer requires LineResult 1.0 input")
     if not math.isfinite(width) or width <= 0 or not math.isfinite(height) or height <= 0:
@@ -582,10 +597,27 @@ def project_semantics(
         ))
         measure_events.append(ordered)
 
-    clef, key, time = _top_attributes(raw_rows)
+    observed_clef, observed_key, observed_time = _top_attributes(raw_rows)
+    previous = inherited_attributes if isinstance(inherited_attributes, dict) else {}
+    inherited_clef = False
+    inherited_key = False
+    inherited_time = False
+    clef = observed_clef
+    key = observed_key
+    time = observed_time
+    if clef is None and isinstance(previous.get("clef"), dict):
+        clef = previous["clef"]
+        inherited_clef = True
+    if key is None and isinstance(previous.get("key"), dict):
+        key = previous["key"]
+        inherited_key = True
+    if time is None and isinstance(previous.get("time"), dict):
+        time = previous["time"]
+        inherited_time = True
     # A missing printed meter can still be stated as a derived candidate only
-    # when every measure has a uniform, fully known duration.  This is flagged
-    # and encoded as line-level time so the app never silently assumes 4/4.
+    # when no earlier system carried a detected meter and every measure has a
+    # uniform, fully known duration.  This is flagged and encoded as line-level
+    # time so the app never silently assumes 4/4.
     derived_time = False
     if time is None:
         totals: list[Fraction] = []
@@ -632,13 +664,19 @@ def project_semantics(
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
         if derived_time:
-            m_warnings.append("time_signature_derived_from_uniform_detected_durations_not_printed")
+            m_warnings.append(TIME_DERIVED_WARNING)
+        if inherited_time:
+            m_warnings.append(TIME_INHERITED_WARNING)
         if time_fallback:
-            m_warnings.append("time_signature_not_observed_in_this_crop_retained_line_default")
+            m_warnings.append(TIME_FALLBACK_WARNING)
+        if inherited_key:
+            m_warnings.append(KEY_INHERITED_WARNING)
         if key is None:
-            m_warnings.append("key_signature_not_observed_in_this_crop_retained_line_default")
+            m_warnings.append(KEY_FALLBACK_WARNING)
+        if inherited_clef:
+            m_warnings.append(CLEF_INHERITED_WARNING)
         if clef is None:
-            m_warnings.append("clef_not_observed_in_this_crop_retained_line_default")
+            m_warnings.append(CLEF_FALLBACK_WARNING)
         measure_out = {
             "number": mi + 1,
             "barline_end": _barline_end_for(box, raw_rows),
@@ -665,6 +703,18 @@ def project_semantics(
             "reason": "time signature not printed in crop; derived uniform measure total from detected durations",
             "kind": "ambiguous",
         })
+    if inherited_time and time is not None:
+        extra_uncertainties.append({
+            "id": "sem-time-inherited-001",
+            "measure": 1,
+            "event_id": None,
+            "bbox": None,
+            "reason": (
+                "time signature not printed in this crop; inherited the preceding "
+                f"detected {time.get('beats')}/{time.get('beat_type')} meter"
+            ),
+            "kind": "missing_evidence",
+        })
     if time_fallback:
         extra_uncertainties.append({
             "id": "sem-time-fallback-001",
@@ -674,6 +724,15 @@ def project_semantics(
             "reason": "time signature not observed in this crop; retained line default is not claimed as recognized",
             "kind": "missing_evidence",
         })
+    if inherited_key and key is not None:
+        extra_uncertainties.append({
+            "id": "sem-key-inherited-001",
+            "measure": 1,
+            "event_id": None,
+            "bbox": None,
+            "reason": "key signature not printed in this crop; inherited the preceding detected key",
+            "kind": "missing_evidence",
+        })
     if key is None:
         extra_uncertainties.append({
             "id": "sem-key-fallback-001",
@@ -681,6 +740,15 @@ def project_semantics(
             "event_id": None,
             "bbox": None,
             "reason": "key signature not observed in this crop; retained line default is not claimed as recognized",
+            "kind": "missing_evidence",
+        })
+    if inherited_clef and clef is not None:
+        extra_uncertainties.append({
+            "id": "sem-clef-inherited-001",
+            "measure": 1,
+            "event_id": None,
+            "bbox": None,
+            "reason": "clef not printed in this crop; inherited the preceding detected clef",
             "kind": "missing_evidence",
         })
     if clef is None:
@@ -703,6 +771,34 @@ def project_semantics(
     return out
 
 
+def resolved_attribute_carry(line_result: dict[str, Any]) -> dict[str, Any]:
+    """Return only attributes that are resolved for the next physical system.
+
+    A line default is not evidence: keep fallback components null.  Derived
+    time from assumed-uniform durations is also not copied to the next system.
+    Values observed in this crop, or inherited from the immediately preceding
+    resolved value, are carried.
+    """
+    warnings: set[str] = set()
+    for measure in line_result.get("measures") or []:
+        if isinstance(measure, dict):
+            warnings.update(str(w) for w in (measure.get("warnings") or []))
+    clef = line_result.get("clef")
+    key = line_result.get("key")
+    time = line_result.get("time")
+    return {
+        "clef": clef if isinstance(clef, dict) and CLEF_FALLBACK_WARNING not in warnings else None,
+        "key": key if isinstance(key, dict) and KEY_FALLBACK_WARNING not in warnings else None,
+        "time": (
+            time
+            if isinstance(time, dict)
+            and TIME_FALLBACK_WARNING not in warnings
+            and TIME_DERIVED_WARNING not in warnings
+            else None
+        ),
+    }
+
+
 def _fraction_key(value: Any) -> tuple[int, Fraction]:
     if not isinstance(value, str):
         return (1, Fraction(0))
@@ -721,6 +817,7 @@ def enrich_from_detector_files(
     *,
     order: int,
     detector_width: int = DETECTOR_WIDTH,
+    inherited_attributes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     raw_path = work_dir / "detector-raw" / "raw-adaptive" / f"page-01-sys{int(order)}.json"
     if not raw_path.is_file():
@@ -762,4 +859,5 @@ def enrich_from_detector_files(
     return project_semantics(
         line_result, raw_rows, candidates,
         width=float(detector_width), height=float(bottom),
+        inherited_attributes=inherited_attributes,
     )

@@ -1,0 +1,289 @@
+{
+  "acceptance_claimed": false,
+  "d050_single_system_unchanged": {
+    "events": 42,
+    "exact_equal_to_after_slice2": true,
+    "measures": 6,
+    "time": {
+      "beat_type": 4,
+      "beats": 3
+    },
+    "time_derived": true
+  },
+  "identity_matches_lock": true,
+  "p000_after": [
+    {
+      "key": {
+        "fifths": 0,
+        "mode": null
+      },
+      "key_fallback": true,
+      "measure_end_max_quarters": [
+        "2",
+        "2",
+        "2"
+      ],
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "system_id": "p000-s01",
+      "time": {
+        "beat_type": 4,
+        "beats": 2
+      },
+      "time_fallback": false,
+      "time_inherited": false,
+      "time_observed_here": true
+    },
+    {
+      "key": {
+        "fifths": 0,
+        "mode": null
+      },
+      "key_fallback": true,
+      "measure_end_max_quarters": [
+        "2",
+        "2",
+        "7/4"
+      ],
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "system_id": "p000-s02",
+      "time": {
+        "beat_type": 4,
+        "beats": 2
+      },
+      "time_fallback": false,
+      "time_inherited": true,
+      "time_observed_here": false
+    },
+    {
+      "key": {
+        "fifths": 0,
+        "mode": null
+      },
+      "key_fallback": true,
+      "measure_end_max_quarters": [
+        "5/8",
+        "1/8",
+        "31/8"
+      ],
+      "missing_duration": 8,
+      "missing_onset": 29,
+      "system_id": "p000-s03",
+      "time": {
+        "beat_type": 4,
+        "beats": 3
+      },
+      "time_fallback": false,
+      "time_inherited": false,
+      "time_observed_here": true
+    },
+    {
+      "key": {
+        "fifths": 0,
+        "mode": null
+      },
+      "key_fallback": true,
+      "measure_end_max_quarters": [
+        "29/8",
+        "19/4",
+        "31/8"
+      ],
+      "missing_duration": 0,
+      "missing_onset": 0,
+      "system_id": "p000-s04",
+      "time": {
+        "beat_type": 4,
+        "beats": 3
+      },
+      "time_fallback": false,
+      "time_inherited": true,
+      "time_observed_here": false
+    }
+  ],
+  "p000_s02_after": {
+    "event_count_unchanged": true,
+    "fallback": false,
+    "inherited": true,
+    "measure_warning": true,
+    "pitch_identity_unchanged": true,
+    "time": {
+      "beat_type": 4,
+      "beats": 2
+    },
+    "uncertainty": [
+      {
+        "bbox": null,
+        "event_id": null,
+        "id": "sem-time-inherited-001",
+        "kind": "missing_evidence",
+        "measure": 1,
+        "reason": "time signature not printed in this crop; inherited the preceding detected 2/4 meter"
+      }
+    ]
+  },
+  "p000_s02_before": {
+    "fallback": true,
+    "key": {
+      "fifths": 0,
+      "mode": null
+    },
+    "notes": 34,
+    "time": {
+      "beat_type": 4,
+      "beats": 4
+    }
+  },
+  "r160_two_page_unchanged": {
+    "all_exact_equal_to_after_slice2": true,
+    "events": 147,
+    "per_system": {
+      "p000-s01.json": {
+        "events": 19,
+        "exact_equal_to_after_slice2": true,
+        "time": {
+          "beat_type": 4,
+          "beats": 4
+        }
+      },
+      "p000-s02.json": {
+        "events": 17,
+        "exact_equal_to_after_slice2": true,
+        "time": {
+          "beat_type": 4,
+          "beats": 4
+        }
+      },
+      "p000-s03.json": {
+        "events": 17,
+        "exact_equal_to_after_slice2": true,
+        "time": {
+          "beat_type": 4,
+          "beats": 4
+        }
+      },
+      "p000-s04.json": {
+        "events": 19,
+        "exact_equal_to_after_slice2": true,
+        "time": {
+          "beat_type": 4,
+          "beats": 4
+        }
+      },
+      "p001-s01.json": {
+        "events": 20,
+        "exact_equal_to_after_slice2": true,
+        "time": {
+          "beat_type": 4,
+          "beats": 5
+        }
+      },
+      "p001-s02.json": {
+        "events": 17,
+        "exact_equal_to_after_slice2": true,
+        "time": {
+          "beat_type": 4,
+          "beats": 4
+        }
+      },
+      "p001-s03.json": {
+        "events": 19,
+        "exact_equal_to_after_slice2": true,
+        "time": {
+          "beat_type": 4,
+          "beats": 4
+        }
+      },
+      "p001-s04.json": {
+        "events": 19,
+        "exact_equal_to_after_slice2": true,
+        "time": {
+          "beat_type": 4,
+          "beats": 4
+        }
+      }
+    },
+    "systems": 8
+  },
+  "remaining_blockers": [
+    "p000-s02 measure 3 detected durations still sum to 7/4 against the inherited 2/4",
+    "p000-s03 still has missing durations/onsets; p000-s04 totals still include 29/8, 19/4, 31/8 quarter lengths",
+    "key signature remains a flagged line default across p000 (no printed key signature detected)",
+    "no context across pages when a page starts with an unprinted attribute",
+    "tie/slur/tuplet producer and fixed independent-truth scoring remain open"
+  ],
+  "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+  "scope": "D-053 cross-system attribute carry slice; not closure, not G-A/G-B, not iPad",
+  "source_identity": "3070037481a4b8de6a6473882e847b13de308a6fbcdc9583c09b4c9cf9f0c796",
+  "strict_schema": {
+    "per_result": [
+      {
+        "errors": 0,
+        "system_id": "p000-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p002-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p000-s04",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s01",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s02",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s03",
+        "valid": true
+      },
+      {
+        "errors": 0,
+        "system_id": "p001-s04",
+        "valid": true
+      }
+    ],
+    "total": 13,
+    "valid": 13
+  }
+}

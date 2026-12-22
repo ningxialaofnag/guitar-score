@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updated": "2026-12-23",
-  "note": "精修 #05 D-053 进行中（2026-12-23，首段+休止符第二段已实施但尚未验收）：raw note/小节/候选组已投影时值/类型/onset/声部/真实小节；高置信 raw rest（v12 既有 conf>=0.50）已投影为 kind=rest，低置信/不支持 mRest 只留 uncertainty；App 按真实字段生成 Score/MusicXML，缺关键字段 fail-closed。真实 Sor p004-s01 得 53 音符+1 四分之一休止（voice=2/onset=5/4/conf=.999），54/54 事件有 rhythm，App Score 休止 onset_tick=600/duration_tick=480，但第2小节仍因 4/4 fallback 报 MEASURE_DURATION_MISMATCH。D-050 低置信 rest .138 不投影，42 音符/6 小节不变、音高按 ID 不变；r160 两页 8/8 系统 147 音符/32 小节与首段逐字节相等；Sor p001-s01 投 2 休止但仍有 1 条缺时值+45 条 onset=null。Python38/App JVM884/CLI28、iOS 模拟器目标编译、严格 LineResult 1.1 14/14。未验收：key/time fallback、tie/slur/tuplet、缺时值/onset、固定真值逐字段评分、最终模拟器/iPad。已关闭23、剩余公开队列50；G-A>99% 与 G-B≤10.0秒仍无同一最终包实测，未宣达标。",
+  "note": "精修 #05 D-053 进行中（2026-12-23，首段+休止符第二段+跨系统属性继承第三段，尚未验收）：真实 p000 四系统中 s01 观察2/4、s02 继承2/4（修复前fallback4/4，音高/事件数不变），s03 观察3/4、s04 继承3/4；D-050 单系统与第二段逐项相同，r160 两页8/8逐项相同。仍不能关闭：p000调号全fallback、s02第3小节时值7/4、s03有8条缺时值/29条onset=null、s04小节时值不符；跨页上下文、tie/slur/tuplet、固定真值评分、最终模拟器/iPad未做。Python42/42、App JVM884/884、CLI28/28、iOS模拟器目标编译通过，严格LineResult 1.1 schema13/13。累计关闭23、剩余公开队列50；G-A>99%与G-B≤10.0秒仍无同一最终包实测，未宣达标。",
   "hardTargets": {
     "accuracy": ">99%",
     "singlePageSeconds": 10
@@ -42,7 +42,7 @@
   ],
   "recentlyCompleted": "精修 #04 D-050「真实扫描裁图找不到谱线」已按原复现的 scan72 p3 裁图验收通过（2026-12-23，本机宿主/CLI阶段）：修复前同一路径退出2、无结果，错误 hint=38.372625；修后同一命令退出0、1/1系统42事件/1小节/0不确定/0观察，严格LineResult 1.1 schema 0错、manifest裁图与模型/身份锁/结果哈希绑定通过。根因是真实扫描最上谱线峰值90.7%、最强线94.2%，相对最强96.5%阈值90.9%误排除仍在既有绝对90%下限之上的最外线；仅在该相对轮失败后用既有90%下限在同一墨迹带重跑原best_grid，线距/拟合/评分守卫未变，未改权重/后处理阈值/音高/置信度/真值。r160-lagrima两页8/8系统147事件，8/8结果SHA与D-098旧宿主结果逐个相同；旧98/D-098 8/D-100 6网格全部不变。Python27/27、App JVM882/882、CLI28/28；重建CLI后9份结果与重建前逐字节同。证据 docs/recognition-v2.1/evidence/refinement-4-d050-2026-12-23/README.md。G-A/G-B和真机仍未达标。",
   "pending": [
-    "当前唯一进行中：精修 #05 · D-053（P0，running，首段+休止符第二段已实施未验收）— 真实 Sor p004-s01 的 53 音符+1 四分之一休止已进 LineResult 与 App Score（仍报第2小节时长 fallback 不符）；r160 8/8 结果与首段逐字节不变，D-050 42 音符/6 小节不变；但 key/time fallback、tie/slur/tuplet、真实样本缺时值/onset、固定真值评分与模拟器验收未完成。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md。",
+    "当前唯一进行中：精修 #05 · D-053（P0，running，首段+休止符第二段+属性继承第三段已实施未验收）— 真实彝族舞曲 p000 四系统已实现 s01观察2/4→s02继承2/4、s03观察3/4→s04继承3/4；D-050 与 r160 8/8 回归不变；但调号仍fallback、p000-s02第3小节时值7/4、p000-s03缺时值/onset、跨页上下文、tie/slur/tuplet、固定真值评分与模拟器验收未完成。见 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md。",
     "剩余公开队列50条中，D-053为当前条，其余49条均todo；随后 #06 D-026 严格对照器语义，后续准确率字段/评测、产品回执与看谱缺陷、工程门禁；完整顺序与验收见 REFINEMENT-REGISTRY.md。",
     "硬指标未宣达标：G-A 严格>99%与 G-B 最慢≤10.0秒须同一最终包、真实入口、独立固定真值；当前 LineResult 已有真实小节/时值/声部/onset及部分高置信休止候选，但调号/拍号仍有 fallback、真实样本还有缺时值/onset，完整字段与全量实测未过，不能把结构计数当准确率。",
     "精修全闭环后：全量统一复查→双硬指标同包同时通过→iPad真机实测→功能审计审核与完善；不新增计划外功能。"
@@ -301,7 +301,7 @@
       "stage": "FIX",
       "status": "doing",
       "title": "精修 #05 · D-053 · 输出缺完整记谱字段【进行中】",
-      "detail": "队列第5，P0；2026-12-23 首段+休止符第二段已实施未验收：semantic_producer 投影 raw 时值/类型/附点/声部/onset/真实小节，并按 v12 既有 conf>=0.50 投影高置信 raw rest 为 kind=rest（低置信/不支持 mRest 只留 uncertainty）；App 按真实字段生成 Score/MusicXML，缺关键字段拒绝合成占位。D-050 42 音符/6 小节与首段音高不变、低置信 rest 不投影；r160 8/8 系统 147 音符/32 小节与首段逐字节相等；Sor 真实 p004-s01 得 53 音符+1 四分之一休止进 App Score（休止 onset_tick=600/duration_tick=480，仍报第2小节 MEASURE_DURATION_MISMATCH）；p001-s01 投 2 休止但仍有1条缺时值+45条onset=null。Python38、App JVM884、CLI28、iOS模拟器目标编译通过，严格 schema14/14。但 key/time fallback、tie/slur/tuplet producer、真实样本缺时值/onset、固定真值评分和模拟器验收未完成，继续 running。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md。"
+      "detail": "队列第5，P0；2026-12-23 首段+休止符第二段+跨系统属性继承第三段已实施未验收：semantic_producer 投影 raw 时值/类型/附点/声部/onset/真实小节与高置信 raw rest；第三段加入同页紧邻前序已解析谱号/调号/拍号继承，印刷证据优先、fallback/派生不向后复制，worker维护顺序carry并同步源码身份30700374…cf9f0c796。真实 r5-s1-all（彝族舞曲）p000 四系统：s01观察2/4→s02继承2/4（修复前fallback4/4，34音符/3小节与音高身份不变）、s03观察3/4→s04继承3/4；D-050 与第二段逐项相同、r160两页8/8逐项相同。仍不能关闭：调号全fallback、s02第3小节7/4、s03有8条缺时值/29条onset=null、s04小节时值不符；跨页上下文、tie/slur/tuplet、固定真值评分、模拟器验收未完成。Python42/42、App JVM884/884、CLI28/28、iOS模拟器目标编译通过，严格schema13/13。证据 docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md。"
     },
     {
       "id": "FIX-D-026",
