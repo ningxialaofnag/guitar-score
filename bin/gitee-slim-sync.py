@@ -136,7 +136,8 @@ def build() -> tuple[list[str], list[str]]:
         raise RuntimeError(f"slim repo commit count {count} != {KEEP_VERSIONS}")
     files = len(git_out(["ls-files"], cwd=BUILD).splitlines())
     # Keep the two-commit build compact and make reported size deterministic (no auto-gc race).
-    run(["git", "gc", "--quiet", "--prune=now"], cwd=BUILD)
+    run(["git", "repack", "-adf", "--window=250", "--depth=50", "--quiet"], cwd=BUILD)
+    run(["git", "prune-packed"], cwd=BUILD)
     git_dir_bytes = sum(p.stat().st_size for p in (BUILD / ".git").rglob("*") if p.is_file())
     print(f"slim 构建完成：{BUILD}")
     print(f"提交数：{count}；跟踪文件：{files}；.git 压缩后约 {git_dir_bytes / 1024 / 1024:.1f} MiB")
