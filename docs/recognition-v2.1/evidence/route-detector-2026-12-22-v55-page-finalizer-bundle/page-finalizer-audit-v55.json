@@ -1,0 +1,54 @@
+{
+  "bundle_files": [
+    {
+      "bytes": 1153,
+      "name": "manifest.json",
+      "sha256": "01554f9bfd22e712ea513ef7d558e93fd40e105c48c16888af6f9f7c3021a65b"
+    },
+    {
+      "bytes": 2229,
+      "name": "result.json",
+      "sha256": "0a69a94ad5a74be7b7d0d6f185462b652d13347199b73c5d3386f78bc6aa2110"
+    },
+    {
+      "bytes": 2877,
+      "name": "evidence.json",
+      "sha256": "cd5fca447f82f866074a63ba2f31a9a1acd3b8b7398c6f4fc32a612922be882d"
+    },
+    {
+      "bytes": 405,
+      "name": "checksums.json",
+      "sha256": "c799b449262e0f223636c559be705c1003f10ad75ac3a1ad3b051a323ecb4d57"
+    }
+  ],
+  "checks": {
+    "checksums_canonical": true,
+    "external_root": true,
+    "file_bytes": [
+      1153,
+      2229,
+      2877,
+      405
+    ],
+    "four_payload_hashes": [
+      "01554f9bfd22e712ea513ef7d558e93fd40e105c48c16888af6f9f7c3021a65b",
+      "0a69a94ad5a74be7b7d0d6f185462b652d13347199b73c5d3386f78bc6aa2110",
+      "cd5fca447f82f866074a63ba2f31a9a1acd3b8b7398c6f4fc32a612922be882d",
+      "c799b449262e0f223636c559be705c1003f10ad75ac3a1ad3b051a323ecb4d57"
+    ],
+    "line_count_matches_manifest": true,
+    "line_order_crop_ids": true,
+    "manifest_sha_matches_result": true,
+    "mixed_versions_preserved": true,
+    "observations_preserved": true,
+    "result_json_sha_matches_evidence": true,
+    "schema_errors": [],
+    "schema_validated": true,
+    "totals_calls_tokens_wall_consistent": true,
+    "uncertainties_preserved": true
+  },
+  "external_root_sha256": "a9a2b97f86ee4d3baa56a407cbfd50a19bfb03ff7f947c91c492b6c2eef1e804",
+  "ok": true,
+  "schema": "guitar-score.recognition.page-bundle-audit/1",
+  "scope": "synthetic stored fixture only; independent Python recomputation; not recognition/K1-K6/Score acceptance"
+}
