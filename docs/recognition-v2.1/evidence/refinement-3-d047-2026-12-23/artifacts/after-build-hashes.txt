@@ -1,0 +1,13 @@
+6fd534ce392a7a7557cb177653af0dfc612cec359dc66e26790ab4ccce866333  /Users/kevin/看谱软件/guitar-score/tools/recognition-cli/build/install/recognition-cli/bin/recognition-cli
+7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05  tools/recognition-cli/build/install/recognition-cli/lib/annotations-23.0.0.jar
+6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4  tools/recognition-cli/build/install/recognition-cli/lib/commons-logging-1.3.5.jar
+3d7e21e638bc91fea7b4b71e1040b4e37de5a65b332b6cc32e10f10770945bd9  tools/recognition-cli/build/install/recognition-cli/lib/contracts-jvm-0.1.0-SNAPSHOT.jar
+e8a62be2df27a0d44191b6669c0b18df6efe5271232db8dcb8745d5d9774755b  tools/recognition-cli/build/install/recognition-cli/lib/fontbox-3.0.5.jar
+4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df  tools/recognition-cli/build/install/recognition-cli/lib/kotlin-stdlib-2.4.10.jar
+5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd  tools/recognition-cli/build/install/recognition-cli/lib/kotlinx-coroutines-core-jvm-1.10.2.jar
+d58310807ea0761adc239dfd878411b7f65ca7bc3f6aeb552d6cf665fabc346d  tools/recognition-cli/build/install/recognition-cli/lib/model-jvm-0.1.0-SNAPSHOT.jar
+f0e5d3a1e573c707e4fbcc2ee8e42ea8ca1d5261bdcb3a05a08d2118553c1e5a  tools/recognition-cli/build/install/recognition-cli/lib/pdfbox-3.0.5.jar
+6df3f3b4db4fd55ef502847ea4e4ebc58e28908800e86eab031345efe219b705  tools/recognition-cli/build/install/recognition-cli/lib/pdfbox-io-3.0.5.jar
+4fc52ea82f52060023468fb8fa58fa9df334afa951d6fddcbb620805109569ab  tools/recognition-cli/build/install/recognition-cli/lib/recognition-cli-0.1.0-SNAPSHOT.jar
+ea5c1a70afe3bfbdb5b5c0f51c45de5f823003b436a2ff7ee09f6bef29f8abb2  tools/recognition-cli/build/install/recognition-cli/lib/recognition-jvm-0.1.0-SNAPSHOT.jar
+5364ab4cd762359ec991d730af4bc3a587bff9e04f1d092b86a1acf6a9aca230  tools/recognition-cli/build/install/recognition-cli/lib/semantic-jvm-0.1.0-SNAPSHOT.jar

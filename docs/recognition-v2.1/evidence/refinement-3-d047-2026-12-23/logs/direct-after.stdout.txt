@@ -1,0 +1,1 @@
+{"systems_written": 5, "events_written": 180, "review_uncertainties": 9, "out_dir": "/private/tmp/d047-direct-out"}

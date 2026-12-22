@@ -1,0 +1,92 @@
+{
+  "scope": "S1 PageManifest/crop -> 2380px detector view -> v12 local pitch candidates -> frozen LineResult; research host adapter, pitch-only, not calibrated product S2 and not K1-K6",
+  "s1_dir": "/private/tmp/v15-s1-leyenda-p1",
+  "detector_input_width": 2380,
+  "systems_written": 5,
+  "events_written": 180,
+  "review_uncertainties": 9,
+  "systems": {
+    "p000-s01": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 36,
+      "review_uncertainties": 0,
+      "crop_sha256": "e55409f9c4552dedfddc88285fc56ee5627be951892e708def85af1857c316ff",
+      "detector_crop_size": [
+        2380,
+        136
+      ],
+      "original_crop_size": [
+        4528,
+        258
+      ]
+    },
+    "p000-s02": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 36,
+      "review_uncertainties": 2,
+      "crop_sha256": "8142922ef755a87624db94bdd624b0775a2dfcd1e5f8efdce45c0cb9916cc37b",
+      "detector_crop_size": [
+        2380,
+        265
+      ],
+      "original_crop_size": [
+        4460,
+        497
+      ]
+    },
+    "p000-s03": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 36,
+      "review_uncertainties": 2,
+      "crop_sha256": "54acca2b438b2ddd6a91bf5604df4d4a27dc9193879f50d6c0776cd15477ca14",
+      "detector_crop_size": [
+        2380,
+        272
+      ],
+      "original_crop_size": [
+        4460,
+        509
+      ]
+    },
+    "p000-s04": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 36,
+      "review_uncertainties": 3,
+      "crop_sha256": "de9caba071fd21ddb29a79e1e140c084ec90ccf59e001ff05e62dd27e1d90f8d",
+      "detector_crop_size": [
+        2380,
+        272
+      ],
+      "original_crop_size": [
+        4460,
+        510
+      ]
+    },
+    "p000-s05": {
+      "page_index": 0,
+      "detector_page": 1,
+      "events": 36,
+      "review_uncertainties": 2,
+      "crop_sha256": "0da66e01f82b67d64eb643526a8c82683af74c8aa154c8a6c634bcbdc52fb887",
+      "detector_crop_size": [
+        2380,
+        272
+      ],
+      "original_crop_size": [
+        4460,
+        509
+      ]
+    }
+  },
+  "limitations": [
+    "confidence is detector-local det_conf, not calibrated correctness probability",
+    "clef/key/time and measure number are explicit placeholders, not recognition claims",
+    "rhythm/voice/text/tie/slur/tuplet/fingering/tech fields are explicit nulls/placeholders",
+    "input is sharp printed score; scanned/skewed/shadowed/photographed pages not validated",
+    "model weights and Copisteria runtime are external to this repository"
+  ]
+}

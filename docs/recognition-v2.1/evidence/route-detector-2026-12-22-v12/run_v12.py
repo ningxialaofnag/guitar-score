@@ -108,7 +108,9 @@ def refined_cy(im, x0, y0, x1, y1):
     xa = max(0, int(math.floor(x0)) - 2)
     xb = min(w, int(math.ceil(x1)) + 2)
     ya = max(0, int(math.floor(y0)) - 2)
-    yb = min(h, int(math.ceil(y1)) + 2)
+    # The scan below is inclusive (`yb + 1`), so clamp to the last valid row
+    # (D-047: a note box touching the bottom edge previously visited y == h).
+    yb = min(h - 1, int(math.ceil(y1)) + 2)
     vals, weights = [], []
     for y in range(ya, yb + 1):
         left = im[y, max(0, int(math.floor(x0)) - 6):max(0, int(math.floor(x0)) - 1)]

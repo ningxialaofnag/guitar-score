@@ -6,11 +6,11 @@
   "frozen_product_commit": "a8c42d864cc60245f646d8a7535b6906df85548b",
   "counts": {
     "total": 106,
-    "closed": 21,
+    "closed": 22,
     "archive": 33,
-    "queue": 52
+    "queue": 51
   },
-  "first_queue_item": "D-047",
+  "first_queue_item": "D-050",
   "entries": [
     {
       "id": "D-001",
@@ -623,16 +623,16 @@
       "title": "五线谱识别 · 本地检测器在未用印刷版紧裁图越界崩溃",
       "phenomenon": "未用 Guitar Pro 印刷版《Leyenda》第1页（PDF SHA-256 `66ca2647…b4be77ef`）S1 pass、5系统，但经 v14 宿主 `local-detect` 整页退出2、无 LineResult，报 `INFERENCE_FAILED`；worker 在既有 v12 `run_v12.py:440 build_system → :114 refined_cy` 访问 `im[y,...]` 时 `IndexError: index 136 is out of bounds for axis 0 with size 136`。绕过宿主直接跑 v13 适配器亦退出1、同一 traceback，确认不是宿主协议问题。逐系统单跑 s01 失败；s02–s05 各成功（各36事件，uncertainties 2/2/3/2，schema/绑定4/4通过）。无真值，不报准确率。",
       "evidence": "[v15 复核 README](recognition-v2.1/evidence/route-detector-2026-12-22-v15-host-unseen-review/README.md) §2；`artifacts/leyenda-p1/per-system/p000-s01.stderr.txt`、`full-page.stderr.txt`、`direct-v13.stderr.txt`",
-      "ledger_status": "已登记（未修）",
-      "class": "queue",
+      "ledger_status": "**已修复精修 #03（2026-12-23，Leyenda p1 600dpi 宿主路径验收通过；见 DEFECTS 追加回执）**",
+      "class": "closed",
       "priority": "P0",
       "owner": "v12 检测器 / v13 适配器",
       "impact": "未用印刷版《Leyenda》p1 s01 越界崩溃，整页无 LineResult；检测器边界缺陷。",
       "acceptance": "复原 Leyenda p1 600dpi 宿主路径；s01 不再越界并产出通过严格 schema/身份绑定的 LineResult，p1 全页可处理；保留 s02–s05 不回归。",
-      "disposition": "进入公开修复队列，按验收通过才关闭",
+      "disposition": "精修 #03 验收通过并关闭（仅本条与研究宿主/CLI 阶段；不代表 G-A/G-B 或真机）",
       "queue_position": 3,
-      "repair_status": "running",
-      "repair_note": "精修 #03 当前唯一进行中；2026-12-23 接续，尚未开始改码。"
+      "repair_status": "done",
+      "repair_evidence": "recognition-v2.1/evidence/refinement-3-d047-2026-12-23/README.md"
     },
     {
       "id": "D-048",
@@ -674,7 +674,9 @@
       "impact": "真实扫描裁图 p002-s01 明明可见五线谱，适配器却找不到五条规则谱线；与 D-098 同类，验收时一并复查。",
       "acceptance": "复原 scan72 p3 p002-s01 裁图；适配器找到谱线并通过真实宿主产出严格 LineResult；同时复跑 r160-lagrima 两页确认与 D-098 的同根问题未只修单例。",
       "disposition": "进入公开修复队列，按验收通过才关闭",
-      "queue_position": 4
+      "queue_position": 4,
+      "repair_status": "running",
+      "repair_note": "精修 #04 当前唯一进行中；2026-12-23 接续，尚未开始改码。"
     },
     {
       "id": "D-051",
@@ -1561,16 +1563,17 @@
   ],
   "initial_first_queue_item": "D-098",
   "progress": {
-    "refinement": "#02",
+    "refinement": "#03",
     "updated": "2026-12-23",
     "completed": [
       "D-098",
-      "D-100"
+      "D-100",
+      "D-047"
     ],
-    "current": "D-047",
+    "current": "D-050",
     "current_status": "running",
-    "remaining_queue": 52,
-    "evidence": "recognition-v2.1/evidence/refinement-2-d100-2026-12-23/README.md",
+    "remaining_queue": 51,
+    "evidence": "recognition-v2.1/evidence/refinement-3-d047-2026-12-23/README.md",
     "g_a": "not_met",
     "g_b": "not_met"
   }

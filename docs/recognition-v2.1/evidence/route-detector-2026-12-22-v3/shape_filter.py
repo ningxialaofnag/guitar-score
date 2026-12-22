@@ -42,7 +42,12 @@ def profile_features(im, a):
     bw = x1 - x0
     bh = y1 - y0
     rows = []
-    for yy in range(int(np.floor(y0)) - 1, int(np.ceil(y1)) + 2):
+    # Detector boxes may touch or cross the image edge (D-047). Keep every
+    # in-bounds row unchanged and simply omit rows outside the image instead
+    # of indexing im[h].
+    first = max(0, int(np.floor(y0)) - 1)
+    last = min(im.shape[0] - 1, int(np.ceil(y1)) + 1)
+    for yy in range(first, last + 1):
         L, l, r = _run_at(im, yy, x)
         if L == 0 or L > bw + 8:
             continue

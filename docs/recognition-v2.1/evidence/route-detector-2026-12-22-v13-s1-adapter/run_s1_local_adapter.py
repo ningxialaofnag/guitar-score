@@ -105,11 +105,17 @@ def normalized_bbox(raw_bbox: list[float], width: int, height: int) -> list[floa
     x0, y0, x1, y1 = (float(v) for v in raw_bbox)
     if not all(np.isfinite([x0, y0, x1, y1])):
         raise ValueError(f"non-finite bbox: {raw_bbox!r}")
-    if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
-        raise ValueError(f"bbox {raw_bbox!r} outside detector crop {width}x{height}")
+    # Detector boxes can touch or slightly cross a crop edge (D-047: three
+    # note boxes on Leyenda s01 extend below the 136px detector crop). The
+    # frozen schema only represents the visible crop [0,1], so clamp to the
+    # image intersection, never extrapolate outside it or invent a box.
+    vx0, vy0 = max(0.0, x0), max(0.0, y0)
+    vx1, vy1 = min(float(width), x1), min(float(height), y1)
+    if not (vx0 < vx1 and vy0 < vy1):
+        raise ValueError(f"bbox {raw_bbox!r} does not intersect detector crop {width}x{height}")
     out = [
-        round(x0 / width, 6), round(y0 / height, 6),
-        round(x1 / width, 6), round(y1 / height, 6),
+        round(vx0 / width, 6), round(vy0 / height, 6),
+        round(vx1 / width, 6), round(vy1 / height, 6),
     ]
     if not (0 <= out[0] < out[2] <= 1 and 0 <= out[1] < out[3] <= 1):
         raise ValueError(f"invalid normalized bbox: {out!r}")

@@ -1,0 +1,319 @@
+{
+  "scope": "D-047 host path strict schema/identity/binding and s01-s05 regression audit",
+  "manifest_sha256": "e01b4fc6c317baf95f6d8b95dae14ece17f7945d2f104266dbac1350a60e5bda",
+  "lock_sha256": "0d51cf2b944af95457bc5f32964bfb88138d70ab21c9400306422c533a5b1949",
+  "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+  "checks": {
+    "manifest_has_five_systems": true,
+    "host_summary_recognized_five": true,
+    "host_identity_equals_lock": true,
+    "worker_identity_equals_lock": true,
+    "all_five_strict_schema_zero_errors": true,
+    "all_five_identity_bindings_pass": true,
+    "all_five_summary_counts_and_hashes_match": true,
+    "all_five_observation_refs_valid_and_unique_ids": true,
+    "all_five_host_semantic_payloads_equal_direct": true,
+    "s02_s05_regression_before_host_byte_identical": true,
+    "s02_s05_v15_direct_results_byte_identical": true,
+    "s01_legacy_had_no_result": true,
+    "s01_before_host_had_no_result": true,
+    "s01_exactly_three_oob_note_boxes_and_all_clipped_to_visible_extent": true,
+    "s01_raw_has_three_oob_note_rows_plus_nonprojected_clef": true
+  },
+  "all_checks_pass": true,
+  "results": [
+    {
+      "system_id": "p000-s01",
+      "file_sha256": "039b35ff3ad42e6a268372fa5561cb07722b1dc36ccc158aa5688bb74d9dd9d1",
+      "schema_version": "recognition.line_result/1.1",
+      "schema_error_count": 0,
+      "schema_errors": [],
+      "events": 36,
+      "measures": 1,
+      "uncertainties": 0,
+      "observations": 0,
+      "event_ids_unique": true,
+      "observation_ids_unique": true,
+      "observation_event_refs_are_existing_notes": true,
+      "binding": {
+        "system_id_matches_manifest": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      },
+      "host_summary_matches": {
+        "events": true,
+        "measures": true,
+        "uncertainties": true,
+        "result_sha256": true
+      },
+      "host_v11_semantic_payload_equals_direct_v10": true,
+      "v15_legacy_direct_file_exists": false,
+      "v15_legacy_direct_byte_identical": false,
+      "before_fix_host_file_exists": false,
+      "before_fix_host_byte_identical": false
+    },
+    {
+      "system_id": "p000-s02",
+      "file_sha256": "5d5c7251712e97b1bf10b13759e9d38d1ca84932255c00f964b946f01dd659a0",
+      "schema_version": "recognition.line_result/1.1",
+      "schema_error_count": 0,
+      "schema_errors": [],
+      "events": 36,
+      "measures": 1,
+      "uncertainties": 2,
+      "observations": 1,
+      "event_ids_unique": true,
+      "observation_ids_unique": true,
+      "observation_event_refs_are_existing_notes": true,
+      "binding": {
+        "system_id_matches_manifest": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      },
+      "host_summary_matches": {
+        "events": true,
+        "measures": true,
+        "uncertainties": true,
+        "result_sha256": true
+      },
+      "host_v11_semantic_payload_equals_direct_v10": true,
+      "v15_legacy_direct_file_exists": true,
+      "v15_legacy_direct_byte_identical": true,
+      "before_fix_host_file_exists": true,
+      "before_fix_host_byte_identical": true
+    },
+    {
+      "system_id": "p000-s03",
+      "file_sha256": "00507eca29e46be819c5455948836c3e40f2872899255bc62f19fbe178022677",
+      "schema_version": "recognition.line_result/1.1",
+      "schema_error_count": 0,
+      "schema_errors": [],
+      "events": 36,
+      "measures": 1,
+      "uncertainties": 2,
+      "observations": 2,
+      "event_ids_unique": true,
+      "observation_ids_unique": true,
+      "observation_event_refs_are_existing_notes": true,
+      "binding": {
+        "system_id_matches_manifest": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      },
+      "host_summary_matches": {
+        "events": true,
+        "measures": true,
+        "uncertainties": true,
+        "result_sha256": true
+      },
+      "host_v11_semantic_payload_equals_direct_v10": true,
+      "v15_legacy_direct_file_exists": true,
+      "v15_legacy_direct_byte_identical": true,
+      "before_fix_host_file_exists": true,
+      "before_fix_host_byte_identical": true
+    },
+    {
+      "system_id": "p000-s04",
+      "file_sha256": "aac3b1ec17206f4bdbe36e3f0c81776d8e0607918ad76d72cadaffe5eb1a611c",
+      "schema_version": "recognition.line_result/1.1",
+      "schema_error_count": 0,
+      "schema_errors": [],
+      "events": 36,
+      "measures": 1,
+      "uncertainties": 3,
+      "observations": 3,
+      "event_ids_unique": true,
+      "observation_ids_unique": true,
+      "observation_event_refs_are_existing_notes": true,
+      "binding": {
+        "system_id_matches_manifest": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      },
+      "host_summary_matches": {
+        "events": true,
+        "measures": true,
+        "uncertainties": true,
+        "result_sha256": true
+      },
+      "host_v11_semantic_payload_equals_direct_v10": true,
+      "v15_legacy_direct_file_exists": true,
+      "v15_legacy_direct_byte_identical": true,
+      "before_fix_host_file_exists": true,
+      "before_fix_host_byte_identical": true
+    },
+    {
+      "system_id": "p000-s05",
+      "file_sha256": "2e1990ac68573f98a25bf7a3bc2263859b23f8f11722a45d3bfe851e3142da4d",
+      "schema_version": "recognition.line_result/1.1",
+      "schema_error_count": 0,
+      "schema_errors": [],
+      "events": 36,
+      "measures": 1,
+      "uncertainties": 2,
+      "observations": 2,
+      "event_ids_unique": true,
+      "observation_ids_unique": true,
+      "observation_event_refs_are_existing_notes": true,
+      "binding": {
+        "system_id_matches_manifest": true,
+        "crop_sha256_matches_manifest": true,
+        "model_id_matches_lock": true,
+        "model_version_matches_lock": true,
+        "prompt_version_matches_lock": true
+      },
+      "host_summary_matches": {
+        "events": true,
+        "measures": true,
+        "uncertainties": true,
+        "result_sha256": true
+      },
+      "host_v11_semantic_payload_equals_direct_v10": true,
+      "v15_legacy_direct_file_exists": true,
+      "v15_legacy_direct_byte_identical": true,
+      "before_fix_host_file_exists": true,
+      "before_fix_host_byte_identical": true
+    }
+  ],
+  "geometry_boundary": {
+    "detector_crop_size": [
+      2380,
+      136
+    ],
+    "oob_candidate_count": 3,
+    "oob_notes": [
+      {
+        "candidate_index": 0,
+        "event_id": "n001",
+        "raw_bbox": [
+          258.9,
+          122.9,
+          284.3,
+          139.3
+        ],
+        "crop_size": [
+          2380,
+          136
+        ],
+        "expected_visible_bbox": [
+          0.108782,
+          0.903676,
+          0.119454,
+          1.0
+        ],
+        "result_bbox": [
+          0.108782,
+          0.903676,
+          0.119454,
+          1.0
+        ],
+        "matches": true
+      },
+      {
+        "candidate_index": 12,
+        "event_id": "n013",
+        "raw_bbox": [
+          991.6,
+          123.0,
+          1017.0,
+          139.4
+        ],
+        "crop_size": [
+          2380,
+          136
+        ],
+        "expected_visible_bbox": [
+          0.416639,
+          0.904412,
+          0.427311,
+          1.0
+        ],
+        "result_bbox": [
+          0.416639,
+          0.904412,
+          0.427311,
+          1.0
+        ],
+        "matches": true
+      },
+      {
+        "candidate_index": 24,
+        "event_id": "n025",
+        "raw_bbox": [
+          1704.4,
+          123.4,
+          1730.2,
+          139.1
+        ],
+        "crop_size": [
+          2380,
+          136
+        ],
+        "expected_visible_bbox": [
+          0.716134,
+          0.907353,
+          0.726975,
+          1.0
+        ],
+        "result_bbox": [
+          0.716134,
+          0.907353,
+          0.726975,
+          1.0
+        ],
+        "matches": true
+      }
+    ],
+    "raw_adaptive_oob_count": 4,
+    "raw_adaptive_oob_rows": [
+      {
+        "row": 34,
+        "cls": "note_16th",
+        "bbox": [
+          991.6,
+          123.0,
+          1017.0,
+          139.4
+        ]
+      },
+      {
+        "row": 35,
+        "cls": "note_16th",
+        "bbox": [
+          258.9,
+          122.9,
+          284.3,
+          139.3
+        ]
+      },
+      {
+        "row": 36,
+        "cls": "note_16th",
+        "bbox": [
+          1704.4,
+          123.4,
+          1730.2,
+          139.1
+        ]
+      },
+      {
+        "row": 49,
+        "cls": "clef_G2",
+        "bbox": [
+          93.0,
+          30.1,
+          141.0,
+          137.0
+        ]
+      }
+    ]
+  }
+}
