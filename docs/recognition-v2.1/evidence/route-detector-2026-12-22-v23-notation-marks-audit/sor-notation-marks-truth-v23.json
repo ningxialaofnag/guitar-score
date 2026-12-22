@@ -1,0 +1,2822 @@
+{
+  "counts": {
+    "crescent_arcs": 75,
+    "marks": 105,
+    "marks_by_glyph_name": {
+      "approxequal": 5,
+      "perthousand": 76,
+      "sterling": 20,
+      "summation": 4
+    },
+    "marks_by_kind": {
+      "rest_block_semantics_unclaimed": 4,
+      "rest_eighth_one_hook": 76,
+      "rest_sixteenth_two_hooks": 5,
+      "tuplet_numeral_3": 20
+    }
+  },
+  "limits": [
+    "Six already-seen Sor pages only; this is not a fresh blind test.",
+    "No quarter-rest glyph occurs in this six-page music-font inventory.",
+    "The block-rest glyph has no duration semantics assigned here; on these pages it coexists with pitched notes in the same measures.",
+    "A tuplet numeral is a visible mark only; tuplet group extent, ratio and onset/duration are not established by the glyph alone.",
+    "Crescent-arc outlines are geometry only. Tie vs slur and note attachment are intentionally not asserted.",
+    "No stem, beam, dot, pitch, time-signature or full-measure rhythm truth is newly asserted here; v22 remains the source for those already extracted facts."
+  ],
+  "method": "PyMuPDF rawdict Type3 music-font characters are classified by actual glyph outline/prog identity: perthousand=one-hook eighth rest, approxequal=two-hook sixteenth rest, summation=solid block rest, sterling=tuplet numeral 3. Black filled three-cubic-Bezier drawing objects are recorded as crescent-arc geometry only. Systems are assigned by nearest staff centre; no detector or raw candidate is read.",
+  "page_count": 6,
+  "rhythm_truth_sha256": "65c49dd00c7dcfd0c2cddd011c95f9d727862aea876b5dfd9cf952d341cc3a3d",
+  "schema": "guitar-score.recognition.v23.notation-marks-truth/1",
+  "scope": "Independent PDF music-font glyph and vector-curve geometry truth for the six already-seen Sor slice pages: rests, tuplet numeral-3 marks and filled crescent arcs. Not a Score, not voice/duration truth, and not a full rhythm or tie/slur semantic truth.",
+  "source_pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507",
+  "system_count": 35,
+  "systems": [
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p000-s01-arc-001",
+          "bbox_pt": [
+            372.06,
+            107.0,
+            386.25,
+            112.0
+          ],
+          "drawing_index": 49,
+          "end_pt": [
+            372.06,
+            111.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            372.06,
+            111.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p000-s01-arc-002",
+          "bbox_pt": [
+            437.75,
+            138.0,
+            451.06,
+            142.5
+          ],
+          "drawing_index": 50,
+          "end_pt": [
+            437.75,
+            138.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            437.75,
+            138.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s01-tuplet_numeral_3-001",
+          "x_pt": 454.44,
+          "y_pt": 106.25
+        }
+      ],
+      "page": 1,
+      "staff_bottom_pt": 157.0,
+      "staff_top_pt": 137.0,
+      "system": 1
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p000-s02-arc-001",
+          "bbox_pt": [
+            149.44,
+            257.5,
+            182.13,
+            265.5
+          ],
+          "drawing_index": 84,
+          "end_pt": [
+            149.44,
+            263.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            149.44,
+            263.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p000-s02-arc-002",
+          "bbox_pt": [
+            285.0,
+            258.5,
+            318.13,
+            265.0
+          ],
+          "drawing_index": 85,
+          "end_pt": [
+            285.0,
+            264.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            285.0,
+            264.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p000-s02-arc-003",
+          "bbox_pt": [
+            468.19,
+            250.5,
+            488.38,
+            255.0
+          ],
+          "drawing_index": 86,
+          "end_pt": [
+            468.19,
+            255.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            468.19,
+            255.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p000-s02-rest_eighth_one_hook-003",
+          "x_pt": 94.88,
+          "y_pt": 308.0
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s02-tuplet_numeral_3-001",
+          "x_pt": 163.06,
+          "y_pt": 269.25
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s02-tuplet_numeral_3-002",
+          "x_pt": 299.61,
+          "y_pt": 269.25
+        }
+      ],
+      "page": 1,
+      "staff_bottom_pt": 303.0,
+      "staff_top_pt": 283.0,
+      "system": 2
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p000-s03-arc-001",
+          "bbox_pt": [
+            197.88,
+            394.0,
+            226.19,
+            402.0
+          ],
+          "drawing_index": 126,
+          "end_pt": [
+            197.88,
+            400.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            197.88,
+            400.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p000-s03-arc-002",
+          "bbox_pt": [
+            437.06,
+            390.0,
+            452.81,
+            394.0
+          ],
+          "drawing_index": 127,
+          "end_pt": [
+            437.06,
+            394.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            437.06,
+            394.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s03-tuplet_numeral_3-001",
+          "x_pt": 209.44,
+          "y_pt": 406.25
+        }
+      ],
+      "page": 1,
+      "staff_bottom_pt": 440.0,
+      "staff_top_pt": 420.0,
+      "system": 3
+    },
+    {
+      "crescent_arcs": [],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p000-s04-rest_eighth_one_hook-013",
+          "x_pt": 94.88,
+          "y_pt": 591.0
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-004",
+          "x_pt": 146.06,
+          "y_pt": 547.25
+        },
+        {
+          "char": "≈",
+          "font": "T6",
+          "glyph_name": "approxequal",
+          "kind": "rest_sixteenth_two_hooks",
+          "mark_id": "p000-s04-rest_sixteenth_two_hooks-001",
+          "x_pt": 172.06,
+          "y_pt": 571.0
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-005",
+          "x_pt": 187.25,
+          "y_pt": 548.06
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-006",
+          "x_pt": 233.38,
+          "y_pt": 547.25
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-007",
+          "x_pt": 288.92,
+          "y_pt": 547.25
+        },
+        {
+          "char": "≈",
+          "font": "T6",
+          "glyph_name": "approxequal",
+          "kind": "rest_sixteenth_two_hooks",
+          "mark_id": "p000-s04-rest_sixteenth_two_hooks-002",
+          "x_pt": 314.94,
+          "y_pt": 571.0
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-008",
+          "x_pt": 330.13,
+          "y_pt": 548.06
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-009",
+          "x_pt": 376.31,
+          "y_pt": 547.25
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-010",
+          "x_pt": 433.61,
+          "y_pt": 547.25
+        },
+        {
+          "char": "≈",
+          "font": "T6",
+          "glyph_name": "approxequal",
+          "kind": "rest_sixteenth_two_hooks",
+          "mark_id": "p000-s04-rest_sixteenth_two_hooks-003",
+          "x_pt": 461.38,
+          "y_pt": 571.0
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-011",
+          "x_pt": 476.56,
+          "y_pt": 548.06
+        },
+        {
+          "char": "£",
+          "font": "T6",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p000-s04-tuplet_numeral_3-012",
+          "x_pt": 524.5,
+          "y_pt": 547.25
+        }
+      ],
+      "page": 1,
+      "staff_bottom_pt": 596.0,
+      "staff_top_pt": 576.0,
+      "system": 4
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p000-s05-arc-001",
+          "bbox_pt": [
+            344.44,
+            724.5,
+            359.0,
+            731.5
+          ],
+          "drawing_index": 266,
+          "end_pt": [
+            344.44,
+            728.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            344.44,
+            728.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p000-s05-rest_eighth_one_hook-001",
+          "x_pt": 140.38,
+          "y_pt": 737.0
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p000-s05-rest_eighth_one_hook-002",
+          "x_pt": 189.36,
+          "y_pt": 737.0
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p000-s05-rest_eighth_one_hook-003",
+          "x_pt": 356.69,
+          "y_pt": 742.0
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p000-s05-rest_eighth_one_hook-004",
+          "x_pt": 405.29,
+          "y_pt": 742.0
+        }
+      ],
+      "page": 1,
+      "staff_bottom_pt": 742.0,
+      "staff_top_pt": 722.0,
+      "system": 5
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p001-s01-arc-001",
+          "bbox_pt": [
+            220.56,
+            130.0,
+            238.56,
+            134.0
+          ],
+          "drawing_index": 54,
+          "end_pt": [
+            220.56,
+            134.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            220.56,
+            134.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p001-s01-arc-002",
+          "bbox_pt": [
+            438.13,
+            163.0,
+            443.13,
+            165.25
+          ],
+          "drawing_index": 57,
+          "end_pt": [
+            438.13,
+            163.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            438.13,
+            163.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [],
+      "page": 2,
+      "staff_bottom_pt": 186.5,
+      "staff_top_pt": 166.5,
+      "system": 1
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p001-s02-arc-001",
+          "bbox_pt": [
+            216.31,
+            242.0,
+            236.94,
+            246.0
+          ],
+          "drawing_index": 102,
+          "end_pt": [
+            216.31,
+            246.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            216.31,
+            246.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s02-rest_eighth_one_hook-001",
+          "x_pt": 514.44,
+          "y_pt": 278.5
+        },
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s02-rest_eighth_one_hook-002",
+          "x_pt": 514.44,
+          "y_pt": 303.5
+        }
+      ],
+      "page": 2,
+      "staff_bottom_pt": 298.5,
+      "staff_top_pt": 278.5,
+      "system": 2
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p001-s03-arc-001",
+          "bbox_pt": [
+            114.81,
+            383.5,
+            119.56,
+            386.25
+          ],
+          "drawing_index": 146,
+          "end_pt": [
+            115.56,
+            383.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            115.56,
+            383.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p001-s03-arc-002",
+          "bbox_pt": [
+            327.56,
+            353.5,
+            344.81,
+            357.5
+          ],
+          "drawing_index": 147,
+          "end_pt": [
+            327.56,
+            357.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            327.56,
+            357.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "∑",
+          "font": "T4",
+          "glyph_name": "summation",
+          "kind": "rest_block_semantics_unclaimed",
+          "mark_id": "p001-s03-rest_block_semantics_unclaimed-001",
+          "x_pt": 164.06,
+          "y_pt": 410.5
+        },
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s03-rest_eighth_one_hook-003",
+          "x_pt": 227.56,
+          "y_pt": 406.5
+        },
+        {
+          "char": "∑",
+          "font": "T4",
+          "glyph_name": "summation",
+          "kind": "rest_block_semantics_unclaimed",
+          "mark_id": "p001-s03-rest_block_semantics_unclaimed-002",
+          "x_pt": 374.44,
+          "y_pt": 410.5
+        },
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s03-rest_eighth_one_hook-004",
+          "x_pt": 458.309,
+          "y_pt": 407.501
+        }
+      ],
+      "page": 2,
+      "staff_bottom_pt": 410.5,
+      "staff_top_pt": 390.5,
+      "system": 3
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p001-s04-arc-001",
+          "bbox_pt": [
+            201.69,
+            493.75,
+            205.69,
+            495.75
+          ],
+          "drawing_index": 187,
+          "end_pt": [
+            201.69,
+            493.75
+          ],
+          "fill_black": true,
+          "start_pt": [
+            201.69,
+            493.75
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s04-rest_eighth_one_hook-003",
+          "x_pt": 293.69,
+          "y_pt": 516.0
+        },
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s04-rest_eighth_one_hook-001",
+          "x_pt": 334.63,
+          "y_pt": 506.0
+        },
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s04-rest_eighth_one_hook-002",
+          "x_pt": 488.63,
+          "y_pt": 506.0
+        },
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s04-rest_eighth_one_hook-004",
+          "x_pt": 488.63,
+          "y_pt": 531.0
+        }
+      ],
+      "page": 2,
+      "staff_bottom_pt": 521.0,
+      "staff_top_pt": 501.0,
+      "system": 4
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p001-s05-arc-001",
+          "bbox_pt": [
+            256.88,
+            574.0,
+            274.56,
+            578.0
+          ],
+          "drawing_index": 238,
+          "end_pt": [
+            256.88,
+            578.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            256.88,
+            578.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p001-s05-arc-002",
+          "bbox_pt": [
+            430.31,
+            610.75,
+            435.81,
+            613.25
+          ],
+          "drawing_index": 241,
+          "end_pt": [
+            430.31,
+            610.75
+          ],
+          "fill_black": true,
+          "start_pt": [
+            430.31,
+            610.75
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [],
+      "page": 2,
+      "staff_bottom_pt": 642.0,
+      "staff_top_pt": 622.0,
+      "system": 5
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p001-s06-arc-001",
+          "bbox_pt": [
+            252.63,
+            690.5,
+            272.69,
+            695.0
+          ],
+          "drawing_index": 279,
+          "end_pt": [
+            252.63,
+            694.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            252.63,
+            694.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s06-rest_eighth_one_hook-001",
+          "x_pt": 510.81,
+          "y_pt": 734.0
+        },
+        {
+          "char": "‰",
+          "font": "T4",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p001-s06-rest_eighth_one_hook-002",
+          "x_pt": 510.81,
+          "y_pt": 759.0
+        }
+      ],
+      "page": 2,
+      "staff_bottom_pt": 754.0,
+      "staff_top_pt": 734.0,
+      "system": 6
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p002-s01-arc-001",
+          "bbox_pt": [
+            306.81,
+            112.0,
+            340.63,
+            119.25
+          ],
+          "drawing_index": 25,
+          "end_pt": [
+            306.81,
+            119.25
+          ],
+          "fill_black": true,
+          "start_pt": [
+            306.81,
+            119.25
+          ],
+          "stroke_width_pt": 0.25
+        }
+      ],
+      "marks": [],
+      "page": 3,
+      "staff_bottom_pt": 140.5,
+      "staff_top_pt": 120.5,
+      "system": 1
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p002-s02-arc-001",
+          "bbox_pt": [
+            242.06,
+            204.5,
+            259.94,
+            209.0
+          ],
+          "drawing_index": 77,
+          "end_pt": [
+            242.06,
+            208.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            242.06,
+            208.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s02-rest_eighth_one_hook-001",
+          "x_pt": 483.0,
+          "y_pt": 253.0
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s02-rest_eighth_one_hook-002",
+          "x_pt": 483.0,
+          "y_pt": 278.0
+        }
+      ],
+      "page": 3,
+      "staff_bottom_pt": 273.0,
+      "staff_top_pt": 253.0,
+      "system": 2
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p002-s03-arc-001",
+          "bbox_pt": [
+            209.0,
+            331.5,
+            227.56,
+            336.0
+          ],
+          "drawing_index": 133,
+          "end_pt": [
+            209.0,
+            336.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            209.0,
+            336.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p002-s03-arc-002",
+          "bbox_pt": [
+            434.5,
+            365.0,
+            440.5,
+            368.25
+          ],
+          "drawing_index": 136,
+          "end_pt": [
+            435.0,
+            365.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            435.0,
+            365.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [],
+      "page": 3,
+      "staff_bottom_pt": 388.5,
+      "staff_top_pt": 368.5,
+      "system": 3
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p002-s04-arc-001",
+          "bbox_pt": [
+            218.5,
+            452.5,
+            238.0,
+            456.5
+          ],
+          "drawing_index": 179,
+          "end_pt": [
+            218.5,
+            456.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            218.5,
+            456.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s04-rest_eighth_one_hook-001",
+          "x_pt": 520.81,
+          "y_pt": 489.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s04-rest_eighth_one_hook-002",
+          "x_pt": 520.81,
+          "y_pt": 514.5
+        }
+      ],
+      "page": 3,
+      "staff_bottom_pt": 509.5,
+      "staff_top_pt": 489.5,
+      "system": 4
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p002-s05-arc-001",
+          "bbox_pt": [
+            101.56,
+            601.75,
+            107.31,
+            606.25
+          ],
+          "drawing_index": 220,
+          "end_pt": [
+            102.31,
+            601.75
+          ],
+          "fill_black": true,
+          "start_pt": [
+            102.31,
+            601.75
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p002-s05-arc-002",
+          "bbox_pt": [
+            321.44,
+            571.5,
+            340.31,
+            576.0
+          ],
+          "drawing_index": 222,
+          "end_pt": [
+            321.44,
+            576.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            321.44,
+            576.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "∑",
+          "font": "T5",
+          "glyph_name": "summation",
+          "kind": "rest_block_semantics_unclaimed",
+          "mark_id": "p002-s05-rest_block_semantics_unclaimed-001",
+          "x_pt": 152.81,
+          "y_pt": 628.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s05-rest_eighth_one_hook-003",
+          "x_pt": 216.06,
+          "y_pt": 624.5
+        },
+        {
+          "char": "∑",
+          "font": "T5",
+          "glyph_name": "summation",
+          "kind": "rest_block_semantics_unclaimed",
+          "mark_id": "p002-s05-rest_block_semantics_unclaimed-002",
+          "x_pt": 370.56,
+          "y_pt": 628.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s05-rest_eighth_one_hook-004",
+          "x_pt": 456.041,
+          "y_pt": 624.5
+        }
+      ],
+      "page": 3,
+      "staff_bottom_pt": 628.5,
+      "staff_top_pt": 608.5,
+      "system": 5
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p002-s06-arc-001",
+          "bbox_pt": [
+            207.63,
+            717.0,
+            213.13,
+            720.5
+          ],
+          "drawing_index": 261,
+          "end_pt": [
+            208.13,
+            717.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            208.13,
+            717.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s06-rest_eighth_one_hook-003",
+          "x_pt": 304.63,
+          "y_pt": 739.0
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s06-rest_eighth_one_hook-001",
+          "x_pt": 347.69,
+          "y_pt": 729.0
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s06-rest_eighth_one_hook-002",
+          "x_pt": 515.06,
+          "y_pt": 729.0
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p002-s06-rest_eighth_one_hook-004",
+          "x_pt": 515.06,
+          "y_pt": 754.0
+        }
+      ],
+      "page": 3,
+      "staff_bottom_pt": 744.0,
+      "staff_top_pt": 724.0,
+      "system": 6
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p003-s01-arc-001",
+          "bbox_pt": [
+            350.94,
+            80.5,
+            367.44,
+            86.0
+          ],
+          "drawing_index": 57,
+          "end_pt": [
+            350.94,
+            84.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            350.94,
+            84.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [],
+      "page": 4,
+      "staff_bottom_pt": 140.5,
+      "staff_top_pt": 120.5,
+      "system": 1
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p003-s02-arc-001",
+          "bbox_pt": [
+            311.06,
+            205.0,
+            326.56,
+            210.5
+          ],
+          "drawing_index": 126,
+          "end_pt": [
+            311.06,
+            209.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            311.06,
+            209.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p003-s02-arc-002",
+          "bbox_pt": [
+            345.56,
+            208.5,
+            359.56,
+            213.5
+          ],
+          "drawing_index": 127,
+          "end_pt": [
+            345.56,
+            212.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            345.56,
+            212.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p003-s02-rest_eighth_one_hook-001",
+          "x_pt": 307.13,
+          "y_pt": 260.5
+        }
+      ],
+      "page": 4,
+      "staff_bottom_pt": 269.5,
+      "staff_top_pt": 249.5,
+      "system": 2
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p003-s03-arc-001",
+          "bbox_pt": [
+            132.06,
+            339.0,
+            159.81,
+            345.5
+          ],
+          "drawing_index": 171,
+          "end_pt": [
+            132.06,
+            345.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            132.06,
+            345.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p003-s03-arc-002",
+          "bbox_pt": [
+            244.75,
+            340.0,
+            273.06,
+            346.5
+          ],
+          "drawing_index": 172,
+          "end_pt": [
+            244.75,
+            346.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            244.75,
+            346.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p003-s03-arc-003",
+          "bbox_pt": [
+            457.06,
+            336.5,
+            473.5,
+            342.5
+          ],
+          "drawing_index": 174,
+          "end_pt": [
+            457.06,
+            340.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            457.06,
+            340.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "£",
+          "font": "T5",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s03-tuplet_numeral_3-001",
+          "x_pt": 143.56,
+          "y_pt": 349.75
+        },
+        {
+          "char": "£",
+          "font": "T5",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s03-tuplet_numeral_3-002",
+          "x_pt": 257.29,
+          "y_pt": 349.75
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p003-s03-rest_eighth_one_hook-003",
+          "x_pt": 451.06,
+          "y_pt": 382.5
+        }
+      ],
+      "page": 4,
+      "staff_bottom_pt": 386.5,
+      "staff_top_pt": 366.5,
+      "system": 3
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p003-s04-arc-001",
+          "bbox_pt": [
+            117.06,
+            460.0,
+            145.63,
+            467.0
+          ],
+          "drawing_index": 219,
+          "end_pt": [
+            117.06,
+            466.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            117.06,
+            466.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p003-s04-arc-002",
+          "bbox_pt": [
+            230.06,
+            460.5,
+            258.31,
+            467.5
+          ],
+          "drawing_index": 220,
+          "end_pt": [
+            230.06,
+            466.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            230.06,
+            466.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p003-s04-arc-003",
+          "bbox_pt": [
+            344.13,
+            457.5,
+            362.56,
+            464.0
+          ],
+          "drawing_index": 221,
+          "end_pt": [
+            344.13,
+            461.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            344.13,
+            461.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "£",
+          "font": "T5",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s04-tuplet_numeral_3-001",
+          "x_pt": 128.5,
+          "y_pt": 470.75
+        },
+        {
+          "char": "£",
+          "font": "T5",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s04-tuplet_numeral_3-002",
+          "x_pt": 242.04,
+          "y_pt": 470.75
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p003-s04-rest_eighth_one_hook-003",
+          "x_pt": 338.13,
+          "y_pt": 502.5
+        },
+        {
+          "char": "≈",
+          "font": "T5",
+          "glyph_name": "approxequal",
+          "kind": "rest_sixteenth_two_hooks",
+          "mark_id": "p003-s04-rest_sixteenth_two_hooks-004",
+          "x_pt": 444.292,
+          "y_pt": 502.5
+        }
+      ],
+      "page": 4,
+      "staff_bottom_pt": 507.5,
+      "staff_top_pt": 487.5,
+      "system": 4
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p003-s05-arc-001",
+          "bbox_pt": [
+            123.56,
+            609.31,
+            133.06,
+            613.81
+          ],
+          "drawing_index": 266,
+          "end_pt": [
+            123.56,
+            609.31
+          ],
+          "fill_black": true,
+          "start_pt": [
+            123.56,
+            609.31
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p003-s05-arc-002",
+          "bbox_pt": [
+            236.5,
+            604.31,
+            245.44,
+            612.31
+          ],
+          "drawing_index": 267,
+          "end_pt": [
+            237.0,
+            604.31
+          ],
+          "fill_black": true,
+          "start_pt": [
+            237.0,
+            604.31
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p003-s05-arc-003",
+          "bbox_pt": [
+            351.5,
+            606.31,
+            360.0,
+            611.81
+          ],
+          "drawing_index": 268,
+          "end_pt": [
+            351.94,
+            606.31
+          ],
+          "fill_black": true,
+          "start_pt": [
+            351.94,
+            606.31
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "£",
+          "font": "T5",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s05-tuplet_numeral_3-001",
+          "x_pt": 137.0,
+          "y_pt": 639.5
+        },
+        {
+          "char": "£",
+          "font": "T5",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s05-tuplet_numeral_3-002",
+          "x_pt": 250.88,
+          "y_pt": 639.56
+        },
+        {
+          "char": "£",
+          "font": "T5",
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s05-tuplet_numeral_3-003",
+          "x_pt": 363.94,
+          "y_pt": 639.5
+        }
+      ],
+      "page": 4,
+      "staff_bottom_pt": 618.3,
+      "staff_top_pt": 598.3,
+      "system": 5
+    },
+    {
+      "crescent_arcs": [],
+      "marks": [
+        {
+          "char": "≈",
+          "font": "T5",
+          "glyph_name": "approxequal",
+          "kind": "rest_sixteenth_two_hooks",
+          "mark_id": "p003-s06-rest_sixteenth_two_hooks-002",
+          "x_pt": 230.63,
+          "y_pt": 729.0
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p003-s06-rest_eighth_one_hook-001",
+          "x_pt": 299.81,
+          "y_pt": 730.0
+        }
+      ],
+      "page": 4,
+      "staff_bottom_pt": 740.0,
+      "staff_top_pt": 720.0,
+      "system": 6
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p004-s01-arc-001",
+          "bbox_pt": [
+            188.56,
+            143.5,
+            207.69,
+            147.5
+          ],
+          "drawing_index": 64,
+          "end_pt": [
+            188.56,
+            147.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            188.56,
+            147.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s01-arc-002",
+          "bbox_pt": [
+            223.5,
+            144.0,
+            241.13,
+            148.0
+          ],
+          "drawing_index": 65,
+          "end_pt": [
+            223.5,
+            148.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            223.5,
+            148.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s01-arc-003",
+          "bbox_pt": [
+            374.38,
+            144.0,
+            395.06,
+            148.0
+          ],
+          "drawing_index": 66,
+          "end_pt": [
+            374.38,
+            148.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            374.38,
+            148.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s01-arc-004",
+          "bbox_pt": [
+            410.44,
+            144.0,
+            428.0,
+            148.0
+          ],
+          "drawing_index": 67,
+          "end_pt": [
+            410.44,
+            148.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            410.44,
+            148.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s01-rest_eighth_one_hook-001",
+          "x_pt": 183.0,
+          "y_pt": 192.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s01-rest_eighth_one_hook-002",
+          "x_pt": 284.25,
+          "y_pt": 191.499
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s01-rest_eighth_one_hook-003",
+          "x_pt": 370.88,
+          "y_pt": 192.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s01-rest_eighth_one_hook-004",
+          "x_pt": 472.19,
+          "y_pt": 196.5
+        }
+      ],
+      "page": 5,
+      "staff_bottom_pt": 200.5,
+      "staff_top_pt": 180.5,
+      "system": 1
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p004-s02-arc-001",
+          "bbox_pt": [
+            461.5,
+            276.0,
+            483.31,
+            280.0
+          ],
+          "drawing_index": 119,
+          "end_pt": [
+            461.5,
+            280.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            461.5,
+            280.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s02-arc-002",
+          "bbox_pt": [
+            499.81,
+            276.0,
+            519.44,
+            280.5
+          ],
+          "drawing_index": 120,
+          "end_pt": [
+            499.81,
+            280.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            499.81,
+            280.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s02-rest_eighth_one_hook-001",
+          "x_pt": 93.0,
+          "y_pt": 320.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s02-rest_eighth_one_hook-002",
+          "x_pt": 457.559,
+          "y_pt": 324.5
+        }
+      ],
+      "page": 5,
+      "staff_bottom_pt": 332.5,
+      "staff_top_pt": 312.5,
+      "system": 2
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p004-s03-arc-001",
+          "bbox_pt": [
+            172.0,
+            421.5,
+            189.31,
+            426.0
+          ],
+          "drawing_index": 182,
+          "end_pt": [
+            172.0,
+            426.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            172.0,
+            426.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s03-arc-002",
+          "bbox_pt": [
+            204.13,
+            422.0,
+            218.88,
+            426.0
+          ],
+          "drawing_index": 183,
+          "end_pt": [
+            204.13,
+            426.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            204.13,
+            426.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s03-arc-003",
+          "bbox_pt": [
+            263.13,
+            429.5,
+            276.31,
+            435.5
+          ],
+          "drawing_index": 184,
+          "end_pt": [
+            263.13,
+            435.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            263.13,
+            435.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s03-arc-004",
+          "bbox_pt": [
+            292.38,
+            426.0,
+            306.13,
+            432.0
+          ],
+          "drawing_index": 185,
+          "end_pt": [
+            292.38,
+            432.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            292.38,
+            432.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s03-rest_eighth_one_hook-003",
+          "x_pt": 90.44,
+          "y_pt": 469.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s03-rest_eighth_one_hook-004",
+          "x_pt": 168.042,
+          "y_pt": 469.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s03-rest_eighth_one_hook-005",
+          "x_pt": 259.19,
+          "y_pt": 475.499
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s03-rest_eighth_one_hook-006",
+          "x_pt": 354.129,
+          "y_pt": 469.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s03-rest_eighth_one_hook-007",
+          "x_pt": 422.671,
+          "y_pt": 469.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s03-rest_eighth_one_hook-001",
+          "x_pt": 526.19,
+          "y_pt": 463.5
+        },
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s03-rest_eighth_one_hook-002",
+          "x_pt": 526.19,
+          "y_pt": 493.5
+        }
+      ],
+      "page": 5,
+      "staff_bottom_pt": 478.5,
+      "staff_top_pt": 458.5,
+      "system": 3
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p004-s04-arc-003",
+          "bbox_pt": [
+            193.13,
+            625.5,
+            208.13,
+            629.5
+          ],
+          "drawing_index": 245,
+          "end_pt": [
+            193.13,
+            625.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            193.13,
+            625.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s04-arc-001",
+          "bbox_pt": [
+            224.63,
+            591.25,
+            229.13,
+            594.75
+          ],
+          "drawing_index": 241,
+          "end_pt": [
+            224.88,
+            591.25
+          ],
+          "fill_black": true,
+          "start_pt": [
+            224.88,
+            591.25
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s04-arc-004",
+          "bbox_pt": [
+            269.63,
+            627.5,
+            285.13,
+            632.0
+          ],
+          "drawing_index": 246,
+          "end_pt": [
+            269.63,
+            627.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            269.63,
+            627.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s04-arc-005",
+          "bbox_pt": [
+            316.5,
+            625.0,
+            332.94,
+            630.5
+          ],
+          "drawing_index": 247,
+          "end_pt": [
+            316.5,
+            625.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            316.5,
+            625.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s04-arc-006",
+          "bbox_pt": [
+            352.38,
+            629.0,
+            368.25,
+            633.5
+          ],
+          "drawing_index": 248,
+          "end_pt": [
+            352.38,
+            629.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            352.38,
+            629.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s04-arc-007",
+          "bbox_pt": [
+            388.13,
+            632.5,
+            403.63,
+            636.5
+          ],
+          "drawing_index": 249,
+          "end_pt": [
+            388.13,
+            632.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            388.13,
+            632.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s04-arc-008",
+          "bbox_pt": [
+            437.69,
+            626.0,
+            452.63,
+            630.0
+          ],
+          "drawing_index": 250,
+          "end_pt": [
+            437.69,
+            626.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            437.69,
+            626.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s04-arc-002",
+          "bbox_pt": [
+            468.13,
+            593.25,
+            472.63,
+            596.25
+          ],
+          "drawing_index": 243,
+          "end_pt": [
+            468.13,
+            593.25
+          ],
+          "fill_black": true,
+          "start_pt": [
+            468.13,
+            593.25
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s04-arc-009",
+          "bbox_pt": [
+            517.5,
+            628.0,
+            532.44,
+            632.5
+          ],
+          "drawing_index": 251,
+          "end_pt": [
+            517.5,
+            628.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            517.5,
+            628.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s04-rest_eighth_one_hook-001",
+          "x_pt": 102.63,
+          "y_pt": 597.5
+        }
+      ],
+      "page": 5,
+      "staff_bottom_pt": 612.5,
+      "staff_top_pt": 592.5,
+      "system": 4
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p004-s05-arc-002",
+          "bbox_pt": [
+            189.63,
+            759.5,
+            205.38,
+            764.0
+          ],
+          "drawing_index": 300,
+          "end_pt": [
+            189.63,
+            760.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            189.63,
+            760.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s05-arc-001",
+          "bbox_pt": [
+            223.94,
+            725.0,
+            227.75,
+            727.25
+          ],
+          "drawing_index": 297,
+          "end_pt": [
+            224.19,
+            725.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            224.19,
+            725.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s05-arc-003",
+          "bbox_pt": [
+            271.88,
+            761.0,
+            289.56,
+            765.5
+          ],
+          "drawing_index": 301,
+          "end_pt": [
+            271.88,
+            761.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            271.88,
+            761.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s05-arc-004",
+          "bbox_pt": [
+            322.88,
+            759.0,
+            340.75,
+            763.5
+          ],
+          "drawing_index": 302,
+          "end_pt": [
+            322.88,
+            759.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            322.88,
+            759.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s05-arc-005",
+          "bbox_pt": [
+            363.5,
+            759.0,
+            381.88,
+            763.5
+          ],
+          "drawing_index": 303,
+          "end_pt": [
+            363.5,
+            759.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            363.5,
+            759.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s05-arc-006",
+          "bbox_pt": [
+            405.63,
+            758.5,
+            422.44,
+            763.5
+          ],
+          "drawing_index": 304,
+          "end_pt": [
+            405.63,
+            759.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            405.63,
+            759.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p004-s05-arc-007",
+          "bbox_pt": [
+            457.75,
+            759.5,
+            483.25,
+            766.0
+          ],
+          "drawing_index": 305,
+          "end_pt": [
+            457.75,
+            759.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            457.75,
+            759.5
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T5",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p004-s05-rest_eighth_one_hook-001",
+          "x_pt": 87.63,
+          "y_pt": 731.5
+        }
+      ],
+      "page": 5,
+      "staff_bottom_pt": 746.5,
+      "staff_top_pt": 726.5,
+      "system": 5
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p005-s01-arc-001",
+          "bbox_pt": [
+            212.5,
+            81.0,
+            237.44,
+            88.0
+          ],
+          "drawing_index": 52,
+          "end_pt": [
+            212.5,
+            88.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            212.5,
+            88.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p005-s01-arc-002",
+          "bbox_pt": [
+            255.88,
+            81.5,
+            278.75,
+            88.0
+          ],
+          "drawing_index": 53,
+          "end_pt": [
+            255.88,
+            88.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            255.88,
+            88.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p005-s01-arc-003",
+          "bbox_pt": [
+            444.31,
+            81.5,
+            469.63,
+            88.0
+          ],
+          "drawing_index": 54,
+          "end_pt": [
+            444.31,
+            88.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            444.31,
+            88.0
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p005-s01-arc-004",
+          "bbox_pt": [
+            488.06,
+            82.0,
+            510.88,
+            88.0
+          ],
+          "drawing_index": 55,
+          "end_pt": [
+            488.06,
+            88.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            488.06,
+            88.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s01-rest_eighth_one_hook-001",
+          "x_pt": 207.06,
+          "y_pt": 132.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s01-rest_eighth_one_hook-002",
+          "x_pt": 333.44,
+          "y_pt": 131.499
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s01-rest_eighth_one_hook-003",
+          "x_pt": 440.25,
+          "y_pt": 132.5
+        }
+      ],
+      "page": 6,
+      "staff_bottom_pt": 140.5,
+      "staff_top_pt": 120.5,
+      "system": 1
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p005-s02-arc-001",
+          "bbox_pt": [
+            94.38,
+            192.5,
+            111.38,
+            198.5
+          ],
+          "drawing_index": 90,
+          "end_pt": [
+            94.38,
+            198.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            94.38,
+            198.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p005-s02-arc-002",
+          "bbox_pt": [
+            134.31,
+            189.5,
+            152.25,
+            195.0
+          ],
+          "drawing_index": 91,
+          "end_pt": [
+            134.31,
+            195.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            134.31,
+            195.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s02-rest_eighth_one_hook-003",
+          "x_pt": 91.38,
+          "y_pt": 238.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s02-rest_eighth_one_hook-004",
+          "x_pt": 213.631,
+          "y_pt": 232.501
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s02-rest_eighth_one_hook-005",
+          "x_pt": 316.862,
+          "y_pt": 232.501
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s02-rest_eighth_one_hook-001",
+          "x_pt": 476.56,
+          "y_pt": 226.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s02-rest_eighth_one_hook-002",
+          "x_pt": 476.56,
+          "y_pt": 256.5
+        }
+      ],
+      "page": 6,
+      "staff_bottom_pt": 241.5,
+      "staff_top_pt": 221.5,
+      "system": 2
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p005-s03-arc-001",
+          "bbox_pt": [
+            468.81,
+            326.25,
+            474.06,
+            328.75
+          ],
+          "drawing_index": 151,
+          "end_pt": [
+            469.06,
+            326.25
+          ],
+          "fill_black": true,
+          "start_pt": [
+            469.06,
+            326.25
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s03-rest_eighth_one_hook-001",
+          "x_pt": 113.06,
+          "y_pt": 340.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s03-rest_eighth_one_hook-002",
+          "x_pt": 208.06,
+          "y_pt": 335.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s03-rest_eighth_one_hook-003",
+          "x_pt": 293.631,
+          "y_pt": 340.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s03-rest_eighth_one_hook-004",
+          "x_pt": 388.561,
+          "y_pt": 335.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s03-rest_eighth_one_hook-005",
+          "x_pt": 478.311,
+          "y_pt": 340.5
+        }
+      ],
+      "page": 6,
+      "staff_bottom_pt": 344.5,
+      "staff_top_pt": 324.5,
+      "system": 3
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p005-s04-arc-001",
+          "bbox_pt": [
+            187.19,
+            431.0,
+            192.69,
+            434.0
+          ],
+          "drawing_index": 205,
+          "end_pt": [
+            187.19,
+            431.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            187.19,
+            431.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s04-rest_eighth_one_hook-001",
+          "x_pt": 195.69,
+          "y_pt": 444.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s04-rest_eighth_one_hook-002",
+          "x_pt": 285.881,
+          "y_pt": 446.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s04-rest_eighth_one_hook-003",
+          "x_pt": 382.94,
+          "y_pt": 445.499
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s04-rest_eighth_one_hook-004",
+          "x_pt": 478.25,
+          "y_pt": 440.499
+        }
+      ],
+      "page": 6,
+      "staff_bottom_pt": 449.5,
+      "staff_top_pt": 429.5,
+      "system": 4
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p005-s05-arc-001",
+          "bbox_pt": [
+            441.38,
+            499.5,
+            458.81,
+            505.0
+          ],
+          "drawing_index": 259,
+          "end_pt": [
+            441.38,
+            503.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            441.38,
+            503.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p005-s05-arc-002",
+          "bbox_pt": [
+            484.06,
+            503.0,
+            500.06,
+            508.0
+          ],
+          "drawing_index": 260,
+          "end_pt": [
+            484.06,
+            507.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            484.06,
+            507.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s05-rest_eighth_one_hook-001",
+          "x_pt": 114.0,
+          "y_pt": 550.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s05-rest_eighth_one_hook-002",
+          "x_pt": 220.94,
+          "y_pt": 544.501
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s05-rest_eighth_one_hook-003",
+          "x_pt": 327.691,
+          "y_pt": 550.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s05-rest_eighth_one_hook-004",
+          "x_pt": 437.381,
+          "y_pt": 545.5
+        }
+      ],
+      "page": 6,
+      "staff_bottom_pt": 554.5,
+      "staff_top_pt": 534.5,
+      "system": 5
+    },
+    {
+      "crescent_arcs": [],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s06-rest_eighth_one_hook-001",
+          "x_pt": 106.75,
+          "y_pt": 635.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s06-rest_eighth_one_hook-002",
+          "x_pt": 220.56,
+          "y_pt": 630.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s06-rest_eighth_one_hook-003",
+          "x_pt": 245.04,
+          "y_pt": 630.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s06-rest_eighth_one_hook-004",
+          "x_pt": 283.38,
+          "y_pt": 651.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s06-rest_eighth_one_hook-005",
+          "x_pt": 380.189,
+          "y_pt": 645.501
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s06-rest_eighth_one_hook-006",
+          "x_pt": 468.559,
+          "y_pt": 651.5
+        }
+      ],
+      "page": 6,
+      "staff_bottom_pt": 655.5,
+      "staff_top_pt": 635.5,
+      "system": 6
+    },
+    {
+      "crescent_arcs": [
+        {
+          "arc_id": "p005-s07-arc-001",
+          "bbox_pt": [
+            191.44,
+            727.5,
+            196.94,
+            732.0
+          ],
+          "drawing_index": 366,
+          "end_pt": [
+            192.69,
+            727.5
+          ],
+          "fill_black": true,
+          "start_pt": [
+            192.69,
+            727.5
+          ],
+          "stroke_width_pt": 0.5
+        },
+        {
+          "arc_id": "p005-s07-arc-002",
+          "bbox_pt": [
+            370.63,
+            728.0,
+            377.88,
+            731.75
+          ],
+          "drawing_index": 367,
+          "end_pt": [
+            371.38,
+            728.0
+          ],
+          "fill_black": true,
+          "start_pt": [
+            371.38,
+            728.0
+          ],
+          "stroke_width_pt": 0.5
+        }
+      ],
+      "marks": [
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s07-rest_eighth_one_hook-001",
+          "x_pt": 110.06,
+          "y_pt": 737.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s07-rest_eighth_one_hook-002",
+          "x_pt": 202.44,
+          "y_pt": 741.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s07-rest_eighth_one_hook-003",
+          "x_pt": 379.862,
+          "y_pt": 741.5
+        },
+        {
+          "char": "‰",
+          "font": "T6",
+          "glyph_name": "perthousand",
+          "kind": "rest_eighth_one_hook",
+          "mark_id": "p005-s07-rest_eighth_one_hook-004",
+          "x_pt": 473.689,
+          "y_pt": 742.5
+        }
+      ],
+      "page": 6,
+      "staff_bottom_pt": 746.5,
+      "staff_top_pt": 726.5,
+      "system": 7
+    }
+  ]
+}

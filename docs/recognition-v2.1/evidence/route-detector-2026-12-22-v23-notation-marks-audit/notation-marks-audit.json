@@ -1,0 +1,971 @@
+{
+  "inputs": {
+    "marks_truth": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v23-notation-marks-audit/sor-notation-marks-truth-v23.json",
+    "marks_truth_sha256": "d6d5490c7c42676c412f84503d2022441fc5577fc66845749c243688d71a1adc",
+    "raw_snapshot": "docs/recognition-v2.1/evidence/route-detector-2026-12-22-v20-raw-field-inventory/raw-field-snapshot.json",
+    "raw_snapshot_prediction_sha256": "c56532b291244e171ef9f4da5951f63f8a98072df888b83ed74288f8503fd41d",
+    "raw_snapshot_sha256": "0c16a5c7b52dc61931337c41647274a1124bd4f2e0813db301635866598d331b",
+    "rhythm_truth_sha256": "65c49dd00c7dcfd0c2cddd011c95f9d727862aea876b5dfd9cf952d341cc3a3d",
+    "source_pdf_sha256": "e416dca7b0ebb0f4fa2fab84a9fd82d1178bf651c4a5c1ba95e4876b81788507",
+    "v22_audit_helper_sha256": "2c3c5a05144fcf7749a275bf27a8b6d190ab2c97cb09432cb4864522e778fc27"
+  },
+  "limits": [
+    "Six already-seen Sor pages, not a new blind set.",
+    "Truth is independent of raw detector but shares the original Sibelius PDF with v12/v22 truth.",
+    "The source has no printed quarter-rest glyph and no hollow-notehead glyph in these six pages; no wider inventory is claimed.",
+    "Solid block rest is not assigned whole/measure-rest duration here; it coexists with other pitched notes in the same measure on this sample.",
+    "Numeral 3 marks are verified as printed numeral glyphs; tuplet ratio, group extent and onset/duration remain unclaimed.",
+    "Crescent arcs are geometry only; tie vs slur semantics are not asserted.",
+    "No threshold, detector, bridge, frozen contract, product code, LineResult, Score, evidence pack or model was changed; D-046..D-058 remain unfixed by this round."
+  ],
+  "method": {
+    "coordinate_association": "Per-system top offset is the v22 mode of raw-note-centre-y minus 4*PDF-note-y (needed only to compare detector geometry with PDF). Raw boxes are converted to PDF points at 4 px/pt.",
+    "curve_arc_match": "One-to-one greedy PDF-space box IoU >=0.35 between raw curve boxes and filled 3-cubic-Bezier crescent arc drawing boxes.",
+    "rest_match": "One-to-one nearest anchor; expected raw centre=(PDF glyph origin + [2.64,1.00] pt), Euclidean <=3.0 pt. Association uses geometry only, never raw class names.",
+    "tuplet_numeral_match": "One-to-one nearest anchor; expected raw centre=(PDF glyph origin + [2.40,-3.20] pt), Euclidean <=3.0 pt; no raw class names."
+  },
+  "per_system": [
+    {
+      "coordinate_top_mode_votes": 32,
+      "coordinate_top_px": 0,
+      "page": 1,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 0,
+      "raw_tuplet_num_rows": 1,
+      "system": 1,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 0,
+      "truth_tuplet_numeral_3_glyphs": 1
+    },
+    {
+      "coordinate_top_mode_votes": 14,
+      "coordinate_top_px": -895,
+      "page": 1,
+      "raw_curve_rows": 3,
+      "raw_rest_rows": 1,
+      "raw_tuplet_num_rows": 2,
+      "system": 2,
+      "truth_crescent_arcs": 3,
+      "truth_rest_glyphs": 1,
+      "truth_tuplet_numeral_3_glyphs": 2
+    },
+    {
+      "coordinate_top_mode_votes": 34,
+      "coordinate_top_px": -1462,
+      "page": 1,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 0,
+      "raw_tuplet_num_rows": 1,
+      "system": 3,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 0,
+      "truth_tuplet_numeral_3_glyphs": 1
+    },
+    {
+      "coordinate_top_mode_votes": 34,
+      "coordinate_top_px": -1993,
+      "page": 1,
+      "raw_curve_rows": 0,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 9,
+      "system": 4,
+      "truth_crescent_arcs": 0,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 9
+    },
+    {
+      "coordinate_top_mode_votes": 35,
+      "coordinate_top_px": -2634,
+      "page": 1,
+      "raw_curve_rows": 1,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 0,
+      "system": 5,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 16,
+      "coordinate_top_px": -1,
+      "page": 2,
+      "raw_curve_rows": 4,
+      "raw_rest_rows": 1,
+      "raw_tuplet_num_rows": 0,
+      "system": 1,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 0,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 19,
+      "coordinate_top_px": -922,
+      "page": 2,
+      "raw_curve_rows": 3,
+      "raw_rest_rows": 2,
+      "raw_tuplet_num_rows": 0,
+      "system": 2,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 2,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 23,
+      "coordinate_top_px": -1375,
+      "page": 2,
+      "raw_curve_rows": 1,
+      "raw_rest_rows": 5,
+      "raw_tuplet_num_rows": 0,
+      "system": 3,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 21,
+      "coordinate_top_px": -1802,
+      "page": 2,
+      "raw_curve_rows": 0,
+      "raw_rest_rows": 5,
+      "raw_tuplet_num_rows": 0,
+      "system": 4,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 21,
+      "coordinate_top_px": -2251,
+      "page": 2,
+      "raw_curve_rows": 4,
+      "raw_rest_rows": 0,
+      "raw_tuplet_num_rows": 0,
+      "system": 5,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 0,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 11,
+      "coordinate_top_px": -2692,
+      "page": 2,
+      "raw_curve_rows": 1,
+      "raw_rest_rows": 2,
+      "raw_tuplet_num_rows": 0,
+      "system": 6,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 2,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 22,
+      "coordinate_top_px": 0,
+      "page": 3,
+      "raw_curve_rows": 4,
+      "raw_rest_rows": 0,
+      "raw_tuplet_num_rows": 0,
+      "system": 1,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 0,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 20,
+      "coordinate_top_px": -744,
+      "page": 3,
+      "raw_curve_rows": 3,
+      "raw_rest_rows": 2,
+      "raw_tuplet_num_rows": 0,
+      "system": 2,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 2,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 30,
+      "coordinate_top_px": -1244,
+      "page": 3,
+      "raw_curve_rows": 3,
+      "raw_rest_rows": 0,
+      "raw_tuplet_num_rows": 0,
+      "system": 3,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 0,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 22,
+      "coordinate_top_px": -1751,
+      "page": 3,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 2,
+      "raw_tuplet_num_rows": 0,
+      "system": 4,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 2,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 12,
+      "coordinate_top_px": -2233,
+      "page": 3,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 0,
+      "system": 5,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 24,
+      "coordinate_top_px": -2679,
+      "page": 3,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 0,
+      "system": 6,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 27,
+      "coordinate_top_px": 0,
+      "page": 4,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 0,
+      "raw_tuplet_num_rows": 0,
+      "system": 1,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 0,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 34,
+      "coordinate_top_px": -763,
+      "page": 4,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 2,
+      "raw_tuplet_num_rows": 0,
+      "system": 2,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 1,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 31,
+      "coordinate_top_px": -1284,
+      "page": 4,
+      "raw_curve_rows": 4,
+      "raw_rest_rows": 2,
+      "raw_tuplet_num_rows": 1,
+      "system": 3,
+      "truth_crescent_arcs": 3,
+      "truth_rest_glyphs": 1,
+      "truth_tuplet_numeral_3_glyphs": 2
+    },
+    {
+      "coordinate_top_mode_votes": 27,
+      "coordinate_top_px": -1761,
+      "page": 4,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 3,
+      "raw_tuplet_num_rows": 1,
+      "system": 4,
+      "truth_crescent_arcs": 3,
+      "truth_rest_glyphs": 2,
+      "truth_tuplet_numeral_3_glyphs": 2
+    },
+    {
+      "coordinate_top_mode_votes": 22,
+      "coordinate_top_px": -2234,
+      "page": 4,
+      "raw_curve_rows": 1,
+      "raw_rest_rows": 0,
+      "raw_tuplet_num_rows": 4,
+      "system": 5,
+      "truth_crescent_arcs": 3,
+      "truth_rest_glyphs": 0,
+      "truth_tuplet_numeral_3_glyphs": 3
+    },
+    {
+      "coordinate_top_mode_votes": 19,
+      "coordinate_top_px": -2629,
+      "page": 4,
+      "raw_curve_rows": 0,
+      "raw_rest_rows": 3,
+      "raw_tuplet_num_rows": 3,
+      "system": 6,
+      "truth_crescent_arcs": 0,
+      "truth_rest_glyphs": 2,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 44,
+      "coordinate_top_px": 0,
+      "page": 5,
+      "raw_curve_rows": 4,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 0,
+      "system": 1,
+      "truth_crescent_arcs": 4,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 42,
+      "coordinate_top_px": -1024,
+      "page": 5,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 2,
+      "raw_tuplet_num_rows": 0,
+      "system": 2,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 2,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 41,
+      "coordinate_top_px": -1571,
+      "page": 5,
+      "raw_curve_rows": 4,
+      "raw_rest_rows": 8,
+      "raw_tuplet_num_rows": 0,
+      "system": 3,
+      "truth_crescent_arcs": 4,
+      "truth_rest_glyphs": 7,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 34,
+      "coordinate_top_px": -2151,
+      "page": 5,
+      "raw_curve_rows": 14,
+      "raw_rest_rows": 1,
+      "raw_tuplet_num_rows": 2,
+      "system": 4,
+      "truth_crescent_arcs": 9,
+      "truth_rest_glyphs": 1,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 28,
+      "coordinate_top_px": -2666,
+      "page": 5,
+      "raw_curve_rows": 8,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 0,
+      "system": 5,
+      "truth_crescent_arcs": 7,
+      "truth_rest_glyphs": 1,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 24,
+      "coordinate_top_px": 2,
+      "page": 6,
+      "raw_curve_rows": 4,
+      "raw_rest_rows": 3,
+      "raw_tuplet_num_rows": 0,
+      "system": 1,
+      "truth_crescent_arcs": 4,
+      "truth_rest_glyphs": 3,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 18,
+      "coordinate_top_px": -720,
+      "page": 6,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 5,
+      "raw_tuplet_num_rows": 0,
+      "system": 2,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 5,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 44,
+      "coordinate_top_px": -1120,
+      "page": 6,
+      "raw_curve_rows": 1,
+      "raw_rest_rows": 5,
+      "raw_tuplet_num_rows": 1,
+      "system": 3,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 5,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 38,
+      "coordinate_top_px": -1542,
+      "page": 6,
+      "raw_curve_rows": 1,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 0,
+      "system": 4,
+      "truth_crescent_arcs": 1,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 35,
+      "coordinate_top_px": -1970,
+      "page": 6,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 0,
+      "system": 5,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 29,
+      "coordinate_top_px": -2352,
+      "page": 6,
+      "raw_curve_rows": 0,
+      "raw_rest_rows": 6,
+      "raw_tuplet_num_rows": 0,
+      "system": 6,
+      "truth_crescent_arcs": 0,
+      "truth_rest_glyphs": 6,
+      "truth_tuplet_numeral_3_glyphs": 0
+    },
+    {
+      "coordinate_top_mode_votes": 37,
+      "coordinate_top_px": -2779,
+      "page": 6,
+      "raw_curve_rows": 2,
+      "raw_rest_rows": 4,
+      "raw_tuplet_num_rows": 0,
+      "system": 7,
+      "truth_crescent_arcs": 2,
+      "truth_rest_glyphs": 4,
+      "truth_tuplet_numeral_3_glyphs": 0
+    }
+  ],
+  "schema": "guitar-score.recognition.v23.notation-marks-audit/1",
+  "scope": "Read-only audit of raw rest / tupletNum / curve candidates against independent v23 PDF glyph/vector geometry on six already-seen Sor pages. Research evidence only; not full rhythm or K1-K6 acceptance.",
+  "summary": {
+    "crescent_arcs": {
+      "matched_true_positive_rows": 69,
+      "raw_curve_match_rate_pct": 75.0,
+      "raw_curve_rows_total": 92,
+      "raw_rows_without_arc_match": 23,
+      "raw_rows_without_arc_match_conf_range": [
+        0.053,
+        0.809
+      ],
+      "raw_rows_without_arc_match_with_conf_ge_0_5": [
+        {
+          "page": 2,
+          "raw_box_pdf_pt": [
+            216.625,
+            173.275,
+            227.25,
+            184.825
+          ],
+          "raw_conf": 0.7,
+          "system": 1
+        },
+        {
+          "page": 3,
+          "raw_box_pdf_pt": [
+            321.45,
+            255.05,
+            332.275,
+            266.9
+          ],
+          "raw_conf": 0.809,
+          "system": 2
+        },
+        {
+          "page": 3,
+          "raw_box_pdf_pt": [
+            217.7,
+            727.625,
+            229.375,
+            738.6
+          ],
+          "raw_conf": 0.56,
+          "system": 6
+        }
+      ],
+      "recall_pct": 92.0,
+      "semantic_limit": "The 75 printed crescents are arc geometry only. This audit does not label them tie vs slur and does not classify raw curve as either; no pitch/voice-based semantic inference is used.",
+      "truth_arcs_total": 75,
+      "truth_arcs_without_raw_match": 6,
+      "truth_arcs_without_raw_match_boxes_pt": [
+        [
+          114.81,
+          383.5,
+          119.56,
+          386.25
+        ],
+        [
+          201.69,
+          493.75,
+          205.69,
+          495.75
+        ],
+        [
+          117.06,
+          460.0,
+          145.63,
+          467.0
+        ],
+        [
+          123.56,
+          609.31,
+          133.06,
+          613.81
+        ],
+        [
+          236.5,
+          604.31,
+          245.44,
+          612.31
+        ],
+        [
+          351.5,
+          606.31,
+          360.0,
+          611.81
+        ]
+      ]
+    },
+    "rests": {
+      "confusion_raw_class_then_truth_kind": {
+        "mRest_measure__<no_rest_match>": 3,
+        "mRest_measure__rest_block_semantics_unclaimed": 4,
+        "rest_16th__rest_sixteenth_two_hooks": 5,
+        "rest_eighth__<no_rest_match>": 4,
+        "rest_eighth__rest_eighth_one_hook": 76,
+        "rest_quarter__<no_rest_match>": 4
+      },
+      "false_negative_glyphs": [],
+      "false_positive_raw_conf_range": [
+        0.065,
+        0.428
+      ],
+      "false_positive_rows": [
+        {
+          "anchor_pt": [
+            339.95,
+            168.25
+          ],
+          "page": 2,
+          "raw_box": [
+            1350.8,
+            647.5,
+            1368.8,
+            696.5
+          ],
+          "raw_class": "rest_quarter",
+          "raw_conf": 0.188,
+          "system": 1
+        },
+        {
+          "anchor_pt": [
+            519.5875,
+            401.8875
+          ],
+          "page": 2,
+          "raw_box": [
+            2074.0,
+            220.5,
+            2082.7,
+            244.6
+          ],
+          "raw_class": "rest_eighth",
+          "raw_conf": 0.215,
+          "system": 3
+        },
+        {
+          "anchor_pt": [
+            432.0375,
+            510.2625
+          ],
+          "page": 2,
+          "raw_box": [
+            1722.0,
+            223.4,
+            1734.3,
+            254.7
+          ],
+          "raw_class": "rest_eighth",
+          "raw_conf": 0.096,
+          "system": 4
+        },
+        {
+          "anchor_pt": [
+            335.2,
+            259.5
+          ],
+          "page": 4,
+          "raw_box": [
+            1335.9,
+            262.8,
+            1345.7,
+            287.2
+          ],
+          "raw_class": "rest_eighth",
+          "raw_conf": 0.159,
+          "system": 2
+        },
+        {
+          "anchor_pt": [
+            374.125,
+            378.5625
+          ],
+          "page": 4,
+          "raw_box": [
+            1486.8,
+            205.1,
+            1506.2,
+            255.4
+          ],
+          "raw_class": "rest_quarter",
+          "raw_conf": 0.107,
+          "system": 3
+        },
+        {
+          "anchor_pt": [
+            369.4625,
+            498.9875
+          ],
+          "page": 4,
+          "raw_box": [
+            1469.1,
+            210.2,
+            1486.6,
+            259.7
+          ],
+          "raw_class": "rest_quarter",
+          "raw_conf": 0.233,
+          "system": 4
+        },
+        {
+          "anchor_pt": [
+            260.15,
+            730.2
+          ],
+          "page": 4,
+          "raw_box": [
+            1035.7,
+            279.2,
+            1045.5,
+            304.4
+          ],
+          "raw_class": "rest_eighth",
+          "raw_conf": 0.392,
+          "system": 6
+        },
+        {
+          "anchor_pt": [
+            366.85,
+            468.225
+          ],
+          "page": 5,
+          "raw_box": [
+            1460.6,
+            275.4,
+            1474.2,
+            328.4
+          ],
+          "raw_class": "rest_quarter",
+          "raw_conf": 0.065,
+          "system": 3
+        },
+        {
+          "anchor_pt": [
+            263.875,
+            724.8
+          ],
+          "page": 5,
+          "raw_box": [
+            1038.7,
+            227.5,
+            1072.3,
+            238.9
+          ],
+          "raw_class": "mRest_measure",
+          "raw_conf": 0.428,
+          "system": 5
+        },
+        {
+          "anchor_pt": [
+            241.7625,
+            728.2
+          ],
+          "page": 5,
+          "raw_box": [
+            949.9,
+            241.6,
+            984.2,
+            252.0
+          ],
+          "raw_class": "mRest_measure",
+          "raw_conf": 0.194,
+          "system": 5
+        },
+        {
+          "anchor_pt": [
+            243.075,
+            723.3625
+          ],
+          "page": 5,
+          "raw_box": [
+            952.2,
+            221.6,
+            992.4,
+            233.3
+          ],
+          "raw_class": "mRest_measure",
+          "raw_conf": 0.101,
+          "system": 5
+        }
+      ],
+      "matched_true_positive_rows": 85,
+      "precision_pct": 88.542,
+      "raw_false_positive_rows": 11,
+      "raw_rows_total": 96,
+      "recall_pct": 100.0,
+      "true_match_anchor_distance_pt_range": [
+        0.053,
+        1.495
+      ],
+      "true_match_raw_conf_range": [
+        0.873,
+        0.999
+      ],
+      "truth_by_kind": {
+        "rest_block_semantics_unclaimed": 4,
+        "rest_eighth_one_hook": 76,
+        "rest_sixteenth_two_hooks": 5
+      },
+      "truth_false_negative_glyphs": 0,
+      "truth_glyphs_total": 85
+    },
+    "tuplet_numeral_3": {
+      "false_negative_glyphs": [
+        {
+          "anchor_pt": [
+            259.69,
+            346.55
+          ],
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s03-tuplet_numeral_3-002",
+          "page": 4,
+          "system": 3
+        },
+        {
+          "anchor_pt": [
+            244.44,
+            467.55
+          ],
+          "glyph_name": "sterling",
+          "kind": "tuplet_numeral_3",
+          "mark_id": "p003-s04-tuplet_numeral_3-002",
+          "page": 4,
+          "system": 4
+        }
+      ],
+      "false_positive_rows": [
+        {
+          "anchor_pt": [
+            488.05,
+            618.375
+          ],
+          "page": 4,
+          "raw_box": [
+            1943.7,
+            227.8,
+            1960.7,
+            251.2
+          ],
+          "raw_class": "tupletNum",
+          "raw_conf": 0.079,
+          "system": 5
+        },
+        {
+          "anchor_pt": [
+            129.3875,
+            726.7875
+          ],
+          "page": 4,
+          "raw_box": [
+            509.1,
+            266.1,
+            526.0,
+            290.2
+          ],
+          "raw_class": "tupletNum",
+          "raw_conf": 0.431,
+          "system": 6
+        },
+        {
+          "anchor_pt": [
+            177.8625,
+            730.9125
+          ],
+          "page": 4,
+          "raw_box": [
+            702.8,
+            282.2,
+            720.1,
+            307.1
+          ],
+          "raw_class": "tupletNum",
+          "raw_conf": 0.396,
+          "system": 6
+        },
+        {
+          "anchor_pt": [
+            186.0875,
+            753.775
+          ],
+          "page": 4,
+          "raw_box": [
+            719.9,
+            365.2,
+            768.8,
+            407.0
+          ],
+          "raw_class": "tupletNum",
+          "raw_conf": 0.088,
+          "system": 6
+        },
+        {
+          "anchor_pt": [
+            448.6875,
+            608.6
+          ],
+          "page": 5,
+          "raw_box": [
+            1785.8,
+            271.0,
+            1803.7,
+            295.8
+          ],
+          "raw_class": "tupletNum",
+          "raw_conf": 0.109,
+          "system": 4
+        },
+        {
+          "anchor_pt": [
+            328.825,
+            608.5875
+          ],
+          "page": 5,
+          "raw_box": [
+            1306.2,
+            270.8,
+            1324.4,
+            295.9
+          ],
+          "raw_class": "tupletNum",
+          "raw_conf": 0.098,
+          "system": 4
+        },
+        {
+          "anchor_pt": [
+            495.125,
+            319.9125
+          ],
+          "page": 6,
+          "raw_box": [
+            1971.6,
+            147.3,
+            1989.4,
+            172.0
+          ],
+          "raw_class": "tupletNum",
+          "raw_conf": 0.099,
+          "system": 3
+        }
+      ],
+      "matched_true_positive_conf_range": [
+        0.931,
+        0.999
+      ],
+      "matched_true_positive_rows": 18,
+      "precision_pct": 72.0,
+      "raw_false_positive_rows": 7,
+      "raw_rows_total": 25,
+      "raw_tuplet_3_not_group_truth": [
+        {
+          "height_pt": 11.175,
+          "page": 1,
+          "pdf_noteheads_inside_box_plus_2px": 4,
+          "raw_conf": 0.931,
+          "system": 3,
+          "width_pt": 38.2
+        },
+        {
+          "height_pt": 5.625,
+          "page": 1,
+          "pdf_noteheads_inside_box_plus_2px": 1,
+          "raw_conf": 0.664,
+          "system": 4,
+          "width_pt": 8.35
+        },
+        {
+          "height_pt": 5.775,
+          "page": 1,
+          "pdf_noteheads_inside_box_plus_2px": 1,
+          "raw_conf": 0.655,
+          "system": 4,
+          "width_pt": 8.85
+        },
+        {
+          "height_pt": 5.725,
+          "page": 1,
+          "pdf_noteheads_inside_box_plus_2px": 1,
+          "raw_conf": 0.623,
+          "system": 4,
+          "width_pt": 8.4
+        },
+        {
+          "height_pt": 5.65,
+          "page": 1,
+          "pdf_noteheads_inside_box_plus_2px": 1,
+          "raw_conf": 0.618,
+          "system": 4,
+          "width_pt": 8.1
+        },
+        {
+          "height_pt": 5.55,
+          "page": 1,
+          "pdf_noteheads_inside_box_plus_2px": 1,
+          "raw_conf": 0.596,
+          "system": 4,
+          "width_pt": 7.95
+        },
+        {
+          "height_pt": 5.4,
+          "page": 1,
+          "pdf_noteheads_inside_box_plus_2px": 1,
+          "raw_conf": 0.591,
+          "system": 4,
+          "width_pt": 7.925
+        },
+        {
+          "height_pt": 16.675,
+          "page": 4,
+          "pdf_noteheads_inside_box_plus_2px": 7,
+          "raw_conf": 0.828,
+          "system": 4,
+          "width_pt": 133.85
+        }
+      ],
+      "raw_tuplet_3_statement": "The eight raw class tuplet_3 boxes are not a one-to-one representation of the twenty printed numeral marks: six are sub-notehead size and two are wide boxes spanning noteheads. They are not used as tuplet group-extent truth.",
+      "recall_pct": 90.0,
+      "truth_false_negative_glyphs": 2,
+      "truth_glyphs_total": 20
+    }
+  }
+}
