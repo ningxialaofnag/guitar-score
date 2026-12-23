@@ -1,0 +1,110 @@
+{
+  "schema_version": "recognition.line_result/1.1",
+  "system_id": "p000-s06",
+  "crop_sha256": "aa057395aa6bf92b728df9e5a160924a7f83ff1af1be24d706c311bf6a2f79ce",
+  "model_id": "copisteria/copista-28m+v12-geometry",
+  "model_version": "v12",
+  "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+  "coordinate_space": "line_crop_normalized",
+  "clef": {
+    "sign": "G",
+    "line": 2,
+    "octave_change": 0
+  },
+  "key": {
+    "fifths": 1,
+    "mode": null
+  },
+  "time": {
+    "beats": 2,
+    "beat_type": 4
+  },
+  "measures": [
+    {
+      "number": 1,
+      "barline_end": "unknown",
+      "attributes": {
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": 0
+        },
+        "key": {
+          "fifths": 1,
+          "mode": null
+        },
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        }
+      },
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system",
+        "key_signature_inherited_from_previous_detected_system",
+        "clef_inherited_from_previous_detected_system"
+      ]
+    },
+    {
+      "number": 2,
+      "barline_end": "unknown",
+      "attributes": null,
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system",
+        "key_signature_inherited_from_previous_detected_system",
+        "clef_inherited_from_previous_detected_system"
+      ]
+    },
+    {
+      "number": 3,
+      "barline_end": "unknown",
+      "attributes": null,
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system",
+        "key_signature_inherited_from_previous_detected_system",
+        "clef_inherited_from_previous_detected_system"
+      ]
+    }
+  ],
+  "uncertainties": [
+    {
+      "id": "sem-time-inherited-001",
+      "measure": 1,
+      "event_id": null,
+      "bbox": null,
+      "reason": "time signature not printed in this crop; inherited the preceding detected 2/4 meter",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-key-inherited-001",
+      "measure": 1,
+      "event_id": null,
+      "bbox": null,
+      "reason": "key signature not printed in this crop; inherited the preceding detected key",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-clef-inherited-001",
+      "measure": 1,
+      "event_id": null,
+      "bbox": null,
+      "reason": "clef not printed in this crop; inherited the preceding detected clef",
+      "kind": "missing_evidence"
+    }
+  ],
+  "observations": []
+}

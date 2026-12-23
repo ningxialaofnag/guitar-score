@@ -1976,3 +1976,35 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只增加一个已由真实归一化像素/raw/独立输出证实的同声部同音高 tie 窄类；`p001-s03` m4 的高位 raw75、`p001-s04` m1 的 raw81（已证为小节编号连笔）仍没有可投影证据；`xpage/xsys` 边界类继续保持 hint 由 App 配对；固定独立真值的全字段、其余真实关系与最终模拟器/iPad 整本真实入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（残余曲线属既有 D-053/D-059，边界配对属既有实现）。
 
 **下一轮仍只继续 D-053**：优先用真实模拟器/最终 App 整本入口复核当前包（含本段新 tie 与既有边界配对），记录剩余阻断；仍不开始 #06、不宣称整页/整本准确率、G-A、G-B 或 iPad 验收。
+
+## 59. 第五十四段：最终 App 15 页整本入口在第 1 页即被 S1 分行错配阻断；登记 D-108（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053 的最终入口验收：从当前源码重编最终 App，在独立克隆的同款 iPad 模拟器上走真实界面导入原 15 页 PDF、预检、开始识别，不写死任何识别结果、不让 App 改走旁路。第 1 页即失败，未保存任何新校对稿或整本；没有改产品源码、raw、权重、阈值、契约或既有真值。发现的新阻断登记为 D-108，本轮不修。**
+
+### 59.1 真实界面操作：原 15 页 PDF 导入成功，第 1 页预检清楚，7 行检测后拒绝合成
+
+- 原 PDF `彝族舞曲（杨雪霏版）.pdf`（SHA-256 `36f29a89…70b1`，15 页）只复制到克隆模拟器的原谱导入夹具目录，由系统文件选择器真实选择。克隆为 `D053-FinalEntry-R145`（UDID `2097422D-47D1-453F-8588-36F6EDE36FC0`），源模拟器保持不动。当前 App 由 [build_app.sh](../../../../ios/build_app.sh) 重建，候选与克隆内已安装 `GuitarScore` 均为 **`c3cdba68…e952`**；真实宿主为同轮当前 identity **`8d80eac9…36ba`**（权重/params 未变）。
+- 真实 UI 日志记录导入卡片 **「彝族舞曲（杨雪霏版）, 15 页」**、第 1 页原图、预检 **「这张谱面看起来很清楚」**、点击「开始识别」后显示 **「新识别：本地检测器读取第 1/7 行」**。随后界面到 **「识别失败」**，错误原文为 **「新识别事件 p000-s05/n005 缺少可解析时值，拒绝合成占位谱」**。XCUITest 在首个页面超时断言处失败：**104.262 秒、退出 65**；从未到第 2 页，也未到任何校对可保存/整本打开步骤。克隆 `Documents/Library` 仍是原有两个校对稿和旧整本，没有新增 `rqp-36f29…` 或新 `mx-book-*`。
+- 截图见 [原 PDF 第 1 页](artifacts/after-slice54/screens/r145-page1-01-original.png)、[预检](artifacts/after-slice54/screens/r145-page1-02-preflight.png)、[真实失败界面](artifacts/after-slice54/screens/r145-page1-03-failed.png)、[导入后的 15 页卡片](artifacts/after-slice54/screens/r145-00-imported.png)、[操作前曲库](artifacts/after-slice54/screens/r145-00-library-before.png)；完整 [XCUITest 日志](artifacts/after-slice54/logs/xcodebuild-whole-book.log)、[验收驱动源码](artifacts/after-slice54/test/D053R145WholeBookTests.swift)、[候选/宿主/克隆身份](artifacts/after-slice54/simulator-identities.json)、[失败后文档清单](artifacts/after-slice54/post-failure-documents.tsv)。
+
+### 59.2 同页可复现根因：2380px 的 App 渲染路径被 S1 分成 7 组，600dpi 为 4 组
+
+- App 的 PDF 页解码宽度固定为 `NEW_RECOGNITION_PDF_PAGE_WIDTH_PX = 2380`。对同一原 PDF 第 1 页用当前 `recognition-cli prepare --page 1 --dpi 288` 复现，得到 **2380×3368、dpi=288、file_hash 为原 PDF**，S1 质量 `pass` 但给出 **7 个系统** `p000-s01..s07`，线距依次约 **14.5 / 21.75 / 14.5 / 22.0 / 14.50 / 22.0 / 15.0px**，与真实 App 显示的 **1/7 行**一致。同一原 PDF 第 1 页用 `--dpi 600` 则是 **4958×7016、4 个系统** `p000-s01..s04`，线距约 **30.25 / 30.125 / 30.124 / 31.375px**，与第 53 段归档的 4 系统直接输出一致。
+- 用当前同身份真实 `local-detect` 对 288dpi 的 7 个系统全部检测：退出 **0**、stderr 空、7/7 结果身份与 SHA 绑定；事件数为 **30 / 0 / 34 / 0 / 48 / 0 / 61**，合计仍 **173**。`p000-s05` 有 48 事件，其中 **6 条 type=null、6 条 duration=null、24 条 onset=null**；其 `n005` 为 **D6 / confidence 0.618 / type=null / duration=null / onset=null / voice=unassigned / bbox=[0.128992,0.329582,0.137311,0.374598]**。App 适配器正是因此拒绝合成占位谱；不是本地检测器崩溃、不是宿主身份错、不是保存失败。600dpi 归档的 4 系统为 30 / 34 / 48 / 61，无这类分行错配。
+- 因此当前最终入口的直接阻断是 **PDF→2380px 渲染→S1 分行错配**：原本 4 个「五线谱+TAB」系统在 288dpi 路径被拆成 7 组，并产生含缺时值事件的 `p000-s05`。本轮按规则只登记 **D-108**，不在本轮改 S1 阈值、渲染宽度或检测器。D-108 是 D-053 最终整本入口验收的直接阻断，未另排到 #06，不改变当前唯一 running 的 D-053 与关闭 23 / 公开队列 50 的计数。
+
+### 59.3 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| 当前最终 App 重建 | `ios/build_app.sh` **BUILD SUCCESSFUL**；候选/克隆内可执行文件同 SHA-256；当前 `recognition-cli :tools:recognition-cli:installDist` **BUILD SUCCESSFUL** | [构建日志](artifacts/after-slice54/logs/build_app.log)、[Gradle 日志](artifacts/after-slice54/logs/gradle-installDist.log)、[身份](artifacts/after-slice54/simulator-identities.json) |
+| 当前宿主身份 | `GET /v1/identity` 与 lock 逐字段相同：`source_sha256=8d80eac9…36ba`、权重/params 未变 | [host identity](artifacts/after-slice54/host-identity.json) |
+| 真实 15 页整本 UI 尝试 | **失败，0 页保存、0 本生成**；第 1 页预检清楚，检测 1/7 行，App 明确报 `p000-s05/n005` 缺可解析时值；104.262 秒，Xcode exit 65 | [UI 日志](artifacts/after-slice54/logs/xcodebuild-whole-book.log)、[失败截图](artifacts/after-slice54/screens/r145-page1-03-failed.png)、[驱动源码](artifacts/after-slice54/test/D053R145WholeBookTests.swift) |
+| 同页 2380/600 两种渲染复现 | 2380×3368 dpi288 → S1 `pass`、**7 系统**；4958×7016 dpi600 → **4 系统**；同一 PDF 哈希 | [288dpi manifest](artifacts/after-slice54/s1-probe-dpi288/manifests/v21-s1-0.2/p000.manifest.json)、[600dpi manifest](artifacts/after-slice54/s1-probe-dpi600/manifests/v21-s1-0.2/p000.manifest.json)、[prepare 288](artifacts/after-slice54/logs/s1-probe-dpi288.log)、[prepare 600](artifacts/after-slice54/logs/s1-probe-dpi600.log) |
+| 7 系统真实 local-detect | exit 0、stderr 空、7/7 identity/SHA 绑定；事件 30/0/34/0/48/0/61；s05 六条缺 type/duration、24 条缺 onset，n005 为 D6 .618 未定 | [local-detect stdout](artifacts/after-slice54/logs/local-detect-dpi288.stdout)、[stderr](artifacts/after-slice54/logs/local-detect-dpi288.stderr)、[exit](artifacts/after-slice54/logs/local-detect-dpi288.exit)、[p000-s05](artifacts/after-slice54/s1-probe-dpi288-results/p000-s05.json) |
+| 独立审计 | **26/26 pass**：不导入生产者/App，核对候选与安装二进制、宿主身份、原 PDF 哈希、克隆导入字节、UI 日志/截图、288与600 manifests、7份真实输出、失败后无新校对稿/整本；`acceptance_claimed=false`、`D053_closed=false`、`D108_registered=true` | [审计脚本](audit_d053_r145_final_entry_blocker.py)、[审计报告](artifacts/after-slice54/audit-r145-final-entry-blocker.json)、[验证汇总](artifacts/after-slice54/validation-summary.json) |
+| 产品回归 | **无产品源码变更**，仍为 `8d80eac9…36ba`；不重跑第53段既有的 Python98/98、App JVM914/914、CLI29/29、schema29/29，它们仍是同一身份的历史证据；本轮只新增重建/真实入口失败/同页复现/审计 | [验证汇总](artifacts/after-slice54/validation-summary.json) |
+
+- **D-053 仍不能关闭**：本轮首次真正把当前最终 App 放到原 15 页整本入口，立即发现第 1 页就无法进入校对，0 页/0 本成功；因此「最终模拟器/最终 App 整本入口」不是待补材料而是**实际阻断**。剩余曲线/关系、固定独立真值全字段及整本准确率/耗时也仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，不宣称达标。**新登记 D-108**（最终 App 2380px S1 分行错配导致页1 `p000-s05/n005` 缺时值、整本入口阻断；未修）。
+
+**下一轮仍只继续 D-053**：优先处理其当前验收的直接阻断 **D-108**——只修“最终 App 的 PDF 2380px 渲染路径与 600dpi 基线 S1 分行不一致”的根因，不靠降低识别/验收标准、改真值或绕开真实入口；修后重跑真实 15 页整本入口并保留成功/失败原证，同时不开始 #06、不宣称整本准确率、G-A、G-B 或 iPad 验收。

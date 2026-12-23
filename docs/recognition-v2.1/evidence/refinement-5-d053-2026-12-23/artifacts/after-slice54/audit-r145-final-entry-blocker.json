@@ -1,0 +1,324 @@
+{
+  "schema": "d053.final-entry-blocker-r145-audit/1.0",
+  "date": "2026-12-23",
+  "slice": "after-slice54",
+  "checks_total": 26,
+  "checks_passed": 26,
+  "all_pass": true,
+  "acceptance_claimed": false,
+  "D053_closed": false,
+  "D108_registered": true,
+  "GA_G_B_claimed": false,
+  "observed": {
+    "app_candidate": "ios/build/GuitarScore-debug.app",
+    "app_binary_sha256": "c3cdba68ae38d8fcbfddd7e20eb43ae9326ceb98a28a948bf405e7f414ade952",
+    "real_installed_clone_binary_sha256": "c3cdba68ae38d8fcbfddd7e20eb43ae9326ceb98a28a948bf405e7f414ade952",
+    "host_source_sha256": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba",
+    "original_pdf_sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1",
+    "app_ui_detector_rows_on_page1": 7,
+    "app_ui_first_failing_event": "p000-s05/n005",
+    "app_ui_error": "新识别事件 p000-s05/n005 缺少可解析时值，拒绝合成占位谱",
+    "ui_test_elapsed_seconds": 104.262,
+    "s1_600dpi_systems": [
+      "p000-s01",
+      "p000-s02",
+      "p000-s03",
+      "p000-s04"
+    ],
+    "s1_288dpi_systems": [
+      "p000-s01",
+      "p000-s02",
+      "p000-s03",
+      "p000-s04",
+      "p000-s05",
+      "p000-s06",
+      "p000-s07"
+    ],
+    "s1_288dpi_detected_event_counts": [
+      30,
+      0,
+      34,
+      0,
+      48,
+      0,
+      61
+    ],
+    "p000_s05_n005": {
+      "id": "n005",
+      "kind": "note",
+      "step": "D",
+      "alter": 0,
+      "octave": 6,
+      "duration": null,
+      "type": null,
+      "dots": 0,
+      "rest": false,
+      "grace": false,
+      "voice": "unassigned",
+      "staff": 1,
+      "onset": null,
+      "tie": null,
+      "slur": null,
+      "tuplet": null,
+      "notehead": null,
+      "finger_left": null,
+      "finger_right": null,
+      "tech": null,
+      "bbox": [
+        0.128992,
+        0.329582,
+        0.137311,
+        0.374598
+      ],
+      "confidence": 0.618
+    },
+    "pages_attempted": [
+      1
+    ],
+    "pages_saved": [],
+    "whole_book_generated": false
+  },
+  "checks": [
+    {
+      "name": "candidate App binary exists",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "candidate and installed clone binary SHA-256 agree",
+      "pass": true,
+      "detail": "c3cdba68ae38d8fcbfddd7e20eb43ae9326ceb98a28a948bf405e7f414ade952"
+    },
+    {
+      "name": "host identity matches current lock source/weights/params",
+      "pass": true,
+      "detail": {
+        "source_sha256": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba",
+        "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55"
+      }
+    },
+    {
+      "name": "installed host source is the fifth-third-slice candidate 8d80eac9...36ba",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original 15-page PDF is unchanged 36f29a89...70b1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "imported clone fixture has same original PDF bytes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "UI log records original book import as 15 pages",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "UI log records real local detector current identity host on page 1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "UI log records exact page-1 App refusal",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "UI test failed on first page before any READY/SAVED/WHOLE_BOOK milestone",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "screenshot exists with nonempty bytes: r145-00-library-before.png",
+      "pass": true,
+      "detail": {
+        "sha256": "326a6bdb9f58ee9f4f86a0d5db8f14bd1cf54362ad4b86ad4f04f05d583b9730",
+        "bytes": 318512
+      }
+    },
+    {
+      "name": "screenshot exists with nonempty bytes: r145-00-imported.png",
+      "pass": true,
+      "detail": {
+        "sha256": "f30b32fd16afa0938fff853422a0d7370c8c484a10363174098b8f382d5262c2",
+        "bytes": 330351
+      }
+    },
+    {
+      "name": "screenshot exists with nonempty bytes: r145-page1-01-original.png",
+      "pass": true,
+      "detail": {
+        "sha256": "525a3f22ce576a59129f9449daa470493aad030da678a1038acb2fe412bb0260",
+        "bytes": 1271052
+      }
+    },
+    {
+      "name": "screenshot exists with nonempty bytes: r145-page1-02-preflight.png",
+      "pass": true,
+      "detail": {
+        "sha256": "347d7e55694758ece6b4754da3a049014d82f2f8013488a4e22ed6e570e603fd",
+        "bytes": 704856
+      }
+    },
+    {
+      "name": "screenshot exists with nonempty bytes: r145-page1-03-failed.png",
+      "pass": true,
+      "detail": {
+        "sha256": "a4d098a1f06800e998833fb083426dbde016df4fff77f06cc125431db5f95884",
+        "bytes": 178422
+      }
+    },
+    {
+      "name": "288-dpi probe is the App's 2380px-wide render path (2380x3368 dpi 288)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "288-dpi S1 returns quality pass and seven systems, reproducing App 1/7 rows",
+      "pass": true,
+      "detail": [
+        14.5,
+        21.749783,
+        14.5,
+        22.0,
+        14.499565,
+        22.0,
+        15.0
+      ]
+    },
+    {
+      "name": "600-dpi S1 returns four systems for the same PDF page bytes",
+      "pass": true,
+      "detail": [
+        30.25,
+        30.125,
+        30.124015,
+        31.375
+      ]
+    },
+    {
+      "name": "archived 600-dpi direct outputs have 4 systems with 173 total events",
+      "pass": true,
+      "detail": [
+        30,
+        34,
+        48,
+        61
+      ]
+    },
+    {
+      "name": "same-detector 288-dpi real local-detect returns seven systems with event counts 30/0/34/0/48/0/61",
+      "pass": true,
+      "detail": [
+        {
+          "system_id": "p000-s01",
+          "measures": 3,
+          "events": 30
+        },
+        {
+          "system_id": "p000-s02",
+          "measures": 6,
+          "events": 0
+        },
+        {
+          "system_id": "p000-s03",
+          "measures": 3,
+          "events": 34
+        },
+        {
+          "system_id": "p000-s04",
+          "measures": 6,
+          "events": 0
+        },
+        {
+          "system_id": "p000-s05",
+          "measures": 3,
+          "events": 48
+        },
+        {
+          "system_id": "p000-s06",
+          "measures": 3,
+          "events": 0
+        },
+        {
+          "system_id": "p000-s07",
+          "measures": 3,
+          "events": 61
+        }
+      ]
+    },
+    {
+      "name": "p000-s05/n005 is D6 conf 0.618 with type/duration/onset null and voice unassigned",
+      "pass": true,
+      "detail": {
+        "id": "n005",
+        "kind": "note",
+        "step": "D",
+        "alter": 0,
+        "octave": 6,
+        "duration": null,
+        "type": null,
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "unassigned",
+        "staff": 1,
+        "onset": null,
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.128992,
+          0.329582,
+          0.137311,
+          0.374598
+        ],
+        "confidence": 0.618
+      }
+    },
+    {
+      "name": "p000-s05 has six null type/duration events and 24 null onsets",
+      "pass": true,
+      "detail": {
+        "events": 48,
+        "null_type": 6,
+        "null_duration": 6,
+        "null_onset": 24
+      }
+    },
+    {
+      "name": "local-detect stdout is bound to current identity and all seven systems",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "local-detect probe exited 0; the blocker is App synthesis refusal, not detector crash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "failed first-page recognition wrote no new proof or whole-book MusicXML",
+      "pass": true,
+      "detail": [
+        "Documents/Library/Cache/mx-book-9b595584d4560e93.fingering\t65425\tf286ec8bb8889502cdc1f9470b7eb608bfc6aa79a3b9bccae0903da12141a918",
+        "Documents/Library/mx-book-9b595584d4560e93.musicxml\t67359\t78021d974b65dbfefed9424f0e4c46d72c96403c8bb62fe88dd024be47fdd356",
+        "Documents/Library/rqp-a6e7cf60922a8f95-0.musicxml\t34007\tf652fcdd209c212f1c218608768e23892b7b4e1ca5de351f721f66d60ba66ad7",
+        "Documents/Library/rqp-a6e7cf60922a8f95-1.musicxml\t34007\tf76c1af184692c3fb3ceebc1c6a778eb93ecdc6cd21833a2780c846686af03d6"
+      ]
+    },
+    {
+      "name": "no page2..15 result is claimed; test stopped on page 1",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "schema_version": "recognition.line_result/1.1",
+  "system_id": "p000-s04",
+  "crop_sha256": "0cf312256413f9131fa5b501921e2fc2dfd5562616e8c1664c97ca925792f086",
+  "model_id": "copisteria/copista-28m+v12-geometry",
+  "model_version": "v12",
+  "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+  "coordinate_space": "line_crop_normalized",
+  "clef": {
+    "sign": "G",
+    "line": 2,
+    "octave_change": 0
+  },
+  "key": {
+    "fifths": 1,
+    "mode": null
+  },
+  "time": {
+    "beats": 2,
+    "beat_type": 4
+  },
+  "measures": [
+    {
+      "number": 1,
+      "barline_end": "single",
+      "attributes": {
+        "clef": {
+          "sign": "G",
+          "line": 2,
+          "octave_change": 0
+        },
+        "key": {
+          "fifths": 1,
+          "mode": null
+        },
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        }
+      },
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system"
+      ]
+    },
+    {
+      "number": 2,
+      "barline_end": "unknown",
+      "attributes": null,
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system"
+      ]
+    },
+    {
+      "number": 3,
+      "barline_end": "single",
+      "attributes": null,
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system"
+      ]
+    },
+    {
+      "number": 4,
+      "barline_end": "unknown",
+      "attributes": null,
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system"
+      ]
+    },
+    {
+      "number": 5,
+      "barline_end": "unknown",
+      "attributes": null,
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system"
+      ]
+    },
+    {
+      "number": 6,
+      "barline_end": "unknown",
+      "attributes": null,
+      "events": [],
+      "texts": [],
+      "unknown_symbols": [],
+      "warnings": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_inherited_from_previous_detected_system"
+      ]
+    }
+  ],
+  "uncertainties": [
+    {
+      "id": "sem-curve-unresolved-001",
+      "measure": 2,
+      "event_id": null,
+      "bbox": [
+        0.115378,
+        0.43125,
+        0.136176,
+        0.455163
+      ],
+      "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-curve-unresolved-002",
+      "measure": 2,
+      "event_id": null,
+      "bbox": [
+        0.251008,
+        0.429076,
+        0.274664,
+        0.460054
+      ],
+      "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-curve-unresolved-003",
+      "measure": 4,
+      "event_id": null,
+      "bbox": [
+        0.416429,
+        0.429076,
+        0.43563,
+        0.459239
+      ],
+      "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-curve-unresolved-004",
+      "measure": 4,
+      "event_id": null,
+      "bbox": [
+        0.542269,
+        0.42962,
+        0.56063,
+        0.458424
+      ],
+      "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-curve-unresolved-005",
+      "measure": 6,
+      "event_id": null,
+      "bbox": [
+        0.69895,
+        0.430163,
+        0.72105,
+        0.458967
+      ],
+      "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-curve-unresolved-006",
+      "measure": 6,
+      "event_id": null,
+      "bbox": [
+        0.817353,
+        0.42962,
+        0.840588,
+        0.459239
+      ],
+      "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-curve-unresolved-007",
+      "measure": 6,
+      "event_id": null,
+      "bbox": [
+        0.937269,
+        0.428804,
+        0.959412,
+        0.460326
+      ],
+      "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+      "kind": "missing_evidence"
+    },
+    {
+      "id": "sem-time-inherited-001",
+      "measure": 1,
+      "event_id": null,
+      "bbox": null,
+      "reason": "time signature not printed in this crop; inherited the preceding detected 2/4 meter",
+      "kind": "missing_evidence"
+    }
+  ],
+  "observations": []
+}

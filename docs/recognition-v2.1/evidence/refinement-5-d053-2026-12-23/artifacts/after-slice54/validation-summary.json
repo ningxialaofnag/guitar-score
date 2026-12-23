@@ -1,0 +1,113 @@
+{
+  "schema": "d053.validation-summary.slice54/1.0",
+  "slice": "after-slice54",
+  "date": "2026-12-23",
+  "status": "D-053 running (not accepted); D-108 registered (not fixed)",
+  "product_changed": false,
+  "product_source_sha256": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "candidate": {
+    "app_build": "BUILD SUCCESSFUL",
+    "cli_install_dist": "BUILD SUCCESSFUL",
+    "app_binary_sha256": "c3cdba68ae38d8fcbfddd7e20eb43ae9326ceb98a28a948bf405e7f414ade952",
+    "installed_clone_binary_sha256": "c3cdba68ae38d8fcbfddd7e20eb43ae9326ceb98a28a948bf405e7f414ade952",
+    "host_identity_sha256": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba"
+  },
+  "real_final_app_entry": {
+    "device": "isolated clone D053-FinalEntry-R145 (2097422D-47D1-453F-8588-36F6EDE36FC0)",
+    "original_pdf": "彝族舞曲（杨雪霏版）.pdf",
+    "original_pdf_sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1",
+    "pages_in_imported_card": 15,
+    "pages_attempted": [1],
+    "pages_saved": [],
+    "whole_book_generated": false,
+    "preflight": "pass",
+    "detector_rows_shown": "1/7",
+    "failure": "新识别事件 p000-s05/n005 缺少可解析时值，拒绝合成占位谱",
+    "xctest_exit_code": 65,
+    "xctest_elapsed_seconds": 104.262,
+    "post_failure_library_files": [
+      "Documents/Library/Cache/mx-book-9b595584d4560e93.fingering",
+      "Documents/Library/mx-book-9b595584d4560e93.musicxml",
+      "Documents/Library/rqp-a6e7cf60922a8f95-0.musicxml",
+      "Documents/Library/rqp-a6e7cf60922a8f95-1.musicxml"
+    ]
+  },
+  "same_page_s1_reproduction": {
+    "dpi_288": {
+      "dimensions": [2380, 3368],
+      "dpi": 288.0,
+      "quality_status": "pass",
+      "systems": 7,
+      "line_spacing_px": [14.5, 21.749783, 14.5, 22.0, 14.499565, 22.0, 15.0]
+    },
+    "dpi_600": {
+      "dimensions": [4958, 7016],
+      "dpi": 600.0,
+      "systems": 4,
+      "line_spacing_px": [30.25, 30.125, 30.124015, 31.375]
+    },
+    "dpi_288_local_detect": {
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "systems": 7,
+      "events_by_system": [30, 0, 34, 0, 48, 0, 61],
+      "p000_s05": {
+        "events": 48,
+        "null_type": 6,
+        "null_duration": 6,
+        "null_onset": 24,
+        "n005": {
+          "step": "D",
+          "octave": 6,
+          "confidence": 0.618,
+          "type": null,
+          "duration": null,
+          "onset": null,
+          "voice": "unassigned",
+          "bbox": [0.128992, 0.329582, 0.137311, 0.374598]
+        }
+      }
+    },
+    "dpi_600_archived_events_by_system": [30, 34, 48, 61]
+  },
+  "audit": {
+    "total": 26,
+    "passed": 26,
+    "pass": true,
+    "acceptance_claimed": false,
+    "D053_closed": false,
+    "D108_registered": true
+  },
+  "tests": {
+    "product_tests_rerun": false,
+    "reason": "No product source change in this round; existing slice53 same-identity tests retained.",
+    "retained_slice53_same_identity": {
+      "python_product": "98/98",
+      "app_jvm": "914/914",
+      "recognition_cli": "29/29",
+      "schema": "29/29",
+      "ios_simulator_compile": "BUILD SUCCESSFUL"
+    }
+  },
+  "new_defects": [
+    {
+      "id": "D-108",
+      "status": "registered_not_fixed",
+      "summary": "Final App 2380px PDF render path makes S1 split the first original 15-page book page into 7 groups instead of 4; p000-s05/n005 lacks parseable duration and App refuses the first page before proofreading."
+    }
+  ],
+  "hard_targets": {
+    "GA_strict_gt_99_percent": "not achieved / not claimed",
+    "GB_page_lte_10_0_seconds": "not achieved / not claimed",
+    "same_final_package": false,
+    "iPad_real_device": "not done"
+  },
+  "limitations": [
+    "Only page 1 of the 15-page book was attempted; it failed before proofreading. No whole-book success or full-field accuracy is claimed.",
+    "D-108 is registered as the direct final-entry blocker of D-053 and is not fixed in this round.",
+    "Counts remain closed 23 / public queue 50 / archived 33; D-053 is still the only running refinement."
+  ],
+  "next_only": "Continue D-053 by fixing its final-entry blocker D-108 without lowering thresholds or bypassing the real App, then rerun the real 15-page whole-book entry. Do not start #06."
+}
