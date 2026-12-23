@@ -1,4 +1,4 @@
-# 精修 #05 · D-053 实施记录（首段至第四十一段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第四十四段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
 > 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17，持久宿主跨页属性第十三段见 §18，孤立同音高双音弧 tie 第十四段见 §19，双符尾16分消解 m3 冲突第十五段见 §20，唯一可见连通弧解决重叠 raw curve 第十六段见 §21，曲线端点同谱带与开口弧留证第十七段见 §22，跨页开口弧成对装配与真实页面缺口第十八段见 §23，真实 p001-s01 补齐记谱字段并通过应用层 Score/跨页 A3 配对第十九段见 §24，跨页持久化第二十段见 §25，高位符梁上方曲线双端点第二十一段见 §26，raw 漏框六条高位短弧的归一化墨迹恢复第二十二段见 §27，固定独立真值的首份真实逐字段评分第二十三段见 §28**。
@@ -1601,3 +1601,44 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本段只把先前“共干第二声部未另造事件”的疑点固定成独立图像真值与可复现评分——确认当前四小节各漏掉一个共用符头、向下无尾四分音符的 voice2 事件，故该线可见节奏/声部覆盖仅47/51；没有改产品去补它，也没有为下声部补造图上没有的休止。`p002-s03`仍有8条缺type/60 null onset，`p004-s02`仍有5条缺type/78 null onset；其余曲线/关系/节奏声部组合、固定独立真值完整逐字段评分与最终模拟器/iPad整本入口未完成。累计仍关闭 **23**、公开队列 **50**；D-053仍唯一 running，不开始 #06；G-A严格>99%与G-B单页≤10.0秒仍无同一最终包实测。**未新增独立缺陷编号**（这是 D-053 内既有“共干第二声部”缺口的明确真值实证）。
 
 **下一轮仍只继续 D-053**：针对已由四小节真实像素和双读者固定的“同一低音A3符头：上声部16th、下声部无尾四分”最小实现，先核对冻结 LineResult/App 的 voice 与同时事件语义，在不破坏现有47个上声部事件、音高、bbox、confidence和全部不确定性的前提下，只在有直接双符干且无尾证据时补齐下声部事件（或如须改冻结契约则停下登记待决）；不得把下符干改写成上声部时值、按拍号猜休止或把47/51冒充通过。随后再回到 `p002-s03`/`p004-s02` 缺字段与其余曲线关系。D-053验收、双硬指标、iPad真机均未完成。
+
+## 49. 第四十四段：真实共干符头无尾下符干窄门补齐10个下声部四分音符；p003-s01 冻结真值51/51（2026-12-23，仍 running，未验收）
+
+**本轮仍只继续 D-053：把上一段已由双读者和真实像素固定的“同一符头、上声部16th、下声部无尾四分”接到真实 LineResult，并严格验证没有再改坏任何旧事件。没有开始 #06，没有改 raw、模型权重、阈值、冻结契约、真值或既定验收标准。**
+
+### 49.1 冻结契约与窄门实现
+
+- 先核对冻结语义：[LineResult 1.1 schema](../../../../contracts/recognition/schema/line-result-1.1.schema.json) 允许同拍多事件通过具体 `voice` 区分；[新识别适配器](../../../../ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/NewRecognitionAdapter.kt) 按真实 `voice` 分组、每个声部独立走自己的 onset 时钟并以 MusicXML `<backup>` 写出。因此共用同一印刷符头时，可以在不改字段、不新增契约的前提下写两条事件：原 voice1 的 16th 和一条独立 voice2 的 quarter。**没有改冻结 schema/解析器来迁就输出。**
+- `semantic_producer.py` 新增 `_unflagged_downward_stem_evidence`：只从真实归一化灰度像素证明黑符头（`<128` 暗像素≥200）、下符干连续（`<210` 连续段≥40px）、符干主体窄（全程最大宽≤6px，即没有向侧方分叉的符尾/符梁）、尖端下方完整18行局部无墨（`<210` 像素=0）。阈值是审阅过的实测形状，不按 `system_id` 特判，也不把 raw 类型或拍号当像素证据。
+- 新增 `_project_shared_notehead_lower_voice_events`，仅在**全部**条件成立时补一条下声部事件：该小节只有具体 voice1 音符、无休止/未定声部/附点/倚音/连音数，且完整 voice1 时钟末端恰为2个四分音符；唯一 onset0 事件是 raw-backed `note_16th/note_32nd`、raw `stem_dir=both`/`voice_slot=1`、dots/grace无，经既有上符梁/轻灰度证据投影后为 **16th/1/4/voice1**，无既有 tie/slur/fingering；恰有1条高置信 raw beam 在符头上方邻接其右缘，并且真实像素通过上述无尾下符干检查。
+- 只有全部证据成立后，才追加一条 `quarter/1/onset0/voice2`，复用同一印刷符头的音高、bbox、confidence；原47个上声部事件不重写，原事件ID/顺序/字段不变，原有所有 warnings 和 uncertainties 不删不改。该小节新增显式 warning `shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter`。图上没有下声部休止，**没有补造任何休止**；共干处两声部时值不合并相加。raw、模型权重 `0d62838e…22cd`、params `20a813f4…9b55` 均未改。
+- 新复合源码身份为 **`f5482e83dd10b197e9ef9bde1650ad6245afa10bfa77a4bc4ede69c722fbdf3b`**（旧 `32cb4dac…ce4d`）；worker 实测握手、`lock.json`、App 宿主常量三处同值。新回归更新了上一段只预期47音的断言：现应得 **51 recognized notes/4小节**、四小节均960 tick，Score有40×tick120、6×tick60、1×tick240、4×tick480；新增4个voice2四分音符均与各自小节首音共用bbox/confidence。不是改期望凑绿，而是补上原有真实缺陷后同步更严格的下声部断言。
+
+### 49.2 新身份真实 before / after：29系统中26份逐字节不变，3系统各增下声部事件
+
+- 用重建后的真实 `recognition-cli local-detect` 重跑8页（r5 p000–p006七页 + D-050输入）共 **29/29系统** exit0、stderr空；stdout 的 source/weights/params 与锁一致，逐系统 result SHA-256/事件数/小节数/uncertainty 数与落盘一致；严格 `line-result/1.1` schema **29/29**。完整结果/日志见 [after-slice44](artifacts/after-slice44/)。
+- 与第42段旧29份真实输出比较：**26/29份逐字节相同**；变化仅 `p002-s02`、`p003-s01`、`p005-s01`。全局旧事件 **1533** 个全部保留（逐系统旧事件是新事件的精确前缀，ID、顺序、所有字段不变），总计新增 **10** 个下声部事件，总数 **1543**；所有旧事件字段和全部 uncertainty 逐项不变，仅新增事件及对应小节warning。
+
+| 系统 | 小节事件数 before → after | 新增 voice2 四分（lower ← 同符头上声部） | 真实像素实测 |
+|---|---|---|---|
+| p002-s02 | [11,12,12] → [12,13,13]（+3） | m1 n036←n001、m2 n037←n012、m3 n038←n024 | 三处下符干 x=161/896/1640，run y=218–264（长47px），主体宽2/4/3px，头暗像素275/272/277，末端后18行暗像素均0；各有1条高置信上方raw beam |
+| p003-s01 | [12,11,12,12] → [13,12,13,13]（+4） | m1 n048←n001、m2 n049←n013、m3 n050←n024、m4 n051←n036 | 下符干 x=160/840/1419/2012，run y=225–272/225–272/225–271/225–274（长48/48/47/50px），主体宽2/5/4/3px，头暗像素272/267/274/272，末端后18行暗像素均0；各有1条高置信上方raw beam |
+| p005-s01 | [12,11,15,8] → [13,12,16,8]（+3；m4原有独立voice2 half未动） | m1 n047←n001、m2 n048←n013、m3 n049←n024 | 下符干 x=160/891/1506，run y=226–273（长48px），主体宽2/4/4px，头暗像素264/276/284，末端后18行暗像素均0；各有1条高置信上方raw beam |
+
+- 10个新增事件均为原小节首列同一A3黑符头的 `quarter/duration=1/onset=0/voice2`，dots=0、无附点/倚音/连音数/既有关系。它们不改上声部任何 onset：原47个p003上声部仍逐项正确；其他两线是同一“无尾下符干+上高音16分接梁”形状在全29系统真实像素检查中命中的另外6个符头，**并非按系统名选择**。对 p002-s02、p005-s01 只登记像素与前缀回归证据，不冒充已建立整线独立盲读真值或全字段通过。
+- p003-s01 对冻结盲读真值重新评分：**实际51音/0休止，匹配51、缺0、多0**；上47+下4在 `type/duration/dots/onset/voice/grace/tuplet` 七项各 **51/51**，联合精确 **51/51=1.0**，其中voice1 47/47、voice2 4/4。该成绩**仅限p003-s01可见节奏/声部**，不裁定pitch、印刷拍号（仍无印）、tie/slur等，不是全字段准确率、整页/整本、D-053验收或G-A/G-B。报告 [field-score-p003-s01-rhythm-voice.json](artifacts/after-slice44/field-score-p003-s01-rhythm-voice.json)；冻结真值未改：`truth-p003-s01-rhythm-voice.json` 仍 `fc3d70d5…4703`。
+
+### 49.3 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品单测 | **93/93 OK**（新增1条完整投影正例及8类反例、1条像素helper正反例：无图/短干/断干/有符尾/尖端下墨/空心符头/raw非both/raw32无上梁/上声部小节约不满2/已有voice2等均拒绝） | [python-unittest.log](artifacts/after-slice44/logs/python-unittest.log) |
+| 冻结真值评分器单测 | **10/10 OK**，期望/分母/真值未改 | [scorer-unit-tests.log](artifacts/after-slice44/logs/scorer-unit-tests.log) |
+| 真实 `local-detect` | 8次/**29系统** exit0、stderr空、身份/权重/params/逐系统SHA与计数绑定；严格schema **29/29** | [after-slice44/logs](artifacts/after-slice44/logs/)、[results](artifacts/after-slice44/results/)、[schema-validation.json](artifacts/after-slice44/schema-validation.json) |
+| 真实前后回归 | **26/29逐字节同**，仅3系统变；+10个voice2 quarter（1533→1543），旧事件/字段/不确定性全保留，仅新增对应warning | [validation-summary.json](artifacts/after-slice44/validation-summary.json)、[独立审计](artifacts/after-slice44/audit-shared-notehead-lower-voice-slice.json) |
+| App JVM / CLI / 编译 | App JVM **910/910**（112文件，0失败/错误/跳过；真实`realP003S01SharedHeadUnflaggedDownStemAddsLowerVoiceQuarters`断言51音、4小节各960 tick、4下声部与原bbox/confidence一致）；CLI **29/29**（8文件，`--rerun-tasks` fresh）；`:tools:recognition-cli:installDist`与iOS模拟器目标编译 **BUILD SUCCESSFUL**；重装CLI后再次8次真实识别全绑定 | [gradle-app-cli-ios.log](artifacts/after-slice44/logs/gradle-app-cli-ios.log)、[cli-fresh-rerun.log](artifacts/after-slice44/logs/cli-fresh-rerun.log)、[验证汇总](artifacts/after-slice44/validation-summary.json) |
+| 独立审计 | **61/61**；不导入生产者，标准库独立解码真实PNG、复算10处符头暗像素/连续下干/主体宽/尖端下18行、raw行与一条高置信上方梁，逐项核对旧事件为前缀、警告/不确定性、51/51评分、schema与JUnit；`acceptance_claimed=false` | [审计脚本](audit_d053_shared_head_lower_voice_slice.py)、[审计报告](artifacts/after-slice44/audit-shared-notehead-lower-voice-slice.json) |
+
+- **D-053 仍不能关闭**：本轮只补了由直接像素证据唯一确认的“共干符头无尾下符干→voice2四分”一类，且只对p003-s01建立了该线可见节奏/声部冻结盲读并达到51/51；不把它外推到印刷拍号、pitch、tie/slur或整本。`p002-s03`仍有8条缺type/60个null onset，`p004-s02`仍有5条缺type/78个null onset；其余曲线/关系/节奏/声部组合、固定独立真值完整逐字段评分与最终模拟器/iPad整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053仍唯一running，不开始 #06；G-A严格>99%与G-B单页≤10.0秒仍无同一最终包实测。**未新增独立缺陷编号**（补齐的是D-053既有“共干第二声部”缺口的这一已证实子类）。
+
+**下一轮仍只继续 D-053**：回到仍有字段黑洞的 `p002-s03`（8条无type/duration、60个null onset）与 `p004-s02`（5条无type/duration、78个null onset），先核对对应小节的真实 raw/归一化像素和各声部时钟，分辨缺type是缺raw行还是真实休止/附点/符梁例，只有图像+raw+完整时钟能唯一确定时再补窄门；不拿本轮10个下声部事件去填补p003-s01上声部以外的未知，不猜拍号或补图上没有的休止。D-053验收、双硬指标、iPad真机均未完成。

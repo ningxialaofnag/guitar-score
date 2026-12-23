@@ -3,7 +3,7 @@
   "model_id": "copisteria/copista-28m+v12-geometry",
   "model_version": "v12",
   "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
-  "source_sha256": "32cb4dac811dc846cda3bc3da460620340411308e9c3dc727a65b4a474d2ce4d",
+  "source_sha256": "f5482e83dd10b197e9ef9bde1650ad6245afa10bfa77a4bc4ede69c722fbdf3b",
   "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
   "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
   "device": "cpu"

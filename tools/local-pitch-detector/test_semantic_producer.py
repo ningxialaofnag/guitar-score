@@ -2809,5 +2809,171 @@ class SemanticProducerTests(unittest.TestCase):
                 "upward",
             )
 
+    def test_shared_notehead_plain_down_stem_adds_only_a_lower_voice_quarter(self):
+        width, height = 1000, 160
+
+        def run(
+            *, stem_dir="both", note_cls="note_16th", image=True, flag=False,
+            ink_below=False, stem_gap=False, note_count=8, extra_voice2=False,
+        ):
+            rows = [
+                raw("meterSig_2_4", 10, 10, 30, 90),
+                raw("measure", 0, 20, 1000, 95),
+            ]
+            events, candidates = [], []
+            for index in range(note_count):
+                x = 100 + 120 * index
+                item = event(f"n{index + 1:03d}", x, 40)
+                item["bbox"] = [
+                    (x - 10) / width, 32 / height, (x + 10) / width, 48 / height,
+                ]
+                events.append(item)
+                candidates.append(candidate(index, x, 40, index))
+                rows.append(raw(
+                    note_cls if index == 0 else "note_16th",
+                    x - 10, 32, x + 10, 48, voice_slot="1",
+                    stem_dir=stem_dir if index == 0 else "up",
+                ))
+            if extra_voice2:
+                item = event("n009", 555, 40)
+                item["bbox"] = [
+                    545 / width, 32 / height, 565 / width, 48 / height,
+                ]
+                events.append(item)
+                candidates.append(candidate(8, 555, 40, 8))
+                rows.append(raw(
+                    "note_quarter", 545, 32, 565, 48, voice_slot="2",
+                    stem_dir="down",
+                ))
+            dark = {
+                (x, y)
+                for y in range(32, 48)
+                for x in range(90, 110)
+            }
+            for y in range(44, 101):
+                if stem_gap and y == 80:
+                    continue
+                dark.update({(94, y), (95, y)})
+            if flag:
+                for y in range(90, 98):
+                    for x in range(96, 106):
+                        dark.add((x, y))
+            if ink_below:
+                dark.add((101, 106))
+            with tempfile.TemporaryDirectory() as tmp:
+                image_path = None
+                if image:
+                    image_path = Path(tmp) / "shared-head.png"
+                    image_path.write_bytes(gray_png(width, height, dark))
+                result = producer.project_semantics(
+                    line(events), rows, candidates,
+                    width=width, height=height, image_path=image_path,
+                )
+            return result
+
+        result = run()
+        measure = result["measures"][0]
+        events = measure["events"]
+        self.assertEqual([item["id"] for item in events], [f"n{i:03d}" for i in range(1, 10)])
+        self.assertEqual(
+            [(item["type"], item["duration"], item["voice"], item["onset"]) for item in events[:8]],
+            [("16th", "1/4", "1", onset)
+             for onset in ["0", "1/4", "1/2", "3/4", "1", "5/4", "3/2", "7/4"]],
+        )
+        for index, item in enumerate(events[:8]):
+            for actual, expected in zip(
+                item["bbox"],
+                [(100 + 120 * index) / width - 0.01, 0.2,
+                 (100 + 120 * index) / width + 0.01, 0.3],
+            ):
+                self.assertAlmostEqual(actual, expected, places=12)
+        lower = events[-1]
+        self.assertEqual(lower["id"], "n009")
+        self.assertEqual(
+            (lower["step"], lower["alter"], lower["octave"], lower["type"],
+             lower["duration"], lower["voice"], lower["onset"], lower["dots"],
+             lower["grace"], lower["tie"], lower["slur"], lower["tuplet"]),
+            ("E", 0, 4, "quarter", "1", "2", "0", 0, False, None, None, None),
+        )
+        self.assertEqual(lower["bbox"], events[0]["bbox"])
+        self.assertEqual(lower["confidence"], events[0]["confidence"])
+        self.assertIn(
+            producer.SHARED_NOTEHEAD_UNFLAGGED_DOWN_STEM_VOICE2_WARNING,
+            measure["warnings"],
+        )
+
+        for label, kwargs in {
+            "raw_stem_not_both": {"stem_dir": "up"},
+            "raw_32nd_without_two_bar_upper_evidence": {"note_cls": "note_32nd"},
+            "no_image": {"image": False},
+            "down_stem_has_flag": {"flag": True},
+            "ink_below_stem_tip": {"ink_below": True},
+            "broken_down_stem": {"stem_gap": True},
+            "incomplete_two_quarter_upper_clock": {"note_count": 7},
+            "another_voice2_already_exists": {"extra_voice2": True},
+        }.items():
+            with self.subTest(label=label):
+                rejected = run(**kwargs)
+                rejected_events = rejected["measures"][0]["events"]
+                self.assertFalse(
+                    producer.SHARED_NOTEHEAD_UNFLAGGED_DOWN_STEM_VOICE2_WARNING
+                    in rejected["measures"][0]["warnings"],
+                )
+                self.assertEqual(
+                    len(rejected_events), 9 if kwargs.get("extra_voice2") else (7 if kwargs.get("note_count") == 7 else 8),
+                )
+                self.assertFalse(any(
+                    item["voice"] == "2" and item["type"] == "quarter" and item["id"] != "n009"
+                    for item in rejected_events
+                ))
+
+    def test_unflagged_down_stem_pixel_helper_rejects_short_or_filled_wide_marks(self):
+        width, height = 200, 160
+        note_box = [60.0, 52.0, 82.0, 68.0]
+
+        def pixels(*, stem_end=120, flag=False, ink_below=False, hollow=False):
+            dark = {
+                (x, y)
+                for y in range(52, 68)
+                for x in range(60, 82)
+                if not hollow or y in (52, 53, 66, 67) or x in (60, 61, 80, 81)
+            }
+            for y in range(64, stem_end + 1):
+                dark.update({(62, y), (63, y)})
+            if flag:
+                for y in range(stem_end - 6, stem_end + 1):
+                    for x in range(64, 73):
+                        dark.add((x, y))
+            if ink_below:
+                dark.add((69, stem_end + 6))
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "pixels.png"
+                path.write_bytes(gray_png(width, height, dark))
+                from PIL import Image
+                with Image.open(path) as opened:
+                    gray = opened.convert("L")
+                    return gray.tobytes()
+
+        proof = producer._unflagged_downward_stem_evidence(
+            note_box, pixels(), width, height,
+        )
+        self.assertIsNotNone(proof)
+        self.assertEqual(proof["dark_pixels_below_tip"], 0)
+        self.assertLessEqual(proof["stem_body_max_width_px"], 6)
+        self.assertGreaterEqual(proof["stem_length_px"], 40)
+        for label, kwargs in {
+            "short": {"stem_end": 96},
+            "flag": {"flag": True},
+            "ink_below": {"ink_below": True},
+            "hollow_head": {"hollow": True},
+        }.items():
+            with self.subTest(label=label):
+                self.assertIsNone(producer._unflagged_downward_stem_evidence(
+                    note_box, pixels(**kwargs), width, height,
+                ))
+        self.assertIsNone(producer._unflagged_downward_stem_evidence(
+            note_box, pixels(), width + 1, height,
+        ))
+
 if __name__ == "__main__":
     unittest.main()

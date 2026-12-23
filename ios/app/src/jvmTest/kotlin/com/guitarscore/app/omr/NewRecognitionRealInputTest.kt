@@ -1439,22 +1439,24 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
-    fun realP003S01LightStemTwoBarRaw32ReconcilesWholeLineToTwoFour() {
+    fun realP003S01SharedHeadUnflaggedDownStemAddsLowerVoiceQuarters() {
         val file = File(
             repoRoot(),
             "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
-                "artifacts/after-slice42/results/p003/p003-s01.json",
+                "artifacts/after-slice44/results/p003/p003-s01.json",
         )
         val line = LineResultParser.parse(file.readText()) as LineResult
         assertEquals(2, line.time.beats)
         assertEquals(4, line.time.beatType)
-        assertEquals(listOf(12, 11, 12, 12), line.measures.map { it.events.size })
+        assertEquals(listOf(13, 12, 13, 13), line.measures.map { it.events.size })
         val events = line.measures.flatMap { it.events }
-        assertEquals(47, events.size)
+        assertEquals(51, events.size)
         assertTrue(events.all {
             it.kind == "note" && !it.rest && it.type != null &&
-                it.duration != null && it.onset != null && it.voice == "1"
+                it.duration != null && it.onset != null && it.voice in setOf("1", "2")
         })
+        assertEquals(47, events.count { it.voice == "1" })
+        assertEquals(4, events.count { it.voice == "2" })
         val byId = events.associateBy { it.id }
         assertEquals("16th", byId.getValue("n008").type)
         assertEquals("1/4", byId.getValue("n008").duration)
@@ -1470,10 +1472,29 @@ class NewRecognitionRealInputTest {
         assertEquals(40, events.count { it.type == "16th" })
         assertEquals(6, events.count { it.type == "32nd" })
         assertEquals(1, events.count { it.type == "eighth" })
+        assertEquals(4, events.count { it.type == "quarter" })
+        for ((lowerId, upperId) in listOf(
+            "n048" to "n001", "n049" to "n013", "n050" to "n024", "n051" to "n036",
+        )) {
+            val lower = byId.getValue(lowerId)
+            val upper = byId.getValue(upperId)
+            assertEquals("A", lower.step)
+            assertEquals(0, lower.alter)
+            assertEquals(3, lower.octave)
+            assertEquals("quarter", lower.type)
+            assertEquals("1", lower.duration)
+            assertEquals("0", lower.onset)
+            assertEquals("2", lower.voice)
+            assertEquals(upper.bbox, lower.bbox)
+            assertEquals(upper.confidence, lower.confidence)
+        }
         assertTrue(
             "short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd" in
                 line.measures[0].warnings,
         )
+        assertTrue(line.measures.all {
+            "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter" in it.warnings
+        })
         assertTrue(line.measures.all {
             "time_signature_derived_from_uniform_detected_durations_not_printed" in it.warnings
         })
@@ -1489,16 +1510,17 @@ class NewRecognitionRealInputTest {
             ),
             pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "y".repeat(64),
             width = 4885, height = 680,
-            title = "彝族舞曲 p003-s01 light stem two-bar raw32",
+            title = "彝族舞曲 p003-s01 shared head unflagged lower stem",
         ).page
-        assertEquals(47, proof.recognized_notes.size)
+        assertEquals(51, proof.recognized_notes.size)
         assertEquals(4, proof.score.measures.size)
         assertTrue(proof.score.measures.all { it.duration_ticks == 960L })
         val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
-        assertEquals(47, scoreEvents.size)
+        assertEquals(51, scoreEvents.size)
         assertEquals(40, scoreEvents.count { it.duration_tick == 120L })
         assertEquals(6, scoreEvents.count { it.duration_tick == 60L })
         assertEquals(1, scoreEvents.count { it.duration_tick == 240L })
+        assertEquals(4, scoreEvents.count { it.duration_tick == 480L })
     }
 
     private fun parserRational(value: String): Double {

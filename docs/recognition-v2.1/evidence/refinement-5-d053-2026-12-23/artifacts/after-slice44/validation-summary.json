@@ -1,0 +1,598 @@
+{
+  "recorded_at": "2026-12-23T11:20:18+08:00",
+  "scope": "D-053 slice 44: exact unflagged shared-notehead downward stem projects a separate voice-2 quarter. Real p002-s02/p003-s01/p005-s01 change; 26 other real outputs stay byte-identical. D-053 remains running and is not accepted or G-A/G-B.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "D053_status": "running_unaccepted",
+  "source_identity_before": "32cb4dac811dc846cda3bc3da460620340411308e9c3dc727a65b4a474d2ce4d",
+  "source_identity_after": "f5482e83dd10b197e9ef9bde1650ad6245afa10bfa77a4bc4ede69c722fbdf3b",
+  "archived_worker_identity_matches_lock": true,
+  "identity_source": "local-detector-source/1 composite over seven product/detector files plus Copisteria source; real worker --print-identity, real exit-0 stdout, lock.json and App constant agree",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "dd3b35e323536a5d4e8711bf3888cac198942f57b6e785e3ef4ae6bd0e2512d1",
+    "tools/local-pitch-detector/test_semantic_producer.py": "7cfa95bead4183d2a10db2fe363a8789343011352f84284d8e00f380526485f9",
+    "tools/local-pitch-detector/lock.json": "35594003ccc1978a64517dfdf2de875207d5d87641de342d4eb55fce70c7b249",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "2fce6807053f64bb10afbc1f7821fe4d42fa4e4021627d4a020e315fa336cd3d",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "c252eff353660dfa56a07e3c76a83dff122ed53ba9615e591d84db0282d9f5d5"
+  },
+  "python_unittest": {
+    "command": "python -m unittest test_d047_boundaries test_observation_producer test_s1_staff_lines test_semantic_producer test_worker -v",
+    "tests": 93,
+    "status": "OK",
+    "new_tests": [
+      "test_shared_notehead_plain_down_stem_adds_only_a_lower_voice_quarter",
+      "test_unflagged_down_stem_pixel_helper_rejects_short_or_filled_wide_marks"
+    ],
+    "log": "logs/python-unittest.log",
+    "log_sha256": "507b255d8194edfb715088960d9ecf27dd3c4dc527772fed8661ab31f8f2eb29"
+  },
+  "scorer_unit_tests": {
+    "tests": 10,
+    "status": "OK",
+    "log": "logs/scorer-unit-tests.log",
+    "log_sha256": "7064afb8758334ee034bf1d554f3f266a28a7556c9bd88bcba9f91a98cacaef4"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 910,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test": "realP003S01SharedHeadUnflaggedDownStemAddsLowerVoiceQuarters",
+    "new_test_passed": true,
+    "log": "logs/gradle-app-cli-ios.log"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "fresh_rerun_all_tasks": true,
+    "fresh_log": "logs/cli-fresh-rerun.log",
+    "fresh_log_sha256": "2dc97e1c745af40c64a78220a790d7f2899ff225d55cb4aed399c51a1dbb1105"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "executed_in_this_slice": true,
+    "log": "logs/gradle-app-cli-ios.log"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true,
+    "results_are_post_installDist_rebuild": true
+  },
+  "strict_line_result_schema": {
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+    "valid": 29,
+    "total": 29,
+    "invalid": []
+  },
+  "compared_prior_real_outputs": {
+    "prior": "artifacts/after-slice42/results",
+    "count": 29,
+    "byte_identical": 26,
+    "changed": [
+      "p002/p002-s02.json",
+      "p003/p003-s01.json",
+      "p005/p005-s01.json"
+    ],
+    "unchanged_list_in_audit": true
+  },
+  "global_event_counts": {
+    "before": 1533,
+    "after": 1543,
+    "delta": 10
+  },
+  "changed_systems": {
+    "p002-s02": {
+      "result_sha256": "f53bfe29b14669d690c3faffa08e4f92e60b3ccfca1a5710ae4c6fb2e11cc64e",
+      "event_counts_before": [
+        11,
+        12,
+        12
+      ],
+      "event_counts_after": [
+        12,
+        13,
+        13
+      ],
+      "added_lower": [
+        [
+          "n036",
+          "n001"
+        ],
+        [
+          "n037",
+          "n012"
+        ],
+        [
+          "n038",
+          "n024"
+        ]
+      ]
+    },
+    "p003-s01": {
+      "result_sha256": "90e07512eba1037418f257c5389024ce8b44be7a97009e914c84bd9c820b9b1a",
+      "event_counts_before": [
+        12,
+        11,
+        12,
+        12
+      ],
+      "event_counts_after": [
+        13,
+        12,
+        13,
+        13
+      ],
+      "added_lower": [
+        [
+          "n048",
+          "n001"
+        ],
+        [
+          "n049",
+          "n013"
+        ],
+        [
+          "n050",
+          "n024"
+        ],
+        [
+          "n051",
+          "n036"
+        ]
+      ]
+    },
+    "p005-s01": {
+      "result_sha256": "77bc510d38e9cc02c742ad45501b259410ab990dba8eacadbd6dab6a1a1fd0a0",
+      "event_counts_before": [
+        12,
+        11,
+        15,
+        8
+      ],
+      "event_counts_after": [
+        13,
+        12,
+        16,
+        8
+      ],
+      "added_lower": [
+        [
+          "n047",
+          "n001"
+        ],
+        [
+          "n048",
+          "n013"
+        ],
+        [
+          "n049",
+          "n024"
+        ]
+      ]
+    }
+  },
+  "p003_s01_blind_score": {
+    "report": "field-score-p003-s01-rhythm-voice.json",
+    "report_sha256": "1f29f9f40a29c005842826a3a4e59ea78a33c3a3c1a2d5adcfbf7d7220315822",
+    "truth_note_events_total": 51,
+    "matched_expected_events": 51,
+    "missing_expected_events": 0,
+    "extra_actual_events": 0,
+    "by_voice": {
+      "1": 47,
+      "2": 4
+    },
+    "seven_fields_exact": 51,
+    "scope": "visible rhythm/voice only; pitch and printed meter not adjudicated; not full-field or G-A"
+  },
+  "independent_audit": {
+    "script": "audit_d053_shared_head_lower_voice_slice.py",
+    "script_sha256": "aede9951f2ac006105ecb71adfe3cdf0d57d370782374b81aabec4ea9c45de06",
+    "report": "artifacts/after-slice44/audit-shared-notehead-lower-voice-slice.json",
+    "report_sha256": "cdaf7dcd476a05fd725c53ca895ee749e83ffd51227847eadd99a38b56eadbca",
+    "passed": 61,
+    "total": 61,
+    "acceptance_claimed": false
+  },
+  "pixel_recount": [
+    {
+      "system_id": "p002-s02",
+      "measure": 3,
+      "upper_id": "n024",
+      "lower_id": "n038",
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.88,
+      "raw_box": [
+        1637.6,
+        205.5,
+        1661.5,
+        222.2
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 277,
+        "downward_stem_x": 1640,
+        "downward_stem_run_px": [
+          218,
+          264
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 3,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.993,
+          "box": [
+            1657.1,
+            47.3,
+            1915.6,
+            81.1
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p002-s02",
+      "measure": 2,
+      "upper_id": "n012",
+      "lower_id": "n037",
+      "raw_cls": "note_16th",
+      "raw_conf": 0.588,
+      "raw_box": [
+        894.9,
+        205.6,
+        917.7,
+        222.2
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 272,
+        "downward_stem_x": 896,
+        "downward_stem_run_px": [
+          218,
+          264
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 4,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.996,
+          "box": [
+            916.1,
+            25.2,
+            1162.3,
+            59.3
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p002-s02",
+      "measure": 1,
+      "upper_id": "n001",
+      "lower_id": "n036",
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.512,
+      "raw_box": [
+        158.8,
+        205.7,
+        181.4,
+        222.0
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 275,
+        "downward_stem_x": 161,
+        "downward_stem_run_px": [
+          218,
+          264
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 2,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.996,
+          "box": [
+            180.3,
+            47.0,
+            421.5,
+            82.0
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p003-s01",
+      "measure": 1,
+      "upper_id": "n001",
+      "lower_id": "n048",
+      "raw_cls": "note_16th",
+      "raw_conf": 0.921,
+      "raw_box": [
+        158.6,
+        213.2,
+        181.5,
+        229.1
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 272,
+        "downward_stem_x": 160,
+        "downward_stem_run_px": [
+          225,
+          272
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 2,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.995,
+          "box": [
+            183.5,
+            51.3,
+            403.8,
+            84.7
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p003-s01",
+      "measure": 3,
+      "upper_id": "n024",
+      "lower_id": "n050",
+      "raw_cls": "note_16th",
+      "raw_conf": 0.762,
+      "raw_box": [
+        1417.8,
+        213.4,
+        1440.7,
+        229.2
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 274,
+        "downward_stem_x": 1419,
+        "downward_stem_run_px": [
+          225,
+          271
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 4,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.994,
+          "box": [
+            1438.0,
+            30.4,
+            1631.0,
+            67.9
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p003-s01",
+      "measure": 2,
+      "upper_id": "n013",
+      "lower_id": "n049",
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.564,
+      "raw_box": [
+        837.6,
+        213.3,
+        860.7,
+        229.1
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 267,
+        "downward_stem_x": 840,
+        "downward_stem_run_px": [
+          225,
+          272
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 5,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.997,
+          "box": [
+            858.2,
+            53.0,
+            1047.4,
+            89.8
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p003-s01",
+      "measure": 4,
+      "upper_id": "n036",
+      "lower_id": "n051",
+      "raw_cls": "note_16th",
+      "raw_conf": 0.531,
+      "raw_box": [
+        2010.7,
+        213.1,
+        2032.9,
+        228.9
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 272,
+        "downward_stem_x": 2012,
+        "downward_stem_run_px": [
+          225,
+          274
+        ],
+        "downward_stem_length_px": 50,
+        "stem_body_max_width_px": 3,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.996,
+          "box": [
+            2030.5,
+            51.8,
+            2154.2,
+            91.8
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p005-s01",
+      "measure": 1,
+      "upper_id": "n001",
+      "lower_id": "n047",
+      "raw_cls": "note_16th",
+      "raw_conf": 0.906,
+      "raw_box": [
+        159.2,
+        214.1,
+        181.6,
+        230.2
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 264,
+        "downward_stem_x": 160,
+        "downward_stem_run_px": [
+          226,
+          273
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 2,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.998,
+          "box": [
+            178.8,
+            52.4,
+            423.3,
+            85.3
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p005-s01",
+      "measure": 2,
+      "upper_id": "n013",
+      "lower_id": "n048",
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.874,
+      "raw_box": [
+        890.5,
+        214.0,
+        912.6,
+        230.0
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 276,
+        "downward_stem_x": 891,
+        "downward_stem_run_px": [
+          226,
+          273
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 4,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.996,
+          "box": [
+            911.3,
+            57.1,
+            1112.6,
+            90.8
+          ]
+        }
+      ]
+    },
+    {
+      "system_id": "p005-s01",
+      "measure": 3,
+      "upper_id": "n024",
+      "lower_id": "n049",
+      "raw_cls": "note_16th",
+      "raw_conf": 0.723,
+      "raw_box": [
+        1504.9,
+        214.0,
+        1527.7,
+        230.2
+      ],
+      "pixel": {
+        "notehead_dark_pixels_lt128": 284,
+        "downward_stem_x": 1506,
+        "downward_stem_run_px": [
+          226,
+          273
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 4,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.992,
+          "box": [
+            1525.5,
+            31.4,
+            1671.3,
+            70.1
+          ]
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    "Only unflagged downward stems on exact raw stem_dir=both, measured 16th upper/plain down-stem first-column notes in fully known voice-1 measures ending at 2 quarters.",
+    "No raw rows, model weights, thresholds, contract, App expectation, truth, pitch, existing events, uncertainties or warnings removed.",
+    "D-053 remains open: p002-s03 still has 8 missing types/60 null onsets, p004-s02 5 missing types/78 null onsets; other rhythm/voice/curves/ties/slurs and full independent truth still pending.",
+    "No same-final-package >99% accuracy or <=10.0s page timing claim; no iPad real-device claim."
+  ],
+  "readme_section": "README.md §49"
+}

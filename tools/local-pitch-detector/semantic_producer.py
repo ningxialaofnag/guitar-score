@@ -87,6 +87,9 @@ HIGHRES_ONLY_FOUR_BEAM_64TH_WARNING = (
     "highres_only_missing_note_recovered_from_four_pixel_beam_bars_and_"
     "raw_backed_same_height_64th_voice"
 )
+SHARED_NOTEHEAD_UNFLAGGED_DOWN_STEM_VOICE2_WARNING = (
+    "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -223,6 +226,123 @@ def _voice_of(row: dict[str, Any]) -> str | None:
     if isinstance(value, str) and value not in ("<na>", ""):
         return value
     return None
+
+
+def _unflagged_downward_stem_evidence(
+    note_box: list[float],
+    pixels: bytes,
+    image_width: int,
+    image_height: int,
+) -> dict[str, int] | None:
+    """Measure a plain, unflagged quarter-note stem leaving a filled notehead.
+
+    A shared notehead can carry two independent printed stems.  This helper
+    proves only the lower-voice half from the actual grayscale image: a filled
+    dark notehead, a continuous light-gray-inclusive vertical stem leaving its
+    lower edge, a narrow body all the way down (so no flag or beam branches
+    sideways), and at least eighteen fully visible rows with no ink below the
+    stem tip.  It deliberately makes no pitch, meter or duration inference for
+    the upper stem.  Callers still gate the raw row and upper rhythm fields.
+    """
+    x0, y0, x1, y1 = note_box
+    if (
+        image_width <= 0 or image_height <= 0
+        or len(pixels) != image_width * image_height
+        or x0 < 0 or y0 < 0 or x1 > image_width or y1 > image_height
+    ):
+        return None
+    ix0 = max(0, int(math.floor(x0)))
+    ix1 = min(image_width, int(math.ceil(x1)))
+    iy0 = max(0, int(math.floor(y0)))
+    iy1 = min(image_height, int(math.ceil(y1)))
+    if ix1 <= ix0 or iy1 <= iy0:
+        return None
+    dark_notehead = sum(
+        1
+        for y in range(iy0, iy1)
+        for x in range(ix0, ix1)
+        if pixels[y * image_width + x] < 128
+    )
+    if dark_notehead < 200:
+        return None
+
+    y_start = max(0, int(round(y1)) - 4)
+    y_stop = min(image_height - 1, int(round(y1)) + 85)
+    x_start = max(0, ix0 - 3)
+    x_stop = min(image_width - 1, ix1 + 3)
+    if y_stop <= y_start or x_stop < x_start:
+        return None
+    candidates: list[tuple[int, int, int, int]] = []
+    for x in range(x_start, x_stop + 1):
+        run_start: int | None = None
+        best: tuple[int, int, int] | None = None
+        for y in range(y_start, y_stop + 1):
+            dark = pixels[y * image_width + x] < 210
+            if dark and run_start is None:
+                run_start = y
+            elif not dark and run_start is not None:
+                length = y - run_start
+                if best is None or length > best[0]:
+                    best = (length, run_start, y - 1)
+                run_start = None
+        if run_start is not None:
+            length = y_stop - run_start + 1
+            if best is None or length > best[0]:
+                best = (length, run_start, y_stop)
+        if best is not None:
+            candidates.append((*best, x))
+    if not candidates:
+        return None
+    run_length, run_start, run_end, x_down = max(candidates)
+    if (
+        run_length < 40
+        or run_start < iy0
+        or run_start > iy1 + 2
+        or run_end <= iy1 + 30
+    ):
+        return None
+
+    widths: list[int] = []
+    for y in range(run_start + 7, max(run_start + 8, run_end - 4)):
+        left = max(0, x_down - 20)
+        right = min(image_width - 1, x_down + 20)
+        row_run_start: int | None = None
+        containing_width = 0
+        for x in range(left, right + 2):
+            dark = x <= right and pixels[y * image_width + x] < 210
+            if dark and row_run_start is None:
+                row_run_start = x
+            elif not dark and row_run_start is not None:
+                if row_run_start <= x_down < x:
+                    containing_width = x - row_run_start
+                row_run_start = None
+        if containing_width == 0:
+            return None
+        widths.append(containing_width)
+    if len(widths) < 20 or max(widths) > 6:
+        return None
+
+    below_start = run_end + 2
+    below_end = below_start + 18
+    if below_end > image_height:
+        return None
+    below_count = sum(
+        1
+        for y in range(below_start, below_end)
+        for x in range(max(0, x_down - 12), min(image_width, x_down + 13))
+        if pixels[y * image_width + x] < 210
+    )
+    if below_count != 0:
+        return None
+    return {
+        "notehead_dark_pixels": dark_notehead,
+        "stem_x": x_down,
+        "stem_start_y": run_start,
+        "stem_end_y": run_end,
+        "stem_length_px": run_length,
+        "stem_body_max_width_px": max(widths),
+        "dark_pixels_below_tip": below_count,
+    }
 
 
 def _non_overlapping_boxes(boxes: list[list[float]]) -> list[list[float]]:
@@ -4103,6 +4223,152 @@ def _match_raw_note(
     return best[1] if best is not None else None
 
 
+def _project_shared_notehead_lower_voice_events(
+    measures_out: list[dict[str, Any]],
+    raw_rows: list[dict[str, Any]],
+    raw_by_event_id: dict[str, dict[str, Any]],
+    image_path: Path | None,
+) -> set[int]:
+    """Add the lower-voice quarter proved by a shared head's plain down-stem.
+
+    The raw detector emits one row for a low note with ``stem_dir=both``.  A
+    raw row alone is not enough: the normalized grayscale image must show the
+    filled shared notehead, a continuous narrow downward stem reaching below
+    the staff and no flag/beam ink branching from or continuing below it.
+
+    The projection is intentionally bounded to the exact ambiguity-free shape
+    evidenced by the blind read of p003-s01:
+
+    * the measure has only concrete voice-1 notes (no rests, unknown voices,
+      grace notes, dots or tuplets), and its complete voice-1 clock ends at
+      two quarter notes;
+    * the sole onset-zero event is a raw-backed ``note_16th``/``note_32nd``
+      row with detector ``stem_dir=both`` and raw ``voice_slot=1``, projected
+      to concrete 16th/1/4 voice 1 with no existing tie, slur or fingering;
+    * the raw row has ordinary detector confidence, and the actual pixels
+      pass :func:`_unflagged_downward_stem_evidence`.
+
+    Only then is one separate voice-2 quarter event appended at onset zero
+    with the same printed notehead's pitch, bbox and confidence.  All existing
+    events keep their ids, order and every field.  No rest is invented and the
+    upper voice's 16th duration is never rewritten.  The old raw row, model,
+    thresholds, meter and frozen contract are untouched.  Measures that do
+    not satisfy every condition remain exactly as before.
+    """
+    out: set[int] = set()
+    if image_path is None or not measures_out:
+        return out
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return out
+
+    existing_ids = {
+        str(event.get("id"))
+        for measure in measures_out
+        for event in (measure.get("events") or [])
+        if isinstance(event, dict) and event.get("id") is not None
+    }
+    numeric_ids = [
+        int(identifier[1:])
+        for identifier in existing_ids
+        if identifier.startswith("n") and identifier[1:].isdigit()
+    ]
+    next_numeric_id = max(numeric_ids, default=0) + 1
+
+    for mi, measure in enumerate(measures_out):
+        events = measure.get("events")
+        if not isinstance(events, list) or len(events) < 2:
+            continue
+        if any(
+            event.get("kind") != "note" or event.get("rest")
+            or event.get("grace") or event.get("dots") != 0
+            or event.get("tuplet") is not None
+            or str(event.get("voice")) != "1"
+            for event in events
+        ):
+            continue
+        ends: list[Fraction] = []
+        onset_zero: list[dict[str, Any]] = []
+        valid_clock = True
+        for event in events:
+            onset = event.get("onset")
+            duration = event.get("duration")
+            if not isinstance(onset, str) or not isinstance(duration, str):
+                valid_clock = False
+                break
+            try:
+                onset_value = Fraction(onset)
+                duration_value = Fraction(duration)
+            except (ValueError, ZeroDivisionError):
+                valid_clock = False
+                break
+            if onset_value < 0 or duration_value <= 0:
+                valid_clock = False
+                break
+            ends.append(onset_value + duration_value)
+            if onset_value == 0:
+                onset_zero.append(event)
+        if not valid_clock or len(onset_zero) != 1 or max(ends) != Fraction(2):
+            continue
+        target = onset_zero[0]
+        if (
+            target.get("kind") != "note" or target.get("rest")
+            or target.get("grace") or target.get("dots") != 0
+            or target.get("type") != "16th" or target.get("duration") != "1/4"
+            or target.get("onset") != "0" or str(target.get("voice")) != "1"
+            or target.get("tie") is not None or target.get("slur") is not None
+            or target.get("tuplet") is not None
+            or target.get("finger_left") is not None
+            or target.get("finger_right") is not None
+            or target.get("tech") is not None
+            or target.get("step") is None or target.get("octave") is None
+            or target.get("bbox") is None or _finite(target.get("confidence")) is None
+        ):
+            continue
+        raw = raw_by_event_id.get(str(target.get("id")))
+        if raw is None or not _valid_detector_confidence(raw):
+            continue
+        raw_type, raw_duration, raw_dots, raw_grace = _raw_duration(raw)
+        attrs = raw.get("attrs") if isinstance(raw.get("attrs"), dict) else {}
+        raw_box = _box(raw.get("xyxy"))
+        if (
+            raw_type not in ("16th", "32nd") or raw_duration is None
+            or raw_dots != 0 or raw_grace
+            or attrs.get("stem_dir") != "both"
+            or attrs.get("voice_slot") != "1"
+            or raw_box is None
+        ):
+            continue
+        if _unflagged_downward_stem_evidence(
+            raw_box, pixels, image_width, image_height,
+        ) is None:
+            continue
+
+        while True:
+            event_id = f"n{next_numeric_id:03d}"
+            next_numeric_id += 1
+            if event_id not in existing_ids:
+                break
+        lower = dict(target)
+        lower["id"] = event_id
+        lower["type"] = "quarter"
+        lower["duration"] = "1"
+        lower["voice"] = "2"
+        lower["onset"] = "0"
+        lower["tie"] = None
+        lower["slur"] = None
+        lower["tuplet"] = None
+        events.append(lower)
+        existing_ids.add(event_id)
+        out.add(mi)
+    return out
+
+
 def project_semantics(
     line_result: dict[str, Any],
     raw_rows: list[dict[str, Any]],
@@ -4192,6 +4458,11 @@ def project_semantics(
 
     old_events = active_events
     candidates = active_candidates
+    raw_by_event_id = {
+        str(event.get("id")): raw
+        for event, raw in zip(old_events, mapped)
+        if raw is not None and isinstance(event.get("id"), str)
+    }
     dropped_accidental_ids = {
         str(event.get("id")) for event, _, _ in dropped_accidental_events
         if event.get("id") is not None
@@ -4856,6 +5127,15 @@ def project_semantics(
     )
     for mi in unboxed_high_arc_slur_measures:
         measures_out[mi]["warnings"].append(UNBOXED_HIGH_ARC_SLUR_WARNING)
+    shared_notehead_lower_voice_measures = (
+        _project_shared_notehead_lower_voice_events(
+            measures_out, raw_rows, raw_by_event_id, image_path,
+        )
+    )
+    for mi in shared_notehead_lower_voice_measures:
+        measures_out[mi]["warnings"].append(
+            SHARED_NOTEHEAD_UNFLAGGED_DOWN_STEM_VOICE2_WARNING,
+        )
 
     if derived_time and time is not None:
         extra_uncertainties.append({

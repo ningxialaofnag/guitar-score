@@ -1,0 +1,2145 @@
+{
+  "scope": "D-053 slice 44: exact unflagged downward-stem voice-2 quarter projection on ten real shared noteheads across p002-s02, p003-s01 and p005-s01; frozen p003-s01 blind rhythm/voice score 51/51; D-053 remains running and is not accepted or a G-A/G-B claim",
+  "passed": 61,
+  "total": 61,
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "32cb4dac811dc846cda3bc3da460620340411308e9c3dc727a65b4a474d2ce4d",
+  "source_identity_after": "f5482e83dd10b197e9ef9bde1650ad6245afa10bfa77a4bc4ede69c722fbdf3b",
+  "source_hashes": {
+    "tools/local-pitch-detector/semantic_producer.py": "dd3b35e323536a5d4e8711bf3888cac198942f57b6e785e3ef4ae6bd0e2512d1",
+    "tools/local-pitch-detector/test_semantic_producer.py": "7cfa95bead4183d2a10db2fe363a8789343011352f84284d8e00f380526485f9",
+    "tools/local-pitch-detector/lock.json": "35594003ccc1978a64517dfdf2de875207d5d87641de342d4eb55fce70c7b249",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "2fce6807053f64bb10afbc1f7821fe4d42fa4e4021627d4a020e315fa336cd3d",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "c252eff353660dfa56a07e3c76a83dff122ed53ba9615e591d84db0282d9f5d5"
+  },
+  "changed_real_systems": {
+    "p002-s02": {
+      "changed_system": true,
+      "extra_lower_events": [
+        {
+          "id": "n036",
+          "upper_id": "n001",
+          "measure": 1,
+          "bbox": [
+            0.066723,
+            0.619578,
+            0.076218,
+            0.668675
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        },
+        {
+          "id": "n037",
+          "upper_id": "n012",
+          "measure": 2,
+          "bbox": [
+            0.376008,
+            0.619277,
+            0.385588,
+            0.669277
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        },
+        {
+          "id": "n038",
+          "upper_id": "n024",
+          "measure": 3,
+          "bbox": [
+            0.688067,
+            0.618976,
+            0.698109,
+            0.669277
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        }
+      ],
+      "event_delta": 3,
+      "old_result_sha256": "50dbb63fe0a8bcb935357b3ad5de2cd671cc446956b753cf59c619fc3b58cdba",
+      "new_result_sha256": "f53bfe29b14669d690c3faffa08e4f92e60b3ccfca1a5710ae4c6fb2e11cc64e"
+    },
+    "p003-s01": {
+      "changed_system": true,
+      "extra_lower_events": [
+        {
+          "id": "n048",
+          "upper_id": "n001",
+          "measure": 1,
+          "bbox": [
+            0.066639,
+            0.627059,
+            0.076261,
+            0.673824
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        },
+        {
+          "id": "n049",
+          "upper_id": "n013",
+          "measure": 2,
+          "bbox": [
+            0.351933,
+            0.627353,
+            0.361639,
+            0.673824
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        },
+        {
+          "id": "n050",
+          "upper_id": "n024",
+          "measure": 3,
+          "bbox": [
+            0.595714,
+            0.627647,
+            0.605336,
+            0.674118
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        },
+        {
+          "id": "n051",
+          "upper_id": "n036",
+          "measure": 4,
+          "bbox": [
+            0.844832,
+            0.626765,
+            0.85416,
+            0.673235
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        }
+      ],
+      "event_delta": 4,
+      "old_result_sha256": "865a59a49a0042473f54c9c7d78834acffbd0d93cd9746d0c5fb9f387ab0281f",
+      "new_result_sha256": "90e07512eba1037418f257c5389024ce8b44be7a97009e914c84bd9c820b9b1a"
+    },
+    "p005-s01": {
+      "changed_system": true,
+      "extra_lower_events": [
+        {
+          "id": "n047",
+          "upper_id": "n001",
+          "measure": 1,
+          "bbox": [
+            0.066891,
+            0.629706,
+            0.076303,
+            0.677059
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        },
+        {
+          "id": "n048",
+          "upper_id": "n013",
+          "measure": 2,
+          "bbox": [
+            0.37416,
+            0.629412,
+            0.383445,
+            0.676471
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        },
+        {
+          "id": "n049",
+          "upper_id": "n024",
+          "measure": 3,
+          "bbox": [
+            0.632311,
+            0.629412,
+            0.641891,
+            0.677059
+          ],
+          "voice": "2",
+          "type": "quarter",
+          "duration": "1",
+          "onset": "0"
+        }
+      ],
+      "event_delta": 3,
+      "old_result_sha256": "9f9abfeb13ac88b51f23f32438c1d5b254d556a41cc4d018845902913dc509ae",
+      "new_result_sha256": "77bc510d38e9cc02c742ad45501b259410ab990dba8eacadbd6dab6a1a1fd0a0"
+    }
+  },
+  "changed_real_system_count": 3,
+  "unchanged_real_systems": [
+    "d050/p002-s01.json",
+    "p000/p000-s01.json",
+    "p000/p000-s02.json",
+    "p000/p000-s03.json",
+    "p000/p000-s04.json",
+    "p001/p001-s01.json",
+    "p001/p001-s02.json",
+    "p001/p001-s03.json",
+    "p001/p001-s04.json",
+    "p002/p002-s01.json",
+    "p002/p002-s03.json",
+    "p002/p002-s04.json",
+    "p003/p003-s02.json",
+    "p003/p003-s03.json",
+    "p003/p003-s04.json",
+    "p004/p004-s01.json",
+    "p004/p004-s02.json",
+    "p004/p004-s03.json",
+    "p004/p004-s04.json",
+    "p005/p005-s02.json",
+    "p005/p005-s03.json",
+    "p005/p005-s04.json",
+    "p006/p006-s01.json",
+    "p006/p006-s02.json",
+    "p006/p006-s03.json",
+    "p006/p006-s04.json"
+  ],
+  "global_event_count": {
+    "before": 1533,
+    "after": 1543,
+    "delta": 10
+  },
+  "pixel_rows": [
+    {
+      "system_id": "p002-s02",
+      "measure": 3,
+      "raw_index": 42,
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.88,
+      "raw_box": [
+        1637.6,
+        205.5,
+        1661.5,
+        222.2
+      ],
+      "upper_id": "n024",
+      "lower_id": "n038",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 277,
+        "downward_stem_x": 1640,
+        "downward_stem_run_px": [
+          218,
+          264
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 3,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.993,
+          "box": [
+            1657.1,
+            47.3,
+            1915.6,
+            81.1
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p002-s02",
+      "measure": 2,
+      "raw_index": 49,
+      "raw_cls": "note_16th",
+      "raw_conf": 0.588,
+      "raw_box": [
+        894.9,
+        205.6,
+        917.7,
+        222.2
+      ],
+      "upper_id": "n012",
+      "lower_id": "n037",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 272,
+        "downward_stem_x": 896,
+        "downward_stem_run_px": [
+          218,
+          264
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 4,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.996,
+          "box": [
+            916.1,
+            25.2,
+            1162.3,
+            59.3
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p002-s02",
+      "measure": 1,
+      "raw_index": 52,
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.512,
+      "raw_box": [
+        158.8,
+        205.7,
+        181.4,
+        222.0
+      ],
+      "upper_id": "n001",
+      "lower_id": "n036",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 275,
+        "downward_stem_x": 161,
+        "downward_stem_run_px": [
+          218,
+          264
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 2,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.996,
+          "box": [
+            180.3,
+            47.0,
+            421.5,
+            82.0
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p003-s01",
+      "measure": 1,
+      "raw_index": 46,
+      "raw_cls": "note_16th",
+      "raw_conf": 0.921,
+      "raw_box": [
+        158.6,
+        213.2,
+        181.5,
+        229.1
+      ],
+      "upper_id": "n001",
+      "lower_id": "n048",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 272,
+        "downward_stem_x": 160,
+        "downward_stem_run_px": [
+          225,
+          272
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 2,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.995,
+          "box": [
+            183.5,
+            51.3,
+            403.8,
+            84.7
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p003-s01",
+      "measure": 3,
+      "raw_index": 60,
+      "raw_cls": "note_16th",
+      "raw_conf": 0.762,
+      "raw_box": [
+        1417.8,
+        213.4,
+        1440.7,
+        229.2
+      ],
+      "upper_id": "n024",
+      "lower_id": "n050",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 274,
+        "downward_stem_x": 1419,
+        "downward_stem_run_px": [
+          225,
+          271
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 4,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.994,
+          "box": [
+            1438.0,
+            30.4,
+            1631.0,
+            67.9
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p003-s01",
+      "measure": 2,
+      "raw_index": 65,
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.564,
+      "raw_box": [
+        837.6,
+        213.3,
+        860.7,
+        229.1
+      ],
+      "upper_id": "n013",
+      "lower_id": "n049",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 267,
+        "downward_stem_x": 840,
+        "downward_stem_run_px": [
+          225,
+          272
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 5,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.997,
+          "box": [
+            858.2,
+            53.0,
+            1047.4,
+            89.8
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p003-s01",
+      "measure": 4,
+      "raw_index": 66,
+      "raw_cls": "note_16th",
+      "raw_conf": 0.531,
+      "raw_box": [
+        2010.7,
+        213.1,
+        2032.9,
+        228.9
+      ],
+      "upper_id": "n036",
+      "lower_id": "n051",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 272,
+        "downward_stem_x": 2012,
+        "downward_stem_run_px": [
+          225,
+          274
+        ],
+        "downward_stem_length_px": 50,
+        "stem_body_max_width_px": 3,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.996,
+          "box": [
+            2030.5,
+            51.8,
+            2154.2,
+            91.8
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p005-s01",
+      "measure": 1,
+      "raw_index": 55,
+      "raw_cls": "note_16th",
+      "raw_conf": 0.906,
+      "raw_box": [
+        159.2,
+        214.1,
+        181.6,
+        230.2
+      ],
+      "upper_id": "n001",
+      "lower_id": "n047",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 264,
+        "downward_stem_x": 160,
+        "downward_stem_run_px": [
+          226,
+          273
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 2,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.998,
+          "box": [
+            178.8,
+            52.4,
+            423.3,
+            85.3
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p005-s01",
+      "measure": 2,
+      "raw_index": 58,
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.874,
+      "raw_box": [
+        890.5,
+        214.0,
+        912.6,
+        230.0
+      ],
+      "upper_id": "n013",
+      "lower_id": "n048",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 276,
+        "downward_stem_x": 891,
+        "downward_stem_run_px": [
+          226,
+          273
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 4,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.996,
+          "box": [
+            911.3,
+            57.1,
+            1112.6,
+            90.8
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    },
+    {
+      "system_id": "p005-s01",
+      "measure": 3,
+      "raw_index": 63,
+      "raw_cls": "note_16th",
+      "raw_conf": 0.723,
+      "raw_box": [
+        1504.9,
+        214.0,
+        1527.7,
+        230.2
+      ],
+      "upper_id": "n024",
+      "lower_id": "n049",
+      "pixel": {
+        "notehead_dark_pixels_lt128": 284,
+        "downward_stem_x": 1506,
+        "downward_stem_run_px": [
+          226,
+          273
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 4,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_next18rows": 0,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "covering_confident_raw_beams": [
+        {
+          "conf": 0.992,
+          "box": [
+            1525.5,
+            31.4,
+            1671.3,
+            70.1
+          ]
+        }
+      ],
+      "raw_ok": true,
+      "event_ok": true,
+      "pixel_ok": true
+    }
+  ],
+  "raw_evidence_sha256": {
+    "p002-s02.raw-adaptive.json": "46829430e8e56c174c51015790183d484c6ebfb2ca032c9ac6ead2d8957d04da",
+    "p002-s02.normalized.png": "ebed8f21f0da06b6ff745a89b75fbd47ac687ce0db9047d2e6f0ce9c0154808d",
+    "p002.manifest.json": "be676ab3f1cedd7b1e6af59f334e02b24e7859bda544d7c85dac0cc5398e0127",
+    "p003-s01.raw-adaptive.json": "53060cf34d8e0c9ce59e8d913c7dcc878f2b25acae3752c3ac9213578f1d42e7",
+    "p003-s01.normalized.png": "4df665f03abd598986b1e7c3e999df5df2bd1d46029e67638a756e93e9080985",
+    "p003.manifest.json": "631a7d20dc4e48a9ebf5fd92ec6d6d59c59a4ae388c4834681561b79b9f81c44",
+    "p005-s01.raw-adaptive.json": "2b7f7bb086936150b884b5c6602f1503add909b4ae88f4ca695c8158a7b9526c",
+    "p005-s01.normalized.png": "56213edcfa37e3566025039abbf352e76bb362b5213f2ef4e7c8a636ce7861ba",
+    "p005.manifest.json": "575d1855f93cfb31d8cb6bcff5d30d55a3e56672fd6078729e515cb8e6c40840"
+  },
+  "p003_s01_blind_score": {
+    "truth_note_events_total": 51,
+    "actual_note_events_total": 51,
+    "actual_rest_events_total": 0,
+    "matched_expected_events": 51,
+    "missing_expected_events": 0,
+    "extra_actual_events": 0,
+    "all_adjudicated_fields_exact": 51,
+    "type_exact": 51,
+    "duration_exact": 51,
+    "dots_exact": 51,
+    "onset_exact": 51,
+    "voice_exact": 51,
+    "grace_exact": 51,
+    "tuplet_exact": 51,
+    "truth_note_events_by_voice": {
+      "1": 47,
+      "2": 4
+    },
+    "matched_expected_events_by_voice": {
+      "1": 47,
+      "2": 4
+    },
+    "missing_expected_events_by_voice": {
+      "1": 0,
+      "2": 0
+    },
+    "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+    "type_rate_of_truth": 1.0,
+    "duration_rate_of_truth": 1.0,
+    "dots_rate_of_truth": 1.0,
+    "onset_rate_of_truth": 1.0,
+    "voice_rate_of_truth": 1.0,
+    "grace_rate_of_truth": 1.0,
+    "tuplet_rate_of_truth": 1.0,
+    "matched_expected_all_fields_exact_rate": 1.0,
+    "candidate_uncertainties_total": 2,
+    "uncertainties_excluded_from_denominator": false,
+    "printed_meter_adjudicated": false,
+    "pitch_truth_adjudicated": false,
+    "full_field_accuracy_claim": false,
+    "acceptance_claimed": false
+  },
+  "real_runs": [
+    {
+      "page": "p000",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p001",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p002",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p003",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p004",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p005",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p006",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "d050",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 1,
+      "identity_ok": true
+    }
+  ],
+  "bound_systems": [
+    {
+      "page": "p000",
+      "system_id": "p000-s01",
+      "result_sha256": "9748e6c7d5d294b3e2386047b56ec39ad5e42f4919a26e7f0ffced8ad6ab9779",
+      "bound": true
+    },
+    {
+      "page": "p000",
+      "system_id": "p000-s02",
+      "result_sha256": "28d7ede76644093a6f4d841da79c37d327755c4a289eff34c27981e3c7381ae4",
+      "bound": true
+    },
+    {
+      "page": "p000",
+      "system_id": "p000-s03",
+      "result_sha256": "298af2666e87639ac335d2ae0e5d0fd41f69686743cfa4e01866f46bc4cd633e",
+      "bound": true
+    },
+    {
+      "page": "p000",
+      "system_id": "p000-s04",
+      "result_sha256": "05f3d5e1bd7ffd98edfe72d9561bf970c63adae583859c806a980cbc519a0ff7",
+      "bound": true
+    },
+    {
+      "page": "p001",
+      "system_id": "p001-s01",
+      "result_sha256": "2fc3b7b3e2714dc15b034b5846cbebe01ce0ff8388a5dff763ae7cb2e17962e0",
+      "bound": true
+    },
+    {
+      "page": "p001",
+      "system_id": "p001-s02",
+      "result_sha256": "f579c62eb25b9cb95cc85ec6df4a63ce6040e3756d9cefb468b0594a072fb9c6",
+      "bound": true
+    },
+    {
+      "page": "p001",
+      "system_id": "p001-s03",
+      "result_sha256": "19235ccf832fbbc8dc10804fef3405d1c71cf13570f20b9e277574952fdeba1a",
+      "bound": true
+    },
+    {
+      "page": "p001",
+      "system_id": "p001-s04",
+      "result_sha256": "00a029a8397221a95deaefcc2f1e7322e8b160d8ff9d7ec4064bff718cebd13c",
+      "bound": true
+    },
+    {
+      "page": "p002",
+      "system_id": "p002-s01",
+      "result_sha256": "c78b6ff6bc59ae3f537fa1046907e0ebc3e997b3edf643e511b132ce75f3adce",
+      "bound": true
+    },
+    {
+      "page": "p002",
+      "system_id": "p002-s02",
+      "result_sha256": "f53bfe29b14669d690c3faffa08e4f92e60b3ccfca1a5710ae4c6fb2e11cc64e",
+      "bound": true
+    },
+    {
+      "page": "p002",
+      "system_id": "p002-s03",
+      "result_sha256": "b1c8ce7021733a42a4ae940ece95b8dc04a50452636f7e57cff7d8b1a1392583",
+      "bound": true
+    },
+    {
+      "page": "p002",
+      "system_id": "p002-s04",
+      "result_sha256": "87ea3f0e0b8111e9f6d1eb0e1f0e0bd371b1b70cc4e12b4df030988b187046f7",
+      "bound": true
+    },
+    {
+      "page": "p003",
+      "system_id": "p003-s01",
+      "result_sha256": "90e07512eba1037418f257c5389024ce8b44be7a97009e914c84bd9c820b9b1a",
+      "bound": true
+    },
+    {
+      "page": "p003",
+      "system_id": "p003-s02",
+      "result_sha256": "d8abac4c9cdcedf4db2329d90723b9380b46b4eb648b0da28f454af1dc188fe3",
+      "bound": true
+    },
+    {
+      "page": "p003",
+      "system_id": "p003-s03",
+      "result_sha256": "f597029c0d786609ebc1cab6898e0a48f80f8ca11c235e7f7c0fdd747463ea91",
+      "bound": true
+    },
+    {
+      "page": "p003",
+      "system_id": "p003-s04",
+      "result_sha256": "d3832a7b483b1e3185c2e851025e0d4d6c8546a6488bf0b1a6c2f8303308fe38",
+      "bound": true
+    },
+    {
+      "page": "p004",
+      "system_id": "p004-s01",
+      "result_sha256": "cd8da1245b543a76f2c17a1c6fb5dfe04ec4d8f6cdc0aab9d2be50304af89abe",
+      "bound": true
+    },
+    {
+      "page": "p004",
+      "system_id": "p004-s02",
+      "result_sha256": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd",
+      "bound": true
+    },
+    {
+      "page": "p004",
+      "system_id": "p004-s03",
+      "result_sha256": "96b5e1af1d8d394d6e3f63dbeeef17cb5cec3f838cfd84504bcbeb9ad1acf39b",
+      "bound": true
+    },
+    {
+      "page": "p004",
+      "system_id": "p004-s04",
+      "result_sha256": "c09b360bd2f1b61bc45bb4156344f0b157402c0ade4bc53fa92abb36265efa9e",
+      "bound": true
+    },
+    {
+      "page": "p005",
+      "system_id": "p005-s01",
+      "result_sha256": "77bc510d38e9cc02c742ad45501b259410ab990dba8eacadbd6dab6a1a1fd0a0",
+      "bound": true
+    },
+    {
+      "page": "p005",
+      "system_id": "p005-s02",
+      "result_sha256": "94a66cc7269ed6098ccd2641526c0018f9411c95129b3b0dc75fc33367cb47a9",
+      "bound": true
+    },
+    {
+      "page": "p005",
+      "system_id": "p005-s03",
+      "result_sha256": "7ffd670665bdf57993a8380b71609e0d3e2b579bbb0b5977566943aa3db0df3d",
+      "bound": true
+    },
+    {
+      "page": "p005",
+      "system_id": "p005-s04",
+      "result_sha256": "ad29690017cb59320600aacf1359cedaa492801d6c3016a4b7a0c79de5e64b3a",
+      "bound": true
+    },
+    {
+      "page": "p006",
+      "system_id": "p006-s01",
+      "result_sha256": "efa1742d50c56e1ac1a530b90439c9c11e15c00da34550263d2024e692f7a6b9",
+      "bound": true
+    },
+    {
+      "page": "p006",
+      "system_id": "p006-s02",
+      "result_sha256": "1bcd4cf0b6a5b0c10609e6424a19062961017cad65ad2fe0ff1ef8e83f58cd69",
+      "bound": true
+    },
+    {
+      "page": "p006",
+      "system_id": "p006-s03",
+      "result_sha256": "6d97271b97e5a46da28f33ce7ecc89971d9b1d7f0455a24af9430b7ad3dd3560",
+      "bound": true
+    },
+    {
+      "page": "p006",
+      "system_id": "p006-s04",
+      "result_sha256": "cb09b6d674a2e4c107e3067f56e5f4f29c706850b99715104b2cfd8712796776",
+      "bound": true
+    },
+    {
+      "page": "d050",
+      "system_id": "p002-s01",
+      "result_sha256": "5e224d63d8a25d0cfe0988d51c1c5248b1982ba877fd7bd9aa3888d451536aae",
+      "bound": true
+    }
+  ],
+  "app_junit": {
+    "files": 112,
+    "tests": 910,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "required_test_passed": true
+  },
+  "cli_junit": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "required_test_passed": null
+  },
+  "checks": [
+    {
+      "name": "same 29 prior and new real systems are present",
+      "pass": true,
+      "detail": {
+        "old": 29,
+        "new": 29
+      }
+    },
+    {
+      "name": "exactly three real systems changed",
+      "pass": true,
+      "detail": [
+        "p002/p002-s02.json",
+        "p003/p003-s01.json",
+        "p005/p005-s01.json"
+      ]
+    },
+    {
+      "name": "p002-s02: event and per-measure counts match expected increments",
+      "pass": true,
+      "detail": {
+        "old": [
+          11,
+          12,
+          12
+        ],
+        "new": [
+          12,
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "name": "p002-s02 m1: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n036",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.066723,
+          0.619578,
+          0.076218,
+          0.668675
+        ],
+        "confidence": 0.512
+      }
+    },
+    {
+      "name": "p002-s02 m1: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p002-s02 m2: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n037",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.376008,
+          0.619277,
+          0.385588,
+          0.669277
+        ],
+        "confidence": 0.588
+      }
+    },
+    {
+      "name": "p002-s02 m2: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p002-s02 m3: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n038",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.688067,
+          0.618976,
+          0.698109,
+          0.669277
+        ],
+        "confidence": 0.88
+      }
+    },
+    {
+      "name": "p002-s02 m3: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p003-s01: event and per-measure counts match expected increments",
+      "pass": true,
+      "detail": {
+        "old": [
+          12,
+          11,
+          12,
+          12
+        ],
+        "new": [
+          13,
+          12,
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "name": "p003-s01 m1: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n048",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.066639,
+          0.627059,
+          0.076261,
+          0.673824
+        ],
+        "confidence": 0.921
+      }
+    },
+    {
+      "name": "p003-s01 m1: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p003-s01 m2: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n049",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.351933,
+          0.627353,
+          0.361639,
+          0.673824
+        ],
+        "confidence": 0.564
+      }
+    },
+    {
+      "name": "p003-s01 m2: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p003-s01 m3: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n050",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.595714,
+          0.627647,
+          0.605336,
+          0.674118
+        ],
+        "confidence": 0.762
+      }
+    },
+    {
+      "name": "p003-s01 m3: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p003-s01 m4: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n051",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.844832,
+          0.626765,
+          0.85416,
+          0.673235
+        ],
+        "confidence": 0.531
+      }
+    },
+    {
+      "name": "p003-s01 m4: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p005-s01: event and per-measure counts match expected increments",
+      "pass": true,
+      "detail": {
+        "old": [
+          12,
+          11,
+          15,
+          8
+        ],
+        "new": [
+          13,
+          12,
+          16,
+          8
+        ]
+      }
+    },
+    {
+      "name": "p005-s01 m1: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n047",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.066891,
+          0.629706,
+          0.076303,
+          0.677059
+        ],
+        "confidence": 0.906
+      }
+    },
+    {
+      "name": "p005-s01 m1: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p005-s01 m2: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n048",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.37416,
+          0.629412,
+          0.383445,
+          0.676471
+        ],
+        "confidence": 0.874
+      }
+    },
+    {
+      "name": "p005-s01 m2: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p005-s01 m3: one appended lower quarter shares only the upper printed head",
+      "pass": true,
+      "detail": {
+        "id": "n049",
+        "kind": "note",
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "duration": "1",
+        "type": "quarter",
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "2",
+        "staff": 1,
+        "onset": "0",
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.632311,
+          0.629412,
+          0.641891,
+          0.677059
+        ],
+        "confidence": 0.723
+      }
+    },
+    {
+      "name": "p005-s01 m3: only the explicit shared-head warning was added",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p005-s01 m4: event list and warnings are unchanged",
+      "pass": true,
+      "detail": {
+        "old": 8,
+        "new": 8
+      }
+    },
+    {
+      "name": "all previous real events remain exact per-system prefixes in original order",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "changed systems retain every root field except measures",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "changed systems retain all uncertainties exactly",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "global real event count grows 1533 -> 1543 with ten new lower quarter events",
+      "pass": true,
+      "detail": {
+        "old": 1533,
+        "new": 1543,
+        "extras": 10
+      }
+    },
+    {
+      "name": "p002-s02: raw stem_dir=both count equals added lower events",
+      "pass": true,
+      "detail": {
+        "raw_both": 3,
+        "added": 3
+      }
+    },
+    {
+      "name": "p002-s02 n038 m3: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 42,
+        "raw_cls": "note_32nd",
+        "raw_conf": 0.88,
+        "raw_box": [
+          1637.6,
+          205.5,
+          1661.5,
+          222.2
+        ],
+        "upper_id": "n024",
+        "lower_id": "n038",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 277,
+          "downward_stem_x": 1640,
+          "downward_stem_run_px": [
+            218,
+            264
+          ],
+          "downward_stem_length_px": 47,
+          "stem_body_max_width_px": 3,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            1657.1,
+            47.3,
+            1915.6,
+            81.1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p002-s02 n037 m2: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 49,
+        "raw_cls": "note_16th",
+        "raw_conf": 0.588,
+        "raw_box": [
+          894.9,
+          205.6,
+          917.7,
+          222.2
+        ],
+        "upper_id": "n012",
+        "lower_id": "n037",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 272,
+          "downward_stem_x": 896,
+          "downward_stem_run_px": [
+            218,
+            264
+          ],
+          "downward_stem_length_px": 47,
+          "stem_body_max_width_px": 4,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            916.1,
+            25.2,
+            1162.3,
+            59.3
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p002-s02 n036 m1: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 52,
+        "raw_cls": "note_32nd",
+        "raw_conf": 0.512,
+        "raw_box": [
+          158.8,
+          205.7,
+          181.4,
+          222.0
+        ],
+        "upper_id": "n001",
+        "lower_id": "n036",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 275,
+          "downward_stem_x": 161,
+          "downward_stem_run_px": [
+            218,
+            264
+          ],
+          "downward_stem_length_px": 47,
+          "stem_body_max_width_px": 2,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            180.3,
+            47.0,
+            421.5,
+            82.0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p002-s02: normalized PNG size matches LineResult coordinate normalization and is archived",
+      "pass": true,
+      "detail": [
+        2380,
+        332
+      ]
+    },
+    {
+      "name": "p003-s01: raw stem_dir=both count equals added lower events",
+      "pass": true,
+      "detail": {
+        "raw_both": 4,
+        "added": 4
+      }
+    },
+    {
+      "name": "p003-s01 n048 m1: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 46,
+        "raw_cls": "note_16th",
+        "raw_conf": 0.921,
+        "raw_box": [
+          158.6,
+          213.2,
+          181.5,
+          229.1
+        ],
+        "upper_id": "n001",
+        "lower_id": "n048",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 272,
+          "downward_stem_x": 160,
+          "downward_stem_run_px": [
+            225,
+            272
+          ],
+          "downward_stem_length_px": 48,
+          "stem_body_max_width_px": 2,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            183.5,
+            51.3,
+            403.8,
+            84.7
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p003-s01 n050 m3: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 60,
+        "raw_cls": "note_16th",
+        "raw_conf": 0.762,
+        "raw_box": [
+          1417.8,
+          213.4,
+          1440.7,
+          229.2
+        ],
+        "upper_id": "n024",
+        "lower_id": "n050",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 274,
+          "downward_stem_x": 1419,
+          "downward_stem_run_px": [
+            225,
+            271
+          ],
+          "downward_stem_length_px": 47,
+          "stem_body_max_width_px": 4,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            1438.0,
+            30.4,
+            1631.0,
+            67.9
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p003-s01 n049 m2: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 65,
+        "raw_cls": "note_32nd",
+        "raw_conf": 0.564,
+        "raw_box": [
+          837.6,
+          213.3,
+          860.7,
+          229.1
+        ],
+        "upper_id": "n013",
+        "lower_id": "n049",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 267,
+          "downward_stem_x": 840,
+          "downward_stem_run_px": [
+            225,
+            272
+          ],
+          "downward_stem_length_px": 48,
+          "stem_body_max_width_px": 5,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            858.2,
+            53.0,
+            1047.4,
+            89.8
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p003-s01 n051 m4: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 66,
+        "raw_cls": "note_16th",
+        "raw_conf": 0.531,
+        "raw_box": [
+          2010.7,
+          213.1,
+          2032.9,
+          228.9
+        ],
+        "upper_id": "n036",
+        "lower_id": "n051",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 272,
+          "downward_stem_x": 2012,
+          "downward_stem_run_px": [
+            225,
+            274
+          ],
+          "downward_stem_length_px": 50,
+          "stem_body_max_width_px": 3,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            2030.5,
+            51.8,
+            2154.2,
+            91.8
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p003-s01: normalized PNG size matches LineResult coordinate normalization and is archived",
+      "pass": true,
+      "detail": [
+        2380,
+        340
+      ]
+    },
+    {
+      "name": "p005-s01: raw stem_dir=both count equals added lower events",
+      "pass": true,
+      "detail": {
+        "raw_both": 3,
+        "added": 3
+      }
+    },
+    {
+      "name": "p005-s01 n047 m1: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 55,
+        "raw_cls": "note_16th",
+        "raw_conf": 0.906,
+        "raw_box": [
+          159.2,
+          214.1,
+          181.6,
+          230.2
+        ],
+        "upper_id": "n001",
+        "lower_id": "n047",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 264,
+          "downward_stem_x": 160,
+          "downward_stem_run_px": [
+            226,
+            273
+          ],
+          "downward_stem_length_px": 48,
+          "stem_body_max_width_px": 2,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            178.8,
+            52.4,
+            423.3,
+            85.3
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p005-s01 n048 m2: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 58,
+        "raw_cls": "note_32nd",
+        "raw_conf": 0.874,
+        "raw_box": [
+          890.5,
+          214.0,
+          912.6,
+          230.0
+        ],
+        "upper_id": "n013",
+        "lower_id": "n048",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 276,
+          "downward_stem_x": 891,
+          "downward_stem_run_px": [
+            226,
+            273
+          ],
+          "downward_stem_length_px": 48,
+          "stem_body_max_width_px": 4,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            911.3,
+            57.1,
+            1112.6,
+            90.8
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p005-s01 n049 m3: real printed plain down-stem and one upper beam prove the separate lower quarter",
+      "pass": true,
+      "detail": {
+        "raw_index": 63,
+        "raw_cls": "note_16th",
+        "raw_conf": 0.723,
+        "raw_box": [
+          1504.9,
+          214.0,
+          1527.7,
+          230.2
+        ],
+        "upper_id": "n024",
+        "lower_id": "n049",
+        "pixel": {
+          "notehead_dark_pixels_lt128": 284,
+          "downward_stem_x": 1506,
+          "downward_stem_run_px": [
+            226,
+            273
+          ],
+          "downward_stem_length_px": 48,
+          "stem_body_max_width_px": 4,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_next18rows": 0,
+          "pure_plain_downward_unflagged_shape": true
+        },
+        "covering_confident_raw_beams": [
+          [
+            1525.5,
+            31.4,
+            1671.3,
+            70.1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p005-s01: normalized PNG size matches LineResult coordinate normalization and is archived",
+      "pass": true,
+      "detail": [
+        2380,
+        340
+      ]
+    },
+    {
+      "name": "frozen blind p003-s01 truth now scores 51/51 exact without missing or extras",
+      "pass": true,
+      "detail": {
+        "truth_note_events_total": 51,
+        "actual_note_events_total": 51,
+        "actual_rest_events_total": 0,
+        "matched_expected_events": 51,
+        "missing_expected_events": 0,
+        "extra_actual_events": 0,
+        "all_adjudicated_fields_exact": 51,
+        "type_exact": 51,
+        "duration_exact": 51,
+        "dots_exact": 51,
+        "onset_exact": 51,
+        "voice_exact": 51,
+        "grace_exact": 51,
+        "tuplet_exact": 51,
+        "truth_note_events_by_voice": {
+          "1": 47,
+          "2": 4
+        },
+        "matched_expected_events_by_voice": {
+          "1": 47,
+          "2": 4
+        },
+        "missing_expected_events_by_voice": {
+          "1": 0,
+          "2": 0
+        },
+        "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+        "type_rate_of_truth": 1.0,
+        "duration_rate_of_truth": 1.0,
+        "dots_rate_of_truth": 1.0,
+        "onset_rate_of_truth": 1.0,
+        "voice_rate_of_truth": 1.0,
+        "grace_rate_of_truth": 1.0,
+        "tuplet_rate_of_truth": 1.0,
+        "matched_expected_all_fields_exact_rate": 1.0,
+        "candidate_uncertainties_total": 2,
+        "uncertainties_excluded_from_denominator": false,
+        "printed_meter_adjudicated": false,
+        "pitch_truth_adjudicated": false,
+        "full_field_accuracy_claim": false,
+        "acceptance_claimed": false
+      }
+    },
+    {
+      "name": "all seven adjudicated p003-s01 fields are 51/51, scope remains partial",
+      "pass": true,
+      "detail": {
+        "truth_note_events_total": 51,
+        "actual_note_events_total": 51,
+        "actual_rest_events_total": 0,
+        "matched_expected_events": 51,
+        "missing_expected_events": 0,
+        "extra_actual_events": 0,
+        "all_adjudicated_fields_exact": 51,
+        "type_exact": 51,
+        "duration_exact": 51,
+        "dots_exact": 51,
+        "onset_exact": 51,
+        "voice_exact": 51,
+        "grace_exact": 51,
+        "tuplet_exact": 51,
+        "truth_note_events_by_voice": {
+          "1": 47,
+          "2": 4
+        },
+        "matched_expected_events_by_voice": {
+          "1": 47,
+          "2": 4
+        },
+        "missing_expected_events_by_voice": {
+          "1": 0,
+          "2": 0
+        },
+        "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+        "type_rate_of_truth": 1.0,
+        "duration_rate_of_truth": 1.0,
+        "dots_rate_of_truth": 1.0,
+        "onset_rate_of_truth": 1.0,
+        "voice_rate_of_truth": 1.0,
+        "grace_rate_of_truth": 1.0,
+        "tuplet_rate_of_truth": 1.0,
+        "matched_expected_all_fields_exact_rate": 1.0,
+        "candidate_uncertainties_total": 2,
+        "uncertainties_excluded_from_denominator": false,
+        "printed_meter_adjudicated": false,
+        "pitch_truth_adjudicated": false,
+        "full_field_accuracy_claim": false,
+        "acceptance_claimed": false
+      }
+    },
+    {
+      "name": "score report is bound to the current real output and frozen truth",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "lock and app constant are both the new worker composite source identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "weights and params remain unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "archived lock copy equals the live lock",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all eight real local-detect runs exit 0 with empty stderr and new identity",
+      "pass": true,
+      "detail": [
+        {
+          "page": "p000",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p001",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p002",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p003",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p004",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p005",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p006",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "d050",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 1,
+          "identity_ok": true
+        }
+      ]
+    },
+    {
+      "name": "all eight stdout summaries bind 29 real result files, event/measure/uncertainty counts",
+      "pass": true,
+      "detail": {
+        "systems": 29
+      }
+    },
+    {
+      "name": "all 29 real LineResults pass strict line-result/1.1 schema independently",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "App JVM: 112 files, 910 tests, zero failures/errors/skips and new real p003 regression passed",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "tests": 910,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "required_test_passed": true
+      }
+    },
+    {
+      "name": "CLI: 8 files, 29 tests, zero failures/errors/skips",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "required_test_passed": null
+      }
+    },
+    {
+      "name": "Python real detector suites: 93 tests OK (includes two new shared-head tests)",
+      "pass": true,
+      "detail": "Ran 93 tests OK"
+    },
+    {
+      "name": "Frozen truth scorer unit suite: 10 tests OK",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Combined Gradle run executed fresh and succeeded for App JVM, CLI, installDist and iOS simulator compile",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Standalone CLI fresh rerun succeeded with 16/16 tasks",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}
