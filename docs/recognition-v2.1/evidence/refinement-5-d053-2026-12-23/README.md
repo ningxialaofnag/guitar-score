@@ -1722,3 +1722,40 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只确认了 p004-s02 的完整八组三梁 + 5 个真实缺行成员 + 15/16 印3（且其中 2 行/小节被截断）这一证据缺口；没有修复 bbox 外（或裁图顶边被切）的印3缺失，也没有把低置信三连音标记当真。p004-s02 仍 5 个缺 `type/duration`、78 个 null onset；p002-s03 还没有独立节奏/声部盲读真值、低音 voice2 未另造；其余曲线/关系、固定独立真值完整逐字段评分、最终模拟器/iPad 整本入口未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（该印3漏检/低置信属于既有 D-058，字段缺口仍属于 D-053）。
 
 **下一轮仍只继续 D-053**：不硬猜 p004-s02 的缺失印3，转去核对另一个仍透明未决的真实曲线簇 `p001-s04` 的 3 条重叠 raw curve（`sem-curve-ambiguous-001`）的实际墨迹归属与端点；只在归一化真实像素、弧墨迹和端点/声部/节奏都能独立证实且保持 fail-closed 时才补窄门，否则继续留证。p004-s02 保留为“三梁与缺行成员证据在、印3证据不足”的未决；不开始 #06、不宣称 D-053 验收或双硬指标达标。
+
+
+## 52. 第四十七段：p001-s04 三重叠 raw curve 的两弧像素归属与两对圆滑线（2026-12-23，仍 running，未验收）
+
+**本轮仍只继续 D-053：核对 `p001-s04` m4 的 3 条重叠 raw curve（`sem-curve-ambiguous-001`）的实际墨迹、raw 框归属与端点，只在真实像素唯一确定时补窄门。没有开始 #06；没有改 raw、模型权重、检测阈值、冻结契约、真值或期望。**
+
+### 52.1 真实像素与 2px 量化归属
+
+- 真实 `p001-s04` 归一化灰度图 **2380×287**（SHA-256 `274e4bfd…43ae`）、raw-adaptive 83 行（`d732d450…83e8`）与 manifest 与此前同源；本轮复制到 [raw-evidence](artifacts/after-slice47/raw-evidence/)。raw 有 4 条 `curve`：raw74/.910 `[2242.8,25.6,2300.4,38.1]`、raw75/.896 `[2133.4,26.4,2186.9,41.3]`、raw81/.167（m1 入界弧，不在簇内）、raw82/.076 `[2122.7,20.3,2305.9,40.3]`。raw82 是横跨两条弧的低置信宽重复框，与 raw74、raw75 互相重叠，构成唯一 m4 重叠簇。
+- 独立像素复算（不导入生产者）：在 m4 簇 `[2122,20,2306,42]` 中屏蔽所有非 curve raw 框，阈值 `<180` 的 8 连通残余墨迹**恰有两个**合格连通弧：
+  - 左弧 `[2141,26,2179,31]`，**125 px / 39×6**；
+  - 右弧 `[2247,24,2292,31]`，**122 px / 46×8**；两弧水平分离。
+  屏蔽露出的唯一非曲线接触是底部 beam 的 y42 行 170 格，未被弧占用。宽框 raw82 完整包含两弧；raw75 只完整包含左弧、raw74 只完整包含右弧，但 top 分别比可见弧顶少 **0.4 px / 1.6 px**，是 detector 框的像素量化差而非另一条弧。2px 容差下，左弧的“不包含另一弧”框只有 raw75，右弧只有 raw74；raw82 因同时包含两弧被排除。没有按 system 名、音高或预测字段特判。
+- 两弧各自的原点几何与旧端点规则独立核对：raw75 横向 ±12px 恰接 **n057 C6/onset 1/16th → n058 D6/onset 5/4/16th**，raw74 恰接 **n059 D6/onset 3/2/16th → n060 C6/onset 7/4/16th**；均在 m4、voice1、同为普通有谱音高且两端写谱音高不同，纵向带命中 0（弧高于音头），无第三列、无既有 tie/slur。因此只得到两条 LEGATO slur，不写 tie；m1 的 raw81 入界弧仍未决。
+
+### 52.2 最小实现与真实 before / after
+
+- 在 `semantic_producer.py` 先把既有残余弧计算抽为 `_qualifying_curve_arcs_from_pixels`，原单弧/单完整 owner 逻辑不变；新增 `_partial_span_curve_owners_from_pixels`，仅当残余**恰 2 条水平分离合格弧**、每弧恰有 1 个 2px 内含该弧且不含另一弧的 raw 框时返回两个 owner，并排除横跨两弧的重复框。`_project_curves` 将第二个 owner 放回待处理队列；端点/声部/音高/第三列/已有关系全部沿用原校验，仅对 resolve 的 owner 加既有 `overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels` warning。没有改 raw、权重、全局阈值、契约或真值。
+- 新复合源码身份 **`0cc2d174cde618913122bc27d204b948caea257757a948c0cc513896b3b2ec4f`**（旧 `26464a09…0343`）；worker identity、`lock.json`、App 宿主常量同值；权重 `0d62838e…22cd` 与 params `20a813f4…9b55` 未变。
+- 用最终 `installDist` 重建后的真实 `recognition-cli local-detect` 重跑 8 页（r5 p000–p006 + D-050 原 scan72 输入）共 **29/29 系统** exit0、stderr 空，逐系统 stdout 身份/结果 SHA/事件数/小节数/uncertainty 数与落盘一致，严格 `line-result/1.1` schema **29/29**。日志与结果见 [after-slice47](artifacts/after-slice47/)。
+- 与 slice45 的 29 份真实输出比较：**28/29 份逐字节相同，仅 `p001/p001-s04.json` 改变**。p001-s04 仍 **59 事件 / 4 小节 [16,16,16,11]**，ID/顺序不变；恰为 `n057→n058` 与 `n059→n060` 写入互补 `slur={start/stop, kind:"legato"}`；m4 warnings 追加 `slur_endpoints_projected_from_isolated_raw_curve_geometry` 与 `overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels` 各一条；uncertainties **5→4**，只移除 `sem-curve-ambiguous-001`，保留 m1 `sem-curve-unresolved-001`、空白幽灵、time derived、key fallback。其他事件字段、音高、bbox、confidence、时值、onset、时值和全部 tie 不变。
+- 全局仍 **1543 事件**；null `type/duration/onset` 仍 **5/5/78**；tie 端点仍 **16**，slur 端点 **72→76**，uncertainties **124→123**，全部变化只来自该线的两对 slur。D-053 仍未关闭：p002-s03 尚无独立盲读节奏/声部真值、p004-s02 仍 5 缺 type/5 缺 duration/78 null onset、p001-s04 m1 入界弧等其余曲线/关系、固定独立真值完整评分与最终模拟器/iPad 整本入口仍未完成。
+
+### 52.3 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品单测 | **95/95 OK**（新增 `test_two_separated_curves_with_one_spanning_duplicate_resolve_from_pixel_owners`：双分离弧+单宽重复框正例；2px 外、缺部分 owner 反例） | [python-unittest.log](artifacts/after-slice47/logs/python-unittest.log) |
+| 评分器单测 / 固定真值 | 10/10 OK；p003-s01 对未改 `truth-p003-s01-rhythm-voice.json` 仍 **51/51 七字段精确、缺 0 多 0**（仍只限可见节奏/声部，不裁定 pitch/印刷拍号/全字段） | [scorer 日志](artifacts/after-slice47/logs/scorer-unit-tests.log)、[评分报告](artifacts/after-slice47/field-score-p003-s01-rhythm-voice.json) |
+| 真实 `local-detect` | 8 次 / **29/29 系统** exit0、stderr 空；身份/权重/params、逐系统结果 SHA 与 stdout 绑定；严格 schema **29/29** | [logs](artifacts/after-slice47/logs/)、[results](artifacts/after-slice47/results/)、[schema-validation.json](artifacts/after-slice47/schema-validation.json) |
+| 真实前后回归 | **28/29 份逐字节同**，仅 p001-s04 变：59 事件不变，仅 4 个 slur 端点+1 条 warning+移除 1 条 uncertainty；全局 1543 事件/null 5/5/78/tie16 不变 | [validation-summary.json](artifacts/after-slice47/validation-summary.json)、[独立审计](artifacts/after-slice47/audit-two-high-curve-owners-slice.json) |
+| App JVM / CLI / iOS | App JVM **912/912**（112 文件，0 失败/错误/跳过；新增 `realP001S04TwoHighCurvesResolveFromSeparatePartialRawOwners`，真实 p001-s04 进校对为 59 recognized notes、4 小节各 960 tick、2 条 LEGATO slur/4 端点、tie=0）；CLI **29/29**（8 文件，`--rerun-tasks`）；iOS 模拟器目标编译 **BUILD SUCCESSFUL** | [gradle 日志](artifacts/after-slice47/logs/gradle-app-cli-ios.log)、[验证汇总](artifacts/after-slice47/validation-summary.json) |
+| 独立审计 | **78/78**；不导入生产者，独立解码真实灰度 PNG，复算两弧像素/bbox/2px 归属、宽重复框排除、端点对、精确 delta、全 29 系统 schema/哈希与真实 JUnit；`acceptance_claimed=false` | [审计脚本](audit_d053_two_high_curve_owners_slice.py)、[审计报告](artifacts/after-slice47/audit-two-high-curve-owners-slice.json) |
+
+- **D-053 仍不能关闭**：本轮只解决 p001-s04 m4 这两条分离高弧的 raw owner 重叠子类，保留 m1 raw81 入界弧；p002-s03 仍无独立盲读节奏/声部真值，p004-s02 仍缺 5 type/5 duration/78 null onset；其余多音/低/长/开口/跨小节/跨页曲线、其余 tie/slur/tuplet、独立固定真值完整逐字段评分与最终模拟器/iPad 整本入口未完。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（该重叠重复候选属 D-053 既有曲线归属缺口；raw curve 置信/重复问题归 D-059 既有范围）。
+
+**下一轮仍只继续 D-053**：核对 `p001-s04` m1 仍未决的 raw81 入界弧（`sem-curve-unresolved-001`）与前一页/前系统的可能续接和可见端点；没有跨页/前系统证据时仍保持不猜，不把本轮两条已证 slur 外推到 m1。随后再处理 p002-s03/p004-s02 其余缺口；D-053 验收、双硬指标与 iPad 真机均未完成。

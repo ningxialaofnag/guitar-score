@@ -3407,22 +3407,13 @@ def _high_first_pair_of_three_tolerance_columns_is_complete(
     return ordered[:2]
 
 
-def _unique_curve_owner_from_pixels(
+def _qualifying_curve_arcs_from_pixels(
     image_path: Path | None,
     raw_rows: list[dict[str, Any]],
     cluster_boxes: list[list[float]],
     height: float,
-) -> int | None:
-    """Resolve one overlapping raw-curve cluster only from unique visible ink.
-
-    Overlap alone is not permission to pick a raw candidate.  The normalized
-    image is consulted only when no non-curve symbol box explains the ink in
-    the cluster's union rectangle.  A cluster is resolved only if that residual
-    contains exactly one compact, horizontally connected ink arc and exactly
-    one raw curve box in the cluster fully contains it.  Partial duplicate
-    boxes and all other ambiguous cases return None and keep the old unresolved
-    behavior.
-    """
+) -> list[tuple[int, int, int, int]] | None:
+    """Return compact connected ink arcs after masking non-curve raw glyphs."""
     if image_path is None or len(cluster_boxes) < 2:
         return None
     x0 = max(0, math.floor(min(box[0] for box in cluster_boxes)))
@@ -3513,7 +3504,29 @@ def _unique_curve_owner_from_pixels(
                 and component_width >= 2 * component_height
             ):
                 arcs.append((x0 + min_x, y0 + min_y, x0 + max_x, y0 + max_y))
-    if len(arcs) != 1:
+    return arcs
+
+
+def _unique_curve_owner_from_pixels(
+    image_path: Path | None,
+    raw_rows: list[dict[str, Any]],
+    cluster_boxes: list[list[float]],
+    height: float,
+) -> int | None:
+    """Resolve one overlapping raw-curve cluster only from unique visible ink.
+
+    Overlap alone is not permission to pick a raw candidate.  The normalized
+    image is consulted only when no non-curve symbol box explains the ink in
+    the cluster's union rectangle.  A cluster is resolved only if that residual
+    contains exactly one compact, horizontally connected ink arc and exactly
+    one raw curve box in the cluster fully contains it.  Partial duplicate
+    boxes and all other ambiguous cases return None and keep the old unresolved
+    behavior.
+    """
+    arcs = _qualifying_curve_arcs_from_pixels(
+        image_path, raw_rows, cluster_boxes, height,
+    )
+    if arcs is None or len(arcs) != 1:
         return None
     ax0, ay0, ax1, ay1 = arcs[0]
     owners = [
@@ -3522,6 +3535,56 @@ def _unique_curve_owner_from_pixels(
         and ax1 <= box[2] and ay1 <= box[3]
     ]
     return owners[0] if len(owners) == 1 else None
+
+
+def _partial_span_curve_owners_from_pixels(
+    image_path: Path | None,
+    raw_rows: list[dict[str, Any]],
+    cluster_boxes: list[list[float]],
+    height: float,
+) -> list[int] | None:
+    """Resolve two separated arcs when one wide duplicate spans both.
+
+    A low-confidence raw box can union two printed arcs while two narrower
+    boxes each frame only one of them.  Admit that shape only when the
+    residual ink contains exactly two horizontally disjoint qualifying arcs
+    and each arc has exactly one candidate box that contains it within a 2px
+    bbox-quantization allowance without also containing the other arc.  The
+    wide duplicate is therefore never selected, and endpoint, rhythm, voice
+    and existing-relation checks in ``_project_curves`` still run unchanged.
+    """
+    arcs = _qualifying_curve_arcs_from_pixels(
+        image_path, raw_rows, cluster_boxes, height,
+    )
+    if arcs is None or len(arcs) != 2:
+        return None
+    ordered_arcs = sorted(arcs)
+    if ordered_arcs[0][2] >= ordered_arcs[1][0]:
+        return None
+    edge_tolerance = 2.0
+
+    def contains(box: list[float], arc: tuple[int, int, int, int]) -> bool:
+        return (
+            box[0] - edge_tolerance <= arc[0]
+            and box[1] - edge_tolerance <= arc[1]
+            and arc[2] <= box[2] + edge_tolerance
+            and arc[3] <= box[3] + edge_tolerance
+        )
+
+    owners: list[int] = []
+    for index, arc in enumerate(ordered_arcs):
+        other = ordered_arcs[1 - index]
+        matches = [
+            candidate_index
+            for candidate_index, box in enumerate(cluster_boxes)
+            if contains(box, arc) and not contains(box, other)
+        ]
+        if len(matches) != 1:
+            return None
+        owners.append(matches[0])
+    if len(set(owners)) != 2:
+        return None
+    return sorted(owners, key=lambda owner: cluster_boxes[owner][0])
 
 
 def _project_curves(
@@ -3602,13 +3665,21 @@ def _project_curves(
         ]
         return _normalized_box(union, width, height)
 
-    for cluster in clusters:
+    pending_clusters = list(reversed(clusters))
+    while pending_clusters:
+        cluster = pending_clusters.pop()
         if len(cluster) > 1:
             cluster_boxes = [curves[i] for i in cluster]
             owner = _unique_curve_owner_from_pixels(
                 image_path, raw_rows, cluster_boxes, height,
             )
-            if owner is None:
+            if owner is not None:
+                owners = [owner]
+            else:
+                owners = _partial_span_curve_owners_from_pixels(
+                    image_path, raw_rows, cluster_boxes, height,
+                )
+            if owners is None:
                 ambiguous_no += 1
                 union = [
                     min(b[0] for b in cluster_boxes), min(b[1] for b in cluster_boxes),
@@ -3627,10 +3698,13 @@ def _project_curves(
                     "kind": "ambiguous",
                 })
                 continue
-            curve = cluster_boxes[owner]
-            owner_measure = measure_of(curve)
-            if owner_measure is not None:
-                pixel_reconciled_measures.add(owner_measure - 1)
+            for owner in owners:
+                owner_measure = measure_of(cluster_boxes[owner])
+                if owner_measure is not None:
+                    pixel_reconciled_measures.add(owner_measure - 1)
+            for extra_owner in reversed(owners[1:]):
+                pending_clusters.append([cluster[extra_owner]])
+            curve = cluster_boxes[owners[0]]
         else:
             curve = curves[cluster[0]]
         lo = curve[0] - _CURVE_ENDPOINT_X_TOLERANCE

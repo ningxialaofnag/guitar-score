@@ -1,0 +1,794 @@
+{
+  "scope": "D-053 slice 47 independent audit: p001-s04 three overlapping raw curves, two separated pixel arcs with one spanning duplicate, two legato slurs",
+  "old_source_sha256": "26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343",
+  "new_source_sha256": "0cc2d174cde618913122bc27d204b948caea257757a948c0cc513896b3b2ec4f",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "acceptance_claimed": false,
+  "product_changed": true,
+  "passed": 78,
+  "total": 78,
+  "all_passed": true,
+  "arc_evidence": [
+    {
+      "pixel_count": 125,
+      "bbox_inclusive": [
+        2141,
+        26,
+        2179,
+        31
+      ],
+      "width": 39,
+      "height": 6
+    },
+    {
+      "pixel_count": 122,
+      "bbox_inclusive": [
+        2247,
+        24,
+        2292,
+        31
+      ],
+      "width": 46,
+      "height": 8
+    }
+  ],
+  "selected_raw_curve_rows": [
+    75,
+    74
+  ],
+  "selected_raw_boxes": [
+    [
+      2133.4,
+      26.4,
+      2186.9,
+      41.3
+    ],
+    [
+      2242.8,
+      25.6,
+      2300.4,
+      38.1
+    ]
+  ],
+  "selected_endpoint_pairs": [
+    "n057->n058",
+    "n059->n060"
+  ],
+  "png_sha256": "274e4bfdeb9e08b98c56963c59a3459963c396a158d319fca2991d7acc8843ae",
+  "raw_sha256": "d732d450d7d542569fdd63e376de37e64eb361d10a70de4b0380bbbd45aa83e8",
+  "old_result_sha256": "00a029a8397221a95deaefcc2f1e7322e8b160d8ff9d7ec4064bff718cebd13c",
+  "new_result_sha256": "b46f47d377efa5fb25c60df3c08c6799dac447b30ad23e974eb2f28de7aad900",
+  "old_global_counts": {
+    "systems": 29,
+    "events": 1543,
+    "null_type": 5,
+    "null_duration": 5,
+    "null_onset": 78,
+    "slur_endpoint_events": 72,
+    "tie_endpoint_events": 16,
+    "uncertainties": 124
+  },
+  "new_global_counts": {
+    "systems": 29,
+    "events": 1543,
+    "null_type": 5,
+    "null_duration": 5,
+    "null_onset": 78,
+    "slur_endpoint_events": 76,
+    "tie_endpoint_events": 16,
+    "uncertainties": 123
+  },
+  "checks": [
+    {
+      "name": "old source is slice45 source",
+      "pass": true,
+      "detail": "26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343"
+    },
+    {
+      "name": "new worker identity equals slice47 lock",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new source differs from slice45 source",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "weights unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "device still cpu",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "normalized image is 2380x287",
+      "pass": true,
+      "detail": [
+        2380,
+        287
+      ]
+    },
+    {
+      "name": "normalized image is the slice37 source",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw rows are the slice37 source",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw has 83 rows",
+      "pass": true,
+      "detail": 83
+    },
+    {
+      "name": "raw has exactly four curve rows",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "one three-row overlap cluster and one isolated m1 curve",
+      "pass": true,
+      "detail": [
+        [
+          74,
+          75,
+          82
+        ],
+        [
+          81
+        ]
+      ]
+    },
+    {
+      "name": "overlap cluster ROI",
+      "pass": true,
+      "detail": [
+        2122,
+        20,
+        2306,
+        42
+      ]
+    },
+    {
+      "name": "no non-curve raw glyph box intersects the high m4 ROI",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "mask touches only the bottom beam-contact row y42, not the high arc band",
+      "pass": true,
+      "detail": {
+        "cells": 170,
+        "rows": [
+          42
+        ]
+      }
+    },
+    {
+      "name": "masked ROI has exactly two qualifying connected arcs",
+      "pass": true,
+      "detail": [
+        {
+          "pixel_count": 125,
+          "bbox_inclusive": [
+            2141,
+            26,
+            2179,
+            31
+          ],
+          "width": 39,
+          "height": 6
+        },
+        {
+          "pixel_count": 122,
+          "bbox_inclusive": [
+            2247,
+            24,
+            2292,
+            31
+          ],
+          "width": 46,
+          "height": 8
+        }
+      ]
+    },
+    {
+      "name": "two arcs are the measured separated ink strokes",
+      "pass": true,
+      "detail": [
+        {
+          "pixel_count": 125,
+          "bbox_inclusive": [
+            2141,
+            26,
+            2179,
+            31
+          ],
+          "width": 39,
+          "height": 6
+        },
+        {
+          "pixel_count": 122,
+          "bbox_inclusive": [
+            2247,
+            24,
+            2292,
+            31
+          ],
+          "width": 46,
+          "height": 8
+        }
+      ]
+    },
+    {
+      "name": "left arc has 125 pixels",
+      "pass": true,
+      "detail": {
+        "pixel_count": 125,
+        "bbox_inclusive": [
+          2141,
+          26,
+          2179,
+          31
+        ],
+        "width": 39,
+        "height": 6
+      }
+    },
+    {
+      "name": "right arc has 122 pixels",
+      "pass": true,
+      "detail": {
+        "pixel_count": 122,
+        "bbox_inclusive": [
+          2247,
+          24,
+          2292,
+          31
+        ],
+        "width": 46,
+        "height": 8
+      }
+    },
+    {
+      "name": "arcs are horizontally disjoint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "each arc is exactly contained only by the wide duplicate",
+      "pass": true,
+      "detail": [
+        [
+          82
+        ],
+        [
+          82
+        ]
+      ]
+    },
+    {
+      "name": "2px tolerance admits the two partial boxes and the spanning duplicate",
+      "pass": true,
+      "detail": [
+        [
+          75,
+          82
+        ],
+        [
+          74,
+          82
+        ]
+      ]
+    },
+    {
+      "name": "arc 0 has one non-spanning 2px owner",
+      "pass": true,
+      "detail": [
+        75
+      ]
+    },
+    {
+      "name": "arc 1 has one non-spanning 2px owner",
+      "pass": true,
+      "detail": [
+        74
+      ]
+    },
+    {
+      "name": "selected owner rows are raw75 then raw74",
+      "pass": true,
+      "detail": [
+        75,
+        74
+      ]
+    },
+    {
+      "name": "wide duplicate contains both arcs",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "candidate payload retains the 60 pre-projection pitch candidates",
+      "pass": true,
+      "detail": [
+        60,
+        60
+      ]
+    },
+    {
+      "name": "selected boxes miss visible arc edges by only sub-2px quantization",
+      "pass": true,
+      "detail": [
+        0.3999999999999986,
+        1.6000000000000014
+      ]
+    },
+    {
+      "name": "raw75 owns n057/n058",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw74 owns n059/n060",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "spanning duplicate is low confidence .076",
+      "pass": true,
+      "detail": 0.076
+    },
+    {
+      "name": "raw75 horizontal endpoints are exactly the pair",
+      "pass": true,
+      "detail": [
+        [
+          3,
+          "n057",
+          "1",
+          "C",
+          6,
+          "1"
+        ],
+        [
+          3,
+          "n058",
+          "5/4",
+          "D",
+          6,
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "raw75 vertical hits are zero (high-register horizontal admission)",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "raw75 endpoints are in measure 4 voice 1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw75 endpoints have distinct written pitches",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw74 horizontal endpoints are exactly the pair",
+      "pass": true,
+      "detail": [
+        [
+          3,
+          "n059",
+          "3/2",
+          "D",
+          6,
+          "1"
+        ],
+        [
+          3,
+          "n060",
+          "7/4",
+          "C",
+          6,
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "raw74 vertical hits are zero (high-register horizontal admission)",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "raw74 endpoints are in measure 4 voice 1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw74 endpoints have distinct written pitches",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new p001-s04 still has 59 events and 4 measures",
+      "pass": true,
+      "detail": [
+        16,
+        16,
+        16,
+        11
+      ]
+    },
+    {
+      "name": "measure event counts are exactly 16/16/16/11",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no p001-s04 event was added or dropped",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old p001-s04 had no projected slur or tie",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "exactly the four endpoints carry the two legato slurs",
+      "pass": true,
+      "detail": {
+        "n057": {
+          "start": true,
+          "stop": false,
+          "kind": "legato"
+        },
+        "n058": {
+          "start": false,
+          "stop": true,
+          "kind": "legato"
+        },
+        "n059": {
+          "start": true,
+          "stop": false,
+          "kind": "legato"
+        },
+        "n060": {
+          "start": false,
+          "stop": true,
+          "kind": "legato"
+        }
+      }
+    },
+    {
+      "name": "all new p001-s04 ties remain null",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all other event fields stay equal",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "exact p001-s04 JSON delta is only four slurs, one warning pair and one uncertainty removal",
+      "pass": true,
+      "detail": [
+        "/measures[3]/events[10]/slur",
+        "/measures[3]/events[7]/slur",
+        "/measures[3]/events[8]/slur",
+        "/measures[3]/events[9]/slur",
+        "/measures[3]/warnings/length",
+        "/uncertainties/length"
+      ]
+    },
+    {
+      "name": "m4 warnings retain their old prefix",
+      "pass": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_derived_from_uniform_detected_durations_not_printed",
+        "key_signature_not_observed_in_this_crop_retained_line_default",
+        "slur_endpoints_projected_from_isolated_raw_curve_geometry",
+        "overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels"
+      ]
+    },
+    {
+      "name": "m4 appends the slur-projected and overlapping-pixel-owner warnings once",
+      "pass": true,
+      "detail": [
+        "slur_endpoints_projected_from_isolated_raw_curve_geometry",
+        "overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels"
+      ]
+    },
+    {
+      "name": "no other measure warnings change",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "the removed uncertainty is the three-overlap ambiguous record",
+      "pass": true,
+      "detail": [
+        {
+          "id": "sem-curve-ambiguous-001",
+          "measure": 4,
+          "event_id": null,
+          "bbox": [
+            0.891891,
+            0.070732,
+            0.968866,
+            0.143902
+          ],
+          "reason": "3 raw curve candidates overlap in the same visible area; their tie/slur ownership is ambiguous and none was projected",
+          "kind": "ambiguous"
+        }
+      ]
+    },
+    {
+      "name": "new uncertainties equal old uncertainties minus that one record",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all non-curve uncertainties stay in place",
+      "pass": true,
+      "detail": [
+        "sem-dropped-highres-blank-gap-001",
+        "sem-curve-unresolved-001",
+        "sem-time-derived-001",
+        "sem-key-fallback-001"
+      ]
+    },
+    {
+      "name": "uncertainties count drops 5 to 4",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "29 old and 29 new real results are present",
+      "pass": true,
+      "detail": [
+        29,
+        29
+      ]
+    },
+    {
+      "name": "28 of 29 real outputs are byte-identical; only p001-s04 changes",
+      "pass": true,
+      "detail": [
+        "p001/p001-s04.json"
+      ]
+    },
+    {
+      "name": "global event count remains 1543",
+      "pass": true,
+      "detail": {
+        "systems": 29,
+        "events": 1543,
+        "null_type": 5,
+        "null_duration": 5,
+        "null_onset": 78,
+        "slur_endpoint_events": 76,
+        "tie_endpoint_events": 16,
+        "uncertainties": 123
+      }
+    },
+    {
+      "name": "global null type/duration/onset remain 5/5/78",
+      "pass": true,
+      "detail": {
+        "systems": 29,
+        "events": 1543,
+        "null_type": 5,
+        "null_duration": 5,
+        "null_onset": 78,
+        "slur_endpoint_events": 76,
+        "tie_endpoint_events": 16,
+        "uncertainties": 123
+      }
+    },
+    {
+      "name": "global slur endpoint events rise 72 to 76, only from p001-s04",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "global tie endpoint events remain 16",
+      "pass": true,
+      "detail": {
+        "systems": 29,
+        "events": 1543,
+        "null_type": 5,
+        "null_duration": 5,
+        "null_onset": 78,
+        "slur_endpoint_events": 76,
+        "tie_endpoint_events": 16,
+        "uncertainties": 123
+      }
+    },
+    {
+      "name": "global uncertainty count drops 124 to 123",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all eight real host runs exit zero",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all eight real host runs have empty stderr",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all eight run summaries carry the new source identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all eight run summaries bind the unchanged weights and params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all 29 result hashes and counts are bound to their stdout summaries",
+      "pass": true,
+      "detail": [
+        29,
+        29
+      ]
+    },
+    {
+      "name": "all 29 new results validate against strict LineResult 1.1",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "raw81 remains outside the m4 cluster and its m1 unresolved uncertainty remains",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no raw curve row changed",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "weights file not in this slice",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Python product unit tests are 95/95 OK",
+      "pass": true,
+      "detail": "rong_system_output_is_rejected (test_worker.WorkerTests.test_wrong_system_output_is_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 95 tests in 0.939s\n\nOK\n"
+    },
+    {
+      "name": "frozen scorer unit tests are 10/10 OK",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "frozen p003-s01 rhythm/voice scorer still gives 51/51 exact",
+      "pass": true,
+      "detail": {
+        "truth_note_events_total": 51,
+        "actual_note_events_total": 51,
+        "actual_rest_events_total": 0,
+        "matched_expected_events": 51,
+        "missing_expected_events": 0,
+        "extra_actual_events": 0,
+        "all_adjudicated_fields_exact": 51,
+        "type_exact": 51,
+        "duration_exact": 51,
+        "dots_exact": 51,
+        "onset_exact": 51,
+        "voice_exact": 51,
+        "grace_exact": 51,
+        "tuplet_exact": 51,
+        "truth_note_events_by_voice": {
+          "1": 47,
+          "2": 4
+        },
+        "matched_expected_events_by_voice": {
+          "1": 47,
+          "2": 4
+        },
+        "missing_expected_events_by_voice": {
+          "1": 0,
+          "2": 0
+        },
+        "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+        "type_rate_of_truth": 1.0,
+        "duration_rate_of_truth": 1.0,
+        "dots_rate_of_truth": 1.0,
+        "onset_rate_of_truth": 1.0,
+        "voice_rate_of_truth": 1.0,
+        "grace_rate_of_truth": 1.0,
+        "tuplet_rate_of_truth": 1.0,
+        "matched_expected_all_fields_exact_rate": 1.0,
+        "candidate_uncertainties_total": 2,
+        "uncertainties_excluded_from_denominator": false,
+        "printed_meter_adjudicated": false,
+        "pitch_truth_adjudicated": false,
+        "full_field_accuracy_claim": false,
+        "acceptance_claimed": false
+      }
+    },
+    {
+      "name": "frozen scorer candidate is the new run's p003-s01",
+      "pass": true,
+      "detail": "90e07512eba1037418f257c5389024ce8b44be7a97009e914c84bd9c820b9b1a"
+    },
+    {
+      "name": "App JVM suite has zero failures/errors",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "tests": 912,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "matching": [
+          {
+            "classname": "com.guitarscore.app.omr.NewRecognitionRealInputTest",
+            "name": "realP001S04TwoHighCurvesResolveFromSeparatePartialRawOwners[jvm]",
+            "failure": false,
+            "error": false,
+            "skipped": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "new real-input App regression is present and passed",
+      "pass": true,
+      "detail": [
+        {
+          "classname": "com.guitarscore.app.omr.NewRecognitionRealInputTest",
+          "name": "realP001S04TwoHighCurvesResolveFromSeparatePartialRawOwners[jvm]",
+          "failure": false,
+          "error": false,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "name": "recognition-cli suite has zero failures/errors",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "matching": []
+      }
+    },
+    {
+      "name": "iOS simulator target compile is BUILD SUCCESSFUL",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

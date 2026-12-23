@@ -1566,6 +1566,98 @@ class SemanticProducerTests(unittest.TestCase):
             self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
             self.assertIn("overlap", json.dumps(out["uncertainties"]))
 
+    def test_two_separated_curves_with_one_spanning_duplicate_resolve_from_pixel_owners(self):
+        width, height = float(producer.DETECTOR_WIDTH), 120.0
+
+        def pixel_event(eid: str, x: int, step: str, onset: str):
+            item = event(eid, 0, 0)
+            item.update(
+                bbox=[(x - 10) / width, 32 / height, (x + 10) / width, 48 / height],
+                step=step, octave=6, duration="1/2", type="eighth",
+                onset=onset, voice="1",
+            )
+            return item
+
+        events = [
+            pixel_event("n001", 100, "D", "0"),
+            pixel_event("n002", 150, "C", "1/2"),
+            pixel_event("n003", 240, "D", "1"),
+            pixel_event("n004", 290, "C", "3/2"),
+        ]
+        candidates = [
+            candidate(0, 100, 40, 0),
+            candidate(1, 150, 40, 1),
+            candidate(2, 240, 40, 2),
+            candidate(3, 290, 40, 3),
+        ]
+        base_rows = [
+            raw("measure", 0, 30, 2380, 95),
+            raw("note_eighth", 90, 32, 110, 48, voice_slot="1"),
+            raw("note_eighth", 140, 32, 160, 48, voice_slot="1"),
+            raw("note_eighth", 230, 32, 250, 48, voice_slot="1"),
+            raw("note_eighth", 280, 32, 300, 48, voice_slot="1"),
+        ]
+        first_owner = raw("curve", 94, 20, 158, 32, conf=0.9)
+        second_owner = raw("curve", 234, 20, 298, 32, conf=0.9)
+        # One wide low-confidence duplicate covers both arcs; it must not be
+        # selected as the owner of either one.
+        spanning_duplicate = raw("curve", 90, 16, 302, 34, conf=0.07)
+        arc_pixels = {
+            (x, y) for x in range(105, 146) for y in (22, 23)
+        } | {
+            (x, y) for x in range(245, 286) for y in (22, 23)
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Path(tmp) / "separated.png"
+            image.write_bytes(gray_png(producer.DETECTOR_WIDTH, 120, arc_pixels))
+            out = producer.project_semantics(
+                line(events),
+                [*base_rows, first_owner, second_owner, spanning_duplicate],
+                candidates, width=width, height=height, image_path=image,
+            )
+            measure = out["measures"][0]
+            by_id = {item["id"]: item for item in measure["events"]}
+            for start_id, stop_id in (("n001", "n002"), ("n003", "n004")):
+                self.assertEqual(
+                    by_id[start_id]["slur"],
+                    {"start": True, "stop": False, "kind": "legato"},
+                )
+                self.assertEqual(
+                    by_id[stop_id]["slur"],
+                    {"start": False, "stop": True, "kind": "legato"},
+                )
+            self.assertIn(producer.OVERLAPPING_CURVE_PIXEL_WARNING, measure["warnings"])
+            self.assertIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+            self.assertFalse(any(
+                item["id"].startswith("sem-curve-") for item in out["uncertainties"]
+            ))
+
+            # The pixel-box allowance is 2px, not an arbitrary search radius.
+            too_short = raw("curve", 94, 25, 158, 32, conf=0.9)
+            out = producer.project_semantics(
+                line(events),
+                [*base_rows, too_short, second_owner, spanning_duplicate],
+                candidates, width=width, height=height, image_path=image,
+            )
+            self.assertNotIn(
+                producer.OVERLAPPING_CURVE_PIXEL_WARNING, out["measures"][0]["warnings"],
+            )
+            self.assertTrue(all(item["slur"] is None for item in out["measures"][0]["events"]))
+            self.assertIn("overlap", json.dumps(out["uncertainties"]))
+
+            # A duplicate covering both arcs cannot lend ownership when one
+            # separated arc has no partial owner of its own.
+            out = producer.project_semantics(
+                line(events),
+                [*base_rows, first_owner, spanning_duplicate],
+                candidates, width=width, height=height, image_path=image,
+            )
+            self.assertNotIn(
+                producer.OVERLAPPING_CURVE_PIXEL_WARNING, out["measures"][0]["warnings"],
+            )
+            self.assertTrue(all(item["slur"] is None for item in out["measures"][0]["events"]))
+            self.assertIn("overlap", json.dumps(out["uncertainties"]))
+
     def test_unboxed_high_ink_arc_recovers_only_an_isolated_curved_two_column_pair(self):
         width, height = float(producer.DETECTOR_WIDTH), 120.0
 

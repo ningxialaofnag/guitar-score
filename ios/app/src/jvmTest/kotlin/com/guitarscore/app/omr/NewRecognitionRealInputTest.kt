@@ -512,6 +512,67 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realP001S04TwoHighCurvesResolveFromSeparatePartialRawOwners() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice47/results/p001/p001-s04.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.time.beats)
+        assertEquals(4, line.time.beatType)
+        assertEquals(4, line.measures.size)
+        assertEquals(listOf(16, 16, 16, 11), line.measures.map { it.events.size })
+        val events = line.measures.flatMap { it.events }
+        assertEquals(59, events.size)
+        val byId = events.associateBy { it.id }
+        for ((startId, stopId) in listOf("n057" to "n058", "n059" to "n060")) {
+            val start = byId.getValue(startId)
+            val stop = byId.getValue(stopId)
+            assertEquals("legato", start.slur?.kind)
+            assertEquals(true, start.slur?.start)
+            assertTrue(start.slur?.stop == false)
+            assertEquals("legato", stop.slur?.kind)
+            assertEquals(true, stop.slur?.stop)
+            assertTrue(stop.slur?.start == false)
+        }
+        assertTrue(events.count { it.slur != null } == 4)
+        assertTrue(events.count { it.tie != null } == 0)
+        assertTrue(
+            "overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels" in
+                line.measures[3].warnings,
+        )
+        assertTrue(
+            "slur_endpoints_projected_from_isolated_raw_curve_geometry" in
+                line.measures[3].warnings,
+        )
+        assertEquals(4, line.uncertainties.size)
+        assertTrue(line.uncertainties.none { it.id == "sem-curve-ambiguous-001" })
+        assertTrue(line.uncertainties.any { it.id == "sem-curve-unresolved-001" })
+        assertTrue(line.uncertainties.any { it.id == "sem-key-fallback-001" })
+
+        val page = RasterPage(
+            page_id = "p001#p1", width_px = 4885, height_px = 589,
+            dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 1,
+            elapsedMs = 123, rawAssetSha256 = "q".repeat(64),
+            width = 4885, height = 589,
+            title = "彝族舞曲 p001-s04 two separated high curve owners",
+        )
+        assertEquals(59, proof.page.recognized_notes.size)
+        assertEquals(4, proof.page.score.measures.size)
+        assertTrue(proof.page.score.measures.all { it.duration_ticks == 960L })
+        assertEquals(2, proof.page.score.slurs.size)
+        assertTrue(proof.page.score.slurs.all { it.kind == SlurKind.LEGATO })
+        val scoreEvents = proof.page.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(59, scoreEvents.size)
+        assertEquals(4, scoreEvents.count { it.slur_ids.isNotEmpty() })
+        assertTrue(scoreEvents.none { it.tie != null })
+    }
+
+    @Test
     fun realP005FourSystemsPairTwoSamePageBoundaryTiesWithoutLeakingInnerHints() {
         val dir = File(
             repoRoot(),

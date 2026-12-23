@@ -1,0 +1,170 @@
+{
+  "recorded_at": "2026-12-23",
+  "scope": "D-053 slice 47: p001-s04 three overlapping raw curves; two separated pixel arcs, two partial raw owners and one spanning duplicate; two legato slurs projected; only that system changes in 29 real outputs",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "D053_status": "running",
+  "product_changed": true,
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "2e191fc270b9b5ef2b623ab820011a9eaa052003037a07eb94d737417bc030bb",
+    "tools/local-pitch-detector/test_semantic_producer.py": "975508840b38b5c4d62e81a730a438373b8029a2a9c124b1ec56c3014b0c32b0",
+    "tools/local-pitch-detector/lock.json": "ff3c138a758a5cceeae37f3e78cc8edc0c701fe2a217267fa16e04e161dceda2",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "a4a980b1d7bff452086f805ce5cb3dad15462bb46d14218454fcf96f12610c44",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "7d03e5bd07e12f3c138be81c352d24b4240bd7c97019e52730245445442e8d0a"
+  },
+  "source_identity_before": "26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343",
+  "source_identity_after": "0cc2d174cde618913122bc27d204b948caea257757a948c0cc513896b3b2ec4f",
+  "archived_worker_identity_matches_lock": true,
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "python_unittest": {
+    "command": "python -m unittest discover -v",
+    "tests": 95,
+    "status": "OK",
+    "new_tests": [
+      "test_two_separated_curves_with_one_spanning_duplicate_resolve_from_pixel_owners"
+    ],
+    "log": "logs/python-unittest.log",
+    "log_sha256": "e0f4247fca0aba6e811d910d06490686de944faa10f7e7bbf5210641d377d212"
+  },
+  "scorer_unit_tests": {
+    "tests": 10,
+    "status": "OK",
+    "log": "logs/scorer-unit-tests.log",
+    "log_sha256": "91f5df2e3499d53055b021d2f6177dafaec500dc5ed68e08dcc3ae4c39f222e7"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 912,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test_matching": [
+      "realP001S04TwoHighCurvesResolveFromSeparatePartialRawOwners[jvm]"
+    ],
+    "new_real_input_test": "realP001S04TwoHighCurvesResolveFromSeparatePartialRawOwners",
+    "new_test_passed": true,
+    "log": "logs/gradle-app-cli-ios.log",
+    "log_sha256": "9e28456dd1453363f04b684d42e1431476ec5bf0ee7051b42abdbbc9c47e42b4"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test_matching": [],
+    "fresh_rerun_all_tasks": true,
+    "log": "logs/gradle-app-cli-ios.log"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "executed_in_this_slice": true,
+    "log": "logs/gradle-app-cli-ios.log"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true,
+    "results_are_post_installDist_rebuild": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "invalid": []
+  },
+  "compared_prior_real_outputs": {
+    "old_systems": 29,
+    "new_systems": 29,
+    "byte_identical": 28,
+    "changed_systems": [
+      "p001/p001-s04.json"
+    ]
+  },
+  "global_counts_before": {
+    "systems": 29,
+    "events": 1543,
+    "null_type": 5,
+    "null_duration": 5,
+    "null_onset": 78,
+    "slur_endpoint_events": 72,
+    "tie_endpoint_events": 16,
+    "uncertainties": 124
+  },
+  "global_counts_after": {
+    "systems": 29,
+    "events": 1543,
+    "null_type": 5,
+    "null_duration": 5,
+    "null_onset": 78,
+    "slur_endpoint_events": 76,
+    "tie_endpoint_events": 16,
+    "uncertainties": 123
+  },
+  "p001_s04_summary": {
+    "events_before": 59,
+    "events_after": 59,
+    "measures_before": [
+      16,
+      16,
+      16,
+      11
+    ],
+    "measures_after": [
+      16,
+      16,
+      16,
+      11
+    ],
+    "slur_pairs_before": 0,
+    "slur_pairs_after": 2,
+    "slur_endpoints": [
+      "n057",
+      "n058",
+      "n059",
+      "n060"
+    ],
+    "ties_after": 0,
+    "uncertainties_before": 5,
+    "uncertainties_after": 4,
+    "removed_uncertainty": "sem-curve-ambiguous-001",
+    "remaining_uncertainty_ids": [
+      "sem-dropped-highres-blank-gap-001",
+      "sem-curve-unresolved-001",
+      "sem-time-derived-001",
+      "sem-key-fallback-001"
+    ],
+    "new_warnings": [
+      "slur_endpoints_projected_from_isolated_raw_curve_geometry",
+      "overlapping_raw_curve_candidates_resolved_from_unique_connected_arc_pixels"
+    ]
+  },
+  "p003_s01_blind_score": {
+    "actual_note_events_total": 51,
+    "matched_expected_events": 51,
+    "missing_expected_events": 0,
+    "extra_actual_events": 0,
+    "all_adjudicated_fields_exact": 51,
+    "scope": "visible rhythm/voice only; not pitch, printed meter, tie/slur or G-A",
+    "report": "field-score-p003-s01-rhythm-voice.json",
+    "report_sha256": "1f29f9f40a29c005842826a3a4e59ea78a33c3a3c1a2d5adcfbf7d7220315822"
+  },
+  "independent_audit": {
+    "passed": 78,
+    "total": 78,
+    "all_passed": true,
+    "acceptance_claimed": false,
+    "report": "audit-two-high-curve-owners-slice.json",
+    "report_sha256": "094a2f404465941fac499eec31e090afde2d258f9f81b33f0255b63c71ef180d",
+    "script": "audit_d053_two_high_curve_owners_slice.py",
+    "script_sha256": "0c0d8cb1dd1ac3d5e01d7618de79477f8d57d2eecb19850eaf943fab4646cc7a"
+  },
+  "residuals": [
+    "D-053 remains running: p002-s03 still has no independent blind rhythm/voice truth and its lower voice is not separately adjudicated; p004-s02 still has 5 null type/duration and 78 null onset; p001-s04 m1 incoming curve still unresolved; remaining curves/relationships, complete fixed-truth scoring and final simulator/iPad whole-book entry are incomplete.",
+    "23 defects closed; 50 in the public refinement queue. G-A strictly >99% and G-B single-page <=10.0s are not achieved on one final package."
+  ]
+}
