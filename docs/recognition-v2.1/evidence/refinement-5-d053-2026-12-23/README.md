@@ -1759,3 +1759,34 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只解决 p001-s04 m4 这两条分离高弧的 raw owner 重叠子类，保留 m1 raw81 入界弧；p002-s03 仍无独立盲读节奏/声部真值，p004-s02 仍缺 5 type/5 duration/78 null onset；其余多音/低/长/开口/跨小节/跨页曲线、其余 tie/slur/tuplet、独立固定真值完整逐字段评分与最终模拟器/iPad 整本入口未完。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（该重叠重复候选属 D-053 既有曲线归属缺口；raw curve 置信/重复问题归 D-059 既有范围）。
 
 **下一轮仍只继续 D-053**：核对 `p001-s04` m1 仍未决的 raw81 入界弧（`sem-curve-unresolved-001`）与前一页/前系统的可能续接和可见端点；没有跨页/前系统证据时仍保持不猜，不把本轮两条已证 slur 外推到 m1。随后再处理 p002-s03/p004-s02 其余缺口；D-053 验收、双硬指标与 iPad 真机均未完成。
+
+
+## 53. 第四十八段：p001-s04 开场 raw81 是第 25 小节编号连笔，前系统 raw75 无法唯一续接（2026-12-23，仍 running，未验收）
+
+**本轮仍只继续 D-053：只核对 `p001-s04` m1 未决的 raw81 入界弧与前一系统 `p001-s03` 的可能续接和可见端点。没有开始 #06；没有改产品源码、raw、模型权重、阈值、冻结契约、真值或期望。**
+
+### 53.1 真实 S1 重跑与像素/编号证据
+
+- 用真实 `run_s1_local_adapter.py --pages 2` 重跑同一 `r5-s1-all` p001（exit 0、stderr 空、写出 4 系统 / 266 事件 / 16 条检测审阅不确定）。本轮 `p001-s04` 的归一化图（2380×287，SHA-256 `274e4bfd…43ae`）与 raw-adaptive（83 行，`d732d450…83e8`）同 slice47 逐字节相同；同时新归档同一物理页的 `p001-s03`（2380×238）和对照 `p001-s01`（2380×268）的真实 raw/归一化图，见 [after-slice48/raw-evidence](artifacts/after-slice48/raw-evidence/)、[adapter 日志](artifacts/after-slice48/logs/adapter.stdout)。
+- `p001-s04` raw 共 4 条 `curve`，其中 m1 只有 raw81 `.167 [94.7,118.1,181.1,133.2]`。真实 600dpi 原裁图 3× 图直接可见印刷小节编号 **“25”**及其向右下延伸、并入顶谱线的连笔： [原始 600dpi 局部](artifacts/after-slice48/raw-evidence/p001-s04-opening-original-600dpi-3x.png)、[归一化 6×](artifacts/after-slice48/raw-evidence/p001-s04-opening-6x.png)、[raw81 红框 / 第一和弦蓝框 / 开梁绿框](artifacts/after-slice48/raw-evidence/p001-s04-opening-raw81-overlay-4x.png)。
+- 真实像素独立复算：第一小节 `measure` 框从 y=131.8 起，顶谱线暗行恰为 y=131/132/133（各 2240 个 `<180` 像素），raw81 y 底 133.2 与顶谱线重叠 **1.4 px**。在 y110–130（排除谱线）阈值 `<180` 的开场连通墨迹为一个整体 `[101,111,173,130]`（**443 px**；“25”与连笔相连，不是分离的弧）；阈值 `<128` 的主连通块也已覆盖 `[103,111,164,127]`（258 px）。x=78–94、y=90–130 在三档阈值下均 **0 暗像素**，raw81 前没有从系统左缘独立进入的曲线墨迹；它从谱号右侧/编号所在处起笔，整体贴在顶谱线上方。
+- raw81 的横向 12px 容差只命中 m1 首列的两个和弦音：`n001 D4`（bbox_px `[160.70,191.30,182.30,208.20]`）和 `n002 A3`（`[160.60,214.40,182.00,231.00]`），两者同为 `onset 0 / voice1`。它在 8px 纵向容差下**一个也不命中**：弧底到两个音头最高边分别差 **58.1 px / 81.2 px**；到该列开梁 `[177.3,145.6,366.1,170.5]` 也还有 **12.4 px**，缺口 x=170–182、y=134–144 在阈值 `<180` 下 **0 暗像素**。所以它不附着任何音头/符干/符梁，不是可命名的音乐弧；现有 `sem-curve-unresolved-001` 的“端点不是从左至右 onset 顺序”是两位同 onset 和弦横向兜底后的诊断，并不是把该连笔当成了已证曲线。
+- 对照：同页真实 `p001-s01` 的入界 raw curve `.98 [103.2,128.7,170.6,138.8]` 位于谱表下方，距它唯一纵向命中的 `n001 A3 half` 音头顶边 **2.6 px**（≤8px），现行输出已单独命名 `event_id=n001` 并保留“open-ended incoming”未决。两者几何完全不同；后者是真实未闭合入界弧，raw81 是 25 编号尾部，不能混为同类：[p001-s01 对照 6×](artifacts/after-slice48/raw-evidence/p001-s01-opening-6x-control.png)。
+
+### 53.2 前一系统 raw75 也不能补出唯一配对
+
+- 同页前系统 `p001-s03` 的末小节右侧只有 raw75 `.959 [2294.4,38.6,2370.3,74.6]`，确实到达并略越过终止小节线 `[2361.1,54.6,2369.1,112.5]`，可视为右开口候选。但它横向只容差命中末列 `n071 B3`（bbox_px y=129.30–146.80）和 `n072 A3`（y=137.80–154.80），同为 `onset 7/4 / voice1`；8px 纵向容差同样 0 命中，弧底到两音头顶边分别差 **54.7/63.2 px**，并不附着某个音头。现行输出同样只有同 onset 兜底诊断 `sem-curve-unresolved-001`，没有命名端点。
+- 两端各自是两个和弦成员（B3/A3 与 D4/A3），几何上无可选唯一成员；唯一相同写谱音高 A3 不足以证明跨系统延音线，且这两段弧印在谱表上方、明显不在 A3 音头上下 0–8px。两个系统是独立裁图，没有跨裁图的墨迹连续性；紧接着的 `p001-s04` 左端也没有除 raw81 编号连笔之外的第二个入界弧。因此既不能写成 A3 tie，也不能任选一个成员写成 slur：保持 `p001-s03` 与 `p001-s04` 两条未决，不向 App 注入任何 boundary hint，不加 tie/slur，不改事件字段。该 raw curve 误报归类既有 **D-059**（raw 弧漏/误与无 tie/slur 语义），未新增独立编号。
+
+### 53.3 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| 真实 S1 适配器重跑 | exit 0、stderr 空；4 系统 / 266 事件；sys4 normalized/raw 与 slice47 逐字节同；sys3/sys1 新归档 | [adapter 日志](artifacts/after-slice48/logs/adapter.stdout)、[raw-evidence](artifacts/after-slice48/raw-evidence/) |
+| 独立像素/几何审计 | **28/28**；不导入生产者，stdlib 解码真实 PNG，复算顶谱线、编号/连笔连通块、缺口墨迹、raw81 到两音头/梁的距离、前系统 raw75 命中与不可配对条件、对照 p001-s01 的真实 2.6px 附着、输出字节与身份锁；`acceptance_claimed=false`、`product_changed=false` | [审计脚本](audit_d053_p001s04_opening_curve_slice.py)、[审计报告](artifacts/after-slice48/audit-p001-s04-opening-curve-evidence.json) |
+| Python 产品检测器单测 | **95/95 OK**（同一未变源码 fresh rerun，未新增/修改测试或期望） | [python-unittest.log](artifacts/after-slice48/logs/python-unittest.log)、[验证汇总](artifacts/after-slice48/validation-summary.json) |
+| 产品变化 | **无**；worker 身份仍 `0cc2d174…ec4f`，权重/params 未变；未改动即未重跑 29 系统 local-detect/App/CLI，当前真实结果与 slice47 归档逐字节相同（`p001-s03` `19235ccf…ba1a`、`p001-s04` `b46f47d3…d900`） | [lock-identity.json](artifacts/after-slice48/lock-identity.json)、[slice47 outputs](artifacts/after-slice47/results/p001/) |
+
+- **D-053 仍不能关闭**：本轮只证实 p001-s04 raw81 是编号连笔、前一系统 raw75 无法唯一配对；没有新增音乐关系，也没有清除现有 uncertainty（p001-s04 仍 59 事件 / 4 小节 / 4 条 uncertainty，p001-s03 仍 72 事件 / 4 小节 / 7 条 uncertainty）。`p002-s03` 仍无独立盲读节奏/声部真值，`p004-s02` 仍 5 缺 type/5 缺 duration/78 null onset，其余曲线/关系、固定独立真值完整逐字段评分、最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（编号连笔/假 raw curve 属既有 D-059，未决字段仍属 D-053）。
+
+**下一轮仍只继续 D-053**：转回 `p002-s03` 的独立节奏/声部盲读真值与低音声部缺口（或 `p004-s02` 已确认不能补印3之外仍透明的字段），先只取一个真实系统/小节，以真实归一化图和固定盲读真值核对现有 98 音是否缺漏/多出，不把“字段有具体值”或“内置规则一致”冒充独立准确率；仍不开始 #06、不宣称 D-053、G-A、G-B 或 iPad 验收。

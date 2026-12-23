@@ -1,0 +1,451 @@
+{
+  "schema": "d053-evidence-audit/1",
+  "slice": 48,
+  "system": "p001-s04",
+  "focus": "opening raw81 versus printed measure number 25 and prior raw75",
+  "expectations_pass": true,
+  "checks_passed": 28,
+  "checks_total": 28,
+  "checks": [
+    {
+      "name": "fresh normalized p001-s04 is 2380x287",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "fresh normalized p001-s03 is 2380x238",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "fresh normalized p001-s01 is 2380x268",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "fresh p001-s04 normalized equals prior slice47 bytes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "fresh p001-s04 raw equals prior slice47 bytes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "fresh manifest equals prior manifest bytes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "result crop hashes bind to manifest p001-s03/s04",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "archived real outputs are byte-identical to slice47 (p001-s03 also to slice45)",
+      "pass": true,
+      "detail": {
+        "p001-s03": "19235ccf832fbbc8dc10804fef3405d1c71cf13570f20b9e277574952fdeba1a",
+        "p001-s04": "b46f47d377efa5fb25c60df3c08c6799dac447b30ad23e974eb2f28de7aad900"
+      }
+    },
+    {
+      "name": "current worker identity is unchanged and matches lock",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001-s04 has four raw curve rows and raw81 is exactly measured",
+      "pass": true,
+      "detail": {
+        "cls": "curve",
+        "conf": 0.167,
+        "xyxy": [
+          94.7,
+          118.1,
+          181.1,
+          133.2
+        ],
+        "bbox": [
+          94.72577877764432,
+          118.1492675025508,
+          86.37119050295847,
+          15.008516671522614
+        ]
+      }
+    },
+    {
+      "name": "p001-s03 has one raw curve row raw75 at right boundary",
+      "pass": true,
+      "detail": {
+        "cls": "curve",
+        "conf": 0.959,
+        "xyxy": [
+          2294.4,
+          38.6,
+          2370.3,
+          74.6
+        ],
+        "bbox": [
+          2294.3578151486954,
+          38.58911028448141,
+          75.95097379864364,
+          36.05490801469335
+        ]
+      }
+    },
+    {
+      "name": "p001-s01 control raw curve is the real incoming half-note shape",
+      "pass": true,
+      "detail": {
+        "cls": "curve",
+        "conf": 0.98,
+        "xyxy": [
+          103.2,
+          128.7,
+          170.6,
+          138.8
+        ],
+        "bbox": [
+          103.24613337246876,
+          128.7100477938382,
+          67.31037625726663,
+          10.116959517856799
+        ]
+      }
+    },
+    {
+      "name": "raw81 horizontally admits exactly first-chord n001/n002, both onset 0 voice 1",
+      "pass": true,
+      "detail": {
+        "first_chord": [
+          [
+            160.69997999999998,
+            191.300137,
+            182.30086,
+            208.200132
+          ],
+          [
+            160.60002,
+            214.399906,
+            182.00098,
+            230.999986
+          ]
+        ]
+      }
+    },
+    {
+      "name": "raw81 vertically admits none of either first-chord notehead",
+      "pass": true,
+      "detail": {
+        "raw81_bottom": 133.2,
+        "n001_top": 191.3,
+        "n001_gap_px": 58.1,
+        "n002_top": 214.4,
+        "n002_gap_px": 81.2
+      }
+    },
+    {
+      "name": "raw81 is over 58px above the nearest opening notehead (8px limit)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "opening beam is 12.4px below raw81 with zero dark gap ink in its near columns",
+      "pass": true,
+      "detail": {
+        "beam": [
+          177.3,
+          145.6,
+          366.1,
+          170.5
+        ]
+      }
+    },
+    {
+      "name": "raw81 overlaps the first measure top staff-line band (131..133) by 1.4px",
+      "pass": true,
+      "detail": {
+        "first_measure_frame": [
+          32.9,
+          131.8,
+          682.9,
+          191.1
+        ]
+      }
+    },
+    {
+      "name": "number-like opening ink and its tail form one connected component below the staff line",
+      "pass": true,
+      "detail": {
+        "threshold_128": [
+          {
+            "pixels": 258,
+            "bbox": [
+              103,
+              111,
+              164,
+              127
+            ]
+          },
+          {
+            "pixels": 2,
+            "bbox": [
+              117,
+              128,
+              118,
+              128
+            ]
+          }
+        ],
+        "threshold_180": [
+          {
+            "pixels": 443,
+            "bbox": [
+              101,
+              111,
+              173,
+              130
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing above the staff enters from the left of raw81 (x78..94, y90..130 is blank)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001-s04 unresolved diagnostic exactly matches raw81 and equal-onset fallback reason",
+      "pass": true,
+      "detail": {
+        "id": "sem-curve-unresolved-001",
+        "measure": 1,
+        "event_id": null,
+        "bbox": [
+          0.03979,
+          0.411498,
+          0.076092,
+          0.464111
+        ],
+        "reason": "raw curve endpoints are not in left-to-right onset order; the raw curve is not asserted as a slur or tie",
+        "kind": "missing_evidence"
+      }
+    },
+    {
+      "name": "p001-s04 stays 59 events / four measures with 5/5/78 other null fields unaffected",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "preceding raw75 horizontally admits only last-chord n071/n072, both onset 7/4 voice 1",
+      "pass": true,
+      "detail": {
+        "last_chord": [
+          [
+            2294.90072,
+            129.299926,
+            2316.89906,
+            146.800066
+          ],
+          [
+            2276.50094,
+            137.800096,
+            2297.1998,
+            154.79996
+          ]
+        ]
+      }
+    },
+    {
+      "name": "preceding raw75 vertically admits neither last-chord note and reaches final barline",
+      "pass": true,
+      "detail": {
+        "n071_top": 129.3,
+        "n072_top": 137.8,
+        "n071_gap_px": 54.7,
+        "n072_gap_px": 63.2
+      }
+    },
+    {
+      "name": "preceding raw75 stays unresolved with the same equal-onset diagnostic",
+      "pass": true,
+      "detail": {
+        "uncertainty": {
+          "id": "sem-curve-unresolved-001",
+          "measure": 4,
+          "event_id": null,
+          "bbox": [
+            0.964034,
+            0.162185,
+            0.995924,
+            0.313445
+          ],
+          "reason": "raw curve endpoints are not in left-to-right onset order; the raw curve is not asserted as a slur or tie",
+          "kind": "missing_evidence"
+        },
+        "raw75": [
+          2294.4,
+          38.6,
+          2370.3,
+          74.6
+        ]
+      }
+    },
+    {
+      "name": "last chord B3/A3 and next first chord D4/A3 cannot select one shared endpoint",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no new relation is asserted on either boundary chord",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "control p001-s01 real incoming slur is 2.6px above the half notehead and vertically admitted",
+      "pass": true,
+      "detail": {
+        "raw_curve": [
+          103.2,
+          128.7,
+          170.6,
+          138.8
+        ],
+        "n001": [
+          168.49924,
+          141.400016,
+          189.9002,
+          157.700044
+        ]
+      }
+    },
+    {
+      "name": "control p001-s01 is separately named as a real open-ended incoming curve",
+      "pass": true,
+      "detail": {
+        "id": "sem-curve-unresolved-001",
+        "measure": 1,
+        "event_id": "n001",
+        "bbox": [
+          0.043361,
+          0.480224,
+          0.071681,
+          0.51791
+        ],
+        "reason": "raw curve enters the first measure from the left and vertically attaches to one pitched note n001 at onset 0; its preceding note/relationship is outside this crop, so this open-ended curve remains unprojected; the raw curve is not asserted as a slur or tie",
+        "kind": "missing_evidence"
+      }
+    }
+  ],
+  "product_changed": false,
+  "acceptance_claimed": false,
+  "finding": "p001-s04 raw81 is not an incoming musical slur: it overlaps the printed measure number 25 and its connected typographic tail, touches the top staff line, and ends 58.1/81.2px above the two first-chord noteheads; preceding p001-s03 raw75 has no uniquely pairable endpoint on p001-s04. Both stay unresolved.",
+  "files": {
+    "p001-s04.raw-adaptive.json": "d732d450d7d542569fdd63e376de37e64eb361d10a70de4b0380bbbd45aa83e8",
+    "p001-s04.normalized.png": "274e4bfdeb9e08b98c56963c59a3459963c396a158d319fca2991d7acc8843ae",
+    "p001-s03.raw-adaptive.json": "63f17256bc21880b79a67bf5f1c288eeb58c84c317d8b969fa31a23fc924c5e3",
+    "p001-s03.normalized.png": "35c06f26442767d8cd6b30719abffb842bad27f6d0d9c92c0106d6245d0fe74c",
+    "p001.manifest.json": "7232e4a74c0f2f361b5f71d99dbed15e5f8862402c67dbbb827af60be3b1b71a",
+    "p001-s04.json": "b46f47d377efa5fb25c60df3c08c6799dac447b30ad23e974eb2f28de7aad900",
+    "p001-s03.json": "19235ccf832fbbc8dc10804fef3405d1c71cf13570f20b9e277574952fdeba1a"
+  },
+  "geometry": {
+    "raw81": [
+      94.7,
+      118.1,
+      181.1,
+      133.2
+    ],
+    "first_measure_frame": [
+      32.9,
+      131.8,
+      682.9,
+      191.1
+    ],
+    "opening_beam": [
+      177.3,
+      145.6,
+      366.1,
+      170.5
+    ],
+    "first_chord_n001_px": [
+      160.69997999999998,
+      191.300137,
+      182.30086,
+      208.200132
+    ],
+    "first_chord_n002_px": [
+      160.60002,
+      214.399906,
+      182.00098,
+      230.999986
+    ],
+    "raw81_to_n001_top_px": 58.1,
+    "raw81_to_n002_top_px": 81.2,
+    "raw81_to_opening_beam_px": 12.4,
+    "opening_ink_threshold_128": [
+      {
+        "pixels": 258,
+        "bbox": [
+          103,
+          111,
+          164,
+          127
+        ]
+      },
+      {
+        "pixels": 2,
+        "bbox": [
+          117,
+          128,
+          118,
+          128
+        ]
+      }
+    ],
+    "opening_ink_threshold_180": [
+      {
+        "pixels": 443,
+        "bbox": [
+          101,
+          111,
+          173,
+          130
+        ]
+      }
+    ],
+    "raw75": [
+      2294.4,
+      38.6,
+      2370.3,
+      74.6
+    ],
+    "prior_n071_px": [
+      2294.90072,
+      129.299926,
+      2316.89906,
+      146.800066
+    ],
+    "prior_n072_px": [
+      2276.50094,
+      137.800096,
+      2297.1998,
+      154.79996
+    ],
+    "control_p001_s01_raw_curve": [
+      103.2,
+      128.7,
+      170.6,
+      138.8
+    ],
+    "control_p001_s01_n001_px": [
+      168.49924,
+      141.400016,
+      189.9002,
+      157.700044
+    ]
+  }
+}
