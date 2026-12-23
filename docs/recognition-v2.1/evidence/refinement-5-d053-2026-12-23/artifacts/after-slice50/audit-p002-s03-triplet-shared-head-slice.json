@@ -1,0 +1,808 @@
+{
+  "slice": 50,
+  "scope": "D-053: recover two separate voice-2 quarter events for the low p002-s03 printed notehead proven to carry both an upward beamed triplet stem and a plain unflagged downward stem",
+  "acceptance_claimed": false,
+  "D053_closed": false,
+  "GA_G_B_claimed": false,
+  "checks_total": 36,
+  "checks_passed": 36,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "same 29 real systems have old and new LineResults",
+      "pass": true,
+      "detail": {
+        "new": 29,
+        "old_present": 29
+      }
+    },
+    {
+      "name": "exactly p002-s03 changed among the 29 real systems",
+      "pass": true,
+      "detail": [
+        "p002/p002-s03.json"
+      ]
+    },
+    {
+      "name": "p002-s03 grows from 98 to 100 events and each measure from 49 to 50",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "every old p002-s03 event is preserved exactly by id and in its original measure order",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all non-measure root fields and all 10 uncertainties are unchanged",
+      "pass": true,
+      "detail": {
+        "uncertainties": 10
+      }
+    },
+    {
+      "name": "m1 appends exactly one quarter at onset zero on voice 2",
+      "pass": true,
+      "detail": [
+        {
+          "id": "n099",
+          "kind": "note",
+          "step": "A",
+          "alter": 0,
+          "octave": 3,
+          "duration": "1",
+          "type": "quarter",
+          "dots": 0,
+          "rest": false,
+          "grace": false,
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "tie": null,
+          "slur": null,
+          "tuplet": null,
+          "notehead": null,
+          "finger_left": null,
+          "finger_right": null,
+          "tech": null,
+          "bbox": [
+            0.066765,
+            0.751027,
+            0.076176,
+            0.806849
+          ],
+          "confidence": 0.724
+        }
+      ]
+    },
+    {
+      "name": "m1 lower quarter shares the upper printed head's pitch, bbox and confidence",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m1 only the explicit triplet-shared-head warning is appended",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_with_pixel_verified_upward_beam_stem_and_plain_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "m2 appends exactly one quarter at onset zero on voice 2",
+      "pass": true,
+      "detail": [
+        {
+          "id": "n100",
+          "kind": "note",
+          "step": "A",
+          "alter": 0,
+          "octave": 3,
+          "duration": "1",
+          "type": "quarter",
+          "dots": 0,
+          "rest": false,
+          "grace": false,
+          "voice": "2",
+          "staff": 1,
+          "onset": "0",
+          "tie": null,
+          "slur": null,
+          "tuplet": null,
+          "notehead": null,
+          "finger_left": null,
+          "finger_right": null,
+          "tech": null,
+          "bbox": [
+            0.547311,
+            0.749658,
+            0.556681,
+            0.808219
+          ],
+          "confidence": 0.79
+        }
+      ]
+    },
+    {
+      "name": "m2 lower quarter shares the upper printed head's pitch, bbox and confidence",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m2 only the explicit triplet-shared-head warning is appended",
+      "pass": true,
+      "detail": {
+        "added": [
+          "shared_notehead_with_pixel_verified_upward_beam_stem_and_plain_downward_stem_projected_as_second_voice_quarter"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "archived real normalized grayscale PNG is the expected 2380x292 source",
+      "pass": true,
+      "detail": {
+        "size": [
+          2380,
+          292
+        ],
+        "sha256": "2b84b92c469bf5481da87e3492addf152f34776d2915760881f5f99425a6e67f"
+      }
+    },
+    {
+      "name": "raw has exactly the two real low note_32nd rows with stem_dir <na>",
+      "pass": true,
+      "detail": [
+        [
+          158.9,
+          219.3,
+          181.3,
+          235.6
+        ],
+        [
+          1302.6,
+          218.9,
+          1324.9,
+          236.0
+        ]
+      ]
+    },
+    {
+      "name": "m1 raw low 32nd row is bound to appended lower voice and has a plain down-stem pixel proof",
+      "pass": true,
+      "detail": {
+        "raw_index": 107,
+        "raw_conf": 0.724,
+        "raw_box": [
+          158.9,
+          219.3,
+          181.3,
+          235.6
+        ],
+        "down": {
+          "notehead_dark_pixels_lt128": 270,
+          "downward_stem_x": 160,
+          "downward_stem_run_px": [
+            232,
+            279
+          ],
+          "downward_stem_length_px": 48,
+          "stem_body_max_width_px": 2,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_visible_rows": 0,
+          "visible_rows_below_tip": 11,
+          "pure_plain_downward_unflagged_shape": true
+        }
+      }
+    },
+    {
+      "name": "m1 the same low notehead has a continuous upward stem joining a confident raw beam",
+      "pass": true,
+      "detail": {
+        "upward_stem_x": 180,
+        "upward_stem_run_px": [
+          46,
+          227
+        ],
+        "upward_stem_length_px": 182,
+        "covering_raw_beam": {
+          "conf": 0.623,
+          "xyxy": [
+            180.4,
+            46.9,
+            268.5,
+            86.1
+          ]
+        }
+      }
+    },
+    {
+      "name": "m2 raw low 32nd row is bound to appended lower voice and has a plain down-stem pixel proof",
+      "pass": true,
+      "detail": {
+        "raw_index": 90,
+        "raw_conf": 0.79,
+        "raw_box": [
+          1302.6,
+          218.9,
+          1324.9,
+          236.0
+        ],
+        "down": {
+          "notehead_dark_pixels_lt128": 270,
+          "downward_stem_x": 1303,
+          "downward_stem_run_px": [
+            232,
+            280
+          ],
+          "downward_stem_length_px": 49,
+          "stem_body_max_width_px": 3,
+          "stem_rows_without_containing_run": 0,
+          "dark_pixels_below_tip_visible_rows": 0,
+          "visible_rows_below_tip": 10,
+          "pure_plain_downward_unflagged_shape": true
+        }
+      }
+    },
+    {
+      "name": "m2 the same low notehead has a continuous upward stem joining a confident raw beam",
+      "pass": true,
+      "detail": {
+        "upward_stem_x": 1323,
+        "upward_stem_run_px": [
+          46,
+          226
+        ],
+        "upward_stem_length_px": 181,
+        "covering_raw_beam": {
+          "conf": 0.568,
+          "xyxy": [
+            1322.7,
+            46.0,
+            1409.0,
+            86.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "global real events 1543 -> 1545 and notes 1527 -> 1529; rests stay 16",
+      "pass": true,
+      "detail": {
+        "old": 1543,
+        "new": 1545
+      }
+    },
+    {
+      "name": "global null type/duration/onset counts stay 5/5/78",
+      "pass": true,
+      "detail": {
+        "old": {
+          "type": 5,
+          "duration": 5,
+          "onset": 78
+        },
+        "new": {
+          "type": 5,
+          "duration": 5,
+          "onset": 78
+        }
+      }
+    },
+    {
+      "name": "global uncertainty/tie/slur endpoint counts stay 123/16/76",
+      "pass": true,
+      "detail": {
+        "old": [
+          123,
+          16,
+          76
+        ],
+        "new": [
+          123,
+          16,
+          76
+        ]
+      }
+    },
+    {
+      "name": "the new warning appears exactly twice, once in each p002-s03 measure",
+      "pass": true,
+      "detail": 2
+    },
+    {
+      "name": "p004-s02 also has a downstem pixel candidate but remains fail-closed and unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "frozen blind p002-s03 truth now scores 100/100 with zero missing or extra events",
+      "pass": true,
+      "detail": {
+        "truth_note_events_total": 100,
+        "actual_note_events_total": 100,
+        "actual_rest_events_total": 0,
+        "matched_expected_events": 100,
+        "missing_expected_events": 0,
+        "extra_actual_events": 0,
+        "all_adjudicated_fields_exact": 100,
+        "type_exact": 100,
+        "duration_exact": 100,
+        "dots_exact": 100,
+        "onset_exact": 100,
+        "voice_exact": 100,
+        "grace_exact": 100,
+        "tuplet_exact": 100,
+        "truth_note_events_by_voice": {
+          "1": 98,
+          "2": 2
+        },
+        "matched_expected_events_by_voice": {
+          "1": 98,
+          "2": 2
+        },
+        "missing_expected_events_by_voice": {
+          "1": 0,
+          "2": 0
+        },
+        "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+        "type_rate_of_truth": 1.0,
+        "duration_rate_of_truth": 1.0,
+        "dots_rate_of_truth": 1.0,
+        "onset_rate_of_truth": 1.0,
+        "voice_rate_of_truth": 1.0,
+        "grace_rate_of_truth": 1.0,
+        "tuplet_rate_of_truth": 1.0,
+        "matched_expected_all_fields_exact_rate": 1.0,
+        "candidate_uncertainties_total": 10,
+        "uncertainties_excluded_from_denominator": false,
+        "printed_meter_adjudicated": false,
+        "pitch_truth_adjudicated": false,
+        "full_field_accuracy_claim": false,
+        "acceptance_claimed": false
+      }
+    },
+    {
+      "name": "all seven adjudicated p002-s03 rhythm/voice fields are 100/100 and scope stays partial",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "score report binds the new real p002-s03 output and unchanged frozen truth",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "lock and app constant both equal the new worker composite source identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "weights and params remain unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "archived lock copy equals live lock",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "the recorded real-run interpreter still exists for an independent identity probe",
+      "pass": true,
+      "detail": "/Users/kevin/Documents/musvit-eval/copisteria/.venv/bin/python"
+    },
+    {
+      "name": "live worker --print-identity reports the same source/weights/params",
+      "pass": true,
+      "detail": {
+        "protocol_version": "local-pitch-detector/1.0",
+        "model_id": "copisteria/copista-28m+v12-geometry",
+        "model_version": "v12",
+        "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+        "source_sha256": "bf60687217d6df43a6674e60059a93ac1acfe561aac9d557c4a58f57cb454953",
+        "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+        "device": "cpu"
+      }
+    },
+    {
+      "name": "all eight real local-detect runs exit 0, stderr empty and new identity",
+      "pass": true,
+      "detail": [
+        {
+          "page": "p000",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p001",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p002",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p003",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p004",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p005",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "p006",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 4,
+          "identity_ok": true
+        },
+        {
+          "page": "d050",
+          "exit": "0",
+          "stderr_empty": true,
+          "systems": 1,
+          "identity_ok": true
+        }
+      ]
+    },
+    {
+      "name": "all eight stdout summaries bind 29 real result files and their counts/hashes",
+      "pass": true,
+      "detail": {
+        "systems": 29
+      }
+    },
+    {
+      "name": "all 29 new real results pass strict line-result/1.1 schema",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "App JVM and CLI suites are green with the new real p002-s03 test present",
+      "pass": true,
+      "detail": {
+        "app": {
+          "files": 112,
+          "tests": 912,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "required_test_passed": true
+        },
+        "cli": {
+          "files": 8,
+          "tests": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "required_test_passed": null
+        }
+      }
+    },
+    {
+      "name": "fresh Python product suite ran 96 tests OK and both fixed-truth scorer suites ran 21 tests OK",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Gradle App JVM, CLI tests/installDist and iOS simulator compile all completed successfully",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "p002_s03_deltas": [
+    {
+      "measure": 1,
+      "upper_id": "n003",
+      "lower_id": "n099",
+      "bbox": [
+        0.066765,
+        0.751027,
+        0.076176,
+        0.806849
+      ],
+      "confidence": 0.724
+    },
+    {
+      "measure": 2,
+      "upper_id": "n052",
+      "lower_id": "n100",
+      "bbox": [
+        0.547311,
+        0.749658,
+        0.556681,
+        0.808219
+      ],
+      "confidence": 0.79
+    }
+  ],
+  "low_shared_note_pixel_evidence": [
+    {
+      "measure": 1,
+      "raw_index": 107,
+      "raw_box": [
+        158.9,
+        219.3,
+        181.3,
+        235.6
+      ],
+      "raw_conf": 0.724,
+      "raw_attrs": {
+        "staff_position": "-8",
+        "stem_dir": "<na>",
+        "dots": "<na>",
+        "grace": "<na>",
+        "voice_slot": "1"
+      },
+      "downward": {
+        "notehead_dark_pixels_lt128": 270,
+        "downward_stem_x": 160,
+        "downward_stem_run_px": [
+          232,
+          279
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 2,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_visible_rows": 0,
+        "visible_rows_below_tip": 11,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "upward": {
+        "upward_stem_x": 180,
+        "upward_stem_run_px": [
+          46,
+          227
+        ],
+        "upward_stem_length_px": 182,
+        "covering_raw_beam": {
+          "conf": 0.623,
+          "xyxy": [
+            180.4,
+            46.9,
+            268.5,
+            86.1
+          ]
+        }
+      },
+      "upper_id": "n003",
+      "lower_id": "n099",
+      "lower_bbox": [
+        0.066765,
+        0.751027,
+        0.076176,
+        0.806849
+      ],
+      "raw_box_normalized_equals_lower_bbox": true
+    },
+    {
+      "measure": 2,
+      "raw_index": 90,
+      "raw_box": [
+        1302.6,
+        218.9,
+        1324.9,
+        236.0
+      ],
+      "raw_conf": 0.79,
+      "raw_attrs": {
+        "staff_position": "-8",
+        "stem_dir": "<na>",
+        "dots": "<na>",
+        "grace": "<na>",
+        "voice_slot": "1"
+      },
+      "downward": {
+        "notehead_dark_pixels_lt128": 270,
+        "downward_stem_x": 1303,
+        "downward_stem_run_px": [
+          232,
+          280
+        ],
+        "downward_stem_length_px": 49,
+        "stem_body_max_width_px": 3,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_visible_rows": 0,
+        "visible_rows_below_tip": 10,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "upward": {
+        "upward_stem_x": 1323,
+        "upward_stem_run_px": [
+          46,
+          226
+        ],
+        "upward_stem_length_px": 181,
+        "covering_raw_beam": {
+          "conf": 0.568,
+          "xyxy": [
+            1322.7,
+            46.0,
+            1409.0,
+            86.5
+          ]
+        }
+      },
+      "upper_id": "n052",
+      "lower_id": "n100",
+      "lower_bbox": [
+        0.547311,
+        0.749658,
+        0.556681,
+        0.808219
+      ],
+      "raw_box_normalized_equals_lower_bbox": true
+    }
+  ],
+  "global_counts": {
+    "old": {
+      "events": 1543,
+      "notes": 1527,
+      "rests": 16,
+      "type": 5,
+      "duration": 5,
+      "onset": 78,
+      "uncertainties": 123,
+      "tie_endpoints": 16,
+      "slur_endpoints": 76
+    },
+    "new": {
+      "events": 1545,
+      "notes": 1529,
+      "rests": 16,
+      "type": 5,
+      "duration": 5,
+      "onset": 78,
+      "uncertainties": 123,
+      "tie_endpoints": 16,
+      "slur_endpoints": 76
+    }
+  },
+  "real_score_summary": {
+    "truth_note_events_total": 100,
+    "actual_note_events_total": 100,
+    "actual_rest_events_total": 0,
+    "matched_expected_events": 100,
+    "missing_expected_events": 0,
+    "extra_actual_events": 0,
+    "all_adjudicated_fields_exact": 100,
+    "type_exact": 100,
+    "duration_exact": 100,
+    "dots_exact": 100,
+    "onset_exact": 100,
+    "voice_exact": 100,
+    "grace_exact": 100,
+    "tuplet_exact": 100,
+    "truth_note_events_by_voice": {
+      "1": 98,
+      "2": 2
+    },
+    "matched_expected_events_by_voice": {
+      "1": 98,
+      "2": 2
+    },
+    "missing_expected_events_by_voice": {
+      "1": 0,
+      "2": 0
+    },
+    "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+    "type_rate_of_truth": 1.0,
+    "duration_rate_of_truth": 1.0,
+    "dots_rate_of_truth": 1.0,
+    "onset_rate_of_truth": 1.0,
+    "voice_rate_of_truth": 1.0,
+    "grace_rate_of_truth": 1.0,
+    "tuplet_rate_of_truth": 1.0,
+    "matched_expected_all_fields_exact_rate": 1.0,
+    "candidate_uncertainties_total": 10,
+    "uncertainties_excluded_from_denominator": false,
+    "printed_meter_adjudicated": false,
+    "pitch_truth_adjudicated": false,
+    "full_field_accuracy_claim": false,
+    "acceptance_claimed": false
+  },
+  "real_runs": [
+    {
+      "page": "p000",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p001",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p002",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p003",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p004",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p005",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "p006",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 4,
+      "identity_ok": true
+    },
+    {
+      "page": "d050",
+      "exit": "0",
+      "stderr_empty": true,
+      "systems": 1,
+      "identity_ok": true
+    }
+  ],
+  "source_identity": "bf60687217d6df43a6674e60059a93ac1acfe561aac9d557c4a58f57cb454953",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "junit": {
+    "app": {
+      "files": 112,
+      "tests": 912,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "required_test_passed": true
+    },
+    "cli": {
+      "files": 8,
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "required_test_passed": null
+    }
+  }
+}

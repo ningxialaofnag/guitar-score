@@ -1,0 +1,141 @@
+{
+  "schema": "recognition-rhythm-voice-score/1.1",
+  "scope": "blind_image_adjudicated_rhythm_voice_for_p002_s03_only_not_full_score_not_G-A",
+  "truth_file_sha256": "12b3923c123b93bb27ffaea5b4d6fb0c22048b97a541f9322e854c446606c102",
+  "source_image_sha256": "2b84b92c469bf5481da87e3492addf152f34776d2915760881f5f99425a6e67f",
+  "blind_annotation_sha256": "c79fd747161282a82b076073642c6bd7746d37553a5491ef40f5555091ba789e",
+  "result_file": "p002-s03.json",
+  "result_sha256": "638e24c77d01482a41a7f2e9e947901dbf039117148e2a5d33dac613881a84b0",
+  "system": {
+    "system_id": "p002-s03",
+    "result_sha256": "638e24c77d01482a41a7f2e9e947901dbf039117148e2a5d33dac613881a84b0",
+    "truth_note_events_total": 100,
+    "actual_note_events_total": 100,
+    "actual_rest_events_total": 0,
+    "matched_expected_events": 100,
+    "missing_expected_events": 0,
+    "extra_actual_events": 0,
+    "all_adjudicated_fields_exact": 100,
+    "type_exact": 100,
+    "duration_exact": 100,
+    "dots_exact": 100,
+    "onset_exact": 100,
+    "voice_exact": 100,
+    "grace_exact": 100,
+    "tuplet_exact": 100,
+    "truth_note_events_by_voice": {
+      "1": 98,
+      "2": 2
+    },
+    "matched_expected_events_by_voice": {
+      "1": 98,
+      "2": 2
+    },
+    "missing_expected_events_by_voice": {
+      "1": 0,
+      "2": 0
+    },
+    "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+    "type_rate_of_truth": 1.0,
+    "duration_rate_of_truth": 1.0,
+    "dots_rate_of_truth": 1.0,
+    "onset_rate_of_truth": 1.0,
+    "voice_rate_of_truth": 1.0,
+    "grace_rate_of_truth": 1.0,
+    "tuplet_rate_of_truth": 1.0,
+    "matched_expected_all_fields_exact_rate": 1.0,
+    "candidate_uncertainties_total": 10,
+    "uncertainties_excluded_from_denominator": false,
+    "printed_meter_adjudicated": false,
+    "pitch_truth_adjudicated": false,
+    "full_field_accuracy_claim": false,
+    "acceptance_claimed": false,
+    "non_exact_notes": [],
+    "missing_expected_notes": [],
+    "extra_actual_notes": [],
+    "per_measure": [
+      {
+        "measure_ordinal": 1,
+        "truth_events_total": 50,
+        "actual_events_total": 50,
+        "matched_expected_events": 50,
+        "missing_expected_events": 0,
+        "extra_actual_events": 0,
+        "actual_note_columns_by_x": 24,
+        "truth_note_columns_by_onset": 24
+      },
+      {
+        "measure_ordinal": 2,
+        "truth_events_total": 50,
+        "actual_events_total": 50,
+        "matched_expected_events": 50,
+        "missing_expected_events": 0,
+        "extra_actual_events": 0,
+        "actual_note_columns_by_x": 24,
+        "truth_note_columns_by_onset": 24
+      }
+    ]
+  },
+  "summary": {
+    "truth_note_events_total": 100,
+    "actual_note_events_total": 100,
+    "actual_rest_events_total": 0,
+    "matched_expected_events": 100,
+    "missing_expected_events": 0,
+    "extra_actual_events": 0,
+    "all_adjudicated_fields_exact": 100,
+    "type_exact": 100,
+    "duration_exact": 100,
+    "dots_exact": 100,
+    "onset_exact": 100,
+    "voice_exact": 100,
+    "grace_exact": 100,
+    "tuplet_exact": 100,
+    "truth_note_events_by_voice": {
+      "1": 98,
+      "2": 2
+    },
+    "matched_expected_events_by_voice": {
+      "1": 98,
+      "2": 2
+    },
+    "missing_expected_events_by_voice": {
+      "1": 0,
+      "2": 0
+    },
+    "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+    "type_rate_of_truth": 1.0,
+    "duration_rate_of_truth": 1.0,
+    "dots_rate_of_truth": 1.0,
+    "onset_rate_of_truth": 1.0,
+    "voice_rate_of_truth": 1.0,
+    "grace_rate_of_truth": 1.0,
+    "tuplet_rate_of_truth": 1.0,
+    "matched_expected_all_fields_exact_rate": 1.0,
+    "candidate_uncertainties_total": 10,
+    "uncertainties_excluded_from_denominator": false,
+    "printed_meter_adjudicated": false,
+    "pitch_truth_adjudicated": false,
+    "full_field_accuracy_claim": false,
+    "acceptance_claimed": false
+  },
+  "unadjudicated_fields": [
+    "pitch",
+    "printed_meter",
+    "time_signature",
+    "key",
+    "clef",
+    "tie",
+    "slur",
+    "notehead_shapes",
+    "bbox",
+    "confidence",
+    "barline_end",
+    "lower_voice_unprinted_rest_completeness",
+    "other_systems_and_pages"
+  ],
+  "truth_metric_scope_note": "Only visible rhythm/voice note-event coverage for p002-s03 is scored. The denominator is 100: 98 beamed 32nd-triplet voice1 noteheads plus two separately plain downward-stemmed voice2 quarter events sharing the low printed notehead in each measure's first column. This is neither pitch truth nor a full-field, whole-page, whole-book, G-A or G-B score.",
+  "full_field_accuracy_claim": false,
+  "GA_G_B_claimed": false,
+  "acceptance_claimed": false
+}

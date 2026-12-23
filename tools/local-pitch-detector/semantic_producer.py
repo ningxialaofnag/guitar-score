@@ -90,6 +90,10 @@ HIGHRES_ONLY_FOUR_BEAM_64TH_WARNING = (
 SHARED_NOTEHEAD_UNFLAGGED_DOWN_STEM_VOICE2_WARNING = (
     "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
 )
+SHARED_NOTEHEAD_BEAMED_TRIPLET_LOWER_VOICE_WARNING = (
+    "shared_notehead_with_pixel_verified_upward_beam_stem_and_plain_downward_stem_"
+    "projected_as_second_voice_quarter"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -233,6 +237,8 @@ def _unflagged_downward_stem_evidence(
     pixels: bytes,
     image_width: int,
     image_height: int,
+    *,
+    min_visible_rows_below: int = 18,
 ) -> dict[str, int] | None:
     """Measure a plain, unflagged quarter-note stem leaving a filled notehead.
 
@@ -323,8 +329,8 @@ def _unflagged_downward_stem_evidence(
         return None
 
     below_start = run_end + 2
-    below_end = below_start + 18
-    if below_end > image_height:
+    below_end = min(image_height, below_start + 18)
+    if below_end - below_start < min_visible_rows_below:
         return None
     below_count = sum(
         1
@@ -342,6 +348,95 @@ def _unflagged_downward_stem_evidence(
         "stem_length_px": run_length,
         "stem_body_max_width_px": max(widths),
         "dark_pixels_below_tip": below_count,
+        "visible_rows_below_tip": below_end - below_start,
+    }
+
+
+def _shared_notehead_upward_stem_to_raw_beam_evidence(
+    note_box: list[float],
+    raw_rows: list[dict[str, Any]],
+    pixels: bytes,
+    image_width: int,
+    image_height: int,
+) -> dict[str, Any] | None:
+    """Prove that a notehead's right-edge stem rises into a raw beam.
+
+    The lower-voice helper above only checks the plain downward stem.  A low
+    notehead shared by two voices must additionally be a real member of the
+    upward beamed group: near the right edge of its box, one dark column must
+    run continuously from a confident raw beam above the head into the head
+    itself.  Horizontal staff lines cannot create such a long vertical run,
+    and no staff-line pixel is treated as a stem.  This proves only the
+    geometric connection; callers still gate the full measure's triplet and
+    clock shape before adding a second voice.
+    """
+    x0, y0, x1, y1 = note_box
+    if (
+        image_width <= 0 or image_height <= 0
+        or len(pixels) != image_width * image_height
+        or x0 < 0 or y0 < 0 or x1 > image_width or y1 > image_height
+    ):
+        return None
+    ix1 = min(image_width, int(math.ceil(x1)))
+    iy0 = max(0, int(math.floor(y0)))
+    x_start = max(0, ix1 - 4)
+    x_stop = min(image_width - 1, ix1 + 2)
+    if x_stop < x_start:
+        return None
+    best: tuple[int, int, int, int, list[float]] | None = None
+    for row in raw_rows:
+        if row.get("cls") != "beam" or not _valid_detector_confidence(row):
+            continue
+        beam_box = _box(row.get("xyxy"))
+        if beam_box is None:
+            continue
+        bx0, by0, bx1, by1 = beam_box
+        if (
+            by1 > y0 - 20.0 or by1 < 0.0
+            or bx1 - bx0 < 20.0
+            or bx1 < x_start or bx0 > x_stop
+        ):
+            continue
+        scan_start = max(0, int(math.floor(by0)))
+        scan_end = min(image_height - 1, iy0 + 8)
+        if scan_end <= scan_start:
+            continue
+        for x in range(x_start, x_stop + 1):
+            if x < bx0 - 2.0 or x > bx1 + 2.0:
+                continue
+            run_start: int | None = None
+            longest: tuple[int, int, int] | None = None
+            for y in range(scan_start, scan_end + 1):
+                dark = pixels[y * image_width + x] < 210
+                if dark and run_start is None:
+                    run_start = y
+                elif not dark and run_start is not None:
+                    if longest is None or y - run_start > longest[0]:
+                        longest = (y - run_start, run_start, y - 1)
+                    run_start = None
+            if run_start is not None:
+                if longest is None or scan_end - run_start + 1 > longest[0]:
+                    longest = (scan_end - run_start + 1, run_start, scan_end)
+            if longest is None:
+                continue
+            length, start_y, end_y = longest
+            if (
+                length < 40
+                or start_y > by1 + 2.0
+                or end_y < iy0 + 4
+                or (best is not None and length <= best[0])
+            ):
+                continue
+            best = (length, x, start_y, end_y, beam_box)
+    if best is None:
+        return None
+    length, x_up, start_y, end_y, beam_box = best
+    return {
+        "upward_stem_x": x_up,
+        "upward_stem_start_y": start_y,
+        "upward_stem_end_y": end_y,
+        "upward_stem_length_px": length,
+        "covering_raw_beam_box": beam_box,
     }
 
 
@@ -4464,6 +4559,169 @@ def _project_shared_notehead_lower_voice_events(
     return out
 
 
+def _project_shared_notehead_beamed_triplet_lower_voice_events(
+    measures_out: list[dict[str, Any]],
+    raw_rows: list[dict[str, Any]],
+    raw_by_event_id: dict[str, dict[str, Any]],
+    image_path: Path | None,
+) -> set[int]:
+    """Add the lower voice for a triplet notehead carrying two plain stems.
+
+    The existing helper above covers plain 16th/32nd measures.  The real
+    p002-s03 blind truth also shows whole measures of 32nd-triplet columns
+    whose first-column low notehead belongs to the upward beamed group while
+    carrying its own unflagged downward stem.  This helper is deliberately
+    narrower than that observation: every event in the measure must already
+    be a concrete, unflagged, undotted voice-1 32nd triplet at 3:2 ending at
+    two quarter notes, with exactly three onset-zero events and no existing
+    musical relation.  Only the lowest onset-zero event may become the shared
+    lower voice, and it must pass both pixel proofs: a continuous narrow plain
+    downward stem with at least ten visible blank rows beyond its tip, and a
+    continuous upward stem joining a confident raw beam above the notehead.
+
+    The projection appends one separate voice-2 quarter at onset zero with the
+    same printed pitch, bbox and confidence.  It leaves all existing events,
+    the upper triplet, the raw rows, thresholds, meter and contract untouched.
+    """
+    out: set[int] = set()
+    if image_path is None or not measures_out:
+        return out
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return out
+
+    existing_ids = {
+        str(event.get("id"))
+        for measure in measures_out
+        for event in (measure.get("events") or [])
+        if isinstance(event, dict) and event.get("id") is not None
+    }
+    numeric_ids = [
+        int(identifier[1:])
+        for identifier in existing_ids
+        if identifier.startswith("n") and identifier[1:].isdigit()
+    ]
+    next_numeric_id = max(numeric_ids, default=0) + 1
+    relation_fields = ("tie", "slur", "finger_left", "finger_right", "tech")
+
+    for mi, measure in enumerate(measures_out):
+        events = measure.get("events")
+        if not isinstance(events, list) or len(events) < 2:
+            continue
+        if any(
+            event.get("kind") != "note" or event.get("rest")
+            or event.get("grace") or event.get("dots") != 0
+            or event.get("type") != "32nd" or event.get("duration") != "1/12"
+            or event.get("tuplet") != {"actual": 3, "normal": 2}
+            or str(event.get("voice")) != "1"
+            or any(event.get(field) is not None for field in relation_fields)
+            for event in events
+        ):
+            continue
+        ends: list[Fraction] = []
+        onset_zero: list[dict[str, Any]] = []
+        valid_clock = True
+        for event in events:
+            onset = event.get("onset")
+            duration = event.get("duration")
+            if not isinstance(onset, str) or not isinstance(duration, str):
+                valid_clock = False
+                break
+            try:
+                onset_value = Fraction(onset)
+                duration_value = Fraction(duration)
+            except (ValueError, ZeroDivisionError):
+                valid_clock = False
+                break
+            if onset_value < 0 or duration_value <= 0:
+                valid_clock = False
+                break
+            ends.append(onset_value + duration_value)
+            if onset_value == 0:
+                onset_zero.append(event)
+        if (
+            not valid_clock or not ends or max(ends) != Fraction(2)
+            or len(onset_zero) != 3
+        ):
+            continue
+
+        center_ys = [
+            (float(event["bbox"][1]) + float(event["bbox"][3])) * 0.5
+            for event in onset_zero
+            if isinstance(event.get("bbox"), list) and len(event["bbox"]) == 4
+        ]
+        if len(center_ys) != 3 or len(set(center_ys)) != 3:
+            continue
+        lowest_center_y = max(center_ys)
+        matches: list[tuple[dict[str, Any], dict[str, int], dict[str, Any]]] = []
+        for event in onset_zero:
+            bbox = event.get("bbox")
+            if (
+                not isinstance(bbox, list) or len(bbox) != 4
+                or event.get("step") is None or event.get("octave") is None
+                or _finite(event.get("confidence")) is None
+            ):
+                continue
+            raw = raw_by_event_id.get(str(event.get("id")))
+            if raw is None or not _valid_detector_confidence(raw):
+                continue
+            raw_type, raw_duration, raw_dots, raw_grace = _raw_duration(raw)
+            attrs = raw.get("attrs") if isinstance(raw.get("attrs"), dict) else {}
+            raw_box = _box(raw.get("xyxy"))
+            if (
+                raw_type != "32nd" or raw_duration != Fraction(1, 8)
+                or raw_dots != 0 or raw_grace
+                or attrs.get("stem_dir") not in ("both", "<na>")
+                or attrs.get("voice_slot") != "1"
+                or raw_box is None
+            ):
+                continue
+            downward = _unflagged_downward_stem_evidence(
+                raw_box, pixels, image_width, image_height,
+                min_visible_rows_below=10,
+            )
+            if downward is None:
+                continue
+            upward = _shared_notehead_upward_stem_to_raw_beam_evidence(
+                raw_box, raw_rows, pixels, image_width, image_height,
+            )
+            if upward is None:
+                continue
+            matches.append((event, downward, upward))
+        if len(matches) != 1:
+            continue
+        target = matches[0][0]
+        target_center_y = (
+            float(target["bbox"][1]) + float(target["bbox"][3])
+        ) * 0.5
+        if target_center_y != lowest_center_y:
+            continue
+
+        while True:
+            event_id = f"n{next_numeric_id:03d}"
+            next_numeric_id += 1
+            if event_id not in existing_ids:
+                break
+        lower = dict(target)
+        lower["id"] = event_id
+        lower["type"] = "quarter"
+        lower["duration"] = "1"
+        lower["voice"] = "2"
+        lower["onset"] = "0"
+        lower["tie"] = None
+        lower["slur"] = None
+        lower["tuplet"] = None
+        events.append(lower)
+        existing_ids.add(event_id)
+        out.add(mi)
+    return out
+
+
 def project_semantics(
     line_result: dict[str, Any],
     raw_rows: list[dict[str, Any]],
@@ -5230,6 +5488,15 @@ def project_semantics(
     for mi in shared_notehead_lower_voice_measures:
         measures_out[mi]["warnings"].append(
             SHARED_NOTEHEAD_UNFLAGGED_DOWN_STEM_VOICE2_WARNING,
+        )
+    shared_notehead_triplet_lower_voice_measures = (
+        _project_shared_notehead_beamed_triplet_lower_voice_events(
+            measures_out, raw_rows, raw_by_event_id, image_path,
+        )
+    )
+    for mi in shared_notehead_triplet_lower_voice_measures:
+        measures_out[mi]["warnings"].append(
+            SHARED_NOTEHEAD_BEAMED_TRIPLET_LOWER_VOICE_WARNING,
         )
 
     if derived_time and time is not None:

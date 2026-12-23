@@ -1585,24 +1585,43 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
-    fun realP002S03HighresChordMembersAndEightTripletsEnterWholeLineProofreading() {
+    fun realP002S03HighresChordTripletsAndSharedHeadLowerVoicesEnterWholeLineProofreading() {
         val file = File(
             repoRoot(),
             "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
-                "artifacts/after-slice45/results/p002/p002-s03.json",
+                "artifacts/after-slice50/results/r5/p002-s03.json",
         )
         val line = LineResultParser.parse(file.readText()) as LineResult
         assertEquals(2, line.time.beats)
         assertEquals(4, line.time.beatType)
         assertEquals(2, line.measures.size)
-        assertEquals(listOf(49, 49), line.measures.map { it.events.size })
+        assertEquals(listOf(50, 50), line.measures.map { it.events.size })
         val events = line.measures.flatMap { it.events }
-        assertEquals(98, events.size)
-        assertTrue(events.all {
+        assertEquals(100, events.size)
+        val upper = events.filter { it.voice == "1" }
+        val lower = events.filter { it.voice == "2" }
+        assertEquals(98, upper.size)
+        assertEquals(2, lower.size)
+        assertTrue(upper.all {
             it.kind == "note" && !it.rest && it.type == "32nd" &&
                 it.duration == "1/12" && it.onset != null &&
-                it.voice == "1" && it.tuplet == Tuplet(3, 2)
+                it.tuplet == Tuplet(3, 2)
         })
+        assertTrue(lower.all {
+            it.kind == "note" && !it.rest && it.type == "quarter" &&
+                it.duration == "1" && it.onset == "0" &&
+                it.dots == 0 && !it.grace && it.tuplet == null
+        })
+        val byId = events.associateBy { it.id }
+        for ((lowerId, upperId) in listOf("n099" to "n003", "n100" to "n052")) {
+            val low = byId.getValue(lowerId)
+            val high = byId.getValue(upperId)
+            assertEquals(low.bbox, high.bbox)
+            assertEquals(low.confidence, high.confidence)
+            assertEquals(low.step, high.step)
+            assertEquals(low.alter, high.alter)
+            assertEquals(low.octave, high.octave)
+        }
         val missingRowIds = setOf(
             "n011", "n029", "n035", "n041", "n047", "n078", "n084", "n096",
         )
@@ -1617,17 +1636,26 @@ class NewRecognitionRealInputTest {
         assertEquals("32nd", events.single { it.id == "n076" }.type)
         assertEquals("1/12", events.single { it.id == "n076" }.duration)
         line.measures.forEachIndexed { index, measure ->
-            assertEquals(24, measure.events.map { it.onset!! }.distinct().size)
-            val first = measure.events.filter { it.onset == "0" }
+            val upperEvents = measure.events.filter { it.voice == "1" }
+            assertEquals(24, upperEvents.map { it.onset!! }.distinct().size)
+            val first = upperEvents.filter { it.onset == "0" }
             assertEquals(3, first.size)
             assertEquals(
                 if (index == 0) setOf("n001", "n002", "n003")
                 else setOf("n050", "n051", "n052"),
                 first.map { it.id }.toSet(),
             )
+            assertEquals(
+                if (index == 0) setOf("n099") else setOf("n100"),
+                measure.events.filter { it.voice == "2" }.map { it.id }.toSet(),
+            )
             assertTrue(
                 "beamed_chord_triplets_and_missing_members_recovered_from_same_column_sibling_" +
                     "and_pixel_verified_three_bar_beams_with_printed_3" in measure.warnings,
+            )
+            assertTrue(
+                "shared_notehead_with_pixel_verified_upward_beam_stem_and_plain_downward_stem_" +
+                    "projected_as_second_voice_quarter" in measure.warnings,
             )
             assertTrue(
                 "time_signature_derived_from_uniform_detected_durations_not_printed" in
@@ -1651,15 +1679,18 @@ class NewRecognitionRealInputTest {
             width = 4885, height = 600,
             title = "彝族舞曲 p002-s03 eight chord triplets per measure",
         ).page
-        assertEquals(98, proof.recognized_notes.size)
+        assertEquals(100, proof.recognized_notes.size)
         assertEquals(2, proof.score.measures.size)
         assertTrue(proof.score.measures.all { it.duration_ticks == 960L })
         val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
-        assertEquals(98, scoreEvents.size)
-        assertTrue(scoreEvents.all { it.duration_tick == 40L })
-        assertTrue(proof.score.measures.all {
-            it.voices.flatMap { voice -> voice.events }.map { event -> event.onset_tick }
-                .distinct().size == 24
+        assertEquals(100, scoreEvents.size)
+        assertEquals(98, scoreEvents.count { it.duration_tick == 40L })
+        assertEquals(2, scoreEvents.count { it.duration_tick == 480L })
+        assertTrue(proof.score.measures.all { measure ->
+            assertEquals(2, measure.voices.size)
+            measure.voices.flatMap { it.events }
+                .filter { it.duration_tick == 40L }
+                .map { it.onset_tick }.distinct().size == 24
         })
     }
 

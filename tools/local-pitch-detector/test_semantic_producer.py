@@ -3136,6 +3136,128 @@ class SemanticProducerTests(unittest.TestCase):
                     for item in rejected_events
                 ))
 
+    def test_shared_notehead_beamed_triplet_plain_down_stem_adds_only_lower_quarter(self):
+        width = 1200
+
+        def run(
+            *, raw_stem="<na>", raw_type="note_32nd", raw_voice="1",
+            draw_down=True, draw_up=True, flag=False, short_downstem=False,
+            ink_below=False, height=160, target_not_lowest=False,
+            final_clock_short=False, target_tie=False, only_two_onset_zero=False,
+            beam_conf=0.8,
+        ):
+            events = []
+
+            def add_event(eid, center_y, onset, x_center):
+                events.append({
+                    "id": eid, "kind": "note", "step": "A", "alter": 0,
+                    "octave": 3, "duration": "1/12", "type": "32nd",
+                    "dots": 0, "rest": False, "grace": False, "voice": "1",
+                    "staff": 1, "onset": onset, "tie": None, "slur": None,
+                    "tuplet": {"actual": 3, "normal": 2}, "notehead": None,
+                    "finger_left": None, "finger_right": None, "tech": None,
+                    "bbox": [
+                        (x_center - 10) / width, (center_y - 8) / height,
+                        (x_center + 10) / width, (center_y + 8) / height,
+                    ],
+                    "confidence": 0.77,
+                })
+
+            add_event("n001", 40, "0", 100)
+            add_event("n002", 90 if target_not_lowest else 60, "0", 100)
+            if not only_two_onset_zero:
+                add_event("n003", 80, "0", 100)
+            for index in range(1, 24):
+                add_event(
+                    f"n{index + 3:03d}", 40,
+                    "1/12" if final_clock_short and index == 23 else f"{index}/12",
+                    170 + 30 * (index - 1),
+                )
+            if target_tie:
+                events[2]["tie"] = {"start": True, "stop": False}
+            raw_rows = [
+                raw("beam", 90, 10, 220, 28, conf=beam_conf, voice_slot="1"),
+            ]
+            raw_rows = [
+                raw(
+                    raw_type, 90, 72, 110, 88, conf=0.7,
+                    voice_slot=raw_voice, stem_dir=raw_stem,
+                ),
+            ] + raw_rows
+            dark = {
+                (x, y)
+                for y in range(72, 88)
+                for x in range(90, 110)
+            }
+            if draw_up:
+                for y in range(12, 80):
+                    dark.update({(108, y), (109, y)})
+            if draw_down:
+                end_y = 110 if short_downstem else 132
+                for y in range(84, end_y + 1):
+                    dark.update({(93, y), (94, y)})
+            if flag:
+                for y in range(124, 133):
+                    for x in range(95, 107):
+                        dark.add((x, y))
+            if ink_below:
+                dark.add((99, 140))
+            with tempfile.TemporaryDirectory() as tmp:
+                image_path = Path(tmp) / "triplet-shared-head.png"
+                image_path.write_bytes(gray_png(width, height, dark))
+                measure = {"events": events, "warnings": []}
+                before = copy.deepcopy(events)
+                changed = (
+                    producer._project_shared_notehead_beamed_triplet_lower_voice_events(
+                        [measure], raw_rows,
+                        {"n003": raw_rows[0]},
+                        image_path,
+                    )
+                )
+                return changed, measure, before
+
+        changed, measure, before = run()
+        events = measure["events"]
+        self.assertEqual(changed, {0})
+        self.assertEqual(len(events), 27)
+        self.assertEqual(events[:26], before)
+        lower = events[-1]
+        upper = events[2]
+        self.assertEqual(lower["id"], "n027")
+        self.assertEqual(
+            (lower["step"], lower["alter"], lower["octave"], lower["type"],
+             lower["duration"], lower["voice"], lower["onset"], lower["dots"],
+             lower["grace"], lower["tuplet"]),
+            ("A", 0, 3, "quarter", "1", "2", "0", 0, False, None),
+        )
+        self.assertEqual(lower["bbox"], upper["bbox"])
+        self.assertEqual(lower["confidence"], upper["confidence"])
+
+        for label, kwargs in {
+            "raw_stem_up": {"raw_stem": "up"},
+            "raw_type_16th": {"raw_type": "note_16th"},
+            "raw_voice_2": {"raw_voice": "2"},
+            "missing_downstem": {"draw_down": False},
+            "short_downstem": {"short_downstem": True},
+            "flagged_downstem": {"flag": True},
+            "ink_below_tip": {"ink_below": True},
+            "fewer_than_ten_visible_rows_below": {"height": 140},
+            "missing_upward_stem": {"draw_up": False},
+            "low_confidence_beam": {"beam_conf": 0.49},
+            "target_not_lowest_onset_zero": {"target_not_lowest": True},
+            "upper_clock_does_not_end_at_two": {"final_clock_short": True},
+            "existing_tie_on_target": {"target_tie": True},
+            "only_two_onset_zero_events": {"only_two_onset_zero": True},
+        }.items():
+            with self.subTest(label=label):
+                rejected_changed, rejected_measure, rejected_before = run(**kwargs)
+                self.assertEqual(rejected_changed, set())
+                self.assertEqual(rejected_measure["events"], rejected_before)
+                self.assertEqual(
+                    len(rejected_measure["events"]),
+                    25 if kwargs.get("only_two_onset_zero") else 26,
+                )
+
     def test_unflagged_down_stem_pixel_helper_rejects_short_or_filled_wide_marks(self):
         width, height = 200, 160
         note_box = [60.0, 52.0, 82.0, 68.0]

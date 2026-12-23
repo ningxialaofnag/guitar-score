@@ -1836,3 +1836,38 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮为 `p002-s03` 建立了第一份独立图像节奏/声部真值，明确当前真实输出 **98/100**：98 条上声部 32nd 三连音全对，但每小节漏掉 1 个共享低印刷符头的独立下符干 voice2 四分音符（共 2）。`p004-s02` 仍 5 缺 type/5 缺 duration/78 null onset；其余曲线/关系、固定独立真值完整逐字段评分、最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（共享低符头的下声部四分漏写是 D-053 既有节奏/声部缺口，已在 p003-s01 证明过同类；本轮只是 p002-s03 独立盲读确认第二个实例，p004-s02 印3证据不足仍属既有 D-053/D-058）。
 
 **下一轮仍只继续 D-053**：只实现已由独立盲读与双符干像素唯一证实的这一窄类——向上符梁组已包含的那个低印刷符头若同时有独立无符尾/无符梁的向下符干，则在该小节首列补一条共享同一 bbox/confidence 的 `quarter/1/onset0/voice2`，不改已有 98 条上声部事件、不补图上没有的休止、不猜其他系统；仅在证据全满足时启用并加正反例单测，再重建 CLI 重跑全 29 系统、App/CLI/编译/独立审计，复评 `p002-s03` 100/100 的可见节奏/声部结果。仍不开始 #06，不把该线成绩外推为整页/整本全字段准确率或 D-053、G-A、G-B、iPad 验收。
+
+## 55. 第五十段：p002-s03 三连音共干低符头补 2 个独立下符干 voice2 四分，冻结真值 100/100（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：实现上一段独立盲读与像素唯一证实的窄类——整小节三连音符梁组已含的低印刷符头若同时有独立无符尾/无符梁下符干，则补一条共享同一印刷符头的 voice2 四分音符。没有开始 #06；没有改 raw、模型权重、检测阈值、冻结契约、盲读真值或既有期望。**
+
+### 55.1 最小实现、证据门与边界
+
+- [semantic_producer.py](../../../../tools/local-pitch-detector/semantic_producer.py) 保留既有 `_unflagged_downward_stem_evidence` 的默认 18 行完整尾部门槛和既有 `_project_shared_notehead_lower_voice_events`（p003-s01 等原结果不改），仅给前者增加可选 `min_visible_rows_below` 与可见行数记录。新增 `_shared_notehead_upward_stem_to_raw_beam_evidence`：在同一符头右缘列，要求暗像素从一条置信 raw `beam` 上方框内连续延伸到符头内（≥40px），以证明确实是“向上符梁组已包含的符头”，不把普通谱线或无关竖线当上符干。
+- 新增 `_project_shared_notehead_beamed_triplet_lower_voice_events`，仅在整个小节已达到全部下列条件时启用：所有事件均为具体 voice1、实心、无附点、无倚音、`32nd/1/12/tuplet 3:2`，上下声部无既有 tie/slur/指法/技巧，完整时钟恰收于 2 个四分音符，且 onset 0 恰为 **3 个**不同高度的和声音。仅最低的 onset 0 事件可为共干低音；它的 raw 行必须是 `note_32nd`、有效 conf、`voice_slot=1`、`stem_dir` 为 `both` 或 `<na>`、无附点/倚音；真实灰度还必须同时通过普通下符干证据（≥200 个 `<128` 暗像素、连续窄下干 ≥40px、全程主体宽 ≤6px、**至少 10 行可见尾部**全空），以及上述上符干接 raw beam 证据。
+- 只有证据全部满足才追加一条 `quarter / duration=1 / voice=2 / onset=0 / dots=0 / grace=false / tuplet=null`，原样共享该印刷符头的 step/alter/octave/staff/bbox/confidence；不改已有 98 条上声部事件、不补图中没有的休止、不按 system_id 特判、不碰数值/权重/阈值/契约。新增显式 warning：`shared_notehead_with_pixel_verified_upward_beam_stem_and_plain_downward_stem_projected_as_second_voice_quarter`。
+- **边界更正（自查）**：上一段文字/审计写“下干后 18 行墨 0”，但该真实归一化图仅 **292px** 高，下干末端在 y279/y280，实际只可见图底 **11/10 行**。上一段 sum 的数组切片自动截断到图底，文字却写了 18 行。本段审计明确只记录 **11/10 行可见、这些行 0 墨**；窄门显式要求 ≥10 行可见且全空。旧 helper 的默认 18 行完整尾部要求不变。下干窄、连续、无侧向旗/梁分支以及共享符头上下双符干的结论不变，但不再声称检查过不存在的行。
+
+### 55.2 最终身份、真实 29 系统重跑与精确前后
+
+- 复合源码身份 `0cc2d174…ec4f` → **`bf60687217d6df43a6674e60059a93ac1acfe561aac9d557c4a58f57cb454953`**；[lock.json](../../../../tools/local-pitch-detector/lock.json) 与 [LocalRecognitionHost.kt](../../../../ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt) 同值，权重 `0d62838e…22cd`、params `20a813f4…9b55` 未变。保存到 [lock-identity.json](artifacts/after-slice50/lock-identity.json)。
+- 用原 PDF `彝族舞曲（杨雪霏版）.pdf`（SHA-256 `36f29a89…0b1`）重建 15 页 S1 输入；对照已有真实 manifest，p002 四系统 `crop_sha256`、crop 尺寸与 `line_spacing_px` 全部相同。重建后的真实 `recognition-cli`（`:tools:recognition-cli:installDist`）对 r5 p000–p006 七页 + D-050 原 scan72 p003 输入共 **8 次 / 29 系统** exit 0、stderr 空；stdout 新身份/权重/params 与逐系统结果 SHA、事件/小节/不确定度数量全绑定，严格 `line-result/1.1` schema **29/29**。见 [logs](artifacts/after-slice50/logs/)、[results](artifacts/after-slice50/results/)、[schema 报告](artifacts/after-slice50/schema-validation.json)。
+- 与上一已归档真实输出（slice47，29 份）比较：**28/29 逐字节不变，仅 `p002-s03` 改变**。p002-s03 两小节 `[49,49]` → **`[50,50]`**，98 → **100** 事件；每小节原 49 条事件按 ID、字段、顺序完全保留，末尾分别追加 `n099`（共享 `n003` 低 A3 的 bbox `[0.066765, 0.751027, 0.076176, 0.806849]`、conf 0.724）和 `n100`（共享 `n052` 的 bbox `[0.547311, 0.749658, 0.556681, 0.808219]`、conf 0.79）。两小节各追加恰一条上述 warning；非 measures 根字段与 10 条 uncertainties 全部不变。
+- 真实灰度独立复算（不导入生产者）：m1 低符头 `<128` 暗像素 270、普通下干 x160 y232–279（48px、主体宽 2px、尾部可见 11 行 0 墨）、上干 x180 y46–227（182px）连续接入 raw beam `.623 [180.4,46.9,268.5,86.1]`；m2 低符头 270、下干 x1303 y232–280（49px、宽 3px、尾部可见 10 行 0 墨）、上干 x1323 y46–226（181px）接入 raw beam `.568 [1322.7,46.0,1409.0,86.5]`。两处是同一印刷符头同时带上下两根符干；raw 行 `stem_dir=<na>` 不能单独当“无第二声部”的否定证据，必须由像素双符干证明。
+- 全局：旧 1543 事件/1527 音符/16 休止 → **1545 事件/1529 音符/16 休止**；null `type/duration/onset` 仍 **5/5/78**，uncertainty **123**，tie 端点 **16**、slur 端点 **76** 全不变。**p004-s02 也有一条真实下干像素候选，但其小节仍有 5 缺 type、5 缺 duration、39/39 个 null onset，不满足本窄门，逐字节不变且仍 fail-closed；不硬猜、不外推。**
+
+### 55.3 固定真值复评、验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| 固定盲读真值评分 | 对未改 [truth-p002-s03-rhythm-voice.json](truth-p002-s03-rhythm-voice.json) 复评 **100/100**：98 个上声部 32nd 三连音 + 2 个 voice2 四分，voice1 98/98、voice2 2/2，缺 0 多 0；七字段各 100/100、联合 100/100；仍只限该线可见节奏/声部，不裁定 pitch/印刷拍号/全字段 | [评分报告](artifacts/after-slice50/field-score-p002-s03-rhythm-voice.json) |
+| 旧 p003-s01 真值回归 | 未变真值仍 **51/51** 七字段精确、缺 0 多 0（47 上声部 + 4 下声部） | [评分报告](artifacts/after-slice50/field-score-p003-s01-rhythm-voice.json) |
+| Python 产品单测 | **96/96 OK**（新增 `test_shared_notehead_beamed_triplet_plain_down_stem_adds_only_lower_quarter`：1 正例 + 14 类反例，覆盖 raw 属性/短尾/旗/下方墨/缺上干/低置信梁/非最低/时钟未满 2/既有 tie/只有两 onset0 等） | [python-unittest.log](artifacts/after-slice50/logs/python-unittest.log) |
+| 评分器单测 | **21/21 OK**（p002-s03 11 + 旧 p003-s01 10，真值/期望未改） | [scorer-unit-tests.log](artifacts/after-slice50/logs/scorer-unit-tests.log) |
+| 真实 local-detect | 重建最终 CLI 后 **8 次 / 29 系统** exit 0、stderr 空、身份/结果 SHA/计数绑定，严格 schema **29/29**；仅 p002-s03 变 | [logs](artifacts/after-slice50/logs/)、[schema-validation.json](artifacts/after-slice50/schema-validation.json) |
+| App JVM / CLI / iOS | App JVM **912/912**（112 文件，0 失败/错误/跳过；真实 `realP002S03HighresChordTripletsAndSharedHeadLowerVoicesEnterWholeLineProofreading` 断言 100 音、每小节 2 声部、98×tick40+2×tick480、两小节各 960 tick、n099↔n003 / n100↔n052 共享 bbox/pitch/confidence）；CLI **29/29**（8 文件）；iOS 模拟器目标编译 **BUILD SUCCESSFUL** | [Gradle 日志](artifacts/after-slice50/logs/gradle-app-cli-ios.log)、[验证汇总](artifacts/after-slice50/validation-summary.json) |
+| 独立审计 | **36/36 pass**；不导入生产者，stdlib 解码真实 PNG，独立复算两处下干/上干、至少 10 行可见尾、两端双符干、两处 raw 低行映射、29 系统差异/全局计数、schema、JUnit 与身份；`acceptance_claimed=false` | [审计脚本](audit_d053_p002s03_triplet_shared_head_slice.py)、[审计报告](artifacts/after-slice50/audit-p002-s03-triplet-shared-head-slice.json) |
+
+- **D-053 仍不能关闭**：本轮只补完 p002-s03 已由独立盲读与双符干像素证明的 2 个共享低符头下声部四分；`p004-s02` 仍 5 缺 type/5 缺 duration/78 null onset，其余曲线/关系、固定独立真值完整逐字段评分、最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（p004-s02 缺字段和未证印3仍属既有 D-053/D-058）。
+
+**下一轮仍只继续 D-053**：转去真实 `p004-s02` 的 5 个缺行/39+39 个 null onset 所在小节，以原始 600dpi 原页、归一化像素、raw 与已有 fail-closed 证据核对是否仍有不靠猜测即可证实的单小节形状（例如完整拍号/印3/三连音成员与声部时钟）；若缺证仍保留，不把本轮 p002-s03 的 100/100 可见节奏/声部成绩外推为整页、整本、全字段或 D-053/G-A/G-B 验收。

@@ -1,0 +1,322 @@
+{
+  "recorded_at": "2026-12-23",
+  "slice": 50,
+  "scope": "D-053 bounded triplet shared-notehead second-voice recovery; product source, lock and App identity updated; all real 29 systems re-recognized with rebuilt CLI",
+  "acceptance_claimed": false,
+  "D053_status": "running",
+  "GA_G_B_claimed": false,
+  "product_changed": true,
+  "source_identity_old": "0cc2d174cde618913122bc27d204b948caea257757a948c0cc513896b3b2ec4f",
+  "source_identity_new": "bf60687217d6df43a6674e60059a93ac1acfe561aac9d557c4a58f57cb454953",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "weights_and_params_unchanged": true,
+  "implementation": {
+    "new_helpers": [
+      "_shared_notehead_upward_stem_to_raw_beam_evidence",
+      "_project_shared_notehead_beamed_triplet_lower_voice_events"
+    ],
+    "modified_helper": "_unflagged_downward_stem_evidence now accepts optional min_visible_rows_below while keeping default 18; triplet gate explicitly uses 10",
+    "warning": "shared_notehead_with_pixel_verified_upward_beam_stem_and_plain_downward_stem_projected_as_second_voice_quarter",
+    "gates": [
+      "entire measure concrete voice1 32nd triplet 3:2 ending at 2 quarter notes",
+      "three distinct onset-zero events and no ties/slurs/fingerings/tech",
+      "unique lowest onset-zero raw-backed 32nd voice1 row",
+      "plain unflagged downward stem with >=10 visible blank rows below tip",
+      "continuous right-edge upward stem joining one confident raw beam above head"
+    ],
+    "not_generalized_to": "p004-s02 or other incomplete measures; no system-id special case; raw rows, weights, thresholds, contracts and truth unchanged"
+  },
+  "real_local_detect": {
+    "pages": 8,
+    "systems": 29,
+    "exit0": 29,
+    "stderr_empty": 29,
+    "strict_schema_valid": 29,
+    "strict_schema_total": 29,
+    "changed_files_vs_slice47": 1,
+    "changed_paths": [
+      "p002/p002-s03.json"
+    ],
+    "rebuilt_cli_used": true
+  },
+  "p002_s03": {
+    "old_counts": [
+      49,
+      49
+    ],
+    "new_counts": [
+      50,
+      50
+    ],
+    "old_events": 98,
+    "new_events": 100,
+    "new_lower_events": [
+      {
+        "id": "n099",
+        "measure": 1,
+        "upper_id": "n003",
+        "bbox": [
+          0.066765,
+          0.751027,
+          0.076176,
+          0.806849
+        ],
+        "confidence": 0.724
+      },
+      {
+        "id": "n100",
+        "measure": 2,
+        "upper_id": "n052",
+        "bbox": [
+          0.547311,
+          0.749658,
+          0.556681,
+          0.808219
+        ],
+        "confidence": 0.79
+      }
+    ],
+    "uncertainties": 10
+  },
+  "global_counts": {
+    "old": {
+      "events": 1543,
+      "notes": 1527,
+      "rests": 16,
+      "type": 5,
+      "duration": 5,
+      "onset": 78,
+      "uncertainties": 123,
+      "tie_endpoints": 16,
+      "slur_endpoints": 76
+    },
+    "new": {
+      "events": 1545,
+      "notes": 1529,
+      "rests": 16,
+      "type": 5,
+      "duration": 5,
+      "onset": 78,
+      "uncertainties": 123,
+      "tie_endpoints": 16,
+      "slur_endpoints": 76
+    }
+  },
+  "score": {
+    "truth_file": "truth-p002-s03-rhythm-voice.json",
+    "truth_sha256": "12b3923c123b93bb27ffaea5b4d6fb0c22048b97a541f9322e854c446606c102",
+    "result_sha256": "638e24c77d01482a41a7f2e9e947901dbf039117148e2a5d33dac613881a84b0",
+    "report": "artifacts/after-slice50/field-score-p002-s03-rhythm-voice.json",
+    "summary": {
+      "truth_note_events_total": 100,
+      "actual_note_events_total": 100,
+      "actual_rest_events_total": 0,
+      "matched_expected_events": 100,
+      "missing_expected_events": 0,
+      "extra_actual_events": 0,
+      "all_adjudicated_fields_exact": 100,
+      "type_exact": 100,
+      "duration_exact": 100,
+      "dots_exact": 100,
+      "onset_exact": 100,
+      "voice_exact": 100,
+      "grace_exact": 100,
+      "tuplet_exact": 100,
+      "truth_note_events_by_voice": {
+        "1": 98,
+        "2": 2
+      },
+      "matched_expected_events_by_voice": {
+        "1": 98,
+        "2": 2
+      },
+      "missing_expected_events_by_voice": {
+        "1": 0,
+        "2": 0
+      },
+      "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+      "type_rate_of_truth": 1.0,
+      "duration_rate_of_truth": 1.0,
+      "dots_rate_of_truth": 1.0,
+      "onset_rate_of_truth": 1.0,
+      "voice_rate_of_truth": 1.0,
+      "grace_rate_of_truth": 1.0,
+      "tuplet_rate_of_truth": 1.0,
+      "matched_expected_all_fields_exact_rate": 1.0,
+      "candidate_uncertainties_total": 10,
+      "uncertainties_excluded_from_denominator": false,
+      "printed_meter_adjudicated": false,
+      "pitch_truth_adjudicated": false,
+      "full_field_accuracy_claim": false,
+      "acceptance_claimed": false
+    },
+    "scope": "only p002-s03 visible rhythm/voice: type/duration/dots/onset/voice/grace/tuplet; pitch/printed meter/full-field not adjudicated"
+  },
+  "p003_s01_regression": {
+    "report": "artifacts/after-slice50/field-score-p003-s01-rhythm-voice.json",
+    "summary": "51/51 seven visible rhythm/voice fields exact, missing 0, extra 0; unchanged frozen truth"
+  },
+  "pixel_evidence": [
+    {
+      "measure": 1,
+      "raw_index": 107,
+      "raw_box": [
+        158.9,
+        219.3,
+        181.3,
+        235.6
+      ],
+      "raw_conf": 0.724,
+      "raw_attrs": {
+        "staff_position": "-8",
+        "stem_dir": "<na>",
+        "dots": "<na>",
+        "grace": "<na>",
+        "voice_slot": "1"
+      },
+      "downward": {
+        "notehead_dark_pixels_lt128": 270,
+        "downward_stem_x": 160,
+        "downward_stem_run_px": [
+          232,
+          279
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 2,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_visible_rows": 0,
+        "visible_rows_below_tip": 11,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "upward": {
+        "upward_stem_x": 180,
+        "upward_stem_run_px": [
+          46,
+          227
+        ],
+        "upward_stem_length_px": 182,
+        "covering_raw_beam": {
+          "conf": 0.623,
+          "xyxy": [
+            180.4,
+            46.9,
+            268.5,
+            86.1
+          ]
+        }
+      },
+      "upper_id": "n003",
+      "lower_id": "n099",
+      "lower_bbox": [
+        0.066765,
+        0.751027,
+        0.076176,
+        0.806849
+      ],
+      "raw_box_normalized_equals_lower_bbox": true
+    },
+    {
+      "measure": 2,
+      "raw_index": 90,
+      "raw_box": [
+        1302.6,
+        218.9,
+        1324.9,
+        236.0
+      ],
+      "raw_conf": 0.79,
+      "raw_attrs": {
+        "staff_position": "-8",
+        "stem_dir": "<na>",
+        "dots": "<na>",
+        "grace": "<na>",
+        "voice_slot": "1"
+      },
+      "downward": {
+        "notehead_dark_pixels_lt128": 270,
+        "downward_stem_x": 1303,
+        "downward_stem_run_px": [
+          232,
+          280
+        ],
+        "downward_stem_length_px": 49,
+        "stem_body_max_width_px": 3,
+        "stem_rows_without_containing_run": 0,
+        "dark_pixels_below_tip_visible_rows": 0,
+        "visible_rows_below_tip": 10,
+        "pure_plain_downward_unflagged_shape": true
+      },
+      "upward": {
+        "upward_stem_x": 1323,
+        "upward_stem_run_px": [
+          46,
+          226
+        ],
+        "upward_stem_length_px": 181,
+        "covering_raw_beam": {
+          "conf": 0.568,
+          "xyxy": [
+            1322.7,
+            46.0,
+            1409.0,
+            86.5
+          ]
+        }
+      },
+      "upper_id": "n052",
+      "lower_id": "n100",
+      "lower_bbox": [
+        0.547311,
+        0.749658,
+        0.556681,
+        0.808219
+      ],
+      "raw_box_normalized_equals_lower_bbox": true
+    }
+  ],
+  "audit_boundary_correction": {
+    "issue": "slice49 prose/audit said 18 rows below the down-stem tip had zero ink, but the normalized crop is 292px high and the stems end at y279/y280, leaving only 11/10 visible rows",
+    "correction": "slice50 audit records 11/10 visible blank rows and zero ink in those rows; the new triplet gate explicitly requires at least 10 visible blank rows, and the old helper keeps its default 18-row full-tail requirement",
+    "conclusion_unchanged": "the plain narrow downward stem, filled shared notehead, and absence of a flag/beam branch on the visible rows still hold"
+  },
+  "unit_tests": {
+    "product_python": {
+      "ran": 96,
+      "status": "OK",
+      "log": "logs/python-unittest.log"
+    },
+    "fixed_truth_scorers": {
+      "ran": 21,
+      "status": "OK",
+      "log": "logs/scorer-unit-tests.log"
+    },
+    "app_jvm": {
+      "tests": 912,
+      "files": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "required_real_test": "realP002S03HighresChordTripletsAndSharedHeadLowerVoicesEnterWholeLineProofreading"
+    },
+    "cli": {
+      "tests": 29,
+      "files": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ios_simulator_compile": "BUILD SUCCESSFUL",
+    "gradle_log": "logs/gradle-app-cli-ios.log"
+  },
+  "independent_audit": {
+    "script": "audit_d053_p002s03_triplet_shared_head_slice.py",
+    "report": "artifacts/after-slice50/audit-p002-s03-triplet-shared-head-slice.json",
+    "checks_passed": 36,
+    "checks_total": 36,
+    "acceptance_claimed": false,
+    "product_changed_checked": true
+  },
+  "remaining": "D-053 remains running: p004-s02 still 5 missing type, 5 missing duration, 78 null onset in its line; other curves/relations and complete independent fixed-truth whole-page/whole-book scoring are unfinished. D-053 and G-A/G-B not accepted. Closed queue stays 23/50.",
+  "conclusion": "p002-s03 real output now has 100 events = 98 upper 32nd-triplet voice1 events plus two lower voice2 quarters sharing the low printed noteheads; frozen visible rhythm/voice truth scores 100/100 with no missing/extra. This is a bounded D-053 increment, not D-053 or whole-page accuracy acceptance."
+}
