@@ -1324,3 +1324,45 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只把有双梁像素独立证据的一类低位 `stem=both` 伪32分纠正，并让 p004-s04 的四小节完整时值均匀地产生显式派生2/4；p004-s04 仍没有印刷拍号证据，p003-s01 等仍有完整拍号/节奏未决，其它多音/和弦/低/长/开口/跨小节/跨页弧、其余 tie/slur/tuplet/附点/节奏/声部组合、固定独立真值完整逐字段评分、最终模拟器/iPad整本入口都未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
 
 **下一轮仍只继续 D-053**：继续逐项核对剩余真实系统的记谱字段与关系未决（含 p004-s03 等仍有明显记谱疑点的系统）；只有原图/像素、端点和节奏证据可独立复核、且不放松 fail-closed 才补窄门，否则保留明确未决。A-P、D-053 验收与 G-A/G-B 均未完成，不开始 #06。
+
+## 42. 第三十七段：真实 p001-s04 夹在两个已证和弦音之间的 highres-only 空白间隙幽灵被具证剔除，整线 59 音全字段入 App 并显式派生 2/4（2026-12-23，仍 running，未验收）
+
+**本轮仍只继续 D-053：核对真实 `p001-s04` 中唯一阻碍整线字段完整的未匹配候选，把同时满足 highres-only 来源、两个 raw 已证同组兄弟、以及归一化像素逐点解释的空白间隙幽灵剔除并留重分类未决。没有开始 #06，没有改 raw、模型权重、全局检测阈值、冻结契约或真值。**
+
+### 42.1 真实 raw / 候选 / 像素证据与根因
+
+- 真实 `r5-s1-all` `p001-s04` 的 S1 manifest 绑定 crop SHA-256 `15789f1d…faa7`、原裁图 4885×589；由真实无 truth 适配器取得归一化 2380×287 图（SHA-256 `274e4bfd…08b9`）和 `raw-adaptive`（`d732d450…4256`），并存于 [after-slice37/raw-evidence](artifacts/after-slice37/raw-evidence/)。前一段输出 `p001-s04` 为 **60 事件 / 4 小节**，唯一字段黑洞是 `n006`（B3，conf .603）：`type/duration/voice` 均 null、`onset` null，旧 `sem-missing-001` 把它当缺 raw 行的普通待确认音；因为它未归属声部，`_assign_measure_onsets` 在全小节记录 ownership_unknown，导致 m1 后续 **10** 个实际仍有完整 raw 时值的音也全为 null onset，整线无法进 App。
+- 真实候选索引 `211` 的 `source="hi"`、`flags=["highres_only"]`、`in_staff=null`、`det_conf=.603`、`votes={"S":"B3","G":null,"A":null,"R":null,"T":null,"C":null}`、`group=2/group_size=3`。同组另两候选是索引 `210` D4 与 `212` A3，均 `source=base`、conf .993、与 raw `note_16th` 行逐框 IoU **1.0**，且各唯一匹配 raw 行；`n006` 与任何 raw note 行的 IoU 均 <0.5、中心距离也 >3px，确无独立 raw note 行。
+- **不把所有 highres-only 缺行都删除**：真实 `p002-s04` 的五个缺失 G5 和弦成员中也有 `source=hi/highres_only/highres_uncertain`，同组只有一个 raw 上兄弟，是合法缺行恢复对象；旧输出本轮逐字节不变，仍保留透明未决。只有 `p001-s04` 这种“两个 raw 已证兄弟一上一下包夹、且像素无第三音头”的特定形状才允许剔除。
+- 归一化灰度 `<128` 逐点复核：幽灵候选框 `[283.5,205.9,299.4,218.6]` 覆到整数像素 `x=283..299, y=205..218` 共 **86** 个暗像素；其中上 31 个仅落在上方 D4 raw 框 `[281.4,191.7,303.4,208.6]`，下 55 个仅落在下方 A3 raw 框 `[281.9,214.2,303.0,230.9]`，**不属于这两框的暗像素为 0**。两段墨迹之间 **y=207..214 共 8 行整行纯白**。见 [上下文 6×](artifacts/after-slice37/raw-evidence/p001-s04-n006-context-6x.png)、[间隙 12×](artifacts/after-slice37/raw-evidence/p001-s04-n006-gap-12x.png)与[候选切片](artifacts/after-slice37/raw-evidence/p001-s04.candidates-sys4.json)。
+
+### 42.2 窄门实现与边界
+
+- Python `tools/local-pitch-detector/semantic_producer.py` 新增 `_unmatched_highres_blank_gap_ghost`：仅在**无 raw note 行**时尝试，且须同时满足：
+  1. 候选 `source=="hi"`、`flags` 含 `highres_only`、`in_staff` 为 null、六路投票仅 `S` 非空；
+  2. 候选 `group` 含**恰两个**其他同组候选；二者各唯一匹配一条 conf≥.5 的 raw note 行，且一条中心在候选上方、一条在下方；
+  3. 两 raw 兄弟与候选框的**横向重叠各≥候选宽的 80%**；
+  4. 读取真实归一化灰度图（尺寸须与检测宽度/高度精确一致），候选整数框内暗像素≥8；候选框内每个暗像素的像素中心都必须落在两个 raw 兄弟框之一；上半与下半各有墨、且最小/最大暗行之间存在至少一整行纯白；任何缺失图/尺寸不符/第三方墨迹/一个兄弟/额外同组候选/不同来源都返回 None，保持原事件、`sem-missing-*` 与时钟阻断。
+- 该判定只剔除幽灵候选并新增明确 `sem-dropped-highres-blank-gap-001`（measure1、event_id n006、kind ambiguous）和 measures[0] 的 `highres_only_blank_gap_candidate_not_asserted_as_note` warning；旧 `sem-missing-001` 及可能指向该事件的旧 review uncertainty 不重复保留。随后 m1 由**已有** raw 时值按声部重新推进 onset、旧统一总量派生规则重算顶层拍号；没有另造拍号、时值或音高。未改 raw/模型权重/检测阈值/置信度/bbox/冻结契约。
+- 源码身份 `6fdbcfd4…809c` → **`2004a5a8344e51205b2cc68737e1a1878a32d2f3a492bfbd0f0ee2d0f043fd83`**，`lock.json` 与 App `LocalRecognitionHost.kt` 同值，权重 `0d62838e…22cd`、params `20a813f4…9b55` 未变。
+
+### 42.3 真实 before / after 与 App 回归
+
+- 8 次真实 `recognition-cli local-detect`（r5 p000–p006 七页 + D-050 scan72 p003）共 **29/29 系统** exit0、stderr 空；stdout 的新身份/weights/params、每系统结果 SHA/事件数/小节数/uncertainty 数全部与实际文件一致；严格 `line-result/1.1` schema **29/29**。日志/结果见 [logs](artifacts/after-slice37/logs/)、[results](artifacts/after-slice37/results/)、[schema 报告](artifacts/after-slice37/schema-validation.json)。
+- 与上一段比 **28/29 份逐字节相同**，仅 `p001/p001-s04.json` 变（59 事件 / 4 小节，ID 集为旧集减 `n006`）。逐 ID 对比：仅 `n008..n017` 这 **10** 个原 null onset 获得具体值 `3/4,3/4,1,1,5/4,5/4,3/2,3/2,7/4,7/4`；其余事件和属性、音高、bbox、confidence、voice、时值、tie/slur/tuplet 均不变。m1 现 16 个音、8 个同 onset 双音列，全部 `16th/1/4/voice1`，自 0 连续到 2；整线 **59/59** 事件均有具体 type/duration/voice/onset，类型计数 `56×16th(1/4)+2×eighth(1/2)+1×half(2)`，其中低音 half 为 voice2，其余 voice1，四小节各声部均收于 **2**。结果 [p001-s04.json](artifacts/after-slice37/results/p001/p001-s04.json)。
+- 因四小节总量已一律为2且裁图未印拍号，既有规则把顶层 time 由 **4/4 fallback** 改为 **2/4 派生候选**；四小节均带 `time_signature_derived_from_uniform_detected_durations_not_printed`，不再带 fallback warning，`sem-time-fallback-001` 变 `sem-time-derived-001`，**仍不宣称印刷拍号**。uncertainties 仍5条：新增 ghost-drop 记录，原有 `sem-curve-unresolved-001`（m1）、`sem-curve-ambiguous-001`（m4）、`sem-key-fallback-001`三条逐字段原样保留；`sem-missing-*` 数量 **1→0**。
+- 新增真实输入 App JVM 回归 `realP001S04BlankGapGhostDroppedAndWholeLineDerivesTwoFour`：真实新 LineResult 经 `NewRecognitionAdapter.toProofreadingPage` 得 **59 recognized notes / 4 小节**，四小节 `duration_ticks` 均 **960**；Score 事件 59 个，`56×tick120 + 2×tick240 + 1×tick960`；ghost-drop uncertainty 仍出现在 `unparsed_symbols` 与页面 warnings，证明是透明剔除而非静默丢音。此为真实 LineResult→MusicXML→Score 的应用层 JVM 验证，**不等于最终模拟器/iPad 整本入口验收**。
+
+### 42.4 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品检测器单测 | **86/86 OK**（新增1条：两 raw 兄弟+空白像素正例；中行有第三墨迹、缺图、base 来源、只有一个 raw 兄弟四类反例） | [python-unittest.log](artifacts/after-slice37/logs/python-unittest.log) |
+| 真实 `local-detect` | 8次 / **29系统**全部 exit0、stderr 空、新身份/weights/params 与每系统结果 SHA 绑定；严格 schema **29/29** | [logs](artifacts/after-slice37/logs/)、[results](artifacts/after-slice37/results/)、[schema 报告](artifacts/after-slice37/schema-validation.json) |
+| 真实回归 | **28/29 份旧输出逐字节同**，仅 p001-s04 变：60→59事件/去掉n006，10个原null onset获值，全部字段具体；四小节收于2，4/4 fallback→2/4派生；3条曲线/调号未决保留 | [验证汇总](artifacts/after-slice37/validation-summary.json) |
+| App JVM / CLI / 编译 | **905/905**（112测试类，0失败/错误/跳过；新增真实整线回归1条）、**29/29**（8类）；iOS 模拟器目标编译 **BUILD SUCCESSFUL** | [Gradle 日志](artifacts/after-slice37/logs/gradle-app-cli-ios.log)、[验证汇总](artifacts/after-slice37/validation-summary.json) |
+| 独立审计 | **103/103**；不导入生产者，用标准库独立解码8-bit灰度PNG，重读候选/raw/manifest/旧新输出/日志/JUnit/身份锁，复算86像素及0未解释、8行纯白、raw匹配与精确字段delta、四小节总量/派生警告/不确定性保留、App与CLI测试；`acceptance_claimed=false` | [审计脚本](audit_d053_highres_blank_gap_slice.py)、[审计报告](artifacts/after-slice37/audit-highres-blank-gap-slice.json) |
+
+- **D-053 仍不能关闭**：本轮只覆盖“highres-only 空档幽灵 + 两个 raw 已证同组和弦兄弟 + 像素全部可由兄弟解释”这一窄类；只使真实 `p001-s04` 一条系统所有事件字段齐全并进 App，其它系统仍有缺行/null onset（如 p003-s02 仍有3缺 raw 行/17 null onset、p002-s03、p004-s02），其余多音/和弦/低/长/开口/跨小节/跨页曲线、剩余 tie/slur/tuplet/附点/节奏/声部组合、固定独立真值完整逐字段评分、最终模拟器/iPad 整本入口仍未完成；p001-s04 自身的 m1/m4 未决曲线与调号 fallback 也未猜定。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
+
+**下一轮仍只继续 D-053**：优先核对 `p003-s02` 的 3 个缺 raw 行候选与 17 个 null onset 的真实 raw/像素关系（同列和弦兄弟、符干/符梁或另一来源幽灵），只有原图/像素、端点和节奏证据可独立复核且不放松 fail-closed 时才补窄门；否则保留明确未决。A-P、D-053 验收与 G-A/G-B 均未完成，不开始 #06。

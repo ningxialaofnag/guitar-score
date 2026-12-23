@@ -2046,6 +2046,98 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertTrue(any(u["event_id"] == "n001" and u["kind"] == "missing_evidence"
                             for u in unchanged["uncertainties"]))
 
+    def test_highres_blank_gap_ghost_is_dropped_only_with_two_ink_bounded_siblings(self):
+        rows = [
+            raw("measure", 0, 20, 500, 95),
+            raw("note_16th", 100, 30, 120, 46, voice_slot="1"),
+            raw("note_16th", 100, 54, 120, 70, voice_slot="1"),
+        ]
+        events = [event("n001", 110, 38), event("n002", 110, 50), event("n003", 110, 62)]
+        upper = candidate(0, 110, 38, 1)
+        ghost = candidate(1, 110, 50, 1, width=16)
+        ghost.update(
+            source="hi", det_conf=0.603, in_staff=None, flags=["highres_only"],
+            votes={"S": "E4", "G": None, "A": None, "R": None, "T": None, "C": None},
+        )
+        lower = candidate(2, 110, 62, 1)
+        cands = [upper, ghost, lower]
+        # Only the top and bottom edge fragments of the two real sibling
+        # noteheads lie inside the candidate box; its middle rows are blank.
+        dark = {
+            (x, y) for y in list(range(42, 46)) + list(range(55, 58))
+            for x in range(102, 118)
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Path(tmp) / "siblings.png"
+            image.write_bytes(gray_png(1000, 100, dark))
+            recovered = producer.project_semantics(
+                line(events), rows, cands, width=W, height=H, image_path=image,
+            )
+            kept = recovered["measures"][0]["events"]
+            self.assertEqual([e["id"] for e in kept], ["n001", "n003"])
+            # Both remaining notes are the two members of the same onset
+            # column; unlike before they now receive their concrete onset.
+            self.assertEqual([e["onset"] for e in kept], ["0", "0"])
+            self.assertIn(
+                producer.UNMATCHED_HIGHRES_BLANK_GAP_WARNING,
+                recovered["measures"][0]["warnings"],
+            )
+            dropped = [
+                u for u in recovered["uncertainties"]
+                if u["id"] == "sem-dropped-highres-blank-gap-001"
+            ]
+            self.assertEqual(len(dropped), 1)
+            self.assertEqual(dropped[0]["event_id"], "n002")
+            self.assertEqual(dropped[0]["measure"], 1)
+            self.assertEqual(dropped[0]["kind"], "ambiguous")
+            self.assertFalse(any(
+                str(u.get("id", "")).startswith("sem-missing-")
+                for u in recovered["uncertainties"]
+            ))
+
+            # A dark pixel in the otherwise blank middle means unexplained
+            # third-note ink: retain the candidate and stop the clock.
+            with_ink = Path(tmp) / "with-ink.png"
+            with_ink.write_bytes(gray_png(1000, 100, dark | {(110, 50)}))
+            rejected = producer.project_semantics(
+                line(events), rows, cands, width=W, height=H, image_path=with_ink,
+            )
+            self.assertEqual(
+                {e["id"] for e in rejected["measures"][0]["events"]},
+                {"n001", "n002", "n003"},
+            )
+            self.assertIsNone(next(
+                e for e in rejected["measures"][0]["events"] if e["id"] == "n002"
+            )["onset"])
+            self.assertNotIn(
+                producer.UNMATCHED_HIGHRES_BLANK_GAP_WARNING,
+                rejected["measures"][0]["warnings"],
+            )
+            self.assertTrue(any(
+                u["event_id"] == "n002" and u["kind"] == "missing_evidence"
+                for u in rejected["uncertainties"]
+            ))
+
+            # No image, non-highres provenance, or only one raw-backed
+            # sibling keeps the existing fail-closed behavior.
+            for bad_cands, bad_rows, use_image in (
+                (cands, rows, False),
+                ([upper, dict(ghost, source="base", flags=[]), lower], rows, True),
+                (cands, rows[:-1], True),
+            ):
+                unchanged = producer.project_semantics(
+                    line(events), bad_rows, bad_cands, width=W, height=H,
+                    image_path=image if use_image else None,
+                )
+                self.assertEqual(len(unchanged["measures"][0]["events"]), 3)
+                self.assertIsNone(next(
+                    e for e in unchanged["measures"][0]["events"] if e["id"] == "n002"
+                )["onset"])
+                self.assertNotIn(
+                    producer.UNMATCHED_HIGHRES_BLANK_GAP_WARNING,
+                    unchanged["measures"][0]["warnings"],
+                )
+
     def test_no_measure_frame_or_two_barlines_is_explicit_failure(self):
         rows = [raw("note_eighth", 100, 30, 120, 50)]
         with self.assertRaisesRegex(producer.ProducerError, "neither measure frames nor two barlines"):

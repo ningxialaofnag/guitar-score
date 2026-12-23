@@ -71,6 +71,9 @@ BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING = (
     "beamed_chord_triplets_and_missing_members_recovered_from_same_column_sibling_"
     "and_pixel_verified_three_bar_beams_with_printed_3"
 )
+UNMATCHED_HIGHRES_BLANK_GAP_WARNING = (
+    "highres_only_blank_gap_candidate_not_asserted_as_note"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -570,6 +573,156 @@ def _unmatched_morph_accidental_glyph(
         if iou >= 0.5 and coverage >= 0.8:
             matches.append(row)
     return matches[0] if len(matches) == 1 else None
+
+
+def _unmatched_highres_blank_gap_ghost(
+    candidate: dict[str, Any],
+    raw_notes: list[tuple[dict[str, Any], list[float]]],
+    candidates: list[dict[str, Any]],
+    width: float,
+    height: float,
+    image_path: Path | None,
+) -> list[list[float]] | None:
+    """Identify a high-resolution-only duplicate in a blank chord gap.
+
+    On the real p001-s04 system a ``hi``/``highres_only`` candidate sits
+    between the two printed noteheads of one chord group.  It has no raw
+    note row, the five other voters are null, and the normalized image has
+    no ink in the middle of its box: every dark pixel in that box belongs
+    to one of the two high-confidence raw-backed chord siblings above and
+    below it.  Keeping that candidate both invents a third note and blocks
+    the whole measure's voice clock.
+
+    This is not a blanket rejection of high-resolution-only candidates:
+    genuine missing raw rows in p002-s04 have such provenance and must stay
+    fail-closed.  Here exactly two raw-backed siblings share the group, one
+    lies wholly above and one wholly below, each overlaps the candidate's
+    horizontal span by at least 80%, the candidate's other voters are null,
+    and the actual normalized pixels show two separated ink fragments at
+    the candidate's top/bottom with at least one fully blank row between
+    them.  Every dark pixel must be explained by the two raw sibling boxes.
+    Any missing image/dimension mismatch, alternate provenance, extra/missing
+    peer, extra ink, or connected third notehead keeps the original event
+    and its fail-closed missing-row uncertainty.
+    """
+    if image_path is None:
+        return None
+    if str(candidate.get("source") or "") != "hi":
+        return None
+    flags = candidate.get("flags")
+    if not isinstance(flags, list) or "highres_only" not in flags:
+        return None
+    votes = candidate.get("votes")
+    if not isinstance(votes, dict) or set(votes) != {"S", "G", "A", "R", "T", "C"}:
+        return None
+    if [
+        key for key in ("S", "G", "A", "R", "T", "C")
+        if votes.get(key) is not None
+    ] != ["S"]:
+        return None
+    if candidate.get("in_staff") is not None:
+        return None
+    group = candidate.get("group")
+    if not isinstance(group, int) or isinstance(group, bool):
+        return None
+    candidate_box = _box(candidate.get("bbox"))
+    if candidate_box is None:
+        return None
+    peers = [
+        peer for peer in candidates
+        if peer is not candidate and peer.get("group") == group
+    ]
+    if len(peers) != 2:
+        return None
+
+    sibling_boxes: list[list[float]] = []
+    used_raw: set[int] = set()
+    for peer in peers:
+        peer_box = _box(peer.get("bbox"))
+        if peer_box is None:
+            return None
+        matches: list[tuple[int, list[float]]] = []
+        for raw_index, (row, raw_box) in enumerate(raw_notes):
+            if not _valid_detector_confidence(row):
+                continue
+            if _iou(peer_box, raw_box) >= 0.5:
+                matches.append((raw_index, raw_box))
+        if len(matches) != 1 or matches[0][0] in used_raw:
+            return None
+        used_raw.add(matches[0][0])
+        sibling_boxes.append(matches[0][1])
+
+    candidate_width = candidate_box[2] - candidate_box[0]
+    if candidate_width <= 0.0:
+        return None
+    siblings_above: list[list[float]] = []
+    siblings_below: list[list[float]] = []
+    for sibling_box in sibling_boxes:
+        overlap_x = min(candidate_box[2], sibling_box[2]) - max(
+            candidate_box[0], sibling_box[0],
+        )
+        if overlap_x < 0.8 * candidate_width:
+            return None
+        sibling_center_y = (sibling_box[1] + sibling_box[3]) * 0.5
+        if sibling_center_y < candidate_box[1]:
+            siblings_above.append(sibling_box)
+        elif sibling_center_y > candidate_box[3]:
+            siblings_below.append(sibling_box)
+    if len(siblings_above) != 1 or len(siblings_below) != 1:
+        return None
+
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            if (
+                image_width != int(round(width))
+                or image_height != int(round(height))
+            ):
+                return None
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return None
+
+    x0 = max(0, int(math.floor(candidate_box[0])))
+    y0 = max(0, int(math.floor(candidate_box[1])))
+    x1 = min(image_width, int(math.ceil(candidate_box[2])))
+    y1 = min(image_height, int(math.ceil(candidate_box[3])))
+    if x0 >= x1 or y0 >= y1:
+        return None
+    dark_pixels: list[tuple[int, int]] = []
+    dark_by_row: dict[int, int] = {}
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if pixels[y * image_width + x] >= 128:
+                continue
+            px, py = x + 0.5, y + 0.5
+            if not any(
+                box[0] <= px <= box[2] and box[1] <= py <= box[3]
+                for box in sibling_boxes
+            ):
+                return None
+            dark_pixels.append((x, y))
+            dark_by_row[y] = dark_by_row.get(y, 0) + 1
+    if len(dark_pixels) < 8:
+        return None
+    middle = (candidate_box[1] + candidate_box[3]) * 0.5
+    if not any(
+        y < middle and dark_by_row.get(y, 0) > 0 for y in range(y0, y1)
+    ):
+        return None
+    if not any(
+        y >= middle and dark_by_row.get(y, 0) > 0 for y in range(y0, y1)
+    ):
+        return None
+    dark_rows = sorted(dark_by_row)
+    if not any(
+        dark_by_row.get(y, 0) == 0
+        for y in range(max(y0, dark_rows[0]), min(y1 - 1, dark_rows[-1]) + 1)
+    ):
+        return None
+    return sibling_boxes
 
 
 def _flag_attaches(note_row: dict[str, Any], note_box: list[float], flag_box: list[float]) -> bool:
@@ -3628,6 +3781,7 @@ def project_semantics(
     active_candidates: list[dict[str, Any]] = []
     mapped: list[dict[str, Any] | None] = []
     dropped_accidental_events: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+    dropped_highres_blank_gap_events: list[tuple[dict[str, Any], dict[str, Any]]] = []
     extra_uncertainties: list[dict[str, Any]] = []
     flag_reconciled_warnings: dict[int, set[str]] = {}
     for index, (event, candidate) in enumerate(zip(old_events, candidates)):
@@ -3639,6 +3793,11 @@ def project_semantics(
                 # accidental row and the pitch-only review uncertainty.  Do
                 # not keep a duplicate note event with invented rhythm/voice.
                 dropped_accidental_events.append((event, candidate, accidental))
+                continue
+            if _unmatched_highres_blank_gap_ghost(
+                candidate, raw_notes, candidates, width, height, image_path,
+            ) is not None:
+                dropped_highres_blank_gap_events.append((event, candidate))
                 continue
             mapped.append(None)
             bbox = event.get("bbox") if isinstance(event.get("bbox"), list) else [0.0, 0.0, 0.001, 0.001]
@@ -3662,6 +3821,10 @@ def project_semantics(
     candidates = active_candidates
     dropped_accidental_ids = {
         str(event.get("id")) for event, _, _ in dropped_accidental_events
+        if event.get("id") is not None
+    }
+    dropped_highres_blank_gap_ids = {
+        str(event.get("id")) for event, _ in dropped_highres_blank_gap_events
         if event.get("id") is not None
     }
 
@@ -3714,6 +3877,33 @@ def project_semantics(
                 "morph_only pitch candidate had no raw note row and was covered "
                 "by exactly one raw accidental glyph; the accidental is retained, "
                 "the duplicate pitch ghost is not asserted as a note event"
+            ),
+            "kind": "ambiguous",
+        })
+
+    dropped_highres_blank_gap_measures: set[int] = set()
+    for drop_index, (event, candidate) in enumerate(
+        dropped_highres_blank_gap_events, 1,
+    ):
+        candidate_box = _box(candidate.get("bbox"))
+        drop_measure = None
+        if candidate_box is not None:
+            cx = (candidate_box[0] + candidate_box[2]) * 0.5
+            assigned = _assign_measure(cx, measure_boxes)
+            if assigned is not None:
+                drop_measure = assigned + 1
+                dropped_highres_blank_gap_measures.add(assigned)
+        extra_uncertainties.append({
+            "id": f"sem-dropped-highres-blank-gap-{drop_index:03d}",
+            "measure": drop_measure,
+            "event_id": event.get("id"),
+            "bbox": event.get("bbox"),
+            "reason": (
+                "highres_only pitch candidate had no raw note row and sat "
+                "between two raw-backed same-group noteheads; every dark "
+                "pixel in its box belongs to those siblings and a blank "
+                "row separates the two ink fragments, so no separate note "
+                "is asserted"
             ),
             "kind": "ambiguous",
         })
@@ -4143,6 +4333,8 @@ def project_semantics(
             m_warnings.append(BEAMED_CHORD_TRIPLET_WARNING)
         if mi in chord_triplet_sibling_ink_measures:
             m_warnings.append(BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING)
+        if mi in dropped_highres_blank_gap_measures:
+            m_warnings.append(UNMATCHED_HIGHRES_BLANK_GAP_WARNING)
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
         if recovered_trailing_measure and mi == len(measure_boxes) - 1:
@@ -4302,7 +4494,9 @@ def project_semantics(
         uncertainty for uncertainty in (old_uncertainties or [])
         if not (
             isinstance(uncertainty, dict)
-            and uncertainty.get("event_id") in dropped_accidental_ids
+            and uncertainty.get("event_id") in (
+                dropped_accidental_ids | dropped_highres_blank_gap_ids
+            )
         )
     ] + extra_uncertainties
     return out

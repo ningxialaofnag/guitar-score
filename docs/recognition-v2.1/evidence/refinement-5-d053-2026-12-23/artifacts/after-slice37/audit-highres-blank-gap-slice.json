@@ -1,0 +1,698 @@
+{
+  "scope": "D-053 slice 37: real p001-s04 highres-only blank-gap pitch ghost n006 is dropped only with two raw-backed same-group siblings and pixel proof that all 86 dark candidate-box pixels belong to them; m1 onsets complete, all four measures total 2 and existing uniform rule emits derived 2/4. D-053 remains running and is not accepted.",
+  "expectations_pass": true,
+  "passed": 103,
+  "total": 103,
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "6fdbcfd43ede9349800e908129407adad43a324a33cc3cae2621a7242cb0809c",
+  "source_identity_after": "2004a5a8344e51205b2cc68737e1a1878a32d2f3a492bfbd0f0ee2d0f043fd83",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "91fa06266b4ef3381608c4cf3898117fdcaa6685bd3a30080c2b2cb766074972",
+    "tools/local-pitch-detector/test_semantic_producer.py": "5a411246a79af87fe6ca5a7a3f5a81950825e3ec7f482c41b2f4fe57bcdf1146",
+    "tools/local-pitch-detector/lock.json": "a855478e0ab4bc8257a89a00c47d7ed7da4e0b080f5687e08a4a0ecfc5b18338",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "5e128fc664975bef32212caee6e92709a6e843343d7d979cf0b35c304938a7e9",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "6907c5c5308dcc927b4fc6a1217fb7c9be8700cbfcfb5ac86fa4635be0272689"
+  },
+  "evidence": {
+    "real_manifest_crop_sha256": "15789f1d8f1e2ac0ca62bad175d15b6d0782b52a103d8631d1b352547a34faa7",
+    "candidate_slice_sha256": "aff1867a3d367497754456b536682730156b925ba7c905345d56809a507bc66f",
+    "raw_sha256": "d732d450d7d542569fdd63e376de37e64eb361d10a70de4b0380bbbd45aa83e8",
+    "normalized_png_sha256": "274e4bfdeb9e08b98c56963c59a3459963c396a158d319fca2991d7acc8843ae",
+    "ghost": {
+      "index": 211,
+      "pitch": "B3",
+      "source": "hi",
+      "det_conf": 0.603,
+      "bbox": [
+        283.5,
+        205.9,
+        299.4,
+        218.6
+      ],
+      "group": 2,
+      "group_size": 3,
+      "flags": [
+        "highres_only"
+      ],
+      "votes": {
+        "S": "B3",
+        "G": null,
+        "A": null,
+        "R": null,
+        "T": null,
+        "C": null
+      },
+      "in_staff": null
+    },
+    "raw_sibling_boxes": [
+      [
+        281.4,
+        191.7,
+        303.4,
+        208.6
+      ],
+      [
+        281.9,
+        214.2,
+        303.0,
+        230.9
+      ]
+    ],
+    "ghost_bbox_integer_pixels": [
+      283,
+      205,
+      300,
+      219
+    ],
+    "dark_by_row": {
+      "205": 17,
+      "206": 14,
+      "215": 12,
+      "216": 13,
+      "217": 15,
+      "218": 15
+    },
+    "blank_rows": [
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214
+    ],
+    "measure_ends": [
+      {
+        "1": "2"
+      },
+      {
+        "1": "2"
+      },
+      {
+        "1": "2"
+      },
+      {
+        "1": "2",
+        "2": "2"
+      }
+    ],
+    "old_uncertainty_ids": [
+      "sem-curve-ambiguous-001",
+      "sem-curve-unresolved-001",
+      "sem-key-fallback-001",
+      "sem-missing-001",
+      "sem-time-fallback-001"
+    ],
+    "new_uncertainty_ids": [
+      "sem-curve-ambiguous-001",
+      "sem-curve-unresolved-001",
+      "sem-dropped-highres-blank-gap-001",
+      "sem-key-fallback-001",
+      "sem-time-derived-001"
+    ],
+    "app_test": {
+      "name": "realP001S04BlankGapGhostDroppedAndWholeLineDerivesTwoFour[jvm]",
+      "classname": "com.guitarscore.app.omr.NewRecognitionRealInputTest",
+      "time": "0.003"
+    },
+    "python_log_sha256": "b3d851a246686fb4ed1cc2819b6d9e8c8b8d3e76b777783fd03967d33536d867",
+    "gradle_log_sha256": "74c401fe17ceb324ba7ea0ef9b55ae4345587c0f46af3df0e454533db8ea3c8a",
+    "schema_report_sha256": "750c1fa4d042e705b9471afad6f59e76f44fabc754f938d067ef3ef1cd828f0a"
+  },
+  "checks": [
+    {
+      "name": "lock uses new source identity",
+      "pass": true,
+      "detail": "2004a5a8344e51205b2cc68737e1a1878a32d2f3a492bfbd0f0ee2d0f043fd83"
+    },
+    {
+      "name": "App host constant uses new source identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "weights and params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "both result sets contain 29 real systems",
+      "pass": true,
+      "detail": {
+        "before": 29,
+        "after": 29
+      }
+    },
+    {
+      "name": "same relative result paths before and after",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "exactly one real system changed",
+      "pass": true,
+      "detail": [
+        "p001/p001-s04.json"
+      ]
+    },
+    {
+      "name": "other 28 real outputs are byte-identical",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 exit 0, stderr empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 source identity is new",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 weights/params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 reports four systems except D-050 one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s01 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s02 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s03 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s04 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001 exit 0, stderr empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001 source identity is new",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001 weights/params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001 reports four systems except D-050 one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001/p001-s01 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001/p001-s02 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001/p001-s03 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001/p001-s04 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002 exit 0, stderr empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002 source identity is new",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002 weights/params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002 reports four systems except D-050 one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s01 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s02 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s03 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s04 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003 exit 0, stderr empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003 source identity is new",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003 weights/params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003 reports four systems except D-050 one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s01 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s02 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s03 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s04 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004 exit 0, stderr empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004 source identity is new",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004 weights/params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004 reports four systems except D-050 one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s01 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s02 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s03 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s04 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005 exit 0, stderr empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005 source identity is new",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005 weights/params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005 reports four systems except D-050 one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s01 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s02 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s03 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s04 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006 exit 0, stderr empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006 source identity is new",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006 weights/params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006 reports four systems except D-050 one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s01 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s02 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s03 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s04 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050 exit 0, stderr empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050 source identity is new",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050 weights/params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050 reports four systems except D-050 one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050/p002-s01 bound to stdout and byte hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "29 real systems across 8 invocations bound",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "strict line-result 1.1 schema 29/29",
+      "pass": true,
+      "detail": {
+        "valid": 29
+      }
+    },
+    {
+      "name": "schema report binds source schema hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "candidate slice bound to real manifest/crop",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "ghost provenance is hi/highres_only with only S vote",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "ghost has exactly two same-group high-confidence siblings",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "upper sibling is raw-backed 16th with IoU 1.0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "lower sibling is raw-backed 16th with IoU 1.0",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "ghost has no raw note match under IoU>=0.5 or centre<=3px",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw siblings are distinct rows",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "normalized image matches real 2380x287 detector view",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all 86 dark candidate-box pixels belong to two sibling boxes",
+      "pass": true,
+      "detail": {
+        "dark": 86,
+        "unexplained": 0,
+        "dark_by_row": {
+          "205": 17,
+          "206": 14,
+          "215": 12,
+          "216": 13,
+          "217": 15,
+          "218": 15
+        }
+      }
+    },
+    {
+      "name": "eight fully blank rows separate the top and bottom ink fragments",
+      "pass": true,
+      "detail": [
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214
+      ]
+    },
+    {
+      "name": "ghost spans two real raw sibling boxes above and below",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real p001-s04 60 -> 59 events",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "only n006 is removed, none added",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all remaining events have concrete type/duration/onset/voice",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "per-ID field delta is exactly ten previously-null onsets",
+      "pass": true,
+      "detail": {
+        "onset": 10
+      }
+    },
+    {
+      "name": "changed onset IDs are n008..n017",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "pitch/bbox/confidence/voice/type/duration unchanged for all common IDs",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "every complete measure voice ends at 2 quarters",
+      "pass": true,
+      "detail": [
+        {
+          "1": "2"
+        },
+        {
+          "1": "2"
+        },
+        {
+          "1": "2"
+        },
+        {
+          "1": "2",
+          "2": "2"
+        }
+      ]
+    },
+    {
+      "name": "top time changes 4/4 fallback -> 2/4 derived",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all measures carry derived warning and no fallback",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "ghost-drop warning only on measure 1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "event type/duration/voice totals are 56x16th, 2x eighth, 1x half",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old missing-row uncertainty removed in favor of explicit drop record",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "drop record names n006, measure 1 and ambiguous kind",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "time fallback uncertainty becomes derived",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "curve and key uncertainties preserved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "App JVM 905/905 across 112 files",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "tests": 905,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "CLI 29/29 across 8 files",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "new real-input App regression executed without failure",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Python full detector suite 86 tests OK",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Gradle App/CLI/iOS simulator compile completed successfully",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "artifact directories contain raw, results, logs, schema and audit",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

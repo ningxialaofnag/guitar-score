@@ -1,0 +1,208 @@
+{
+  "recorded_at": "2026-12-23T09:58:18+08:00",
+  "scope": "D-053 slice 37: real p001-s04 highres-only blank-gap pitch candidate n006 is dropped only with two raw-backed same-group siblings and pixel proof that all 86 dark candidate-box pixels belong to them; all fields of the remaining 59 events become concrete, all four measures total 2 and existing uniform derivation emits 2/4. D-053 remains running and not accepted.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "6fdbcfd43ede9349800e908129407adad43a324a33cc3cae2621a7242cb0809c",
+  "source_identity_after": "2004a5a8344e51205b2cc68737e1a1878a32d2f3a492bfbd0f0ee2d0f043fd83",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "91fa06266b4ef3381608c4cf3898117fdcaa6685bd3a30080c2b2cb766074972",
+    "tools/local-pitch-detector/test_semantic_producer.py": "5a411246a79af87fe6ca5a7a3f5a81950825e3ec7f482c41b2f4fe57bcdf1146",
+    "tools/local-pitch-detector/lock.json": "a855478e0ab4bc8257a89a00c47d7ed7da4e0b080f5687e08a4a0ecfc5b18338",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "5e128fc664975bef32212caee6e92709a6e843343d7d979cf0b35c304938a7e9",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "6907c5c5308dcc927b4fc6a1217fb7c9be8700cbfcfb5ac86fa4635be0272689"
+  },
+  "python_unittest": {
+    "tests": 86,
+    "status": "OK",
+    "log": "b3d851a246686fb4ed1cc2819b6d9e8c8b8d3e76b777783fd03967d33536d867"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 905,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test": "realP001S04BlankGapGhostDroppedAndWholeLineDerivesTwoFour"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "log_sha256": "74c401fe17ceb324ba7ea0ef9b55ae4345587c0f46af3df0e454533db8ea3c8a"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "scan72-p003"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "750c1fa4d042e705b9471afad6f59e76f44fabc754f938d067ef3ef1cd828f0a"
+  },
+  "compared_prior_real_outputs": {
+    "count": 29,
+    "byte_identical": 28,
+    "changed": 1,
+    "changed_systems": [
+      "p001/p001-s04.json"
+    ]
+  },
+  "p001_s04": {
+    "before_events": 60,
+    "after_events": 59,
+    "measures": 4,
+    "removed_ids": [
+      "n006"
+    ],
+    "changed_onsets_from_null": [
+      "n008",
+      "n009",
+      "n010",
+      "n011",
+      "n012",
+      "n013",
+      "n014",
+      "n015",
+      "n016",
+      "n017"
+    ],
+    "changed_field_counts": {
+      "onset": 10
+    },
+    "all_remaining_fields_concrete": true,
+    "time_before": {
+      "beats": 4,
+      "beat_type": 4
+    },
+    "time_after": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "time_warning_after": "time_signature_derived_from_uniform_detected_durations_not_printed",
+    "printed_time_claimed": false,
+    "measure_ends_after": [
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "uncertainties_before": 5,
+    "uncertainties_after": 5,
+    "dropped_ghost_uncertainty": "sem-dropped-highres-blank-gap-001",
+    "missing_uncertainties_after": 0,
+    "curve_and_key_uncertainties_preserved": true,
+    "type_duration_voice_totals": {
+      "16th/1/4/voice1": 56,
+      "eighth/1/2/voice1": 2,
+      "half/2/voice2": 1
+    },
+    "app_recognized_notes": 59,
+    "app_score_measures": 4,
+    "app_measure_duration_ticks_each": 960,
+    "app_duration_tick_counts": {
+      "120": 56,
+      "240": 2,
+      "960": 1
+    },
+    "app_result": "BUILD SUCCESSFUL with new real whole-line LineResult->Score regression"
+  },
+  "pixel_evidence": {
+    "ghost_candidate_index": 211,
+    "ghost_bbox": [
+      283.5,
+      205.9,
+      299.4,
+      218.6
+    ],
+    "raw_siblings_bbox": [
+      [
+        281.4,
+        191.7,
+        303.4,
+        208.6
+      ],
+      [
+        281.9,
+        214.2,
+        303.0,
+        230.9
+      ]
+    ],
+    "dark_pixels_in_ghost_box": 86,
+    "dark_pixels_unexplained_by_sibling_raw_boxes": 0,
+    "blank_rows": [
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214
+    ],
+    "normalized_png_sha256": "274e4bfdeb9e08b98c56963c59a3459963c396a158d319fca2991d7acc8843ae",
+    "raw_adaptive_sha256": "d732d450d7d542569fdd63e376de37e64eb361d10a70de4b0380bbbd45aa83e8",
+    "candidate_slice_sha256": "aff1867a3d367497754456b536682730156b925ba7c905345d56809a507bc66f"
+  },
+  "independent_audit": {
+    "script": "audit_d053_highres_blank_gap_slice.py",
+    "report": "artifacts/after-slice37/audit-highres-blank-gap-slice.json",
+    "passed": 103,
+    "total": 103,
+    "report_sha256": "ee3f3367a78b5828165b5c5c47111f8d433b078312cd822e07ef437ebf2197af"
+  },
+  "log_hashes": {
+    "d050.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "d050.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "d050.stdout": "6f86ab703460969409d64e3ba7b1ecb17fa3449fd52b974a79c7f2db4103e2f6",
+    "gradle-app-cli-ios.log": "74c401fe17ceb324ba7ea0ef9b55ae4345587c0f46af3df0e454533db8ea3c8a",
+    "p000.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "p000.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p000.stdout": "a0b14e52a752db30d8c902022a1a2b818f72d836022302ad724811334c459cb6",
+    "p001.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "p001.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p001.stdout": "be4290ceea39d35e264076179f9a74c7ed9964e1d9a3f0b469d439663b009742",
+    "p002.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "p002.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p002.stdout": "8af41eb444c49db43196bce17e37d736c15bfab2f6585c9c73bed157b02317e5",
+    "p003.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "p003.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p003.stdout": "ba4d433f7933d1b885a96cff6918a98f394be21de4493262a789ad40cf96ecb7",
+    "p004.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "p004.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p004.stdout": "5d0f0726facb802742a1c3e1e51f7417ae0f7ec6afd9a8a47edd721835eeadcd",
+    "p005.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "p005.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p005.stdout": "70a5e62db2deb248e3bc2168ab34295dea25fd8b9eb5e7ee1fc48e8f426a05f9",
+    "p006.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "p006.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p006.stdout": "6081e5e4d086884d84d2031ab0c2bb3644a69040c3f018d4892ea05f85a463db",
+    "python-unittest.log": "b3d851a246686fb4ed1cc2819b6d9e8c8b8d3e76b777783fd03967d33536d867"
+  }
+}

@@ -443,6 +443,75 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realP001S04BlankGapGhostDroppedAndWholeLineDerivesTwoFour() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice37/results/p001/p001-s04.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.time.beats)
+        assertEquals(4, line.time.beatType)
+        assertEquals(4, line.measures.size)
+        val events = line.measures.flatMap { it.events }
+        assertEquals(59, events.size)
+        assertTrue(events.none { it.id == "n006" })
+        assertTrue(events.all {
+            !it.type.isNullOrBlank() && !it.duration.isNullOrBlank() &&
+                !it.onset.isNullOrBlank() && it.voice != "unspecified" &&
+                it.voice != "unassigned"
+        })
+        assertEquals(
+            "highres_only_blank_gap_candidate_not_asserted_as_note",
+            line.measures[0].warnings.first {
+                it.startsWith("highres_only_blank_gap_candidate")
+            },
+        )
+        assertTrue(line.measures.all { measure ->
+            measure.warnings.any {
+                it == "time_signature_derived_from_uniform_detected_durations_not_printed"
+            } &&
+                measure.warnings.none {
+                    it == "time_signature_not_observed_in_this_crop_retained_line_default"
+                }
+        })
+        val dropped = line.uncertainties.single {
+            it.id == "sem-dropped-highres-blank-gap-001"
+        }
+        assertEquals("n006", dropped.eventId)
+        assertEquals(1, dropped.measure)
+        assertTrue(line.uncertainties.none { it.id.startsWith("sem-missing-") })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-time-derived-001" })
+        assertEquals(0, line.uncertainties.count { it.id == "sem-time-fallback-001" })
+
+        val page = RasterPage(
+            page_id = "p001#p1", width_px = 4885, height_px = 589,
+            dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 1,
+            elapsedMs = 123, rawAssetSha256 = "k".repeat(64),
+            width = 4885, height = 589,
+            title = "彝族舞曲 p001-s04 highres blank-gap ghost dropped",
+        )
+        assertEquals(59, proof.page.recognized_notes.size)
+        assertEquals(4, proof.page.score.measures.size)
+        assertTrue(proof.page.score.measures.all { it.duration_ticks == 960L })
+        val scoreEvents = proof.page.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(59, scoreEvents.size)
+        assertEquals(56, scoreEvents.count { it.duration_tick == 120L })
+        assertEquals(2, scoreEvents.count { it.duration_tick == 240L })
+        assertEquals(1, scoreEvents.count { it.duration_tick == 960L })
+        assertTrue(proof.page.unparsed_symbols.any {
+            it.symbol_id == "new-p001-s04-sem-dropped-highres-blank-gap-001"
+        })
+        assertTrue(proof.page.warnings.any {
+            it.contains("sem-dropped-highres-blank-gap-001") &&
+                it.contains("no separate note is asserted")
+        })
+    }
+
+    @Test
     fun realP005FourSystemsPairTwoSamePageBoundaryTiesWithoutLeakingInnerHints() {
         val dir = File(
             repoRoot(),
