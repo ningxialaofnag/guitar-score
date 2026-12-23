@@ -669,12 +669,15 @@ def _beam_layer_note_types(
     bars, not three.  The next note is already raw 16th in that same beam.
     Projecting the raw class as 32nd leaves that voice 1/8 short of the
     completed 2/4 measure.  This helper checks the actual normalized pixels
-    at the note's centre: only a confident raw 32nd, no dots/grace, covered
+    at the note's stem side: only a confident raw 32nd, no dots/grace, covered
     by exactly one confident raw beam wholly above its notehead, and whose
     beam-height pixel column has exactly two separated horizontal dark runs,
-    is projected as 16th.  One/three bars, missing image, a beam not covering
-    the note centre, other raw classes, dots/grace and ambiguous beams stay
-    untouched.  It never changes the raw row, confidence, image or threshold.
+    is projected as 16th.  A low note may be labelled ``stem_dir=both`` by the
+    detector even when only the right-hand stem reaches the beam; for that
+    observed class only the right edge column is used.  One/three bars,
+    missing image, a beam not covering the stem side, other raw classes,
+    dots/grace and ambiguous beams stay untouched.  It never changes the raw
+    row, confidence, image or threshold.
     """
     if image_path is None:
         return {}
@@ -710,6 +713,8 @@ def _beam_layer_note_types(
             x = int(round(box[2])) - 2
         elif stem_dir == "down":
             x = int(round(box[0])) + 2
+        elif stem_dir == "both":
+            x = int(round(box[2]))
         else:
             continue
         covering = [

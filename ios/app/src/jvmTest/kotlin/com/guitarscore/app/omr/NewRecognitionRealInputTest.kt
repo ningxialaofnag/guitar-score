@@ -388,6 +388,61 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realP004S04StemBothTwoBarLowNotesDeriveTwoFourForAllMeasures() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice36/results/p004/p004-s04.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.time.beats)
+        assertEquals(4, line.time.beatType)
+        assertEquals(4, line.measures.size)
+        val events = line.measures.flatMap { it.events }
+        assertEquals(46, events.size)
+        val byId = events.associateBy { it.id }
+        for (id in listOf("n013", "n024", "n036")) {
+            val corrected = byId.getValue(id)
+            assertEquals("16th", corrected.type)
+            assertEquals("1/4", corrected.duration)
+        }
+        assertTrue(line.measures.all { measure ->
+            measure.warnings.any {
+                it == "short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd"
+            }
+        })
+        assertTrue(line.measures.all { measure ->
+            measure.warnings.any {
+                it == "time_signature_derived_from_uniform_detected_durations_not_printed"
+            } &&
+                measure.warnings.none {
+                    it == "time_signature_not_observed_in_this_crop_retained_line_default"
+                }
+        })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-time-derived-001" })
+        assertEquals(0, line.uncertainties.count { it.id == "sem-time-fallback-001" })
+
+        val page = RasterPage(
+            page_id = "p004#p1", width_px = 4885, height_px = 586,
+            dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0,
+            elapsedMs = 123, rawAssetSha256 = "k".repeat(64),
+            width = 4885, height = 586,
+            title = "彝族舞曲 p004-s04 derived 2/4 and stem-both two-bar corrections",
+        ).page
+        assertEquals(46, proof.recognized_notes.size)
+        assertEquals(4, proof.score.measures.size)
+        assertTrue(proof.score.measures.all { it.duration_ticks == 960L })
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(46, scoreEvents.size)
+        assertEquals(35, scoreEvents.count { it.duration_tick == 120L })
+        assertEquals(6, scoreEvents.count { it.duration_tick == 60L })
+        assertEquals(5, scoreEvents.count { it.duration_tick == 240L })
+    }
+
+    @Test
     fun realP005FourSystemsPairTwoSamePageBoundaryTiesWithoutLeakingInnerHints() {
         val dir = File(
             repoRoot(),

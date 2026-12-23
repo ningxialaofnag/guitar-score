@@ -1,4 +1,4 @@
-# 精修 #05 · D-053 实施记录（首段至第三十五段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第三十六段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
 > 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17，持久宿主跨页属性第十三段见 §18，孤立同音高双音弧 tie 第十四段见 §19，双符尾16分消解 m3 冲突第十五段见 §20，唯一可见连通弧解决重叠 raw curve 第十六段见 §21，曲线端点同谱带与开口弧留证第十七段见 §22，跨页开口弧成对装配与真实页面缺口第十八段见 §23，真实 p001-s01 补齐记谱字段并通过应用层 Score/跨页 A3 配对第十九段见 §24，跨页持久化第二十段见 §25，高位符梁上方曲线双端点第二十一段见 §26，raw 漏框六条高位短弧的归一化墨迹恢复第二十二段见 §27，固定独立真值的首份真实逐字段评分第二十三段见 §28**。
@@ -8,6 +8,8 @@
 > 后续第二十八至三十段见 §33–§35：真实 `p004-s03` 和弦成员 E5 延音线，真实 `p005-s02/s03/s04` 四条相邻小节同音高持续音延音线，及真实 `p005-s04` 一条高位三连梁三音组圆滑线。第三十一段见 §36：真实 `p003-s01`、`p004-s04` 两条高位短弧只附着三列中的前两框。第三十二段见 §37：真实 `p005-s01→s02`、`p005-s03→s04` 两条同页相邻系统低音 A3 延音线成对；累计仍关闭 23、公开队列 50，D-053 仍 running，未验收。
 >
 > 后续第三十三至三十四段见 §38–§39：真实 `p005-s04→p006-s01` 跨页高位 A5 延音；`p002-s04` 补回被越界单框吞掉的第二小节，右小节四个三列和弦梁与各自印刷3恢复 24 个三连音成员并接上两条 E6/G5 tie，同模式纠正 `p001-s01` m4。第三十五段见 §40：`p002-s04` 左小节 5 个缺 raw 行的 G5 由同列唯一 raw 上成员、八组像素三梁与八个印刷3恢复，整线进入 App 逐谱校对 Score；D-053 仍未验收。
+>
+> 第三十六段见 §41：真实 `p004-s04` 三个低位 `stem_dir=both` 的 raw `note_32nd`（n013/n024/n036）在右缘列各被恰一高置信上方符梁覆盖，像素恰有两梁而非三梁，按既有双梁窄门投影为 `16th/1/4`，随后四小节统一收于2个四分音符、顶层由4/4 fallback变为带 warning 的2/4派生候选。同门在29系统内共改5系统/8音/82个后续onset；App真实输入回归、Python/CLI/JVM/模拟器编译与独立审计21/21通过；D-053仍未验收。
 
 ## 1. 本轮做到哪里
 
@@ -1276,3 +1278,49 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只覆盖 `p002-s04` 左小节这一完整八组二音和弦梁三连音及同列缺行恢复，右小节与其它系统未增新能力；其它多音/和弦/低/长/开口/跨小节/跨页弧，其余 tie/slur/tuplet/附点/节奏/声部组合，`p004-s04` 等真实拍号/调号 fallback、固定独立真值完整逐字段评分、最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
 
 **下一轮仍只继续 D-053**：先核对 `p004-s04` 在双梁像素修正后退回 4/4 fallback 的真实拍号证据，并逐项核对剩余系统的真实未决曲线与关系；只有原图/像素、端点和节奏证据可独立复核且不放松 fail-closed 才补窄门，否则保留明确未决。A-P、D-053 验收与 G-A/G-B 均未完成，不开始 #06。
+
+## 41. 第三十六段：真实 p004-s04 三个低位 stem=both 伪32分音符按双梁像素纠正，四小节统一收于2并显式派生2/4（2026-12-23，仍 running，未验收）
+
+**本轮仍只继续 D-053：先核对 `p004-s04` 退回 4/4 fallback 的真实证据，再把低位 `stem_dir=both` 的 raw `note_32nd` 接入既有“恰一高置信符梁、恰两条像素梁”窄门。没有开始 #06，没有改 raw、模型权重、全局检测阈值、冻结契约或真值。**
+
+### 41.1 真实 raw 与像素证据
+
+- 真实 `r5-s1-all` 彝族舞曲 `p004-s04` 的原裁图和归一化图与此前同源逐字节相同：[归一化图](artifacts/after-slice36/raw-evidence/p004-s04.normalized.png)（2380×286，SHA-256 `09603a39…9308`）、[raw-adaptive](artifacts/after-slice36/raw-evidence/p004-s04.raw-adaptive.json)（`beb3ca17…d004`）、[manifest](artifacts/after-slice36/raw-evidence/p004.manifest.json)（`bb0157be…dcf1`，`crop_sha256=b2e30070…12a7`）。源 PDF 为 `彝族舞曲（杨雪霏版）.pdf`，SHA-256 `36f29a89…0b1`，`p004` 是第5页；[该页四个系统左缘实看](artifacts/after-slice36/raw-evidence/p004-page5-four-system-openings.png)只见谱号/小节号，未见印刷拍号，raw 中也没有拍号行。因此本轮**不声称读到印刷拍号**，最终状态仍是带 warning 的派生候选。
+- 真实 p004-s04 在 raw 中有 **3 个**低位 `note_32nd` 的 `stem_dir` 为 `both`：`n013`（conf .914，bbox `[865.6,214.4,887.5,230.6]`）、`n024`（.780，`[1442.8,214.6,1466.2,230.5]`）、`n036`（.774，`[2020.2,214.5,2042.8,230.5]`）。三者各自在右缘列 `x=888/1466/2043` 上，恰有一个位于符头上方的高置信 raw beam 覆盖：`[885.4,56.5,1073.2,91.3]`（.998）、`[1463.1,56.2,1651.3,91.4]`（.978）、`[2041.1,77.1,2161.4,114.7]`（.995）。
+- 在上述列各取 x±2 共5列、灰度 `<128` 记暗，沿梁框纵向实测均**恰有两条**连续暗梁（不是三条）：`n013` 为行69–76高8px、83–91高9px；`n024` 为69–75高7px、83–90高8px；`n036` 为91–98高8px、105–112高8px。真实图局部见 [三个低位双梁 3×](artifacts/after-slice36/raw-evidence/p004-s04-stem-both-two-bar-context-3x.png)，独立复算记录见 [像素证据](artifacts/after-slice36/raw-evidence/p004-s04-stem-both-pixel-evidence.json)。
+- 修正前 p004-s04 仍是 46 个事件/4 小节（`[12,11,12,11]`），但各小节最晚声部末端为 `[2, 15/8, 15/8, 15/8]`，不满足统一小节总量，故顶层为 `4/4` fallback 与 `sem-time-fallback-001`。把这三个有直接像素反证的音符改为 `16th/1/4` 后，四小节末端均为 **2 个四分音符**；由既有“无印刷拍号且所有完整小节总量相等”规则才得到 **2/4 派生候选**，仍保留 `time_signature_derived_from_uniform_detected_durations_not_printed` 与 `sem-time-derived-001`，没有把它冒充印刷拍号。
+
+### 41.2 窄门实现与边界
+
+- 既有 `_beam_layer_note_types` 只处理 `stem_dir=up/down`；本轮为真实观察到的低位 `both` 分支增加 `x = int(round(box[2]))`（右缘stem列）。其它前置/后置门完全不变：仍须高置信 raw `note_32nd`、无附点/倚音、恰一个高置信 raw beam 完全在符头上方并覆盖该列，像素列在梁框高度内**恰两段**且每段高≥2px，才投影为 `16th`；1梁、3梁、无覆盖、非32nd、无图等全部保持原值。`up` 的右缘-2、`down` 的左缘+2、`both` 的右缘均显式限定，候选来源没有只针对某个 system_id 或文件名的特判。
+- Python 既有单测 `test_two_visible_beam_bars_reconcile_raw_32nd_to_16th_only` 补入 `stem_dir=both` 正例及 one-bar/three-bar 反例。生产代码未改 raw、音高、bbox、confidence、已有关系或顶层默认值；仅将确认的双梁音符投影为16分后，由原有完整小节算术与统一总量派生规则自然得到后续 onset 与拍号状态。源码身份 `4765005a…3561` → **`6fdbcfd43ede9349800e908129407adad43a324a33cc3cae2621a7242cb0809c`**，`lock.json` 与 App `LocalRecognitionHost.kt` 同值，权重 `0d62838e…22cd`、params `20a813f4…9b55` 未变。
+
+### 41.3 真实 before / after、其他同模式系统与 App 回归
+
+- 新身份下 8 次真实 `recognition-cli local-detect`（r5 p000–p006 + D-050 scan72 p003）共 **29/29 系统** exit0、stderr 空，stdout 的 source/weights/params、每系统结果 SHA/事件数/小节数/uncertainty 数全部与文件一致；严格 `line-result/1.1` schema **29/29**（[日志](artifacts/after-slice36/logs/)、[结果](artifacts/after-slice36/results/)、[schema 报告](artifacts/after-slice36/schema-validation.json)）。
+- 与第三十五段 29 份真实输出比 **24/29 逐字节相同**，恰 5 个系统变化。`p004/p004-s04.json` 仍 **4 小节 / 46 事件**、ID 集相同，仍为 `[12,11,12,11]`；仅 `n013/n024/n036` 的 `type 32nd→16th`、`duration 1/8→1/4`，以及其后 **31** 个 onset 各向后平移 `1/8`；其余事件字段、slur/tie、bbox、confidence、音高、声部与音序全不变。4 小节末端 `[2,15/8,15/8,15/8] → [2,2,2,2]`；顶层 time `4/4 fallback → 2/4 派生`，每小节 warning 由 fallback 改为 derived，受影响的 m2–m4 追加 `short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd`。uncertainties `2→2`：仅 `sem-time-fallback-001` 变为 `sem-time-derived-001`，`sem-key-fallback-001` 与曲线/关系未决均保留。结果 [p004-s04.json](artifacts/after-slice36/results/p004/p004-s04.json)。
+- 同一窄门在旧29份受跟踪结果中还纠正 4 个系统，共新增纠正 5 个 raw 音符、72 个后续 onset（全库共 8 音/82 onset）：
+
+| 系统 | 被纠正 raw 音符（32nd/1/8→16th/1/4） | 后续 onset 平移 `+1/8` 数 | 顶层拍号 before→after |
+|---|---|---:|---|
+| p002-s01 | n023 | 10 | 4/4 fallback→2/4 派生 |
+| p002-s02 | n001、n024 | 21 | 4/4 fallback→2/4 派生 |
+| p003-s01 | n013 | 10 | 4/4 fallback→4/4 fallback（m1末端仍15/8，不满足统一总量，不派生） |
+| p004-s04 | n013、n024、n036 | 31 | 4/4 fallback→2/4 派生 |
+| p005-s01 | n013 | 10 | 4/4 fallback→2/4 派生 |
+
+- 新增真实输入 App JVM 回归 `realP004S04StemBothTwoBarLowNotesDeriveTwoFourForAllMeasures`：整条新 LineResult 经 `NewRecognitionAdapter.toProofreadingPage` 得 **46 recognized notes / 4 小节**，四小节 `duration_ticks` 均 **960**；35个 `16th` 各 tick120、6个 `32nd` 各 tick60、5个 `eighth` 各 tick240，且时间/派生警告与 uncertainty 均仍在。此前那条高位短弧回归继续读旧 after-slice31 文件并保持通过；这只证明该批真实输出的应用层适配，**不是模拟器或 iPad 真机整本入口验收**。
+
+### 41.4 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品检测器单测 | **85/85 OK**（既有双梁像素单测扩展 `both` 正例及 one/three bar 反例，未放宽其它门槛） | [python-unittest.log](artifacts/after-slice36/logs/python-unittest.log) |
+| 真实 `local-detect` | 8 次 / **29 系统**全部 exit0、stderr 空、新身份/weights/params 与每系统结果 SHA 绑定；严格 schema **29/29** | [logs](artifacts/after-slice36/logs/)、[results](artifacts/after-slice36/results/)、[schema 报告](artifacts/after-slice36/schema-validation.json) |
+| 真实回归 | **24/29 份旧输出逐字节同**，恰5系统按像素证据改：8个音符 `32nd/1/8→16th/1/4`、82个后续 onset `+1/8`；其它事件字段不变；其中4系统顶层拍号变派生2/4、p003-s01保持fallback | [验证汇总](artifacts/after-slice36/validation-summary.json)、[独立审计](artifacts/after-slice36/audit-stem-both-meter-slice.json) |
+| App JVM / CLI / 编译 | **904/904**（112测试类，0失败/错误/跳过；新增真实 p004-s04 回归1条）、**29/29**（8类）；iOS模拟器目标编译 **BUILD SUCCESSFUL** | [Gradle 日志](artifacts/after-slice36/logs/gradle-app-cli-ios.log)、[验证汇总](artifacts/after-slice36/validation-summary.json) |
+| 独立审计 | **21/21**；不导入生产者，独立解码PNG并重读raw/manifest/旧新输出/日志/JUnit，复算3个beams与6条像素暗段、精确字段delta、4小节总量、拍号警告与不确定性、8次真实输出哈希及锁；`acceptance_claimed=false` | [审计脚本](audit_d053_stem_both_meter_slice.py)、[审计报告](artifacts/after-slice36/audit-stem-both-meter-slice.json) |
+
+- **D-053 仍不能关闭**：本轮只把有双梁像素独立证据的一类低位 `stem=both` 伪32分纠正，并让 p004-s04 的四小节完整时值均匀地产生显式派生2/4；p004-s04 仍没有印刷拍号证据，p003-s01 等仍有完整拍号/节奏未决，其它多音/和弦/低/长/开口/跨小节/跨页弧、其余 tie/slur/tuplet/附点/节奏/声部组合、固定独立真值完整逐字段评分、最终模拟器/iPad整本入口都未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
+
+**下一轮仍只继续 D-053**：继续逐项核对剩余真实系统的记谱字段与关系未决（含 p004-s03 等仍有明显记谱疑点的系统）；只有原图/像素、端点和节奏证据可独立复核、且不放松 fail-closed 才补窄门，否则保留明确未决。A-P、D-053 验收与 G-A/G-B 均未完成，不开始 #06。

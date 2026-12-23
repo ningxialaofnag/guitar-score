@@ -1,0 +1,231 @@
+{
+  "recorded_at": "2026-12-23T09:47:17+08:00",
+  "scope": "D-053 slice 36: confident raw note_32nd rows with stem_dir=both are reconciled to 16th only when the right-stem column has exactly one confident beam above and exactly two separated horizontal dark runs. On real p004-s04 this corrects n013/n024/n036, all four measures total two quarters, and existing uniform-total derivation emits 2/4 with explicit derived warning/uncertainty. It is not a printed-meter claim. Four other tracked real systems receive the same narrow correction. D-053 remains running and is not accepted.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "4765005a5a0f9508fa0041056e426248714196331b9ba66b002c785241023561",
+  "source_identity_after": "6fdbcfd43ede9349800e908129407adad43a324a33cc3cae2621a7242cb0809c",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "1380ca656b97d041fd9231ac06f0816269a49be3096f730898f9db462f942717",
+    "tools/local-pitch-detector/test_semantic_producer.py": "c82e218187035bbe435a97912d0c8eff292a50d83096e1e7a47cc01653623e09",
+    "tools/local-pitch-detector/lock.json": "24945b59ffe49f9ebd6b660e46c4c687c50cabd434a81c41863708d0b808d96d",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "7691b71b250577acf65e0d04ef661d73c114a01a2946c6b8183b43d02c0aa42f",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "3bb2680b137f26c4215ea3a1426010c45e04f8a696f50f0586b86fda5edc61df"
+  },
+  "python_unittest": {
+    "tests": 85,
+    "status": "OK",
+    "log": "5deb09b1af06b1685b181faabac9f1ffc00aa9ebcea2f935df44a65f9ffb7da5"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 904,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "log": "775d4e918662b2f4a2a01078fbf46ce1fb3fc63bef3394447b54367b074d2ef0"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "scan72-p003"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "750c1fa4d042e705b9471afad6f59e76f44fabc754f938d067ef3ef1cd828f0a"
+  },
+  "compared_prior_real_outputs": {
+    "count": 29,
+    "byte_identical": 24,
+    "changed": 5,
+    "changed_systems": [
+      "p002/p002-s01.json",
+      "p002/p002-s02.json",
+      "p003/p003-s01.json",
+      "p004/p004-s04.json",
+      "p005/p005-s01.json"
+    ]
+  },
+  "p004_s04": {
+    "before_measures": 4,
+    "after_measures": 4,
+    "events": 46,
+    "measure_event_counts": [
+      12,
+      11,
+      12,
+      11
+    ],
+    "corrected_ids": [
+      "n013",
+      "n024",
+      "n036"
+    ],
+    "before_type": "32nd",
+    "after_type": "16th",
+    "before_duration": "1/8",
+    "after_duration": "1/4",
+    "changed_field_counts": {
+      "type": 3,
+      "duration": 3,
+      "onset": 31
+    },
+    "measure_ends_before": [
+      "2",
+      "15/8",
+      "15/8",
+      "15/8"
+    ],
+    "measure_ends_after": [
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "time_before": {
+      "beats": 4,
+      "beat_type": 4
+    },
+    "time_after": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "time_warning_after": "time_signature_derived_from_uniform_detected_durations_not_printed",
+    "fallback_uncertainty_before": "sem-time-fallback-001",
+    "derived_uncertainty_after": "sem-time-derived-001",
+    "uncertainties_before": 2,
+    "uncertainties_after": 2,
+    "app_recognized_notes": 46,
+    "app_score_measures": 4,
+    "app_measure_duration_ticks_each": 960,
+    "app_result": "BUILD SUCCESSFUL with new real whole-line LineResult→Score regression"
+  },
+  "other_changed_real_systems": {
+    "p002/p002-s01.json": {
+      "corrected_ids": [
+        "n023"
+      ],
+      "changed_field_counts": {
+        "type": 1,
+        "duration": 1,
+        "onset": 10
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    "p002/p002-s02.json": {
+      "corrected_ids": [
+        "n001",
+        "n024"
+      ],
+      "changed_field_counts": {
+        "type": 2,
+        "duration": 2,
+        "onset": 21
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    "p003/p003-s01.json": {
+      "corrected_ids": [
+        "n013"
+      ],
+      "changed_field_counts": {
+        "type": 1,
+        "duration": 1,
+        "onset": 10
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 4,
+        "beat_type": 4
+      }
+    },
+    "p005/p005-s01.json": {
+      "corrected_ids": [
+        "n013"
+      ],
+      "changed_field_counts": {
+        "type": 1,
+        "duration": 1,
+        "onset": 10
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    }
+  },
+  "total_corrected_raw_notes": 8,
+  "total_shifted_later_onsets": 82,
+  "audit": {
+    "passed": 21,
+    "total": 21,
+    "acceptance_claimed": false,
+    "report": "21e6c45f6712699ae12c2f241826c3ca2e0f498c3d8a35e9bb097a74ecfd1b49"
+  },
+  "raw_evidence_sha256": {
+    "p004-page5-four-system-openings.png": "0c4d9a6b3a35c9ff3b2d1fa8c0d807d043590270ecfe88ad0b4034a62dfcdfac",
+    "p004-s04-stem-both-pixel-evidence.json": "1451448024c1d1428d057547780e6f34b198cd75cc16abc94ed2a7942aba5b1e",
+    "p004-s04-stem-both-two-bar-context-3x.png": "35c236db33a0454e53f62d44ea44797f3b0df764a32867800eeeb798e2d6eb1c",
+    "p004-s04.normalized.png": "09603a39bf0d680e0457fb4d277280dfd30165f0fe1af0d78607359bbe199308",
+    "p004-s04.raw-adaptive.json": "beb3ca17c686558a869e58d2810c6affdfa0a723a03363b503386de02d91d004",
+    "p004.manifest.json": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1"
+  },
+  "result_sha256": {
+    "p002/p002-s01.json": "c78b6ff6bc59ae3f537fa1046907e0ebc3e997b3edf643e511b132ce75f3adce",
+    "p002/p002-s02.json": "50dbb63fe0a8bcb935357b3ad5de2cd671cc446956b753cf59c619fc3b58cdba",
+    "p003/p003-s01.json": "3c1532f67e77965f2132d80283d6e79cc9cda21a6781ebdc5d4865ced8012fd8",
+    "p004/p004-s04.json": "c09b360bd2f1b61bc45bb4156344f0b157402c0ade4bc53fa92abb36265efa9e",
+    "p005/p005-s01.json": "9f9abfeb13ac88b51f23f32438c1d5b254d556a41cc4d018845902913dc509ae"
+  }
+}

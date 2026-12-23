@@ -1,0 +1,146 @@
+{
+  "schema": "d053-stem-both-two-bar-pixel-evidence/1",
+  "scope": "Real p004-s04 raw note_32nd rows labelled stem_dir=both with exactly one confident beam wholly above the notehead. At the right-stem column the normalised image has exactly two separated horizontal dark runs. This is evidence only; raw rows are not modified.",
+  "source_pdf_sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1",
+  "crop_sha256": "b2e3007063364efe70185085bf9eda22fdbb27664eeee2e88f7150ff59c412a7",
+  "normalized_png_sha256": "09603a39bf0d680e0457fb4d277280dfd30165f0fe1af0d78607359bbe199308",
+  "raw_adaptive_sha256": "beb3ca17c686558a869e58d2810c6affdfa0a723a03363b503386de02d91d004",
+  "width": 2380,
+  "height": 286,
+  "threshold_gray_less_than": 128,
+  "run_column_half_width": 2,
+  "items": [
+    {
+      "event_id": "n013",
+      "raw_class": "note_32nd",
+      "raw_confidence": 0.914,
+      "stem_dir": "both",
+      "raw_bbox": [
+        865.6,
+        214.4,
+        887.5,
+        230.6
+      ],
+      "right_stem_column_x": 888,
+      "covering_raw_beam": {
+        "bbox": [
+          885.4,
+          56.5,
+          1073.2,
+          91.3
+        ],
+        "confidence": 0.998
+      },
+      "dark_runs": [
+        {
+          "first_row": 69,
+          "last_row": 76,
+          "height_px": 8
+        },
+        {
+          "first_row": 83,
+          "last_row": 91,
+          "height_px": 9
+        }
+      ],
+      "run_count": 2,
+      "all_run_heights_at_least_2px": true,
+      "before": {
+        "type": "32nd",
+        "duration": "1/8"
+      },
+      "after": {
+        "type": "16th",
+        "duration": "1/4"
+      }
+    },
+    {
+      "event_id": "n024",
+      "raw_class": "note_32nd",
+      "raw_confidence": 0.78,
+      "stem_dir": "both",
+      "raw_bbox": [
+        1442.8,
+        214.6,
+        1466.2,
+        230.5
+      ],
+      "right_stem_column_x": 1466,
+      "covering_raw_beam": {
+        "bbox": [
+          1463.1,
+          56.2,
+          1651.3,
+          91.4
+        ],
+        "confidence": 0.978
+      },
+      "dark_runs": [
+        {
+          "first_row": 69,
+          "last_row": 75,
+          "height_px": 7
+        },
+        {
+          "first_row": 83,
+          "last_row": 90,
+          "height_px": 8
+        }
+      ],
+      "run_count": 2,
+      "all_run_heights_at_least_2px": true,
+      "before": {
+        "type": "32nd",
+        "duration": "1/8"
+      },
+      "after": {
+        "type": "16th",
+        "duration": "1/4"
+      }
+    },
+    {
+      "event_id": "n036",
+      "raw_class": "note_32nd",
+      "raw_confidence": 0.774,
+      "stem_dir": "both",
+      "raw_bbox": [
+        2020.2,
+        214.5,
+        2042.8,
+        230.5
+      ],
+      "right_stem_column_x": 2043,
+      "covering_raw_beam": {
+        "bbox": [
+          2041.1,
+          77.1,
+          2161.4,
+          114.7
+        ],
+        "confidence": 0.995
+      },
+      "dark_runs": [
+        {
+          "first_row": 91,
+          "last_row": 98,
+          "height_px": 8
+        },
+        {
+          "first_row": 105,
+          "last_row": 112,
+          "height_px": 8
+        }
+      ],
+      "run_count": 2,
+      "all_run_heights_at_least_2px": true,
+      "before": {
+        "type": "32nd",
+        "duration": "1/8"
+      },
+      "after": {
+        "type": "16th",
+        "duration": "1/4"
+      }
+    }
+  ]
+}

@@ -1762,9 +1762,13 @@ class SemanticProducerTests(unittest.TestCase):
 
         mapped, note = run()
         self.assertEqual(mapped, {id(note): "16th"})
+        mapped, low_note = run(stem_dir="both")
+        self.assertEqual(mapped, {id(low_note): "16th"})
         for label, kwargs in {
             "one_bar": {"bars": 1},
             "three_bars": {"bars": 3},
+            "both_one_bar": {"bars": 1, "stem_dir": "both"},
+            "both_three_bars": {"bars": 3, "stem_dir": "both"},
             "no_stem_direction": {"stem_dir": "<na>"},
             "raw_class_is_not_32nd": {"note_cls": "note_16th"},
         }.items():

@@ -1,0 +1,624 @@
+{
+  "schema_version": "d053-stem-both-meter-slice-audit/1",
+  "scope": "D-053 slice 36: confident raw note_32nd rows labelled stem_dir=both whose right stem column crosses exactly two separated horizontal pixel bars are projected as 16th only under the existing one-covering-beam gate. On real p004-s04 this corrects n013/n024/n036, all four measures total two quarters, and the existing uniform-total derivation emits 2/4 with its explicit derived warning and uncertainty; no printed meter claim is made. Other changed real systems use the same gate. D-053 remains running.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "4765005a5a0f9508fa0041056e426248714196331b9ba66b002c785241023561",
+  "source_identity_after": "6fdbcfd43ede9349800e908129407adad43a324a33cc3cae2621a7242cb0809c",
+  "weights_and_params_unchanged": true,
+  "checks_total": 21,
+  "checks_passed": 21,
+  "all_checks_pass": true,
+  "checks": [
+    {
+      "name": "24_of_29_prior_real_outputs_byte_identical_and_exact_five_changed",
+      "pass": true,
+      "detail": {
+        "byte_identical": 24,
+        "changed": [
+          "p002/p002-s01.json",
+          "p002/p002-s02.json",
+          "p003/p003-s01.json",
+          "p004/p004-s04.json",
+          "p005/p005-s01.json"
+        ]
+      }
+    },
+    {
+      "name": "29_of_29_real_outputs_pass_strict_line_result_1_1_schema",
+      "pass": true,
+      "detail": {
+        "valid": 29,
+        "total": 29
+      }
+    },
+    {
+      "name": "8_real_runs_29_systems_exit_zero_empty_stderr_new_identity_and_hash_bound",
+      "pass": true,
+      "detail": {
+        "runs": 8,
+        "systems": 29,
+        "source_sha256": "6fdbcfd43ede9349800e908129407adad43a324a33cc3cae2621a7242cb0809c"
+      }
+    },
+    {
+      "name": "identity_lock_and_app_host_match_new_source_and_weights_params_unchanged",
+      "pass": true,
+      "detail": {
+        "source": "6fdbcfd43ede9349800e908129407adad43a324a33cc3cae2621a7242cb0809c",
+        "weights": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "params": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55"
+      }
+    },
+    {
+      "name": "python_85_tests_pass_and_include_stem_both_two_bar_positive_and_negative_cases",
+      "pass": true,
+      "detail": "OK"
+    },
+    {
+      "name": "app_jvm_904_cli_29_pass_and_ios_simulator_compile_succeeds",
+      "pass": true,
+      "detail": {
+        "app_files": 112,
+        "app": {
+          "tests": 904,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "cli_files": 8,
+        "cli": {
+          "tests": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "new_real_input_jvm_regression_reads_slice36_and_passes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw_normalized_and_crop_manifest_are_hash_bound_for_p004_s04",
+      "pass": true,
+      "detail": {
+        "raw": "beb3ca17c686558a869e58d2810c6affdfa0a723a03363b503386de02d91d004",
+        "normalized": "09603a39bf0d680e0457fb4d277280dfd30165f0fe1af0d78607359bbe199308",
+        "size": [
+          2380,
+          286
+        ]
+      }
+    },
+    {
+      "name": "n013_maps_to_one_raw_note_32nd",
+      "pass": true,
+      "detail": {
+        "matches": 1
+      }
+    },
+    {
+      "name": "n024_maps_to_one_raw_note_32nd",
+      "pass": true,
+      "detail": {
+        "matches": 1
+      }
+    },
+    {
+      "name": "n036_maps_to_one_raw_note_32nd",
+      "pass": true,
+      "detail": {
+        "matches": 1
+      }
+    },
+    {
+      "name": "three_low_stem_both_raw_32nds_each_have_one_above_beam_and_exactly_two_pixel_bars",
+      "pass": true,
+      "detail": [
+        {
+          "event_id": "n013",
+          "raw_bbox": [
+            865.6,
+            214.4,
+            887.5,
+            230.6
+          ],
+          "raw_confidence": 0.914,
+          "stem_dir": "both",
+          "right_stem_column_x": 888,
+          "covering_beam_count": 1,
+          "covering_beam": [
+            885.4,
+            56.5,
+            1073.2,
+            91.3
+          ],
+          "dark_runs": [
+            {
+              "first_row": 69,
+              "last_row": 76,
+              "height_px": 8
+            },
+            {
+              "first_row": 83,
+              "last_row": 91,
+              "height_px": 9
+            }
+          ]
+        },
+        {
+          "event_id": "n024",
+          "raw_bbox": [
+            1442.8,
+            214.6,
+            1466.2,
+            230.5
+          ],
+          "raw_confidence": 0.78,
+          "stem_dir": "both",
+          "right_stem_column_x": 1466,
+          "covering_beam_count": 1,
+          "covering_beam": [
+            1463.1,
+            56.2,
+            1651.3,
+            91.4
+          ],
+          "dark_runs": [
+            {
+              "first_row": 69,
+              "last_row": 75,
+              "height_px": 7
+            },
+            {
+              "first_row": 83,
+              "last_row": 90,
+              "height_px": 8
+            }
+          ]
+        },
+        {
+          "event_id": "n036",
+          "raw_bbox": [
+            2020.2,
+            214.5,
+            2042.8,
+            230.5
+          ],
+          "raw_confidence": 0.774,
+          "stem_dir": "both",
+          "right_stem_column_x": 2043,
+          "covering_beam_count": 1,
+          "covering_beam": [
+            2041.1,
+            77.1,
+            2161.4,
+            114.7
+          ],
+          "dark_runs": [
+            {
+              "first_row": 91,
+              "last_row": 98,
+              "height_px": 8
+            },
+            {
+              "first_row": 105,
+              "last_row": 112,
+              "height_px": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "p004_s04_keeps_four_measures_46_events_and_same_ids",
+      "pass": true,
+      "detail": {
+        "event_counts": [
+          12,
+          11,
+          12,
+          11
+        ]
+      }
+    },
+    {
+      "name": "p004_s04_only_type_duration_and_onset_change",
+      "pass": true,
+      "detail": {
+        "duration": 3,
+        "type": 3,
+        "onset": 31
+      }
+    },
+    {
+      "name": "three_corrected_notes_change_only_32nd_1_8_to_16th_1_4",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "31_later_p004_s04_onsets_move_by_exactly_one_eighth_quarter_note",
+      "pass": true,
+      "detail": {
+        "count": 31,
+        "shift_quarters": "1/8"
+      }
+    },
+    {
+      "name": "all_four_p004_s04_measures_now_end_at_two_quarters",
+      "pass": true,
+      "detail": {
+        "before": [
+          "2",
+          "15/8",
+          "15/8",
+          "15/8"
+        ],
+        "after": [
+          "2",
+          "2",
+          "2",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "p004_s04_meter_changes_from_explicit_fallback_to_explicit_derived_two_four",
+      "pass": true,
+      "detail": {
+        "before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "after": {
+          "beats": 2,
+          "beat_type": 4
+        }
+      }
+    },
+    {
+      "name": "p004_s04_derived_meter_warnings_are_added_only_to_affected_measures",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004_s04_replaces_only_time_fallback_uncertainty_with_derived_uncertainty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all_five_changed_systems_only_reconcile_their_two_bar_notes_and_later_onsets",
+      "pass": true,
+      "detail": {
+        "p002/p002-s01.json": {
+          "corrected_notes": [
+            "n023"
+          ],
+          "changed_fields": {
+            "duration": 1,
+            "type": 1,
+            "onset": 10
+          },
+          "time_before": {
+            "beats": 4,
+            "beat_type": 4
+          },
+          "time_after": {
+            "beats": 2,
+            "beat_type": 4
+          }
+        },
+        "p002/p002-s02.json": {
+          "corrected_notes": [
+            "n001",
+            "n024"
+          ],
+          "changed_fields": {
+            "duration": 2,
+            "type": 2,
+            "onset": 21
+          },
+          "time_before": {
+            "beats": 4,
+            "beat_type": 4
+          },
+          "time_after": {
+            "beats": 2,
+            "beat_type": 4
+          }
+        },
+        "p003/p003-s01.json": {
+          "corrected_notes": [
+            "n013"
+          ],
+          "changed_fields": {
+            "duration": 1,
+            "type": 1,
+            "onset": 10
+          },
+          "time_before": {
+            "beats": 4,
+            "beat_type": 4
+          },
+          "time_after": {
+            "beats": 4,
+            "beat_type": 4
+          }
+        },
+        "p004/p004-s04.json": {
+          "corrected_notes": [
+            "n013",
+            "n024",
+            "n036"
+          ],
+          "changed_fields": {
+            "duration": 3,
+            "type": 3,
+            "onset": 31
+          },
+          "time_before": {
+            "beats": 4,
+            "beat_type": 4
+          },
+          "time_after": {
+            "beats": 2,
+            "beat_type": 4
+          }
+        },
+        "p005/p005-s01.json": {
+          "corrected_notes": [
+            "n013"
+          ],
+          "changed_fields": {
+            "duration": 1,
+            "type": 1,
+            "onset": 10
+          },
+          "time_before": {
+            "beats": 4,
+            "beat_type": 4
+          },
+          "time_after": {
+            "beats": 2,
+            "beat_type": 4
+          }
+        }
+      }
+    }
+  ],
+  "byte_identical_prior_outputs": 24,
+  "real_delta": {
+    "p002/p002-s01.json": {
+      "corrected_notes": [
+        "n023"
+      ],
+      "changed_fields": {
+        "duration": 1,
+        "type": 1,
+        "onset": 10
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    "p002/p002-s02.json": {
+      "corrected_notes": [
+        "n001",
+        "n024"
+      ],
+      "changed_fields": {
+        "duration": 2,
+        "type": 2,
+        "onset": 21
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    "p003/p003-s01.json": {
+      "corrected_notes": [
+        "n013"
+      ],
+      "changed_fields": {
+        "duration": 1,
+        "type": 1,
+        "onset": 10
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 4,
+        "beat_type": 4
+      }
+    },
+    "p004/p004-s04.json": {
+      "corrected_notes": [
+        "n013",
+        "n024",
+        "n036"
+      ],
+      "changed_fields": {
+        "duration": 3,
+        "type": 3,
+        "onset": 31
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    "p005/p005-s01.json": {
+      "corrected_notes": [
+        "n013"
+      ],
+      "changed_fields": {
+        "duration": 1,
+        "type": 1,
+        "onset": 10
+      },
+      "time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_after": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    }
+  },
+  "p004_s04": {
+    "events": 46,
+    "measures": 4,
+    "changed_fields": {
+      "duration": 3,
+      "type": 3,
+      "onset": 31
+    },
+    "time_before": {
+      "beats": 4,
+      "beat_type": 4
+    },
+    "time_after": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "measure_ends_before": [
+      "2",
+      "15/8",
+      "15/8",
+      "15/8"
+    ],
+    "measure_ends_after": [
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "stem_both_pixel_evidence": [
+      {
+        "event_id": "n013",
+        "raw_bbox": [
+          865.6,
+          214.4,
+          887.5,
+          230.6
+        ],
+        "raw_confidence": 0.914,
+        "stem_dir": "both",
+        "right_stem_column_x": 888,
+        "covering_beam_count": 1,
+        "covering_beam": [
+          885.4,
+          56.5,
+          1073.2,
+          91.3
+        ],
+        "dark_runs": [
+          {
+            "first_row": 69,
+            "last_row": 76,
+            "height_px": 8
+          },
+          {
+            "first_row": 83,
+            "last_row": 91,
+            "height_px": 9
+          }
+        ]
+      },
+      {
+        "event_id": "n024",
+        "raw_bbox": [
+          1442.8,
+          214.6,
+          1466.2,
+          230.5
+        ],
+        "raw_confidence": 0.78,
+        "stem_dir": "both",
+        "right_stem_column_x": 1466,
+        "covering_beam_count": 1,
+        "covering_beam": [
+          1463.1,
+          56.2,
+          1651.3,
+          91.4
+        ],
+        "dark_runs": [
+          {
+            "first_row": 69,
+            "last_row": 75,
+            "height_px": 7
+          },
+          {
+            "first_row": 83,
+            "last_row": 90,
+            "height_px": 8
+          }
+        ]
+      },
+      {
+        "event_id": "n036",
+        "raw_bbox": [
+          2020.2,
+          214.5,
+          2042.8,
+          230.5
+        ],
+        "raw_confidence": 0.774,
+        "stem_dir": "both",
+        "right_stem_column_x": 2043,
+        "covering_beam_count": 1,
+        "covering_beam": [
+          2041.1,
+          77.1,
+          2161.4,
+          114.7
+        ],
+        "dark_runs": [
+          {
+            "first_row": 91,
+            "last_row": 98,
+            "height_px": 8
+          },
+          {
+            "first_row": 105,
+            "last_row": 112,
+            "height_px": 8
+          }
+        ]
+      }
+    ],
+    "uncertainties_before": 2,
+    "uncertainties_after": 2
+  },
+  "artifact_sha256": {
+    "p004_raw": "beb3ca17c686558a869e58d2810c6affdfa0a723a03363b503386de02d91d004",
+    "p004_normalized": "09603a39bf0d680e0457fb4d277280dfd30165f0fe1af0d78607359bbe199308",
+    "p004_manifest": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1",
+    "p004_s04_result": "c09b360bd2f1b61bc45bb4156344f0b157402c0ade4bc53fa92abb36265efa9e",
+    "semantic_producer": "1380ca656b97d041fd9231ac06f0816269a49be3096f730898f9db462f942717",
+    "semantic_producer_test": "c82e218187035bbe435a97912d0c8eff292a50d83096e1e7a47cc01653623e09",
+    "jvm_real_input_test": "3bb2680b137f26c4215ea3a1426010c45e04f8a696f50f0586b86fda5edc61df",
+    "python_unittest_log": "5deb09b1af06b1685b181faabac9f1ffc00aa9ebcea2f935df44a65f9ffb7da5",
+    "gradle_log": "775d4e918662b2f4a2a01078fbf46ce1fb3fc63bef3394447b54367b074d2ef0"
+  }
+}
