@@ -1135,6 +1135,76 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
         self.assertIn("share one concrete voice", json.dumps(out["uncertainties"]))
 
+    def test_chord_ties_project_only_the_unique_member_immediately_below_each_curve(self):
+        def chord_tie_case(*, third_column: bool = False, mutate_bottom_pitch: bool = False):
+            top1 = event("n001", 100, 40)
+            top2 = event("n002", 150, 40)
+            bottom1 = event("n003", 100, 60)
+            bottom2 = event("n004", 150, 60)
+            for item, step, onset in (
+                (top1, "D", "0"), (top2, "D", "1/2"),
+                (bottom1, "E", "0"), (bottom2, "E", "1/2"),
+            ):
+                item.update(
+                    step=step, octave=5, duration="1/2", type="eighth",
+                    onset=onset, voice="1",
+                )
+            events = [top1, top2, bottom1, bottom2]
+            if mutate_bottom_pitch:
+                bottom2.update(step="F")
+            rows = [raw("measure", 0, 20, 1000, 95)]
+            if third_column:
+                top3 = event("n005", 200, 40)
+                bottom3 = event("n006", 200, 60)
+                for item, step in ((top3, "D"), (bottom3, "E")):
+                    item.update(
+                        step=step, octave=5, duration="1/2", type="eighth",
+                        onset="1", voice="1",
+                    )
+                events.extend([top3, bottom3])
+                rows.append(raw("curve", 106, 44, 194, 48, conf=0.997))
+            else:
+                # Upper member's tie: the strict vertical band already admits
+                # only the two upper noteheads.  Omit it for the different-
+                # pitch negative so the unresolved assertion isolates the
+                # lower multi-event curve.
+                if not mutate_bottom_pitch:
+                    rows.append(raw("curve", 106, 15, 144, 28, conf=0.994))
+                # Lower member's tie: the old vertical band admits both A5
+                # and E5 at both columns (four events).  Only E5 notehead tops
+                # sit 0..8 px below this curve's bottom.
+                rows.append(raw("curve", 106, 45, 144, 48, conf=0.997))
+            uncertainties = []
+            slurs, ties, pixel_resolved = producer._project_curves(
+                [events], rows, [[0, 20, 1000, 95]], W, H, uncertainties,
+            )
+            return events, slurs, ties, pixel_resolved, uncertainties
+
+        events, slurs, ties, pixel_resolved, uncertainties = chord_tie_case()
+        self.assertEqual((slurs, ties, pixel_resolved), (set(), {0}, set()))
+        by_id = {item["id"]: item for item in events}
+        self.assertEqual(by_id["n001"]["tie"], {"start": True, "stop": False})
+        self.assertEqual(by_id["n002"]["tie"], {"start": False, "stop": True})
+        self.assertEqual(by_id["n003"]["tie"], {"start": True, "stop": False})
+        self.assertEqual(by_id["n004"]["tie"], {"start": False, "stop": True})
+        self.assertTrue(all(item["slur"] is None for item in events))
+        self.assertEqual(uncertainties, [])
+
+        # A third printed column under the lower curve is still ambiguous.
+        events, slurs, ties, pixel_resolved, uncertainties = chord_tie_case(third_column=True)
+        self.assertEqual((slurs, ties, pixel_resolved), (set(), set(), set()))
+        self.assertTrue(all(item["tie"] is None for item in events))
+        self.assertEqual(len(uncertainties), 1)
+        self.assertIn("admits 6 vertically proximate events", uncertainties[0]["reason"])
+
+        # The same chord-member geometry with different written pitches is
+        # not narrowed into a tie (or guessed as a slur).
+        events, slurs, ties, pixel_resolved, uncertainties = chord_tie_case(mutate_bottom_pitch=True)
+        self.assertEqual((slurs, ties, pixel_resolved), (set(), set(), set()))
+        self.assertTrue(all(item["tie"] is None and item["slur"] is None for item in events))
+        self.assertEqual(len(uncertainties), 1)
+        self.assertIn("admits 4 vertically proximate events", uncertainties[0]["reason"])
+
     def test_curve_endpoints_require_vertical_band_and_open_end_is_named_not_projected(self):
         # A low-staff curve passes beneath two unrelated upper-staff notes.
         # Only the vertically proximate low note can be an endpoint; reaching

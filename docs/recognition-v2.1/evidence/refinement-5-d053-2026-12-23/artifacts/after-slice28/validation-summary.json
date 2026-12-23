@@ -1,0 +1,166 @@
+{
+  "recorded_at": "2026-12-23T08:03:46+08:00",
+  "scope": "D-053 slice 28: in real p004-s03, project the lower member E5 tie of the two-note chord from the lower raw curve using a unique immediate-above notehead pair in exactly two printed chord columns; preserve all other real outputs. Still running, not acceptance.",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": true,
+  "source_identity_before": "b3aadd62b60219e726234fc085067d9252d981da6ebec4e04489209c46bde5ed",
+  "source_identity_after": "1ba37dedea6660cf58f52b7d3185491d67597581c2e9429dba4a5875bd7388e7",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "50548af08c0ec7293ad04d881b242f1a0cde2bee30322d776c522daf3aa68795",
+    "tools/local-pitch-detector/test_semantic_producer.py": "efeb0cc606be1f368d71ec6b4374b0f8c207efa871047dd50e2438a3d230417b",
+    "tools/local-pitch-detector/lock.json": "e29031e4c23c72cc051753b5ed8854679b918780f04311b0b9cb62e7b82fae14",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "1009e5153076ac34b42af2610356bfa10725b813dd76d655eec106e4ee4cbe67",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "46900d984078898038ca04ee42e53a1ef66c58c46df89b79f2627a8dcf6adc85"
+  },
+  "python_unittest": {
+    "files": 5,
+    "tests": 75,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 894,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "real_local_detect_runs": {
+    "p000": 4,
+    "p002-page": 4,
+    "p003": 4,
+    "p004": 4,
+    "p005": 4,
+    "r5-p001-page": 4,
+    "d050": 1,
+    "runs": 7,
+    "systems_total": 25,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 25,
+    "total": 25,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json"
+  },
+  "compared_prior_real_outputs": {
+    "count": 25,
+    "byte_identical": 24,
+    "changed": 1,
+    "changed_systems": [
+      "p004-s03"
+    ],
+    "added_tie_pair": [
+      "n053",
+      "n055"
+    ],
+    "also_preexisting_tie_pair_unchanged": [
+      "n052",
+      "n054"
+    ],
+    "only_tie_endpoints_changed_and_curve_uncertainty_removed": true,
+    "all_other_fields_identical": true
+  },
+  "new_tie_pairs": {
+    "p004-s03": [
+      [
+        "n053",
+        "n055"
+      ]
+    ]
+  },
+  "p004_s03_before_sha256": "b3089fe91019c7eeb02d7124a4771b82f0313b548fda0d095c7912371721171b",
+  "p004_s03_after_sha256": "be80d4284b18e43dbf759c5f32d2e122c837a30ed9486370d4cda70c0a65f87f",
+  "raw_evidence": {
+    "raw_adaptive_sha256": "8ac2539edd0065653c8990630526118ed20e512d04c69548c5d85ce9ad38b3ec",
+    "normalized_png_sha256": "14ca2517e75187198b91e7d87bbb6581c6767b1e759411d3fef699c38030f8a7",
+    "manifest_sha256": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1",
+    "upper_curve": [
+      2096.8,
+      53.0,
+      2125.4,
+      62.0
+    ],
+    "lower_curve": [
+      2096.6,
+      75.0,
+      2126.1,
+      85.2
+    ],
+    "upper_curve_conf": 0.994,
+    "lower_curve_conf": 0.997,
+    "geometry": {
+      "upper_admitted": [
+        {
+          "id": "n052",
+          "gap_event_top_minus_curve_bottom_px": 3.6
+        },
+        {
+          "id": "n054",
+          "gap_event_top_minus_curve_bottom_px": 3.9
+        }
+      ],
+      "lower_admitted": [
+        {
+          "id": "n053",
+          "gap_event_top_minus_curve_bottom_px": 3.1
+        },
+        {
+          "id": "n052",
+          "gap_event_top_minus_curve_bottom_px": -19.6
+        },
+        {
+          "id": "n054",
+          "gap_event_top_minus_curve_bottom_px": -19.3
+        },
+        {
+          "id": "n055",
+          "gap_event_top_minus_curve_bottom_px": 3.0
+        }
+      ],
+      "lower_columns": [
+        [
+          "n053",
+          "n052"
+        ],
+        [
+          "n054",
+          "n055"
+        ]
+      ],
+      "selected_pairs": [
+        [
+          "n052",
+          "n054"
+        ],
+        [
+          "n053",
+          "n055"
+        ]
+      ]
+    }
+  },
+  "independent_audit": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice28/audit-chord-tie-slice.json",
+    "expectations_pass": true,
+    "expectation_count": 17,
+    "sha256": "e4b56b6f4162dada88e0ee925cea197f331ee26c51463e67fb8585b79e76ae4e"
+  },
+  "evidence_paths": [
+    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice28/",
+    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/audit_d053_chord_tie_slice.py"
+  ]
+}

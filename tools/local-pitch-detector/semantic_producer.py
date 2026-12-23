@@ -1283,6 +1283,106 @@ def _curve_vertically_admits_event(
     )
 
 
+def _curve_immediately_above_notehead(
+    curve: list[float], event: dict[str, Any], height: float,
+) -> bool:
+    """Whether this curve sits immediately above the printed notehead.
+
+    A tie drawn above a notehead most often starts just above the notehead's
+    top edge.  In a stacked chord a lower curve can overlap the upper member's
+    box while still sitting a few pixels above the lower member it actually
+    joins.  This stricter, one-sided gap distinguishes that target from the
+    other vertically proximate chord members.  It is used only to narrow an
+    already vertically admitted multi-event curve, never to invent one.
+    """
+    box = _box(event.get("bbox"))
+    if box is None:
+        return False
+    notehead_top = box[1] * height
+    gap = notehead_top - curve[3]
+    return 0.0 <= gap <= _CURVE_ENDPOINT_Y_TOLERANCE
+
+
+def _narrow_chord_tie_pair_from_immediately_below_noteheads(
+    curve: list[float],
+    hits: list[tuple[int, int, dict[str, Any], float, float, float]],
+    width: float,
+    height: float,
+) -> list[tuple[int, int, dict[str, Any], float, float, float]] | None:
+    """Narrow a multi-event curve to one tied member in each of two chord columns.
+
+    A raw curve is generic.  When both columns of a two-note chord are printed
+    at the same x, the vertical band can admit both chord members on both
+    sides (four events).  Accept this only when the admitted events occupy
+    exactly two horizontally overlapping printed columns, each column is a
+    chord with at least two admitted members, exactly one member in each
+    column has its notehead top 0..8 px below the curve's bottom edge, and the
+    two selected events share one written pitch.  Other chord arcs, curves
+    with a third column, and a member pair with different spellings stay
+    unresolved; all later endpoint/voice/onset/contiguity checks still apply.
+    """
+    if len(hits) <= 2:
+        return None
+    columns: list[list[Any]] = []
+    for item in sorted(hits, key=lambda candidate: (candidate[5], candidate[0], candidate[1])):
+        box = _box(item[2].get("bbox"))
+        if box is None:
+            return None
+        left, right = box[0] * width, box[2] * width
+        overlaps = [
+            index for index, column in enumerate(columns)
+            if left < column[1] and column[0] < right
+        ]
+        if len(overlaps) > 1:
+            return None
+        if overlaps:
+            column = columns[overlaps[0]]
+            column[0] = min(column[0], left)
+            column[1] = max(column[1], right)
+            column[2].append(item)
+        else:
+            columns.append([left, right, [item]])
+    if len(columns) != 2 or any(len(column[2]) < 2 for column in columns):
+        return None
+    selected = []
+    for _, _, members in columns:
+        immediate = [
+            item for item in members
+            if _curve_immediately_above_notehead(curve, item[2], height)
+        ]
+        if len(immediate) != 1:
+            return None
+        selected.append(immediate[0])
+    selected.sort(key=lambda item: (item[5], item[0], item[1]))
+    first, second = selected[0][2], selected[1][2]
+    if first.get("step") is None or first.get("octave") is None or second.get("step") is None or second.get("octave") is None:
+        return None
+    if (
+        (first.get("step"), first.get("alter"), first.get("octave"))
+        != (second.get("step"), second.get("alter"), second.get("octave"))
+    ):
+        return None
+    # Do not merely replace the generic multi-event diagnostic with a later
+    # endpoint error.  Narrowing may proceed only when both selected members
+    # already have concrete note/voice/type/duration/onset evidence and no
+    # pre-existing tie/slur; otherwise retain the original unresolved reason.
+    for event in (first, second):
+        if (
+            event.get("kind") != "note"
+            or event.get("rest") or event.get("grace")
+            or not isinstance(event.get("voice"), str)
+            or event.get("voice") in ("", "unassigned", "unspecified")
+            or not isinstance(event.get("onset"), str)
+            or not isinstance(event.get("duration"), str)
+            or not isinstance(event.get("type"), str)
+            or event.get("tie") is not None or event.get("slur") is not None
+        ):
+            return None
+    if first.get("voice") != second.get("voice"):
+        return None
+    return selected
+
+
 def _complete_measure_end(events: list[dict[str, Any]]) -> Fraction | None:
     """Return the completed measure clock only when every non-grace event is known."""
     ends: list[Fraction] = []
@@ -1550,6 +1650,19 @@ def _project_curves(
         if not hits and len(horizontally_admitted) == 2:
             hits = list(horizontally_admitted)
         hits.sort(key=lambda item: (item[5], item[0], item[1]))
+        chord_columns_narrowed = False
+        if len(hits) > 2:
+            # A curve drawn just above one tied voice of a two-note chord can
+            # admit both chord members on both sides.  Only a unique
+            # immediately-below-notehead same-pitch member in each of exactly
+            # two printed columns may narrow that hit set; every later gate is
+            # unchanged.  Non-chord and ambiguous curves retain the old reason.
+            narrowed = _narrow_chord_tie_pair_from_immediately_below_noteheads(
+                curve, hits, width, height,
+            )
+            if narrowed is not None:
+                hits = narrowed
+                chord_columns_narrowed = True
 
         reason: str | None = None
         same_pitch = False
@@ -1660,6 +1773,12 @@ def _project_curves(
                 reason = "raw curve endpoint already carries a tie"
             elif any(
                 item is not start and item is not stop
+                and not (
+                    chord_columns_narrowed and (
+                        (start[3] < item[4] and item[3] < start[4])
+                        or (stop[3] < item[4] and item[3] < stop[4])
+                    )
+                )
                 and start[5] < item[5] < stop[5]
                 for item in flat
             ):

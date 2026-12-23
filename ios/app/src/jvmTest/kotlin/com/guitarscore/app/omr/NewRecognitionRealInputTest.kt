@@ -271,6 +271,65 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realChordMemberTiesEnterProofreadingScoreAsTwoDistinctPairs() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice28/results/p004/p004-s03.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        val sourceEvents = line.measures.flatMap { it.events }
+        assertEquals(55, sourceEvents.size)
+        assertEquals(2, sourceEvents.count { it.tie?.start == true })
+        assertEquals(2, sourceEvents.count { it.tie?.stop == true })
+        assertEquals(4, sourceEvents.count { it.tie != null })
+        val sourceById = sourceEvents.associateBy { it.id }
+        for ((startId, stopId, step) in listOf(
+            Triple("n052", "n054", "A"),
+            Triple("n053", "n055", "E"),
+        )) {
+            assertEquals(step, sourceById.getValue(startId).step)
+            assertEquals(step, sourceById.getValue(stopId).step)
+            assertEquals(5, sourceById.getValue(startId).octave)
+            assertEquals(5, sourceById.getValue(stopId).octave)
+            assertEquals(true, sourceById.getValue(startId).tie?.start)
+            assertTrue(sourceById.getValue(startId).tie?.stop == false)
+            assertEquals(true, sourceById.getValue(stopId).tie?.stop)
+            assertTrue(sourceById.getValue(stopId).tie?.start == false)
+        }
+
+        val page = RasterPage(
+            page_id = "p004#p1", width_px = 4885, height_px = 520, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0, elapsedMs = 123,
+            rawAssetSha256 = "g".repeat(64), width = 4885, height = 520,
+            title = "彝族舞曲 p004-s03 chord member ties",
+        ).page
+        assertEquals(55, proof.recognized_notes.size)
+        assertEquals(2, proof.score.measures.size)
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(55, scoreEvents.size)
+        val starts = scoreEvents.filter { it.tie?.is_tie_start == true }
+        val stops = scoreEvents.filter { it.tie?.is_tie_stop == true }
+        assertEquals(2, starts.size)
+        assertEquals(2, stops.size)
+        assertEquals(setOf(PitchStep.A, PitchStep.E), starts.map { it.step }.toSet())
+        assertEquals(starts.map { it.step }.toSet(), stops.map { it.step }.toSet())
+        val startGroups = starts.mapNotNull { it.tie?.tie_group_id }
+        val stopGroups = stops.mapNotNull { it.tie?.tie_group_id }
+        assertEquals(2, startGroups.toSet().size)
+        assertEquals(startGroups.toSet(), stopGroups.toSet())
+        assertTrue(
+            proofreadingIssues(proof.score).none {
+                it.severity == IssueSeverity.ERROR && "TIE" in it.code
+            },
+            "两条真实和弦成员延音线不应产生 TIE 校验错误",
+        )
+    }
+
+    @Test
     fun realDoubleFlagSixteenthsCompleteInheritedTwoFourMeasureInScore() {
         val file = File(
             repoRoot(),

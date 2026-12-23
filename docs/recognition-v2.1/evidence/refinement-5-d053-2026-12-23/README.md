@@ -957,3 +957,33 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮补齐了 p000 四系统 173/173 音的节奏/声部固定真值并逐字段对上，但这是单页四系统的部分字段评分；m3 开口弧仍明示 unresolved，tie/slur 未裁定，多音/和弦弧、低/长/开口弧、其余 tie/slur/tuplet 组合、真实同音高 tie 正例、以及最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立产品缺陷编号；新增的仅是离线评分器的本地口径修复，覆盖限制继续记在 D-053 当前条。
 
 **下一轮仍只继续 D-053**：核对 `p000-s04` m3 真实开口弧在后续真实页是否有可证续接端点，并把剩余多音/和弦弧、长/低/开口弧的真实证据补成可验证的窄门或明确保留未决；不开始 #06。
+
+## 33. 第二十八段：真实和弦成员延音线由“曲线正下方唯一符头”窄门投影（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：在真实 `r5-s1-all` 彝族舞曲 `p004-s03` 的两列和弦中，解决下弧同时命中四个和弦成员而无法投影的问题；没有开始 #06，没有改模型权重、检测阈值、冻结契约或真值。**
+
+### 33.1 真实 raw 证据：两条独立弧，四个和弦成员
+
+- 真实系统图 [p004-s03.normalized.png](artifacts/after-slice28/raw-evidence/p004-s03.normalized.png)，2380×253，SHA-256 `14ca2517e75187198b91e7d87bbb6581c6767b1e759411d3fef699c38030f8a7`；源裁剪哈希由 [p004.manifest.json](artifacts/after-slice28/raw-evidence/p004.manifest.json) 与结果 `crop_sha256` 绑定。原始 detector 行归档于 [p004-s03.raw-adaptive.json](artifacts/after-slice28/raw-evidence/p004-s03.raw-adaptive.json)（`8ac2539e…b3ec`），原始归一化图局部见 [和弦双弧细节 6×](artifacts/after-slice28/raw-evidence/p004-s03-two-chord-ties-detail-6x.png) 与 [上下文 4×](artifacts/after-slice28/raw-evidence/p004-s03-two-chord-ties-context-4x.png)。
+- raw 共 3 条 `curve`，其中两条紧邻和弦：上弧 conf `.994` `[2096.8,53.0,2125.4,62.0]`，下弧 conf `.997` `[2096.6,75.0,2126.1,85.2]`。m2 最后两列各为 A5＋E5：左列 `n052`(A5)/`n053`(E5)、右列 `n054`(A5)/`n055`(E5)；四者都为 `voice=1`、普通有音高音符、具体 `type/duration/onset`。
+- 上弧按既有纵向带 ±8px 只命中 `n052/n054`；其符头顶 `y` 分别 `65.6/65.9`，距上弧下缘 `62.0` 为 `3.6/3.9px`，所以旧逻辑本就投影了 A5 tie `n052→n054`。下弧旧纵向带同时命中四事件（`n052/ n053 / n054 / n055`），旧逻辑因 `admits 4 vertically proximate events, not exactly two adjacent printed note columns` 整体不猜，留下 `sem-curve-unresolved-001`。
+- 下弧实际位于两个 E5 符头正上方：`n053` 顶 `88.3` − 弧底 `85.2` = **3.1px**，`n055` 顶 `88.2` − 弧底 `85.2` = **3.0px**；同列上方的 A5 符头顶在弧底之上（`n052` −19.6px、`n054` −19.3px），不满足“曲线正下方 0–8px 的紧邻符头”。下弧的严格纵向命中恰好落在两个横向重叠的印刷列，每列恰 2 个成员。
+
+### 33.2 窄门实现与边界
+
+- `tools/local-pitch-detector/semantic_producer.py` 新增 `_curve_immediately_above_notehead` 与 `_narrow_chord_tie_pair_from_immediately_below_noteheads`，只在 `_project_curves` 纵向带命中 **>2** 时尝试收窄。必须同时满足：① 命中事件按 x 区间重叠恰分成 **2** 个印刷列且每列至少 2 个成员；② 每列**恰 1 个**普通有音高事件的符头顶位于曲线下缘 `0..8px`；③ 选中的两个事件写谱音高相同且都有具体 `voice/type/duration/onset`、无既有 tie/slur、同具体声部。随后所有既有校验原样继续：同小节、同声部、左右 onset 有序、无中间印刷列、同音高且前音 `onset+duration ==` 后音 `onset`。
+- 只在这个显式收窄分支中，“中间印刷列”检查不再把 `start`/`stop` 同一印刷列的另一个和弦成员误算成第三列（不改任何正常双音边界下的旧检查）。不满足任一条时保持原来的未决/不投影原因，不把诊断文本变化扩散到其它系统。raw `curve` 仍是弧的唯一来源；不修改 raw 行、音高、时值、onset、声部、bbox、warning、模型权重或检测阈值。
+
+### 33.3 真实 before / after、应用层与回归
+
+- 同一最终身份 `1ba37dedea6660cf58f52b7d3185491d67597581c2e9429dba4a5875bd7388e7` 重跑 7 次真实 `recognition-cli local-detect`，共 **25** 个系统：全部 exit 0、stderr 空、结果绑定新身份；**25/25** 严格 LineResult 1.1 schema 通过。25 份旧真实输出对比 **24 份逐字节相同**，仅 `p004-s03` 变化。
+- `p004-s03` 仍 2 小节/55 事件，ID 与顺序不变；唯一语义变化是 `n053.tie=None→{start:true,stop:false}`、`n055.tie=None→{start:false,stop:true}`，既有 `n052→n054` A5 tie 原样。第 2 小节 warning 不变（旧 A5 tie 已有该 warning），其余事件全部字段不变。uncertainties 3→2，只移除 `sem-curve-unresolved-001`，保留 `sem-time-derived-001` 与 `sem-key-fallback-001`。结果 [p004-s03.json](artifacts/after-slice28/results/p004/p004-s03.json)（SHA-256 `be80d428…f87f`）与旧 [before](artifacts/after-slice28/before/p004-s03.json)（`b3089fe9…171b`）。
+- 新增真实输入 App JVM 回归 `realChordMemberTiesEnterProofreadingScoreAsTwoDistinctPairs`：真实 `p004-s03` 经 `NewRecognitionAdapter` 得到 55 个 recognized_notes、2 小节、55 个 Score 事件；恰 2 个 tie start/stop，分为两组不同 `tie_group_id`，音高 A5 与 E5 一一成对；校验无 TIE 错误。它验证的是真实 LineResult→MusicXML→Score 的应用层链路，不等于最终模拟器/iPad 整本入口。
+- 测试：Python **75/75 OK**（新增 1 条：真实和弦形状双弧正例；第三列反例；异写谱音高反例；仍守同音高/声部/连续时钟等旧门）、App JVM **894/894**（112 files，新增 1）、CLI **29/29**、`:ios:app:compileKotlinIosSimulatorArm64` 成功；日志、测试结果与 [验证汇总](artifacts/after-slice28/validation-summary.json) 见 [after-slice28](artifacts/after-slice28/)。独立审计 [audit-chord-tie-slice.json](artifacts/after-slice28/audit-chord-tie-slice.json) 不导入生产者，重读旧/新输出、raw、归一化墨迹和测试报告，独立复算两列/四事件/0–8px 间隙/精确 delta：**17/17**；`acceptance_claimed=false`。
+- 源码身份 `b3aadd62…bde5ed` → `1ba37ded…7388e7`，`lock.json` 与 App `LocalRecognitionHost.kt` 同值，权重/params 哈希未变。
+
+### 33.4 仍未关闭
+
+- **D-053 仍不能关闭**：本轮只补一种“曲线位于两列和弦同一成员符头正上方、0–8px 紧邻且同写谱音高”的 tie 窄门，不代表所有多音/和弦弧或全部 tie/slur 已识别。低/长/开口弧、跨小节/跨系统其他关系、其余 tie/slur/tuplet 组合、真实同音高 tie 独立盲读真值，以及最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立产品缺陷编号。
+
+**下一轮仍只继续 D-053**：继续核对 `r5-s1-all` 真实剩余未决曲线（例如 `p004-s03` 同类多音/和弦弧、低/长/开口及跨小节/跨系统候选），仅对可独立像素/原图复核且能保持 fail-closed 的一类补窄门；不开始 #06。
