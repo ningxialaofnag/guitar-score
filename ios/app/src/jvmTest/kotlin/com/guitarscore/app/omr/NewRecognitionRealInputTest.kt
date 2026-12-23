@@ -1263,6 +1263,64 @@ class NewRecognitionRealInputTest {
         assertEquals(3, line.measures[1].events.count { it.type == null })
     }
 
+    @Test
+    fun realP003S02MissingHighres64thsUnblockWholeLineProofreading() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice39/results/p003/p003-s02.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.measures.size)
+        assertEquals(listOf(32, 32), line.measures.map { it.events.size })
+        val events = line.measures.flatMap { it.events }
+        assertEquals(64, events.size)
+        assertTrue(events.all {
+            it.type != null && it.duration != null && it.onset != null &&
+                it.voice != "unassigned" && it.voice != "unspecified"
+        })
+        val second = line.measures[1].events.associateBy { it.id }
+        for ((id, onset) in mapOf(
+            "n048" to "17/16", "n055" to "13/8", "n064" to "9/4",
+        )) {
+            val recovered = second.getValue(id)
+            assertEquals("64th", recovered.type)
+            assertEquals("1/16", recovered.duration)
+            assertEquals("1", recovered.voice)
+            assertEquals(onset, recovered.onset)
+        }
+        assertTrue(
+            "highres_only_missing_note_recovered_from_four_pixel_beam_bars_and_" +
+                "raw_backed_same_height_64th_voice" in line.measures[1].warnings,
+        )
+        val missing = line.uncertainties.filter { it.id.startsWith("sem-missing-") }
+        assertEquals(setOf("n048", "n055", "n064"), missing.map { it.eventId }.toSet())
+        assertTrue(missing.all { it.reason.contains("four pixel-verified beam bars") })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-time-fallback-001" })
+        assertEquals(0, line.uncertainties.count { it.id == "sem-time-derived-001" })
+
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)),
+            RasterPage(
+                page_id = "p003#p1", width_px = 4885, height_px = 710, dpi = 600,
+                format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "w".repeat(64),
+            width = 4885, height = 710,
+            title = "彝族舞曲 p003-s02 recovered four-beam highres-only 64ths",
+        ).page
+        assertEquals(64, proof.recognized_notes.size)
+        assertEquals(2, proof.score.measures.size)
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(64, scoreEvents.size)
+        assertEquals(51, scoreEvents.count { it.duration_tick == 30L })
+        assertEquals(12, scoreEvents.count { it.duration_tick == 60L })
+        assertEquals(1, scoreEvents.count { it.duration_tick == 120L })
+        assertTrue(proof.unparsed_symbols.any {
+            it.symbol_id == "new-p003-s02-sem-missing-001"
+        })
+    }
+
     private fun parserRational(value: String): Double {
         val parts = value.split("/")
         return if (parts.size == 1) parts[0].toDouble()

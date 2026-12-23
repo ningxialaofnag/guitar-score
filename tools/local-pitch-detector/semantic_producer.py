@@ -77,6 +77,10 @@ BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING = (
 UNMATCHED_HIGHRES_BLANK_GAP_WARNING = (
     "highres_only_blank_gap_candidate_not_asserted_as_note"
 )
+HIGHRES_ONLY_FOUR_BEAM_64TH_WARNING = (
+    "highres_only_missing_note_recovered_from_four_pixel_beam_bars_and_"
+    "raw_backed_same_height_64th_voice"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -942,6 +946,211 @@ def _beam_layer_note_types(
             runs.append(current)
         if len(runs) == 2 and all(length >= 2 for length in runs):
             out[id(row)] = "16th"
+    return out
+
+
+def _four_bar_up_stem_evidence(
+    box: list[float],
+    pixels: bytes,
+    image_width: int,
+    image_height: int,
+) -> tuple[int, list[tuple[int, int, int]]] | None:
+    """Return an upward stem column and four stacked beam bars, if visible.
+
+    The normalized image's thin anti-aliased stems can be lighter than the
+    solid beam bars.  A stem is therefore connected at gray < 210, while the
+    four bars are counted in a neighbouring, stem-free column at the existing
+    solid-ink threshold < 128.  This helper only measures the printed glyph:
+    callers still decide whether a candidate may use that evidence.
+    """
+    x0, y0, x1, y1 = box
+    if x1 <= x0 or y1 <= y0:
+        return None
+    note_height = y1 - y0
+    head_y = int(math.floor(y0)) - 1
+    beam_last = int(math.floor(y0)) - 2
+    if head_y < 0 or beam_last < 1:
+        return None
+
+    ink = 0
+    for y in range(max(0, int(math.floor(y0))), min(image_height, int(math.ceil(y1)))):
+        row = y * image_width
+        for x in range(max(0, int(math.floor(x0))), min(image_width, int(math.ceil(x1)))):
+            if pixels[row + x] < 128:
+                ink += 1
+    if ink < 8:
+        return None
+
+    stem_left = max(0, int(math.floor(x1)) - 4)
+    stem_right = min(image_width - 1, int(math.ceil(x1)) + 1)
+    minimum_stem_run = max(8, int(round(note_height * 4.0)))
+    for stem_x in range(stem_left, stem_right + 1):
+        if pixels[head_y * image_width + stem_x] >= 210:
+            continue
+        top = head_y
+        while (
+            top > 0
+            and pixels[(top - 1) * image_width + stem_x] < 210
+        ):
+            top -= 1
+        if head_y - top + 1 < minimum_stem_run:
+            continue
+        for offset in (-2, 2, -3, 3):
+            reference_x = stem_x + offset
+            if reference_x < 0 or reference_x >= image_width:
+                continue
+            runs: list[tuple[int, int, int]] = []
+            start: int | None = None
+            for y in range(top, beam_last + 1):
+                dark = pixels[y * image_width + reference_x] < 128
+                if dark and start is None:
+                    start = y
+                if not dark and start is not None:
+                    runs.append((start, y - 1, y - start))
+                    start = None
+            if start is not None:
+                runs.append((start, beam_last, beam_last - start + 1))
+            bars = [run for run in runs if run[2] >= 3]
+            if len(bars) != 4:
+                continue
+            if any(
+                bars[index + 1][0] - bars[index][1] - 1 < 2
+                for index in range(3)
+            ):
+                continue
+            if abs(bars[0][0] - top) > 3:
+                continue
+            return stem_x, bars
+    return None
+
+
+def _recover_highres_only_four_beam_stream_notes(
+    raw_rows: list[dict[str, Any]],
+    raw_notes: list[tuple[dict[str, Any], list[float]]],
+    candidates: list[dict[str, Any]],
+    width: float,
+    height: float,
+    image_path: Path | None,
+) -> dict[int, dict[str, Any]]:
+    """Recover an unmatched high-resolution note inside a repeated 64th stream.
+
+    Only a candidate that has no raw note row and no same-column peer, has
+    ``hi`` provenance with ``highres_only``, all other voters null, a singleton
+    column, and no staff assertion is considered.  Its printed up-stem must be
+    connected to exactly four thick beam bars.  At least two raw-backed,
+    high-confidence ``note_64th`` neighbours in the same measure and at the
+    same vertical level, both with concrete agreeing voices and their own
+    aligned four-bar up-stem evidence, must share that level.  Then and only
+    then is ``64th`` / duration 1/16 and that one concrete voice projected;
+    the original raw-row-missing uncertainty stays visible with its reason
+    updated.  Nothing is filled from spacing, a metre assumption, or a global
+    detector threshold change.
+    """
+    if image_path is None:
+        return {}
+    eligible: list[tuple[dict[str, Any], list[float]]] = []
+    for candidate in candidates:
+        if str(candidate.get("source") or "") != "hi":
+            continue
+        flags = candidate.get("flags")
+        if not isinstance(flags, list) or "highres_only" not in flags:
+            continue
+        votes = candidate.get("votes")
+        if not isinstance(votes, dict) or set(votes) != {"S", "G", "A", "R", "T", "C"}:
+            continue
+        if [
+            key for key in ("S", "G", "A", "R", "T", "C")
+            if votes.get(key) is not None
+        ] != ["S"]:
+            continue
+        if candidate.get("in_staff") is not None:
+            continue
+        group = candidate.get("group")
+        if (
+            not isinstance(group, int)
+            or isinstance(group, bool)
+            or group < 0
+            or candidate.get("group_size") != 1
+        ):
+            continue
+        candidate_box = _box(candidate.get("bbox"))
+        if candidate_box is None:
+            continue
+        eligible.append((candidate, candidate_box))
+    if not eligible:
+        return {}
+
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            if (
+                image_width != int(round(width))
+                or image_height != int(round(height))
+            ):
+                return {}
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return {}
+
+    backed: list[tuple[str, float, float, tuple[int, list[tuple[int, int, int]]]]] = []
+    for row, raw_box in raw_notes:
+        if not _valid_detector_confidence(row):
+            continue
+        if row.get("cls") != "note_64th":
+            continue
+        attrs = row.get("attrs") if isinstance(row.get("attrs"), dict) else {}
+        if attrs.get("stem_dir") != "up":
+            continue
+        raw_type, _, dots, grace = _raw_duration(row)
+        if raw_type != "64th" or dots != 0 or grace:
+            continue
+        voice = _voice_of(row)
+        if voice in (None, "", "unassigned", "unspecified"):
+            continue
+        evidence = _four_bar_up_stem_evidence(
+            raw_box, pixels, image_width, image_height,
+        )
+        if evidence is None:
+            continue
+        backed.append((
+            voice,
+            (raw_box[0] + raw_box[2]) * 0.5,
+            (raw_box[1] + raw_box[3]) * 0.5,
+            evidence,
+        ))
+
+    out: dict[int, dict[str, Any]] = {}
+    for candidate, candidate_box in eligible:
+        evidence = _four_bar_up_stem_evidence(
+            candidate_box, pixels, image_width, image_height,
+        )
+        if evidence is None:
+            continue
+        candidate_bars = evidence[1]
+        cx = (candidate_box[0] + candidate_box[2]) * 0.5
+        cy = (candidate_box[1] + candidate_box[3]) * 0.5
+        half_height = (candidate_box[3] - candidate_box[1]) * 0.5
+        voices: list[str] = []
+        nearest = math.inf
+        for voice, bx, by, (_, bars) in backed:
+            dx = abs(bx - cx)
+            if dx > 80.0 or abs(by - cy) > max(4.0, half_height * 0.5):
+                continue
+            if abs(bars[0][0] - candidate_bars[0][0]) > 12:
+                continue
+            if abs(bars[-1][1] - candidate_bars[-1][1]) > 12:
+                continue
+            voices.append(voice)
+            nearest = min(nearest, dx)
+        if len(voices) < 2 or len(set(voices)) != 1 or nearest > 45.0:
+            continue
+        out[id(candidate)] = {
+            "type": "64th",
+            "duration": _rational(_TYPE_TO_FRACTION["64th"]),
+            "voice": voices[0],
+        }
     return out
 
 
@@ -3908,6 +4117,15 @@ def project_semantics(
     if not measure_boxes:
         raise ProducerError("raw detector produced neither measure frames nor two barlines")
 
+    unmatched_candidates = [
+        candidate for candidate, raw in zip(candidates, mapped) if raw is None
+    ]
+    highres_four_beam_recoveries = _recover_highres_only_four_beam_stream_notes(
+        raw_rows, raw_notes, unmatched_candidates, width, height, image_path,
+    )
+    highres_four_beam_measures: set[int] = set()
+    highres_four_beam_event_ids: set[str] = set()
+
     for drop_index, (event, candidate, accidental) in enumerate(
         dropped_accidental_events, 1,
     ):
@@ -4024,8 +4242,32 @@ def project_semantics(
                     "kind": "missing_evidence",
                 })
         else:
-            out_event["voice"] = "unassigned"
+            recovered = highres_four_beam_recoveries.get(id(candidate))
+            if recovered is not None:
+                out_event["type"] = recovered["type"]
+                out_event["duration"] = recovered["duration"]
+                out_event["dots"] = 0
+                out_event["grace"] = False
+                out_event["voice"] = recovered["voice"]
+                highres_four_beam_measures.add(mi)
+                if out_event.get("id") is not None:
+                    highres_four_beam_event_ids.add(str(out_event.get("id")))
+            else:
+                out_event["voice"] = "unassigned"
         events_by_measure[mi].append((cx, cy, index, out_event, candidate))
+
+    for uncertainty in extra_uncertainties:
+        if (
+            str(uncertainty.get("id", "")).startswith("sem-missing-")
+            and uncertainty.get("event_id") in highres_four_beam_event_ids
+        ):
+            uncertainty["reason"] = (
+                "v12 raw note row missing; four pixel-verified beam bars on its "
+                "own up-stem and at least two raw-backed same-height note_64th "
+                "neighbours with aligned four-bar stems and one concrete voice "
+                "establish 64th type, that voice and 1/16 duration; raw row "
+                "itself remains absent"
+            )
 
     # Rests are projected only from explicit raw rest rows with the v12
     # confidence gate and a supported duration.  Rows below the gate remain
@@ -4385,6 +4627,8 @@ def project_semantics(
             m_warnings.append(BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING)
         if mi in dropped_highres_blank_gap_measures:
             m_warnings.append(UNMATCHED_HIGHRES_BLANK_GAP_WARNING)
+        if mi in highres_four_beam_measures:
+            m_warnings.append(HIGHRES_ONLY_FOUR_BEAM_64TH_WARNING)
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
         if recovered_trailing_measure and mi == len(measure_boxes) - 1:

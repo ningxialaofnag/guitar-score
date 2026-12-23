@@ -1,0 +1,151 @@
+{
+  "recorded_at": "2026-12-23T10:23:54+08:00",
+  "scope": "D-053 slice 39: three highres-only singleton raw-missing notes in p003-s02 m2 receive 64th/1-16/voice1 only from four pixel beam bars and raw-backed same-height 64th neighbours of one concrete voice; 17 null onsets clear. Raw rows remain missing uncertainties; measure totals remain uneven and time fallback is unchanged. D-053 remains running and is not accepted.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "94b397c47b38ac39a3444f9f943a52397cb96ca7f99690b586c4d966c0bd276a",
+  "source_identity_after": "0096a6509bc09f26137fb14ca9e9cb0a779c7a8a86f379e72a6085ff58d70ef0",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "8e154d1f1b36995b291ea343b44c221adb533f5c994efc9af395c2391c834c4e",
+    "tools/local-pitch-detector/test_semantic_producer.py": "e54bb34358ac82ea58a2a406c3dfb3aca2bee9ee136823b3711029f37e0e525c",
+    "tools/local-pitch-detector/lock.json": "98b0241229445689fc5aae9169e3f790148d5a6700fbf98ecdbd7de9873c1daf",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "2dcdcad1d693d46180c84f41d65b075b959caf163cb36471e2229a0c63af6553",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "b72f50cb339188c88f6eae5ab2a140ce5d16b563ca7a7890d0f29bf89699c770"
+  },
+  "python_unittest": {
+    "tests": 88,
+    "status": "OK",
+    "log": "1b24a74450c375b3b411d7dbd3bc617bf9b665d899b5e2b91d115d90f5c7c0f1"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 907,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test": "realP003S02MissingHighres64thsUnblockWholeLineProofreading"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "log_sha256": "e3f347d89c402febd0d2a590a54eb39a991f55000cadccad4a132bc73b3ac32e"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "scan72-p003"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "341d021bbe228d9518f1f5bb715bdd37f22d56c7dd1f6b8b5151269cfc8820f7"
+  },
+  "compared_prior_real_outputs": {
+    "count": 29,
+    "byte_identical": 28,
+    "changed": 1,
+    "changed_systems": [
+      "p003/p003-s02.json"
+    ]
+  },
+  "highres_four_beam_missing_recovery": {
+    "changed_systems": 1,
+    "event_total_before": 1533,
+    "event_total_after": 1533,
+    "event_ids_added_or_removed": 0,
+    "recovered_event_ids": [
+      "n048",
+      "n055",
+      "n064"
+    ],
+    "recovered_fields": {
+      "type": "64th",
+      "duration": "1/16",
+      "voice": "1"
+    },
+    "changed_field_counts": {
+      "duration": 3,
+      "onset": 17,
+      "type": 3,
+      "voice": 3
+    },
+    "onset_changed_ids": [
+      "n048",
+      "n049",
+      "n050",
+      "n051",
+      "n052",
+      "n053",
+      "n054",
+      "n055",
+      "n056",
+      "n057",
+      "n058",
+      "n059",
+      "n060",
+      "n061",
+      "n062",
+      "n063",
+      "n064"
+    ],
+    "null_onsets_before": 155,
+    "null_onsets_after": 138,
+    "null_onset_reduction": 17,
+    "null_types_before": 16,
+    "null_types_after": 13,
+    "null_type_reduction": 3,
+    "all_other_event_fields_unchanged": true,
+    "all_other_results_byte_identical": true,
+    "warnings_added_only_in_m2": [
+      "highres_only_missing_note_recovered_from_four_pixel_beam_bars_and_raw_backed_same_height_64th_voice"
+    ],
+    "uncertainty_count_before": 7,
+    "uncertainty_count_after": 7,
+    "uncertainty_reason_only_changes": [
+      "n048",
+      "n055",
+      "n064"
+    ],
+    "raw_missing_uncertainties_retained": true,
+    "measure_1_quarter_units": "21/8",
+    "measure_2_quarter_units": "37/16",
+    "time_signature_fallback_retained": true,
+    "new_app_test_duration_ticks": {
+      "30": 51,
+      "60": 12,
+      "120": 1
+    }
+  },
+  "independent_audit": {
+    "passed": 85,
+    "total": 85,
+    "report": "2ffe66a351722c8b882a19fdecba083ffd5dc82a8d2403f0df53e8c51e1ea764",
+    "script": "a7832ad225f7da02a318db889a15b179a6f40a12707bf15a6e2c4a7d5771ec6e",
+    "acceptance_claimed": false
+  }
+}

@@ -1776,6 +1776,109 @@ class SemanticProducerTests(unittest.TestCase):
                 mapped, _ = run(**kwargs)
                 self.assertEqual(mapped, {})
 
+    def test_highres_missing_64th_recovers_only_with_four_bars_and_two_backed_voices(self):
+        def run(*, bars=4, voices=None, note_cls="note_64th", source="hi",
+                group_size=1, image=True, drop_positions=()):
+            positions = (100.0, 132.0, 164.0, 196.0)
+            missing_x = 164.0
+            voices = voices or ("1", "1", "1")
+            dark = set()
+            for start in [4 + 10 * index for index in range(bars)]:
+                for y in range(start, start + 5):
+                    for x in range(90, 208):
+                        dark.add((x, y))
+            for x in positions:
+                stem_x = int(x) + 9
+                for y in range(4, 88):
+                    dark.add((stem_x, y))
+                for y in range(74, 87):
+                    for px in range(int(x) - 8, int(x) + 9):
+                        dark.add((px, y))
+
+            rows = [raw("measure", 0, 20, 400, 95)]
+            for x, voice in zip((100.0, 132.0, 196.0), voices):
+                if x in drop_positions:
+                    continue
+                rows.append(raw(
+                    note_cls, x - 10, 72, x + 10, 88, conf=0.75,
+                    stem_dir="up", voice_slot=voice,
+                ))
+            missing = candidate(0, missing_x, 80, 10)
+            missing.update(
+                source=source, det_conf=0.892, in_staff=None,
+                group_size=group_size, flags=["highres_only"] if source == "hi" else [],
+                votes={"S": "E4", "G": None, "A": None, "R": None, "T": None, "C": None},
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                image_path = Path(tmp) / "four-bars.png"
+                image_path.write_bytes(gray_png(1000, 100, dark))
+                return producer._recover_highres_only_four_beam_stream_notes(
+                    rows, producer._raw_notes(rows), [missing], W, H,
+                    image_path if image else None,
+                ), rows, missing, dark, image_path
+
+        recovered, rows, missing, dark, image_path = run()
+        self.assertEqual(
+            recovered[id(missing)],
+            {"type": "64th", "duration": "1/16", "voice": "1"},
+        )
+
+        # End-to-end projection removes the clock stop only for the eligible
+        # highres-only member and retains a transparent raw-row-missing record.
+        events, candidates = [], []
+        for index, x in enumerate((100.0, 132.0, 164.0, 196.0)):
+            events.append(event(f"n{index + 1:03d}", x, 80))
+            item = candidate(index, x, 80, index)
+            if x == 164.0:
+                item.update(
+                    source="hi", det_conf=0.892, in_staff=None,
+                    flags=["highres_only"], group_size=1,
+                    votes={"S": "E4", "G": None, "A": None, "R": None, "T": None, "C": None},
+                )
+            candidates.append(item)
+        with tempfile.TemporaryDirectory() as tmp:
+            project_image = Path(tmp) / "four-bars.png"
+            project_image.write_bytes(gray_png(1000, 100, dark))
+            out = producer.project_semantics(
+                line(events), rows, candidates, width=W, height=H,
+                image_path=project_image,
+            )
+        ordered = out["measures"][0]["events"]
+        self.assertEqual(
+            [(e["id"], e["type"], e["duration"], e["voice"], e["onset"]) for e in ordered],
+            [
+                ("n001", "64th", "1/16", "1", "0"),
+                ("n002", "64th", "1/16", "1", "1/16"),
+                ("n003", "64th", "1/16", "1", "1/8"),
+                ("n004", "64th", "1/16", "1", "3/16"),
+            ],
+        )
+        self.assertIn(
+            producer.HIGHRES_ONLY_FOUR_BEAM_64TH_WARNING,
+            out["measures"][0]["warnings"],
+        )
+        recorded = [
+            u for u in out["uncertainties"]
+            if str(u.get("id", "")).startswith("sem-missing-")
+        ]
+        self.assertEqual(len(recorded), 1)
+        self.assertEqual(recorded[0]["event_id"], "n003")
+        self.assertIn("four pixel-verified beam bars", recorded[0]["reason"])
+
+        for label, kwargs in {
+            "three_bars": {"bars": 3},
+            "five_bars": {"bars": 5},
+            "only_one_backed_neighbour": {"drop_positions": (100.0, 196.0)},
+            "disagreeing_neighbour_voice": {"voices": ("1", "2", "1")},
+            "neighbour_class_is_not_64th": {"note_cls": "note_32nd"},
+            "non_highres_source": {"source": "base"},
+            "not_a_singleton_column": {"group_size": 2},
+            "missing_image": {"image": False},
+        }.items():
+            with self.subTest(label=label):
+                rejected, _, _, _, _ = run(**kwargs)
+                self.assertEqual(rejected, {})
+
     def test_immediately_below_notehead_outgoing_curve_names_only_a_high_boundary_note(self):
         # p005-s04 ends with an A5 whose curve begins 2.2px after the printed
         # box, lies immediately below that notehead, and leaves the last
