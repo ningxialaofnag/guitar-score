@@ -1,0 +1,1366 @@
+{
+  "scope": "D-053 slice 41: p004-s01 raw64 three-bar ->32nd and raw32 inclusive-gray four-bar ->64th; 28 other real outputs byte-identical; D-053 remains running and unaccepted",
+  "passed": 90,
+  "total": 90,
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "1c4beb8edee4417d1cca7a235286f8972c1fd1d0f2617d9e119a273a58905fc3",
+  "source_identity_after": "03c1cefba7f5b863480bd9a7ceec39b84dc53156f3b88809ed6d87b542ee37ec",
+  "source_hashes": {
+    "tools/local-pitch-detector/semantic_producer.py": "bea8a3dbc30f425874b767c69fe1cf076c173428c3f2083056ce3f2e4287df4b",
+    "tools/local-pitch-detector/test_semantic_producer.py": "dcc05bd46af14c23a88161959ef070f95eaa9753c06a4c61acaf3350224fa7eb",
+    "tools/local-pitch-detector/lock.json": "8d83968cc79a0d29c7c171ba18db49f34d62298ec5d0d419f4b5fc0606af07a9",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "7b935c0e3b380d8f79690dd71174171970df8870984391b0dda078da9aa96b95",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "4b3b1272d51e80c3657df57d52df3f1b53ead13a4eded5542d39818215082aff"
+  },
+  "raw_evidence": {
+    "n018": {
+      "raw_cls": "note_64th",
+      "raw_conf": 0.42,
+      "stem_dir": "up",
+      "box": [
+        815.1,
+        101.7,
+        835.9,
+        117.7
+      ],
+      "ink_lt128": 245,
+      "solutions": [
+        {
+          "stem_x": 834,
+          "reference_x": 836,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              54,
+              9
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              74,
+              82,
+              9
+            ]
+          ]
+        },
+        {
+          "stem_x": 834,
+          "reference_x": 837,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              75,
+              82,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 835,
+          "reference_x": 837,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              75,
+              82,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 835,
+          "reference_x": 838,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              75,
+              82,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 836,
+          "reference_x": 834,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              54,
+              9
+            ],
+            [
+              59,
+              68,
+              10
+            ],
+            [
+              74,
+              82,
+              9
+            ]
+          ]
+        },
+        {
+          "stem_x": 836,
+          "reference_x": 838,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              75,
+              82,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 836,
+          "reference_x": 839,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              75,
+              82,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 837,
+          "reference_x": 835,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              54,
+              9
+            ],
+            [
+              59,
+              68,
+              10
+            ],
+            [
+              74,
+              82,
+              9
+            ]
+          ]
+        }
+      ]
+    },
+    "n037": {
+      "raw_cls": "note_32nd",
+      "raw_conf": 0.583,
+      "stem_dir": "up",
+      "box": [
+        1780.1,
+        109.3,
+        1801.9,
+        125.6
+      ],
+      "ink_lt128": 271,
+      "strict_top": 56,
+      "inclusive_top": 28,
+      "gray_at_x1800_x1801_y55": [
+        210,
+        210
+      ],
+      "solutions": [
+        {
+          "stem_x": 1800,
+          "reference_x": 1798,
+          "top": 28,
+          "head_y": 108,
+          "stem_length": 81,
+          "minimum_stem": 65,
+          "bars": [
+            [
+              29,
+              35,
+              7
+            ],
+            [
+              43,
+              51,
+              9
+            ],
+            [
+              58,
+              66,
+              9
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 1800,
+          "reference_x": 1797,
+          "top": 28,
+          "head_y": 108,
+          "stem_length": 81,
+          "minimum_stem": 65,
+          "bars": [
+            [
+              28,
+              35,
+              8
+            ],
+            [
+              43,
+              51,
+              9
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 1801,
+          "reference_x": 1799,
+          "top": 28,
+          "head_y": 108,
+          "stem_length": 81,
+          "minimum_stem": 65,
+          "bars": [
+            [
+              29,
+              35,
+              7
+            ],
+            [
+              43,
+              51,
+              9
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 1801,
+          "reference_x": 1798,
+          "top": 28,
+          "head_y": 108,
+          "stem_length": 81,
+          "minimum_stem": 65,
+          "bars": [
+            [
+              29,
+              35,
+              7
+            ],
+            [
+              43,
+              51,
+              9
+            ],
+            [
+              58,
+              66,
+              9
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ]
+        }
+      ]
+    },
+    "all_real_three_bar_raw64_ids": [
+      "n018"
+    ],
+    "all_real_inclusive_four_bar_raw32_up_ids": [
+      "n037"
+    ]
+  },
+  "measure_clock_endpoints": {
+    "before": [
+      "31/16",
+      "33/16"
+    ],
+    "after": [
+      "2",
+      "2"
+    ]
+  },
+  "voice_clock_endpoints": {
+    "before": {
+      "1": {
+        "1": "31/16",
+        "2": "1"
+      },
+      "2": {
+        "1": "33/16"
+      }
+    },
+    "after": {
+      "1": {
+        "1": "2",
+        "2": "1"
+      },
+      "2": {
+        "1": "2"
+      }
+    },
+    "limitation": "voice2 has only one explicit quarter rest ending at 1 while voice1 ends at 2; derived meter does not mean every voice is fully written out"
+  },
+  "changed_global_fields": {
+    "duration": 2,
+    "type": 2,
+    "onset": 19
+  },
+  "changed_onset_ids": [
+    "n019",
+    "n020",
+    "n021",
+    "n038",
+    "n039",
+    "n040",
+    "n041",
+    "n042",
+    "n043",
+    "n044",
+    "n045",
+    "n046",
+    "n047",
+    "n048",
+    "n049",
+    "n050",
+    "n051",
+    "n052",
+    "n053"
+  ],
+  "app_junit": {
+    "files": 112,
+    "tests": 909,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cli_junit": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "checks": [
+    {
+      "name": "lock uses the new source identity",
+      "pass": true,
+      "detail": "03c1cefba7f5b863480bd9a7ceec39b84dc53156f3b88809ed6d87b542ee37ec"
+    },
+    {
+      "name": "App host constant uses the new identity and not the prior one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "weights and params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "archived worker identity equals lock identity",
+      "pass": true,
+      "detail": "03c1cefba7f5b863480bd9a7ceec39b84dc53156f3b88809ed6d87b542ee37ec"
+    },
+    {
+      "name": "real p004-s01 normalized image is 2380x287 and retained bytes equal slice 40",
+      "pass": true,
+      "detail": [
+        2380,
+        287
+      ]
+    },
+    {
+      "name": "real p004-s01 raw rows equal slice 40 and manifest bind the 4885-wide crop",
+      "pass": true,
+      "detail": "f0db354b74138e91823d22da72fc6c1a31c494a23bd1d09d9b6bcf5a15586b03"
+    },
+    {
+      "name": "result crop hash equals the real manifest crop hash",
+      "pass": true,
+      "detail": "f0db354b74138e91823d22da72fc6c1a31c494a23bd1d09d9b6bcf5a15586b03"
+    },
+    {
+      "name": "all 53 real raw note rows map one-to-one to the 53 p004-s01 note events",
+      "pass": true,
+      "detail": 53
+    },
+    {
+      "name": "n018 is raw note_64th with up stem, no dot/grace, and real pixels show only three attached bars",
+      "pass": true,
+      "detail": [
+        {
+          "stem_x": 834,
+          "reference_x": 836,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              54,
+              9
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              74,
+              82,
+              9
+            ]
+          ]
+        },
+        {
+          "stem_x": 834,
+          "reference_x": 837,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              75,
+              82,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 835,
+          "reference_x": 837,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              75,
+              82,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 835,
+          "reference_x": 838,
+          "top": 44,
+          "head_y": 100,
+          "stem_length": 57,
+          "minimum_stem": 48,
+          "bars": [
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              60,
+              68,
+              9
+            ],
+            [
+              75,
+              82,
+              8
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "n037 is raw note_32nd with up stem, no dot/grace and four real four-head-height attached bars",
+      "pass": true,
+      "detail": [
+        {
+          "stem_x": 1800,
+          "reference_x": 1798,
+          "top": 28,
+          "head_y": 108,
+          "stem_length": 81,
+          "minimum_stem": 65,
+          "bars": [
+            [
+              29,
+              35,
+              7
+            ],
+            [
+              43,
+              51,
+              9
+            ],
+            [
+              58,
+              66,
+              9
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 1800,
+          "reference_x": 1797,
+          "top": 28,
+          "head_y": 108,
+          "stem_length": 81,
+          "minimum_stem": 65,
+          "bars": [
+            [
+              28,
+              35,
+              8
+            ],
+            [
+              43,
+              51,
+              9
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 1801,
+          "reference_x": 1799,
+          "top": 28,
+          "head_y": 108,
+          "stem_length": 81,
+          "minimum_stem": 65,
+          "bars": [
+            [
+              29,
+              35,
+              7
+            ],
+            [
+              43,
+              51,
+              9
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ]
+        },
+        {
+          "stem_x": 1801,
+          "reference_x": 1798,
+          "top": 28,
+          "head_y": 108,
+          "stem_length": 81,
+          "minimum_stem": 65,
+          "bars": [
+            [
+              29,
+              35,
+              7
+            ],
+            [
+              43,
+              51,
+              9
+            ],
+            [
+              58,
+              66,
+              9
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "n037 strict stem threshold stops below the upper beams, while inclusive gray 210 connects all four",
+      "pass": true,
+      "detail": {
+        "strict_top": 56,
+        "inclusive_top": 28,
+        "gray_at_y55": [
+          210,
+          210
+        ],
+        "inclusive_stem_length": 81,
+        "minimum_stem": 65
+      }
+    },
+    {
+      "name": "the real three-bar raw-64th branch selects only n018",
+      "pass": true,
+      "detail": [
+        "n018"
+      ]
+    },
+    {
+      "name": "the real inclusive-four-bar raw-32nd branch selects only n037 among up stems",
+      "pass": true,
+      "detail": [
+        "n037"
+      ]
+    },
+    {
+      "name": "strict LineResult 1.1 schema independently valid 29/29",
+      "pass": true,
+      "detail": {
+        "valid": 29,
+        "invalid": []
+      }
+    },
+    {
+      "name": "schema report records the same contract and totals",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "eight real runs exited zero",
+      "pass": true,
+      "detail": [
+        "d050.exit",
+        "p000.exit",
+        "p001.exit",
+        "p002.exit",
+        "p003.exit",
+        "p004.exit",
+        "p005.exit",
+        "p006.exit"
+      ]
+    },
+    {
+      "name": "eight real runs have empty stderr",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p000-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "9748e6c7d5d294b3e2386047b56ec39ad5e42f4919a26e7f0ffced8ad6ab9779",
+        "events": 30
+      }
+    },
+    {
+      "name": "p000-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "28d7ede76644093a6f4d841da79c37d327755c4a289eff34c27981e3c7381ae4",
+        "events": 34
+      }
+    },
+    {
+      "name": "p000-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "298af2666e87639ac335d2ae0e5d0fd41f69686743cfa4e01866f46bc4cd633e",
+        "events": 48
+      }
+    },
+    {
+      "name": "p000-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "05f3d5e1bd7ffd98edfe72d9561bf970c63adae583859c806a980cbc519a0ff7",
+        "events": 61
+      }
+    },
+    {
+      "name": "p001 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p001-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "2fc3b7b3e2714dc15b034b5846cbebe01ce0ff8388a5dff763ae7cb2e17962e0",
+        "events": 63
+      }
+    },
+    {
+      "name": "p001-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "f579c62eb25b9cb95cc85ec6df4a63ce6040e3756d9cefb468b0594a072fb9c6",
+        "events": 71
+      }
+    },
+    {
+      "name": "p001-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "19235ccf832fbbc8dc10804fef3405d1c71cf13570f20b9e277574952fdeba1a",
+        "events": 72
+      }
+    },
+    {
+      "name": "p001-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "00a029a8397221a95deaefcc2f1e7322e8b160d8ff9d7ec4064bff718cebd13c",
+        "events": 59
+      }
+    },
+    {
+      "name": "p002 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p002-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "c78b6ff6bc59ae3f537fa1046907e0ebc3e997b3edf643e511b132ce75f3adce",
+        "events": 45
+      }
+    },
+    {
+      "name": "p002-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "50dbb63fe0a8bcb935357b3ad5de2cd671cc446956b753cf59c619fc3b58cdba",
+        "events": 35
+      }
+    },
+    {
+      "name": "p002-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "b1c8ce7021733a42a4ae940ece95b8dc04a50452636f7e57cff7d8b1a1392583",
+        "events": 98
+      }
+    },
+    {
+      "name": "p002-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "87ea3f0e0b8111e9f6d1eb0e1f0e0bd371b1b70cc4e12b4df030988b187046f7",
+        "events": 75
+      }
+    },
+    {
+      "name": "p003 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p003-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "3c1532f67e77965f2132d80283d6e79cc9cda21a6781ebdc5d4865ced8012fd8",
+        "events": 47
+      }
+    },
+    {
+      "name": "p003-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "d8abac4c9cdcedf4db2329d90723b9380b46b4eb648b0da28f454af1dc188fe3",
+        "events": 64
+      }
+    },
+    {
+      "name": "p003-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "f597029c0d786609ebc1cab6898e0a48f80f8ca11c235e7f7c0fdd747463ea91",
+        "events": 64
+      }
+    },
+    {
+      "name": "p003-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "d3832a7b483b1e3185c2e851025e0d4d6c8546a6488bf0b1a6c2f8303308fe38",
+        "events": 64
+      }
+    },
+    {
+      "name": "p004 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p004-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "cd8da1245b543a76f2c17a1c6fb5dfe04ec4d8f6cdc0aab9d2be50304af89abe",
+        "events": 54
+      }
+    },
+    {
+      "name": "p004-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd",
+        "events": 98
+      }
+    },
+    {
+      "name": "p004-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "96b5e1af1d8d394d6e3f63dbeeef17cb5cec3f838cfd84504bcbeb9ad1acf39b",
+        "events": 55
+      }
+    },
+    {
+      "name": "p004-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "c09b360bd2f1b61bc45bb4156344f0b157402c0ade4bc53fa92abb36265efa9e",
+        "events": 46
+      }
+    },
+    {
+      "name": "p005 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p005-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "9f9abfeb13ac88b51f23f32438c1d5b254d556a41cc4d018845902913dc509ae",
+        "events": 46
+      }
+    },
+    {
+      "name": "p005-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "94a66cc7269ed6098ccd2641526c0018f9411c95129b3b0dc75fc33367cb47a9",
+        "events": 32
+      }
+    },
+    {
+      "name": "p005-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "7ffd670665bdf57993a8380b71609e0d3e2b579bbb0b5977566943aa3db0df3d",
+        "events": 35
+      }
+    },
+    {
+      "name": "p005-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "ad29690017cb59320600aacf1359cedaa492801d6c3016a4b7a0c79de5e64b3a",
+        "events": 29
+      }
+    },
+    {
+      "name": "p006 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p006-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "efa1742d50c56e1ac1a530b90439c9c11e15c00da34550263d2024e692f7a6b9",
+        "events": 40
+      }
+    },
+    {
+      "name": "p006-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "1bcd4cf0b6a5b0c10609e6424a19062961017cad65ad2fe0ff1ef8e83f58cd69",
+        "events": 42
+      }
+    },
+    {
+      "name": "p006-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "6d97271b97e5a46da28f33ce7ecc89971d9b1d7f0455a24af9430b7ad3dd3560",
+        "events": 44
+      }
+    },
+    {
+      "name": "p006-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "cb09b6d674a2e4c107e3067f56e5f4f29c706850b99715104b2cfd8712796776",
+        "events": 40
+      }
+    },
+    {
+      "name": "d050 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050 stdout system count",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "p002-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "5e224d63d8a25d0cfe0988d51c1c5248b1982ba877fd7bd9aa3888d451536aae",
+        "events": 42
+      }
+    },
+    {
+      "name": "real runs cover exactly 29 systems",
+      "pass": true,
+      "detail": 29
+    },
+    {
+      "name": "same 29 relative result paths before and after",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "exactly one real system changed; the other 28 are byte-identical",
+      "pass": true,
+      "detail": {
+        "identical": 28,
+        "changed": [
+          "p004/p004-s01.json"
+        ]
+      }
+    },
+    {
+      "name": "global 1533 event keys remain identical",
+      "pass": true,
+      "detail": 1533
+    },
+    {
+      "name": "globally only 2 type, 2 duration and 19 onset values change",
+      "pass": true,
+      "detail": {
+        "duration": 2,
+        "type": 2,
+        "onset": 19
+      }
+    },
+    {
+      "name": "type/duration changes are exactly n018,n037 and only in p004-s01",
+      "pass": true,
+      "detail": [
+        [
+          "p004/p004-s01.json",
+          "n018"
+        ],
+        [
+          "p004/p004-s01.json",
+          "n037"
+        ]
+      ]
+    },
+    {
+      "name": "global null type 13 and null onset 138 remain unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s01 has 54 events with all type/duration/onset/voice concrete",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "n018 changes only its raw-contradicted class and duration",
+      "pass": true,
+      "detail": {
+        "type": [
+          "64th",
+          "32nd"
+        ],
+        "duration": [
+          "1/16",
+          "1/8"
+        ],
+        "onset": [
+          "5/4",
+          "5/4"
+        ]
+      }
+    },
+    {
+      "name": "n037 changes only its raw-contradicted class and duration",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "15/16",
+          "15/16"
+        ]
+      }
+    },
+    {
+      "name": "19 changed onsets are exactly n019,n020,n021,n038 through n053",
+      "pass": true,
+      "detail": [
+        "n019",
+        "n020",
+        "n021",
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049",
+        "n050",
+        "n051",
+        "n052",
+        "n053"
+      ]
+    },
+    {
+      "name": "n019 onset 21/16 -> 11/8",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "n020 onset 23/16 -> 3/2",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "n021 onset 27/16 -> 7/4",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "n038 onset 17/16 -> 1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "n053 onset 2 -> 31/16",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "independent measure-clock endpoints before were 31/16 and 33/16, after both 2",
+      "pass": true,
+      "detail": {
+        "before": [
+          "31/16",
+          "33/16"
+        ],
+        "after": [
+          "2",
+          "2"
+        ],
+        "before_voice_ends": {
+          "1": {
+            "1": "31/16",
+            "2": "1"
+          },
+          "2": {
+            "1": "33/16"
+          }
+        },
+        "after_voice_ends": {
+          "1": {
+            "1": "2",
+            "2": "1"
+          },
+          "2": {
+            "1": "2"
+          }
+        }
+      }
+    },
+    {
+      "name": "p004-s01 opening meter changes 4/4 fallback to explicit derived 2/4",
+      "pass": true,
+      "detail": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    {
+      "name": "derived meter is not claimed as printed; key fallback remains explicit",
+      "pass": true,
+      "detail": [
+        "sem-time-derived-001",
+        "sem-key-fallback-001"
+      ]
+    },
+    {
+      "name": "p004-s01 m1 adds only the evidence-backed warning(s), removes only time fallback",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_three_pixel_beam_layers_not_raw_64th",
+          "time_signature_derived_from_uniform_detected_durations_not_printed"
+        ],
+        "removed": [
+          "time_signature_not_observed_in_this_crop_retained_line_default"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 m2 adds only the evidence-backed warning(s), removes only time fallback",
+      "pass": true,
+      "detail": {
+        "added": [
+          "time_signature_derived_from_uniform_detected_durations_not_printed"
+        ],
+        "removed": [
+          "time_signature_not_observed_in_this_crop_retained_line_default"
+        ]
+      }
+    },
+    {
+      "name": "THREE warning is present only in measure 1; FOUR remains in both measures",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "App JVM 909 tests from 112 files pass with zero failures/errors/skips",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "totals": {
+          "tests": 909,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "new real p004-s01 App regression ran",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "CLI 29 tests from 8 files pass with zero failures/errors/skips",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "totals": {
+          "tests": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "Python 90 tests pass",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Gradle App/CLI/iOS command succeeded and iOS simulator compile task executed",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "fresh CLI rerun executed the test task and succeeded",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

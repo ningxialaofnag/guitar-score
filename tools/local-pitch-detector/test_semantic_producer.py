@@ -24,12 +24,17 @@ def raw(cls: str, x0: float, y0: float, x1: float, y1: float, *, conf: float = 0
     return row
 
 
-def gray_png(width: int, height: int, dark_pixels: set[tuple[int, int]]) -> bytes:
+def gray_png(
+    width: int, height: int, dark_pixels: set[tuple[int, int]],
+    gray_values: dict[tuple[int, int], int] | None = None,
+) -> bytes:
     """Build a tiny grayscale PNG without adding an image library to tests."""
+    gray_values = gray_values or {}
     rows = []
     for y in range(height):
         rows.append(b"\x00" + bytes(
-            0 if (x, y) in dark_pixels else 255 for x in range(width)
+            gray_values.get((x, y), 0 if (x, y) in dark_pixels else 255)
+            for x in range(width)
         ))
 
     def chunk(kind: bytes, data: bytes) -> bytes:
@@ -1833,6 +1838,113 @@ class SemanticProducerTests(unittest.TestCase):
         self.assertEqual(
             producer._beam_layer_note_types([note], width, height, None), {},
         )
+
+    def test_attached_beam_layers_lower_raw64_and_recover_boundary_gray_32nd(self):
+        def run(
+            *, bars, note_cls, stem_dir="up", dots="<na>", grace="<na>",
+            bar_height=5, stem_short=False, boundary_gray_gap=False,
+        ):
+            width, height = 200, 140
+            dark = set()
+            starts = (
+                [50, 57, 64][:bars] if stem_short
+                else [8 + 10 * index for index in range(bars)]
+            )
+            for start in starts:
+                for y in range(start, start + bar_height):
+                    for x in range(104, 160):
+                        dark.add((x, y))
+            # Thin staff rules are deliberately present beside the beams.
+            # At 4 px they do not meet the five-px solid-beam layer floor.
+            if not stem_short:
+                for start in (60, 66, 71):
+                    for y in range(start, start + 4):
+                        for x in range(70, 170):
+                            dark.add((x, y))
+            for y in range(starts[0] if stem_short else 8, 80):
+                for x in (120, 121):
+                    dark.add((x, y))
+            for y in range(80, 96):
+                for x in range(100, 120):
+                    dark.add((x, y))
+            gray_values = {}
+            if boundary_gray_gap:
+                # Both columns of the anti-aliased stem have one pixel at
+                # exactly the old exclusive limit 210.  The strict four-bar
+                # path rejects; the explicit adjacent-class path accepts.
+                for x in (120, 121):
+                    gray_values[(x, 14)] = 210
+            note = raw(
+                note_cls, 100, 80, 120, 96, conf=0.47,
+                stem_dir=stem_dir, dots=dots, grace=grace,
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                image = Path(tmp) / "attached-bars.png"
+                image.write_bytes(gray_png(width, height, dark, gray_values))
+                return producer._beam_layer_note_types(
+                    [note], width, height, image,
+                ), note
+
+        mapped, note = run(bars=3, note_cls="note_64th")
+        self.assertEqual(mapped, {id(note): "32nd"})
+        mapped, note = run(
+            bars=4, note_cls="note_32nd", boundary_gray_gap=True,
+        )
+        self.assertEqual(mapped, {id(note): "64th"})
+        for label, kwargs in {
+            "raw64_four_bars_stays64": {"bars": 4, "note_cls": "note_64th"},
+            "raw64_two_bars": {"bars": 2, "note_cls": "note_64th"},
+            "raw32_three_bars_stays32": {"bars": 3, "note_cls": "note_32nd"},
+            "raw32_one_bar": {"bars": 1, "note_cls": "note_32nd"},
+            "raw32_two_bars_stays32": {"bars": 2, "note_cls": "note_32nd"},
+            "raw16_two_bars": {"bars": 2, "note_cls": "note_16th"},
+            "raw64_down_stem": {
+                "bars": 3, "note_cls": "note_64th", "stem_dir": "down",
+            },
+            "raw64_both_stem": {
+                "bars": 3, "note_cls": "note_64th", "stem_dir": "both",
+            },
+            "raw64_no_stem_direction": {
+                "bars": 3, "note_cls": "note_64th", "stem_dir": "<na>",
+            },
+            "raw32_down_stem": {
+                "bars": 2, "note_cls": "note_32nd", "stem_dir": "down",
+            },
+            "raw32_both_stem": {
+                "bars": 2, "note_cls": "note_32nd", "stem_dir": "both",
+            },
+            "raw64_dotted": {
+                "bars": 3, "note_cls": "note_64th", "dots": "1",
+            },
+            "raw64_grace": {
+                "bars": 3, "note_cls": "note_64th", "grace": "1",
+            },
+            "raw32_dotted": {
+                "bars": 4, "note_cls": "note_32nd", "dots": "1",
+            },
+            "raw32_grace": {
+                "bars": 4, "note_cls": "note_32nd", "grace": "1",
+            },
+            "four_px_rules_are_not_beams": {
+                "bars": 3, "note_cls": "note_64th", "bar_height": 4,
+            },
+            "stem_shorter_than_three_heads": {
+                "bars": 3, "note_cls": "note_64th", "stem_short": True,
+            },
+        }.items():
+            with self.subTest(label=label):
+                mapped, _ = run(**kwargs)
+                self.assertEqual(mapped, {})
+        width = height = 200
+        for note_cls, bars in (("note_64th", 3), ("note_32nd", 4)):
+            note = raw(
+                note_cls, 100, 80, 120, 96, conf=0.47,
+                stem_dir="up", dots="<na>", grace="<na>",
+            )
+            self.assertEqual(
+                producer._beam_layer_note_types([note], width, height, None),
+                {},
+            )
 
     def test_highres_missing_64th_recovers_only_with_four_bars_and_two_backed_voices(self):
         def run(*, bars=4, voices=None, note_cls="note_64th", source="hi",

@@ -45,6 +45,9 @@ DURATION_BEAM_SIXTEENTH_WARNING = (
 DURATION_BEAM_SIXTYFOURTH_WARNING = (
     "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem"
 )
+DURATION_BEAM_THIRTY_SECOND_WARNING = (
+    "short_note_duration_reconciled_from_three_pixel_beam_layers_not_raw_64th"
+)
 MEASURE_DURATION_CONFLICT_WARNING = "inherited_meter_conflicts_with_complete_detected_measure_duration"
 TRIPLET_RECONCILED_WARNING = (
     "triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter"
@@ -890,6 +893,14 @@ def _beam_layer_note_types(
     and ledger rules crossed by low notes; the four-bar helper's stem and
     bar-gap guards still apply.  Only raw 32nd/16th with an upward/both stem
     and no dots/grace is considered, and a matching row is projected as 64th.
+
+    The same stem evidence also contradicts two adjacent raw classes.  A raw
+    64th whose stem reaches only three thick stacked bars is a 32nd.  A raw
+    32nd whose continuous stem reaches four thick bars is a 64th even when
+    its lightest connecting pixel is exactly gray 210.  The checks use
+    stem-free solid-ink columns, require a stem spanning at least three
+    notehead heights (four for the 64th projection), and never accept thin
+    staff rules as bars.
     """
     if image_path is None:
         return {}
@@ -919,7 +930,7 @@ def _beam_layer_note_types(
         if (
             conf is None
             or not (0.0 <= conf <= 1.0)
-            or raw_type not in ("32nd", "16th")
+            or raw_type not in ("64th", "32nd", "16th")
             or dots != 0
             or grace
         ):
@@ -927,10 +938,35 @@ def _beam_layer_note_types(
         attrs = row.get("attrs") if isinstance(row.get("attrs"), dict) else {}
         stem_dir = attrs.get("stem_dir")
         if (
-            stem_dir in ("up", "both")
+            raw_type in ("32nd", "16th")
+            and stem_dir in ("up", "both")
             and _four_bar_up_stem_evidence(
                 box, pixels, image_width, image_height,
                 minimum_bar_height=5,
+            ) is not None
+        ):
+            out[id(row)] = "64th"
+            continue
+        if (
+            raw_type == "64th"
+            and stem_dir == "up"
+            and _stacked_bar_up_stem_evidence(
+                box, pixels, image_width, image_height,
+                expected_bars=3, minimum_bar_height=5,
+                minimum_stem_height_factor=3.0,
+                reject_more_than_expected=True,
+            ) is not None
+        ):
+            out[id(row)] = "32nd"
+            continue
+        if (
+            raw_type == "32nd"
+            and stem_dir == "up"
+            and _stacked_bar_up_stem_evidence(
+                box, pixels, image_width, image_height,
+                expected_bars=4, minimum_bar_height=5,
+                minimum_stem_height_factor=4.0,
+                stem_gray_inclusive=True,
             ) is not None
         ):
             out[id(row)] = "64th"
@@ -980,21 +1016,27 @@ def _beam_layer_note_types(
     return out
 
 
-def _four_bar_up_stem_evidence(
+def _stacked_bar_up_stem_evidence(
     box: list[float],
     pixels: bytes,
     image_width: int,
     image_height: int,
     *,
-    minimum_bar_height: int = 3,
+    expected_bars: int,
+    minimum_bar_height: int = 5,
+    minimum_stem_height_factor: float = 3.0,
+    reject_more_than_expected: bool = False,
+    stem_gray_inclusive: bool = False,
 ) -> tuple[int, list[tuple[int, int, int]]] | None:
-    """Return an upward stem column and four stacked beam bars, if visible.
+    """Return an upward stem column and the expected stacked beam bars.
 
     The normalized image's thin anti-aliased stems can be lighter than the
     solid beam bars.  A stem is therefore connected at gray < 210, while the
-    four bars are counted in a neighbouring, stem-free column at the existing
-    solid-ink threshold < 128.  This helper only measures the printed glyph:
-    callers still decide whether a candidate may use that evidence.
+    bars are counted in a neighbouring, stem-free column at the existing
+    solid-ink threshold < 128.  The stem must span the requested multiple of
+    the notehead height; this prevents a coincidental short ink run from
+    being treated as a complete stem.  This helper only measures the printed
+    glyph: callers still decide whether a candidate may use that evidence.
     """
     x0, y0, x1, y1 = box
     if x1 <= x0 or y1 <= y0:
@@ -1016,14 +1058,18 @@ def _four_bar_up_stem_evidence(
 
     stem_left = max(0, int(math.floor(x1)) - 4)
     stem_right = min(image_width - 1, int(math.ceil(x1)) + 1)
-    minimum_stem_run = max(8, int(round(note_height * 4.0)))
+    minimum_stem_run = max(
+        8, int(round(note_height * minimum_stem_height_factor)),
+    )
+    stem_gray_max = 210 if stem_gray_inclusive else 209
+    first_match: tuple[int, list[tuple[int, int, int]]] | None = None
     for stem_x in range(stem_left, stem_right + 1):
-        if pixels[head_y * image_width + stem_x] >= 210:
+        if pixels[head_y * image_width + stem_x] > stem_gray_max:
             continue
         top = head_y
         while (
             top > 0
-            and pixels[(top - 1) * image_width + stem_x] < 210
+            and pixels[(top - 1) * image_width + stem_x] <= stem_gray_max
         ):
             top -= 1
         if head_y - top + 1 < minimum_stem_run:
@@ -1044,17 +1090,39 @@ def _four_bar_up_stem_evidence(
             if start is not None:
                 runs.append((start, beam_last, beam_last - start + 1))
             bars = [run for run in runs if run[2] >= minimum_bar_height]
-            if len(bars) != 4:
+            if reject_more_than_expected and len(bars) > expected_bars:
+                return None
+            if len(bars) != expected_bars:
                 continue
             if any(
                 bars[index + 1][0] - bars[index][1] - 1 < 2
-                for index in range(3)
+                for index in range(len(bars) - 1)
             ):
                 continue
             if abs(bars[0][0] - top) > 3:
                 continue
-            return stem_x, bars
-    return None
+            if not reject_more_than_expected:
+                return stem_x, bars
+            if first_match is None:
+                first_match = (stem_x, bars)
+    return first_match
+
+
+def _four_bar_up_stem_evidence(
+    box: list[float],
+    pixels: bytes,
+    image_width: int,
+    image_height: int,
+    *,
+    minimum_bar_height: int = 3,
+) -> tuple[int, list[tuple[int, int, int]]] | None:
+    """Return an upward stem column and four stacked beam bars, if visible."""
+    return _stacked_bar_up_stem_evidence(
+        box, pixels, image_width, image_height,
+        expected_bars=4,
+        minimum_bar_height=minimum_bar_height,
+        minimum_stem_height_factor=4.0,
+    )
 
 
 def _recover_highres_only_four_beam_stream_notes(
@@ -4229,15 +4297,20 @@ def project_semantics(
             reconciled_flag_type = flag_only_note_types.get(id(raw))
             if reconciled_beam_type is not None:
                 # The printed beam layers contradict the raw short-note
-                # class.  Two bars project 16th; four bars above an upward
-                # stem project 64th.  Either way the subsequent clock and
-                # meter are derived by the existing rules from real pixels.
+                # class.  Two attached bars project 16th; three project
+                # 32nd; four bars above an upward stem project 64th.  Either
+                # way the subsequent clock and meter are derived by the
+                # existing rules from real pixels.
                 raw_type = reconciled_beam_type
                 duration = _duration_for(raw_type, dots)
                 flag_reconciled_warnings.setdefault(mi, set()).add(
                     DURATION_BEAM_SIXTYFOURTH_WARNING
                     if raw_type == "64th"
-                    else DURATION_BEAM_SIXTEENTH_WARNING,
+                    else (
+                        DURATION_BEAM_THIRTY_SECOND_WARNING
+                        if raw_type == "32nd"
+                        else DURATION_BEAM_SIXTEENTH_WARNING
+                    ),
                 )
             elif reconciled_flag_type is not None:
                 # The raw short-note class conflicts with the same detector's
@@ -4531,6 +4604,9 @@ def project_semantics(
         flag_reconciled_warnings.get(mi, set()).discard(
             DURATION_BEAM_SIXTYFOURTH_WARNING,
         )
+        flag_reconciled_warnings.get(mi, set()).discard(
+            DURATION_BEAM_THIRTY_SECOND_WARNING,
+        )
 
     observed_clef, observed_key, _ = _top_attributes(raw_rows)
     previous = inherited_attributes if isinstance(inherited_attributes, dict) else {}
@@ -4646,6 +4722,9 @@ def project_semantics(
         flag_reconciled_warnings.get(mi, set()).discard(
             DURATION_BEAM_SIXTYFOURTH_WARNING,
         )
+        flag_reconciled_warnings.get(mi, set()).discard(
+            DURATION_BEAM_THIRTY_SECOND_WARNING,
+        )
 
     measures_out: list[dict[str, Any]] = []
     for mi, box in enumerate(measure_boxes):
@@ -4659,6 +4738,7 @@ def project_semantics(
                 DURATION_FLAG_SIXTEENTH_WARNING,
                 DURATION_BEAM_SIXTEENTH_WARNING,
                 DURATION_BEAM_SIXTYFOURTH_WARNING,
+                DURATION_BEAM_THIRTY_SECOND_WARNING,
             ):
                 if warning in flag_reconciled_warnings[mi]:
                     m_warnings.append(warning)

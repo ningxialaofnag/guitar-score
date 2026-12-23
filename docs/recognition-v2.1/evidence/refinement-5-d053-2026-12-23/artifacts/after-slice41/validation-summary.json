@@ -1,0 +1,194 @@
+{
+  "recorded_at": "2026-12-23T10:47:42+08:00",
+  "scope": "D-053 slice 41: real p004-s01 n018 raw 64th corrected to 32nd from three attached pixel beam bars, and n037 raw 32nd corrected to 64th from four bars reached by an inclusive-gray-210 anti-aliased stem. Exactly 28 other real outputs stay byte-identical. D-053 remains running and is not accepted.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "D053_status": "running_unaccepted",
+  "source_identity_before": "1c4beb8edee4417d1cca7a235286f8972c1fd1d0f2617d9e119a273a58905fc3",
+  "source_identity_after": "03c1cefba7f5b863480bd9a7ceec39b84dc53156f3b88809ed6d87b542ee37ec",
+  "archived_worker_identity_matches_lock": true,
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "bea8a3dbc30f425874b767c69fe1cf076c173428c3f2083056ce3f2e4287df4b",
+    "tools/local-pitch-detector/test_semantic_producer.py": "dcc05bd46af14c23a88161959ef070f95eaa9753c06a4c61acaf3350224fa7eb",
+    "tools/local-pitch-detector/lock.json": "8d83968cc79a0d29c7c171ba18db49f34d62298ec5d0d419f4b5fc0606af07a9",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "7b935c0e3b380d8f79690dd71174171970df8870984391b0dda078da9aa96b95",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "4b3b1272d51e80c3657df57d52df3f1b53ead13a4eded5542d39818215082aff"
+  },
+  "python_unittest": {
+    "tests": 90,
+    "status": "OK",
+    "log": "logs/python-unittest.log",
+    "log_sha256": "55ea15650b7dace4dcb7336b1c7a0e20aeb0d3ae52ce35d7afa21b4df8359999"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 909,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test": "realP004S01ThreeBar64thAndGrayBoundaryFourBar32ndReconcileWholeLineToTwoFour",
+    "new_test_passed": true
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "fresh_rerun_all_tasks": true,
+    "fresh_log": "logs/cli-fresh-rerun.log",
+    "fresh_log_sha256": "2dc97e1c745af40c64a78220a790d7f2899ff225d55cb4aed399c51a1dbb1105"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "task_executed_in_this_slice": true,
+    "log": "logs/gradle-app-cli-ios.log",
+    "log_sha256": "34755e77d92f0054072dbbd93652c8e8f8f6fa5dfc18546ab51c07826750444e"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "refinement-4-d050-2026-12-23/input p002"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "341d021bbe228d9518f1f5bb715bdd37f22d56c7dd1f6b8b5151269cfc8820f7"
+  },
+  "compared_prior_real_outputs": {
+    "count": 29,
+    "byte_identical": 28,
+    "changed": 1,
+    "changed_systems": [
+      "p004/p004-s01.json"
+    ]
+  },
+  "adjacent_beam_reconciliation": {
+    "changed_global_fields": {
+      "type": 2,
+      "duration": 2,
+      "onset": 19
+    },
+    "changed_onset_ids": [
+      "n019",
+      "n020",
+      "n021",
+      "n038",
+      "n039",
+      "n040",
+      "n041",
+      "n042",
+      "n043",
+      "n044",
+      "n045",
+      "n046",
+      "n047",
+      "n048",
+      "n049",
+      "n050",
+      "n051",
+      "n052",
+      "n053"
+    ],
+    "event_total_before": 1533,
+    "event_total_after": 1533,
+    "null_type_before": 13,
+    "null_type_after": 13,
+    "null_onset_before": 138,
+    "null_onset_after": 138,
+    "p004_s01_events": 54,
+    "p004_s01_all_type_duration_onset_voice_concrete": true,
+    "targets": {
+      "n018": {
+        "raw_cls": "note_64th",
+        "raw_conf": 0.42,
+        "old_type": "64th",
+        "old_duration": "1/16",
+        "new_type": "32nd",
+        "new_duration": "1/8",
+        "onset_unchanged": "5/4",
+        "pixel_evidence": "exactly 3 attached thick bars, stem top44 length57 vs minimum48; reference bars [46-54,60-68,74-82] at first solution"
+      },
+      "n037": {
+        "raw_cls": "note_32nd",
+        "raw_conf": 0.583,
+        "old_type": "32nd",
+        "old_duration": "1/8",
+        "new_type": "64th",
+        "new_duration": "1/16",
+        "onset_unchanged": "15/16",
+        "pixel_evidence": "four bars only connect when gray exactly 210 at stem pixels (x1800/1801,y55) is included; stem top28 length81 vs minimum65; bars [29-35,43-51,58-66,73-80]"
+      }
+    },
+    "new_warning": "short_note_duration_reconciled_from_three_pixel_beam_layers_not_raw_64th",
+    "new_warning_measure": 1,
+    "four_bar_warning_remains_both_measures": true,
+    "p004_s01_time_before": {
+      "beats": 4,
+      "beat_type": 4
+    },
+    "p004_s01_time_after": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "p004_s01_derived_2_4": true,
+    "p004_s01_derived_uncertainty": "sem-time-derived-001",
+    "p004_s01_key_fallback_preserved": true,
+    "measure_clock_endpoints_before": [
+      "31/16",
+      "33/16"
+    ],
+    "measure_clock_endpoints_after": [
+      "2",
+      "2"
+    ],
+    "voice_clock_endpoints_after": {
+      "1": {
+        "1": "2",
+        "2": "1"
+      },
+      "2": {
+        "1": "2"
+      }
+    },
+    "voice2_rest_fill_limitation": "voice2 has only one explicit quarter rest ending at1 while voice1 ends at2; this is still not complete per-voice notation",
+    "prior_metrics_correction": "Slice40 summary called 47/16 and33/16 measure totals; those were sums of all durations (including simultaneous rest), not the actual maximum onset+duration clock. The before p004-s01 clock endpoints were31/16 and33/16; after this slice both are2."
+  },
+  "raw_evidence": {
+    "normalized_png_sha256": "cd48d52ee19f8376dcdc6fe57cec5e69de1aa7db023b987f64cfcb5fa664f02d",
+    "raw_adaptive_sha256": "8ab7a5a5477dc060b02f954d79ea71958253a5dbd1fa4edeb116237d351b7f79",
+    "manifest_sha256": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1",
+    "normalized_size": [
+      2380,
+      287
+    ]
+  },
+  "independent_audit": {
+    "passed": 90,
+    "total": 90,
+    "report": "audit-adjacent-beam-layers-slice.json",
+    "report_sha256": "eda23da3f92763549a7be4d5de233085cb523c9acc6d45f200a865a7d16e9f3c",
+    "script_sha256": "a80497fa3d570b32a8c5b515026095be305086fe2a1a66a047be4e1991d1f88e",
+    "acceptance_claimed": false
+  },
+  "remaining_d053": "The slice corrects two raw-contradicted classes in p004-s01 and now its whole line enters App JVM proofreading as53 notes+1 rest across2 derived2/4 measures. Voice2 is still only partially written, p003-s01 remains uneven, p002-s03 and p004-s02 still have missing types/onsets, remaining curves/relationship semantics and the fixed full-field truth score and final simulator/iPad entry remain unfinished."
+}

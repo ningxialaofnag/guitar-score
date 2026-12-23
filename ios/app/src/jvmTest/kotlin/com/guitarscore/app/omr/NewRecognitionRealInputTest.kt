@@ -1375,6 +1375,69 @@ class NewRecognitionRealInputTest {
         })
     }
 
+    @Test
+    fun realP004S01ThreeBar64thAndGrayBoundaryFourBar32ndReconcileWholeLineToTwoFour() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice41/results/p004/p004-s01.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.time.beats)
+        assertEquals(4, line.time.beatType)
+        assertEquals(2, line.measures.size)
+        val events = line.measures.flatMap { it.events }
+        assertEquals(54, events.size)
+        assertTrue(events.all {
+            it.type != null && it.duration != null &&
+                it.onset != null && it.voice != "unspecified"
+        })
+        val byId = events.associateBy { it.id }
+        assertEquals("32nd", byId.getValue("n018").type)
+        assertEquals("1/8", byId.getValue("n018").duration)
+        assertEquals("5/4", byId.getValue("n018").onset)
+        assertEquals("64th", byId.getValue("n037").type)
+        assertEquals("1/16", byId.getValue("n037").duration)
+        assertEquals("15/16", byId.getValue("n037").onset)
+        assertEquals("1", byId.getValue("n038").onset)
+        assertEquals("31/16", byId.getValue("n053").onset)
+        assertTrue(
+            "short_note_duration_reconciled_from_three_pixel_beam_layers_not_raw_64th" in
+                line.measures[0].warnings,
+        )
+        assertTrue(
+            "short_note_duration_reconciled_from_three_pixel_beam_layers_not_raw_64th" !in
+                line.measures[1].warnings,
+        )
+        assertTrue(line.measures.all {
+            "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem" in it.warnings &&
+                "time_signature_derived_from_uniform_detected_durations_not_printed" in it.warnings
+        })
+        assertEquals(0, line.uncertainties.count { it.id == "sem-time-fallback-001" })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-time-derived-001" })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-key-fallback-001" })
+
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)),
+            RasterPage(
+                page_id = "p004#p1", width_px = 4885, height_px = 586,
+                dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "x".repeat(64),
+            width = 4885, height = 586,
+            title = "彝族舞曲 p004-s01 three-bar 64th and boundary-gray four-bar 32nd",
+        ).page
+        assertEquals(53, proof.recognized_notes.size)
+        assertEquals(2, proof.score.measures.size)
+        assertTrue(proof.score.measures.all { it.duration_ticks == 960L })
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(54, scoreEvents.size)
+        assertEquals(48, scoreEvents.count { it.duration_tick == 30L })
+        assertEquals(2, scoreEvents.count { it.duration_tick == 60L })
+        assertEquals(3, scoreEvents.count { it.duration_tick == 120L })
+        assertEquals(1, scoreEvents.count { it.duration_tick == 480L })
+    }
+
     private fun parserRational(value: String): Double {
         val parts = value.split("/")
         return if (parts.size == 1) parts[0].toDouble()
