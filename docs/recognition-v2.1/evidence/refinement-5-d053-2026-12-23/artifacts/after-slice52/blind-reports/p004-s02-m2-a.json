@@ -1,0 +1,54 @@
+{
+  "reader": "blind-p004-m2-a",
+  "measure_ordinal": 2,
+  "printed_measure_number_visible": false,
+  "printed_measure_number": null,
+  "printed_meter_visible": false,
+  "printed_meter": null,
+  "clef_visible": false,
+  "group_count": 8,
+  "columns_per_group": 3,
+  "columns_total": 24,
+  "tuplet_digits_initial": [
+    "partial/clipped",
+    "partial/clipped",
+    "partial/clipped",
+    "partial/clipped",
+    "partial/clipped",
+    "absent",
+    "partial/clipped",
+    "partial/clipped"
+  ],
+  "beam_count_per_group_initial": [3, 3, 3, 3, 3, 3, 3, 3],
+  "beam_count_per_group_closeup_recheck": [3, 3, 3, 3, 3, 3, 3, 3],
+  "beam_count_method_note": "Counted distinct parallel filled beams attached to the stems of each of the 8 groups, left to right. Initial read: left-3x shows groups 1-4 (plus start of group 5 at its right edge); right-3x shows groups 4-8 (with group 4 also overlapping at its left edge). Recheck: full-width beams-3x upper-band crop, using row-wise dark coverage across each group span. Every group has three beams. Groups 6 and 7 are raised: group 6 beam bands are at approximately y=44-67, 92-117 and 133-159, and group 7 at y=92-120, 133-159 and 175-201 in beams-3x. The broad dark horizontal bands lower down in those groups are noteheads/ledger-line regions, not additional beams.",
+  "noteheads_per_column_left_to_right": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  "beamed_noteheads_total": 48,
+  "all_beamed_noteheads_filled": true,
+  "dots_visible": false,
+  "grace_notes_visible": false,
+  "rest_symbol_visible": false,
+  "downward_stem_voice_inventory": [
+    {
+      "kind": "separate_low_notehead",
+      "aligned_onset_column_ordinal": 1,
+      "shares_printed_notehead_with_upper_column_rank": null,
+      "notehead_filled": false,
+      "own_downward_stem_visible": true,
+      "downward_stem_flag_visible": false,
+      "downward_beam_count": 0,
+      "visible_notation": "half",
+      "is_tuplet_group_applied": false,
+      "evidence_note": "One hollow/open notehead below the staff, immediately right of the opening barline and horizontally aligned with the first beamed column (open-head centroid about x=402 versus about x=410 for the first beamed column in the left-3x tile). Its own plain stem descends from its left edge (about x=377) to about y=752, with no flag, beam, dot or tuplet marking. The low-4x crop shows the same open oval and descending stem. It does not share a printed notehead with any upward-stem beamed chord. No other downward-stem or below-staff note event is visible in measure 2."
+    }
+  ],
+  "upper_voice_visible_duration_total_in_quarters": null,
+  "lower_voice_visible_duration_total_in_quarters": "2",
+  "uncertainties": [
+    "The top edge cuts the tuplet digits. Groups 1-5, 7 and 8 show only partial glyph fragments (bracket fragments plus lower portions of the digit) clipped by row 0 in left-3x/right-3x/beams-3x; no digit is fully visible. Group 6 (the raised central group) has no tuplet bracket or digit visible anywhere in the supplied images: the area above its first beam at y=44 is blank to the crop edge. I did not infer missing digits from beam counts.",
+    "The clipped glyph fragments visually resemble the lower portion of a '3', but their upper portions are missing, so they are recorded only as partial/clipped and are not treated as fully printed digits. Whether the original page has a tuplet marking above group 6 outside the supplied crop cannot be determined.",
+    "Because the tuplet digits are clipped or absent, the upper-voice tuplet-adjusted duration total is not determinable. Arithmetic conditionals only: if all 8 groups are triplets of three 32nd notes, total = 8 x 2/32 = 1/2 whole = 2 quarters; if only the seven groups with visible bracket fragments are triplets and group 6 is plain three 32nds, total = 17/8 quarters; ignoring tuplets entirely, 24 x 32nd = 3 quarters. The lower voice is independently a clear half note = 2 quarters.",
+    "The single low half note lies outside the visible bracket over the beamed group and has no tuplet marking of its own, so it is recorded as not tuplet-applied; its ratio relative to any tuplet in another voice is not inferred.",
+    "No clef, meter/time signature, printed measure number, augmentation dots, grace notes, rests or additional voices are visible in these crops, so pitches and metrical beat grouping cannot be assigned from these images alone. Measure extent was taken from the opening barline near x=200 and closing barline near x=3553 in beams-3x; clipped notation left of the opening barline was excluded."
+  ]
+}

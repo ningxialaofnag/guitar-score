@@ -1,0 +1,53 @@
+{
+  "reader": "blind-p004-m1-b",
+  "measure_ordinal": 1,
+  "printed_measure_number_visible": true,
+  "printed_measure_number": "52",
+  "printed_meter_visible": false,
+  "printed_meter": null,
+  "clef_visible": false,
+  "group_count": 8,
+  "columns_per_group": 3,
+  "columns_total": 24,
+  "tuplet_digits_initial": [
+    "3",
+    "3",
+    "3",
+    "3",
+    "partial/clipped",
+    "partial/clipped",
+    "3",
+    "partial/clipped"
+  ],
+  "beam_count_per_group_initial": [3, 3, 3, 3, 3, 3, 3, 3],
+  "beam_count_per_group_closeup_recheck": [3, 3, 3, 3, 3, 3, 3, 3],
+  "beam_count_method_note": "Counted the distinct horizontal black beam bands at interior vertical slices between the stems of each group in the 3x beam crop, and cross-checked against both overlapping 3x tiles. Tuplet brackets and staff/ledger lines were excluded. Every group shows three separate beam bands.",
+  "noteheads_per_column_left_to_right": [3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  "beamed_noteheads_total": 49,
+  "all_beamed_noteheads_filled": true,
+  "dots_visible": false,
+  "grace_notes_visible": false,
+  "rest_symbol_visible": false,
+  "downward_stem_voice_inventory": [
+    {
+      "kind": "shares_printed_notehead_with_upward_beamed_chord",
+      "aligned_onset_column_ordinal": 1,
+      "shares_printed_notehead_with_upper_column_rank": 1,
+      "notehead_filled": true,
+      "own_downward_stem_visible": true,
+      "downward_stem_flag_visible": false,
+      "downward_beam_count": 0,
+      "visible_notation": "quarter",
+      "is_tuplet_group_applied": false,
+      "evidence_note": "One solid black low notehead is printed below the staff beneath the first beamed column. Its right-side stem rises continuously through that column to the first three-beam group, while a left-side stem descends plainly from the same notehead and ends with no flag or beam. Thus the single printed notehead is shared with upper column rank 1 and also carries the only downward-stem event. The tuplet bracket sits only over the upward beamed figure."
+    }
+  ],
+  "upper_voice_visible_duration_total_in_quarters": null,
+  "lower_voice_visible_duration_total_in_quarters": "1",
+  "uncertainties": [
+    "The tuplet digits above groups 5, 6, and 8 run into the top edge of the supplied right and beam images and are cropped; only partial glyphs are visible, so they are recorded as partial/clipped rather than as 3. Groups 1-4 and 7 show a complete printed 3.",
+    "Because groups 5, 6, and 8 do not show complete tuplet digits, the upper-voice duration total is left null rather than inferred from beam counts. If all three clipped glyphs were confirmed as printed 3, eight groups of three 32nd-note triplets would total 2 quarters.",
+    "No clef or time signature appears in these crops, so pitch and meter were not inferred.",
+    "The right 3x tile begins with the clipped final column of group 4, which is also visible at the right edge of the left tile; that overlapping column was counted only once."
+  ]
+}

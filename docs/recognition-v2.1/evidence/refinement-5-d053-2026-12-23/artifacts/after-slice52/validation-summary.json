@@ -1,0 +1,134 @@
+{
+  "schema": "d053.validation-summary.slice52/1.0",
+  "slice": "after-slice52",
+  "date": "2026-12-23",
+  "status": "D-053 running (not accepted)",
+  "product_changed": false,
+  "product_files": [],
+  "source_sha256_unchanged": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "real_output_reused": {
+    "source_slice": "after-slice51",
+    "path": "artifacts/after-slice51/results/r5/p004-s02.json",
+    "sha256": "a7a7631141e56e292d7ffb8e582ae47f1c8031d507563fd02c1d07ac884699a4",
+    "reran_this_slice": false,
+    "reason": "Evidence-only slice: no product source/weights/params/lock changed."
+  },
+  "blind_truth": {
+    "adjudication_kind": "four_independent_ai_visual_reads_with_source_pixel_adjudication_not_human_signature",
+    "human_signature_claimed": false,
+    "blind_to_recognizer_output": true,
+    "readers": [
+      "blind-p004-m1-a",
+      "blind-p004-m1-b",
+      "blind-p004-m2-a",
+      "blind-p004-m2-b"
+    ],
+    "blind_input_images": 9,
+    "source_image_sha256": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211",
+    "source_image_size": [
+      2380,
+      285
+    ],
+    "blind_annotation_file": "blind-rhythm-p004-s02.json",
+    "blind_annotation_sha256": "50acaee227bd23aa7048f977cc17a31989d7a299127c79e73eb6a780ecd0c5b8",
+    "truth_file": "truth-p004-s02-rhythm-voice.json",
+    "truth_sha256": "1d5e616bfafa378e0db9ac61b60541275f78cc16204be80c6af876790eccdd65",
+    "truth_note_events_total": 99,
+    "truth_note_events_by_voice": {
+      "1": 97,
+      "2": 2
+    },
+    "measure_1_events": 50,
+    "measure_2_events": 49,
+    "measure_1": "49 beamed 32nd-triplet voice-1 noteheads plus one plain downward-stem voice-2 quarter sharing the low printed notehead at column 1",
+    "measure_2": "48 beamed 32nd-triplet voice-1 noteheads plus one separate hollow low voice-2 half at column 1",
+    "beam_groups": 16,
+    "beams_per_group": 3,
+    "printed_triplet_digits_all_16": "3",
+    "original_page_contact_sheet_sha256": "674c5f3c9fae365581878409ce8489c2a763fe74a4e72a26f6ebc69d7257bbd8",
+    "normalized_crop_reader_visibility_disagreement_preserved": true,
+    "pitch_truth_adjudicated": false,
+    "printed_meter_adjudicated": false,
+    "full_field_accuracy_claim": false
+  },
+  "score": {
+    "system_id": "p004-s02",
+    "truth_note_events_total": 99,
+    "actual_note_events_total": 99,
+    "matched_expected_events": 99,
+    "missing_expected_events": 0,
+    "extra_actual_events": 0,
+    "matched_by_voice": {
+      "1": 97,
+      "2": 2
+    },
+    "field_exact": {
+      "type": 99,
+      "duration": 99,
+      "dots": 99,
+      "onset": 99,
+      "voice": 99,
+      "grace": 99,
+      "tuplet": 99
+    },
+    "all_adjudicated_fields_exact": 99,
+    "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+    "candidate_uncertainties_total": 7,
+    "candidate_rest_events_total": 0,
+    "scope": "p004-s02 visible rhythm/voice only, not pitch/printed meter/full-field/whole-page/G-A/G-B",
+    "field_score_file": "artifacts/after-slice52/field-score-p004-s02-rhythm-voice.json",
+    "field_score_sha256": "55f2c2135f230ce272b2c02671f98f7e136a41d21ff86cd7b453f4385287b704"
+  },
+  "audit": {
+    "total": 116,
+    "passed": 116,
+    "failed": 0,
+    "pass": true,
+    "acceptance_claimed": false,
+    "D053_closed": false,
+    "file": "artifacts/after-slice52/audit-p004-s02-rhythm-voice-slice.json",
+    "sha256": "a2920186ddc87893548046c88dd2a718cc8b3f827199a762f3d0c2b7e2e0d023"
+  },
+  "tests": {
+    "p004_s02_scorer_unit_tests": {
+      "passed": 12,
+      "total": 12,
+      "log": "artifacts/after-slice52/logs/scorer-unit-tests.log"
+    },
+    "product_regression_rerun": false,
+    "same_identity_prior_regression": {
+      "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6",
+      "slice": "after-slice51",
+      "python_product": "97/97",
+      "app_jvm": "913/913",
+      "recognition_cli": "29/29",
+      "ios_simulator_compile": "BUILD SUCCESSFUL",
+      "schema": "29/29"
+    }
+  },
+  "limitations": [
+    "This slice only freezes independent rhythm/voice truth and scores p004-s02; it does not modify product code, weights, thresholds, contracts or prior truths.",
+    "The blind readers saw only neutral normalized-crop tiles; several printed 3 digits are top-clipped there or absent for measure-2 group 6. Complete printed 3s are adjudicated from the original-page 600 dpi band; reader disagreements remain preserved.",
+    "Only rhythm/voice fields of p004-s02 are adjudicated. Pitch, printed meter, key, tie/slur, empty-rest completeness, overall accuracy and performance are not claimed.",
+    "p004-s02 still retains seven transparent uncertainties (five missing raw note rows, one derived-time notice and one key fallback); independent full-field and final simulator/iPad whole-book evidence remain unfinished.",
+    "D-053 is still running and not accepted; G-A strictly >99% and G-B <=10.0s per page on the same final package are not claimed."
+  ],
+  "next_only": "Continue only D-053; inspect the remaining unresolved visible curve/relationship evidence and full-field truth gaps without guessing; do not start #06.",
+  "files": {
+    "blind_annotation": "blind-rhythm-p004-s02.json",
+    "blind_annotation_builder": "build_d053_p004s02_blind_annotation.py",
+    "truth": "truth-p004-s02-rhythm-voice.json",
+    "truth_builder": "build_d053_p004s02_rhythm_voice_truth.py",
+    "scorer": "score_d053_p004s02_rhythm_voice_truth.py",
+    "scorer_tests": "test_score_d053_p004s02_rhythm_voice_truth.py",
+    "audit_script": "audit_d053_p004s02_rhythm_voice_blind_slice.py",
+    "audit_report": "artifacts/after-slice52/audit-p004-s02-rhythm-voice-slice.json",
+    "field_score": "artifacts/after-slice52/field-score-p004-s02-rhythm-voice.json",
+    "logs": "artifacts/after-slice52/logs/",
+    "blind_inputs": "artifacts/after-slice52/blind-input/",
+    "blind_reports": "artifacts/after-slice52/blind-reports/",
+    "contact_sheet": "artifacts/after-slice52/raw-evidence/p004-s02.orig600-printed-3-contact-sheet-3x.png"
+  }
+}

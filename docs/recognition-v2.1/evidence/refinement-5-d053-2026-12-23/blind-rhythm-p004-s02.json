@@ -1,0 +1,1217 @@
+{
+  "schema": "recognition-rhythm-voice-blind-annotation/1.2",
+  "scope": "blind_image_read_of_p004_s02_two_measures_rhythm_and_voice_layers",
+  "system_id": "p004-s02",
+  "adjudication_kind": "four_independent_ai_visual_reads_with_source_pixel_adjudication_not_human_signature",
+  "human_signature_claimed": false,
+  "blind_to_recognizer_output": true,
+  "source_image": "artifacts/after-slice46/raw-evidence/p004-s02.normalized.png",
+  "source_image_sha256": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211",
+  "source_image_size": [
+    2380,
+    285
+  ],
+  "blind_input_manifest": "artifacts/after-slice52/blind-input/manifest.json",
+  "blind_input_manifest_sha256": "396db365ee2d2ed358f06040f635d4ad4144e1d68f2eea9496a207893b4664f9",
+  "readers": [
+    "blind-p004-m1-a",
+    "blind-p004-m1-b",
+    "blind-p004-m2-a",
+    "blind-p004-m2-b"
+  ],
+  "reader_report_sha256": {
+    "blind-p004-m1-a": "7312b0988b00e9c19942bf31f0fc52cc11d40d1349a19b2e7cf802c998c1ea24",
+    "blind-p004-m1-b": "5e6d727c378dd39ff55cb1d25eb797d528beb17f293fdcdc371b0fe12feec0ad",
+    "blind-p004-m2-a": "f623ebea36ccf3746869a578f24768bee66462fcdf993ac040fe5ed51d373fa4",
+    "blind-p004-m2-b": "da5bca493b77d36043218dbb47f4acf0471225117891e313515839bc26a68d7a"
+  },
+  "reader_reports": {
+    "blind-p004-m1-a": {
+      "reader": "blind-p004-m1-a",
+      "measure_ordinal": 1,
+      "printed_measure_number_visible": true,
+      "printed_measure_number": "52",
+      "printed_meter_visible": false,
+      "printed_meter": null,
+      "clef_visible": false,
+      "group_count": 8,
+      "columns_per_group": 3,
+      "columns_total": 24,
+      "tuplet_digits_initial": [
+        "3",
+        "3",
+        "3",
+        "3",
+        "partial/clipped",
+        "partial/clipped",
+        "3",
+        "partial/clipped"
+      ],
+      "beam_count_per_group_initial": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "beam_count_per_group_closeup_recheck": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "beam_count_method_note": "Initial count: three distinct dark horizontal beam bands were counted on the stems of every group in both overlapping 3x tiles. Recheck: the dedicated 3x upper-band crop shows the same three separate beam bands per group. The 4x low crop contains no beams and was used only for the low notehead/stems.",
+      "noteheads_per_column_left_to_right": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "beamed_noteheads_total": 49,
+      "all_beamed_noteheads_filled": true,
+      "dots_visible": false,
+      "grace_notes_visible": false,
+      "rest_symbol_visible": false,
+      "downward_stem_voice_inventory": [
+        {
+          "kind": "shares_printed_notehead_with_upward_beamed_chord",
+          "aligned_onset_column_ordinal": 1,
+          "shares_printed_notehead_with_upper_column_rank": 1,
+          "notehead_filled": true,
+          "own_downward_stem_visible": true,
+          "downward_stem_flag_visible": false,
+          "downward_beam_count": 0,
+          "visible_notation": "quarter",
+          "is_tuplet_group_applied": false,
+          "evidence_note": "Only downward-stem event is the filled notehead well below the staff at the far left. Its right-hand stem runs upward continuously to the first beam group, so this printed notehead is shared with upward chord column rank 1. A second, plain stem runs downward from its left side with no flag or beam; the 4x low close-up confirms that both stems meet the same filled notehead and that the downward stem ends plainly. The plain downward-stem quarter is separately voiced and is not itself part of the upper tuplet group."
+        }
+      ],
+      "upper_voice_visible_duration_total_in_quarters": null,
+      "lower_voice_visible_duration_total_in_quarters": "1",
+      "uncertainties": [
+        "Clef and time signature are not included in any supplied crop, so the meter and completeness of the measure cannot be confirmed.",
+        "Tuplet digits over groups 5, 6, and 8 are clipped by the top border. Group 5 retains most of its lower glyph; groups 6 and 8 retain only a short lower fragment. Only groups 1-4 and 7 show a complete printed digit.",
+        "Because those three tuplet digits are clipped, the strict tuplet-adjusted upper-voice duration total is not fully determinable and is left null. If all eight groups are 3:2 triplets, eight groups of three-beamed (32nd-note) chords would total 2 quarters.",
+        "The 4x low close-up shows noteheads/stems only and no beam band, so beam counts were rechecked in the dedicated 3x beam crop rather than in the 4x crop.",
+        "The shared low notehead belongs to the first upper beamed tuplet chord, but its plain downward quarter stem has no tuplet marking; the lower-voice event is recorded as not tuplet-modified."
+      ]
+    },
+    "blind-p004-m1-b": {
+      "reader": "blind-p004-m1-b",
+      "measure_ordinal": 1,
+      "printed_measure_number_visible": true,
+      "printed_measure_number": "52",
+      "printed_meter_visible": false,
+      "printed_meter": null,
+      "clef_visible": false,
+      "group_count": 8,
+      "columns_per_group": 3,
+      "columns_total": 24,
+      "tuplet_digits_initial": [
+        "3",
+        "3",
+        "3",
+        "3",
+        "partial/clipped",
+        "partial/clipped",
+        "3",
+        "partial/clipped"
+      ],
+      "beam_count_per_group_initial": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "beam_count_per_group_closeup_recheck": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "beam_count_method_note": "Counted the distinct horizontal black beam bands at interior vertical slices between the stems of each group in the 3x beam crop, and cross-checked against both overlapping 3x tiles. Tuplet brackets and staff/ledger lines were excluded. Every group shows three separate beam bands.",
+      "noteheads_per_column_left_to_right": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "beamed_noteheads_total": 49,
+      "all_beamed_noteheads_filled": true,
+      "dots_visible": false,
+      "grace_notes_visible": false,
+      "rest_symbol_visible": false,
+      "downward_stem_voice_inventory": [
+        {
+          "kind": "shares_printed_notehead_with_upward_beamed_chord",
+          "aligned_onset_column_ordinal": 1,
+          "shares_printed_notehead_with_upper_column_rank": 1,
+          "notehead_filled": true,
+          "own_downward_stem_visible": true,
+          "downward_stem_flag_visible": false,
+          "downward_beam_count": 0,
+          "visible_notation": "quarter",
+          "is_tuplet_group_applied": false,
+          "evidence_note": "One solid black low notehead is printed below the staff beneath the first beamed column. Its right-side stem rises continuously through that column to the first three-beam group, while a left-side stem descends plainly from the same notehead and ends with no flag or beam. Thus the single printed notehead is shared with upper column rank 1 and also carries the only downward-stem event. The tuplet bracket sits only over the upward beamed figure."
+        }
+      ],
+      "upper_voice_visible_duration_total_in_quarters": null,
+      "lower_voice_visible_duration_total_in_quarters": "1",
+      "uncertainties": [
+        "The tuplet digits above groups 5, 6, and 8 run into the top edge of the supplied right and beam images and are cropped; only partial glyphs are visible, so they are recorded as partial/clipped rather than as 3. Groups 1-4 and 7 show a complete printed 3.",
+        "Because groups 5, 6, and 8 do not show complete tuplet digits, the upper-voice duration total is left null rather than inferred from beam counts. If all three clipped glyphs were confirmed as printed 3, eight groups of three 32nd-note triplets would total 2 quarters.",
+        "No clef or time signature appears in these crops, so pitch and meter were not inferred.",
+        "The right 3x tile begins with the clipped final column of group 4, which is also visible at the right edge of the left tile; that overlapping column was counted only once."
+      ]
+    },
+    "blind-p004-m2-a": {
+      "reader": "blind-p004-m2-a",
+      "measure_ordinal": 2,
+      "printed_measure_number_visible": false,
+      "printed_measure_number": null,
+      "printed_meter_visible": false,
+      "printed_meter": null,
+      "clef_visible": false,
+      "group_count": 8,
+      "columns_per_group": 3,
+      "columns_total": 24,
+      "tuplet_digits_initial": [
+        "partial/clipped",
+        "partial/clipped",
+        "partial/clipped",
+        "partial/clipped",
+        "partial/clipped",
+        "absent",
+        "partial/clipped",
+        "partial/clipped"
+      ],
+      "beam_count_per_group_initial": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "beam_count_per_group_closeup_recheck": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "beam_count_method_note": "Counted distinct parallel filled beams attached to the stems of each of the 8 groups, left to right. Initial read: left-3x shows groups 1-4 (plus start of group 5 at its right edge); right-3x shows groups 4-8 (with group 4 also overlapping at its left edge). Recheck: full-width beams-3x upper-band crop, using row-wise dark coverage across each group span. Every group has three beams. Groups 6 and 7 are raised: group 6 beam bands are at approximately y=44-67, 92-117 and 133-159, and group 7 at y=92-120, 133-159 and 175-201 in beams-3x. The broad dark horizontal bands lower down in those groups are noteheads/ledger-line regions, not additional beams.",
+      "noteheads_per_column_left_to_right": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "beamed_noteheads_total": 48,
+      "all_beamed_noteheads_filled": true,
+      "dots_visible": false,
+      "grace_notes_visible": false,
+      "rest_symbol_visible": false,
+      "downward_stem_voice_inventory": [
+        {
+          "kind": "separate_low_notehead",
+          "aligned_onset_column_ordinal": 1,
+          "shares_printed_notehead_with_upper_column_rank": null,
+          "notehead_filled": false,
+          "own_downward_stem_visible": true,
+          "downward_stem_flag_visible": false,
+          "downward_beam_count": 0,
+          "visible_notation": "half",
+          "is_tuplet_group_applied": false,
+          "evidence_note": "One hollow/open notehead below the staff, immediately right of the opening barline and horizontally aligned with the first beamed column (open-head centroid about x=402 versus about x=410 for the first beamed column in the left-3x tile). Its own plain stem descends from its left edge (about x=377) to about y=752, with no flag, beam, dot or tuplet marking. The low-4x crop shows the same open oval and descending stem. It does not share a printed notehead with any upward-stem beamed chord. No other downward-stem or below-staff note event is visible in measure 2."
+        }
+      ],
+      "upper_voice_visible_duration_total_in_quarters": null,
+      "lower_voice_visible_duration_total_in_quarters": "2",
+      "uncertainties": [
+        "The top edge cuts the tuplet digits. Groups 1-5, 7 and 8 show only partial glyph fragments (bracket fragments plus lower portions of the digit) clipped by row 0 in left-3x/right-3x/beams-3x; no digit is fully visible. Group 6 (the raised central group) has no tuplet bracket or digit visible anywhere in the supplied images: the area above its first beam at y=44 is blank to the crop edge. I did not infer missing digits from beam counts.",
+        "The clipped glyph fragments visually resemble the lower portion of a '3', but their upper portions are missing, so they are recorded only as partial/clipped and are not treated as fully printed digits. Whether the original page has a tuplet marking above group 6 outside the supplied crop cannot be determined.",
+        "Because the tuplet digits are clipped or absent, the upper-voice tuplet-adjusted duration total is not determinable. Arithmetic conditionals only: if all 8 groups are triplets of three 32nd notes, total = 8 x 2/32 = 1/2 whole = 2 quarters; if only the seven groups with visible bracket fragments are triplets and group 6 is plain three 32nds, total = 17/8 quarters; ignoring tuplets entirely, 24 x 32nd = 3 quarters. The lower voice is independently a clear half note = 2 quarters.",
+        "The single low half note lies outside the visible bracket over the beamed group and has no tuplet marking of its own, so it is recorded as not tuplet-applied; its ratio relative to any tuplet in another voice is not inferred.",
+        "No clef, meter/time signature, printed measure number, augmentation dots, grace notes, rests or additional voices are visible in these crops, so pitches and metrical beat grouping cannot be assigned from these images alone. Measure extent was taken from the opening barline near x=200 and closing barline near x=3553 in beams-3x; clipped notation left of the opening barline was excluded."
+      ]
+    },
+    "blind-p004-m2-b": {
+      "reader": "blind-p004-m2-b",
+      "measure_ordinal": 2,
+      "printed_measure_number_visible": false,
+      "printed_measure_number": null,
+      "printed_meter_visible": false,
+      "printed_meter": null,
+      "clef_visible": false,
+      "group_count": 8,
+      "columns_per_group": 3,
+      "columns_total": 24,
+      "tuplet_digits_initial": [
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "absent",
+        "partial/clipped",
+        "3"
+      ],
+      "beam_count_per_group_initial": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "beam_count_per_group_closeup_recheck": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "beam_count_method_note": "Counted distinct horizontal dark bands in each group's beam stack on the 3600x450 beams-3x upper-band image by scanning vertical gray-level runs at several columns between stems (thresholds <140, <160 and <200 agree), and re-checked the same rows on left-3x (G1-G4) and right-3x (G5-G8), which are pixel-identical to the beams crop. Every one of the 8 groups shows exactly 3 beams (each ~24-31 px thick at 3x). Examples: G1-G5,G8 bands at y≈108-136, 156-185, 198-228; G6 (stack shifted up) y≈40-69, 89-119, 131-161; G7 y≈90-119, 132-161, 174-204. The thin marks at y≈22-52 are tuplet brackets/digits, not beams. No group shows a fourth beam.",
+      "noteheads_per_column_left_to_right": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "beamed_noteheads_total": 48,
+      "all_beamed_noteheads_filled": true,
+      "dots_visible": false,
+      "grace_notes_visible": false,
+      "rest_symbol_visible": false,
+      "downward_stem_voice_inventory": [
+        {
+          "kind": "separate_low_notehead",
+          "aligned_onset_column_ordinal": 1,
+          "shares_printed_notehead_with_upper_column_rank": null,
+          "notehead_filled": false,
+          "own_downward_stem_visible": true,
+          "downward_stem_flag_visible": false,
+          "downward_beam_count": 0,
+          "visible_notation": "half",
+          "is_tuplet_group_applied": false,
+          "evidence_note": "Only lower/downward-stem event in the measure. In left-3x (and the low-4x close-up) a single hollow (unfilled) oval notehead sits below the bottom staff line at x≈379-434, y≈578-624 (3x coords), with its own plain stem attached on its left at x≈374-380 descending to y≈752; no flag, no beam, no dot, no ledger line. Its x-centre (~407) aligns with the first beamed column (group 1 column 1: stem x≈437, notehead centre ≈411; columns are ~125 px apart). No ink exists below y=382 under any of the 24 beamed noteheads, and the right-3x tile has no ink below y=578, so no other lower/downward-stem notes exist in the measure."
+        }
+      ],
+      "upper_voice_visible_duration_total_in_quarters": "17/8 (2.125) on strictly visible markings: G1-G5 and G8 legible '3' plus G7's visible tuplet bracket/clipped '3' = 7 triplet groups of three 32nds in the time of two (7 x 1/4 quarter), plus G6 with no visible tuplet mark = three plain 32nds (3/8 quarter). If G6 (and G7) is also a confirmed triplet, total = 2 quarters.",
+      "lower_voice_visible_duration_total_in_quarters": "2",
+      "uncertainties": [
+        "All visible tuplet digits (G1-G5, G7, G8) have ink touching y=0, i.e. their top apex is cut by the upper crop edge. G1-G5 and G8 still show ~46 px of glyph height with waist and lower bowl legible as '3' (top apex missing by only a few px), so recorded '3'.",
+        "G7: only the lower ~26 px of the digit is inside the crop (the tuplet bracket is also clipped at y≈0-8). The whole digit is not readable, so recorded 'partial/clipped'; its visible lower strokes are consistent with the lower half of the same 3-shaped glyph, but that is not assumed.",
+        "G6: no tuplet bracket or digit is visible anywhere above its beams in any of the four images (beams-3x band y=0..38 at x≈2310-2645 is blank). G6's beam/note stack sits ~67 px higher than G1-G5/G8, so its tuplet marking appears to fall outside the crop. Recorded 'absent'; its tuplet value is not determinable from these images and was not inferred from the three beams.",
+        "Because G6's tuplet indicator is outside the crop, upper-voice total is ambiguous: 17/8 quarters if only visible tuplet marks count (G6 read as three plain 32nds); 9/4 quarters if neither G6 nor clipped G7 is counted as a triplet; 2 quarters if all eight groups are 32nd-triplets.",
+        "No printed meter/time signature, clef, or measure number is visible (the area between the opening barline and group 1, and all margins, is blank apart from staff lines). The cropped tail of the preceding measure at far-left of left-3x/beams-3x (x≈0-62 in beams coordinates, left of the opening barline at left-3x x≈197-204) was excluded from all counts.",
+        "Barlines: a plain single opening barline at left-3x x≈197-204 and a plain single closing barline at right-3x x≈1841-1848 (full-image x≈3552-3559) bound the measure; no other barline crosses the staff."
+      ]
+    }
+  },
+  "printed_measure_number_visible_at_line_start": "52",
+  "printed_meter_visible_in_crop": false,
+  "printed_meter": null,
+  "clef_visible_in_supplied_tiles": false,
+  "measure_count": 2,
+  "reader_agreements": [
+    "Both readers of each measure independently found 8 groups, 3 beamed columns per group, 24 columns and exactly 3 beams per group initially and after close-up recheck.",
+    "Measure 1 readers both counted 49 filled beamed noteheads: 3 in column 1 and 2 in every other column; one filled low notehead is shared with a plain unflagged downward-stem quarter at column 1.",
+    "Measure 2 readers both counted 48 filled beamed noteheads (2 per column) and one separate hollow half-note below the staff aligned with column 1, with its own plain unflagged downward stem.",
+    "Both readers of each measure reported no visible augmentation dots, grace notes or rest symbols in the supplied neutral crops."
+  ],
+  "reader_disagreements_preserved": [
+    {
+      "subject": "normalized-crop visibility of printed tuplet digits",
+      "measure_1": {
+        "agreement": "both readers mark groups 1-4 and 7 with a legible 3; groups 5, 6 and 8 are partial/clipped at the top edge",
+        "raw_initial": {
+          "blind-p004-m1-a": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "partial/clipped",
+            "partial/clipped",
+            "3",
+            "partial/clipped"
+          ],
+          "blind-p004-m1-b": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "partial/clipped",
+            "partial/clipped",
+            "3",
+            "partial/clipped"
+          ]
+        }
+      },
+      "measure_2": {
+        "disagreement": "reader A marks all seven visible digit fragments partial/clipped; reader B reads groups 1-5 and 8 as 3 but marks group 7 partial/clipped; both mark group 6 absent",
+        "raw_initial": {
+          "blind-p004-m2-a": [
+            "partial/clipped",
+            "partial/clipped",
+            "partial/clipped",
+            "partial/clipped",
+            "partial/clipped",
+            "absent",
+            "partial/clipped",
+            "partial/clipped"
+          ],
+          "blind-p004-m2-b": [
+            "3",
+            "3",
+            "3",
+            "3",
+            "3",
+            "absent",
+            "partial/clipped",
+            "3"
+          ]
+        }
+      },
+      "resolution_not_overwritten": "The normalized-crop visibility reports remain exactly as read. Complete printed digits are adjudicated below from the original-page 600 dpi band; no reader report is changed."
+    },
+    {
+      "subject": "numeric rank convention for the low shared notehead in measure 1 column 1",
+      "raw": "Both measure-1 readers call the shared notehead rank 1; the rank number is not used because they did not state a top-to-bottom convention. Both agree on the printed-notehead sharing and downward-stem quarter relation.",
+      "resolution": "Only column ordinal, shared-head membership and voice are adjudicated; rank is assigned top-to-bottom by printed vertical order in the truth."
+    }
+  ],
+  "beam_count_adjudication": {
+    "used_recognizer_output": false,
+    "method": "Normalized grayscale source at <128: find horizontal dark runs of length 60..130 px above the staff, cluster adjacent-row runs by x overlap >=70% of the shorter run, then merge bands sharing >=95% x-span. Each group must have three distinct thick beam bands.",
+    "groups": [
+      {
+        "ordinal": 1,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 1,
+        "x_span_normalized": [
+          179,
+          267
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            58,
+            65
+          ],
+          [
+            74,
+            80
+          ],
+          [
+            89,
+            94
+          ]
+        ]
+      },
+      {
+        "ordinal": 2,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 2,
+        "x_span_normalized": [
+          310,
+          396
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            58,
+            66
+          ],
+          [
+            75,
+            82
+          ],
+          [
+            90,
+            96
+          ]
+        ]
+      },
+      {
+        "ordinal": 3,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 3,
+        "x_span_normalized": [
+          444,
+          532
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            58,
+            66
+          ],
+          [
+            75,
+            82
+          ],
+          [
+            90,
+            96
+          ]
+        ]
+      },
+      {
+        "ordinal": 4,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 4,
+        "x_span_normalized": [
+          574,
+          664
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            45,
+            52
+          ],
+          [
+            58,
+            66
+          ],
+          [
+            75,
+            82
+          ]
+        ]
+      },
+      {
+        "ordinal": 5,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 5,
+        "x_span_normalized": [
+          708,
+          794
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 6,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 6,
+        "x_span_normalized": [
+          838,
+          926
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            31,
+            37
+          ],
+          [
+            45,
+            51
+          ],
+          [
+            59,
+            66
+          ]
+        ]
+      },
+      {
+        "ordinal": 7,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 7,
+        "x_span_normalized": [
+          972,
+          1058
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            45,
+            52
+          ],
+          [
+            58,
+            66
+          ],
+          [
+            75,
+            82
+          ]
+        ]
+      },
+      {
+        "ordinal": 8,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 8,
+        "x_span_normalized": [
+          1103,
+          1190
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            31,
+            37
+          ],
+          [
+            45,
+            52
+          ],
+          [
+            59,
+            66
+          ]
+        ]
+      },
+      {
+        "ordinal": 9,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 1,
+        "x_span_normalized": [
+          1325,
+          1411
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 10,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 2,
+        "x_span_normalized": [
+          1453,
+          1537
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            37,
+            43
+          ],
+          [
+            53,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 11,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 3,
+        "x_span_normalized": [
+          1583,
+          1670
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 12,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 4,
+        "x_span_normalized": [
+          1710,
+          1797
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            68,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 13,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 5,
+        "x_span_normalized": [
+          1839,
+          1923
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            68,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 14,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 6,
+        "x_span_normalized": [
+          1969,
+          2053
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            15,
+            21
+          ],
+          [
+            31,
+            37
+          ],
+          [
+            45,
+            52
+          ]
+        ]
+      },
+      {
+        "ordinal": 15,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 7,
+        "x_span_normalized": [
+          2098,
+          2181
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            31,
+            37
+          ],
+          [
+            45,
+            51
+          ],
+          [
+            58,
+            66
+          ]
+        ]
+      },
+      {
+        "ordinal": 16,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 8,
+        "x_span_normalized": [
+          2226,
+          2309
+        ],
+        "beam_count": 3,
+        "row_bands_inclusive": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      }
+    ],
+    "result": "All 16 groups (8 per measure) have exactly three separate continuous beam bands; readers' 3-beam counts agree with source pixels."
+  },
+  "printed_triplet_digit_adjudication": {
+    "used_recognizer_output": false,
+    "source_page_render": "artifacts/after-slice51/raw-evidence/p004-page5.pdfbox-600dpi.png",
+    "source_page_render_sha256": "61afb7b292c43a8b0589ca4b4bdcdcfacb99a931ce523558114723e30e36c806",
+    "page_band": "artifacts/after-slice51/raw-evidence/p004-s02.orig600-page-band-y1500-2100.png",
+    "page_band_sha256": "89e8911444557826d3ea26cda7a8c6d7f4baa2bb2b5ac9334fb12d549c4dfd74",
+    "contact_sheet": "artifacts/after-slice52/raw-evidence/p004-s02.orig600-printed-3-contact-sheet-3x.png",
+    "contact_sheet_sha256": "674c5f3c9fae365581878409ce8489c2a763fe74a4e72a26f6ebc69d7257bbd8",
+    "method": "Original-page 600 dpi band, which includes the rows clipped away by the old S1 line crop. For every beam group, find the first 30-45 px tall dark row band above the bracket/beams at the group centre; crop and enlarge that printed glyph with a neutral M/G label, then visually read it.",
+    "groups": [
+      {
+        "group_ordinal": 1,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 1,
+        "page_band_center_x": 458,
+        "digit_row_band_in_page_band": [
+          220,
+          253
+        ],
+        "roi_in_page_band": [
+          403,
+          212,
+          514,
+          262
+        ],
+        "dark_lt128_pixels": 402,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 2,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 2,
+        "page_band_center_x": 725,
+        "digit_row_band_in_page_band": [
+          220,
+          257
+        ],
+        "roi_in_page_band": [
+          670,
+          212,
+          781,
+          266
+        ],
+        "dark_lt128_pixels": 529,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 3,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 3,
+        "page_band_center_x": 1002,
+        "digit_row_band_in_page_band": [
+          216,
+          257
+        ],
+        "roi_in_page_band": [
+          947,
+          208,
+          1058,
+          266
+        ],
+        "dark_lt128_pixels": 622,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 4,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 4,
+        "page_band_center_x": 1271,
+        "digit_row_band_in_page_band": [
+          187,
+          224
+        ],
+        "roi_in_page_band": [
+          1216,
+          179,
+          1327,
+          233
+        ],
+        "dark_lt128_pixels": 544,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 5,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 5,
+        "page_band_center_x": 1541,
+        "digit_row_band_in_page_band": [
+          175,
+          211
+        ],
+        "roi_in_page_band": [
+          1486,
+          167,
+          1597,
+          220
+        ],
+        "dark_lt128_pixels": 452,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 6,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 6,
+        "page_band_center_x": 1810,
+        "digit_row_band_in_page_band": [
+          158,
+          194
+        ],
+        "roi_in_page_band": [
+          1755,
+          150,
+          1866,
+          203
+        ],
+        "dark_lt128_pixels": 412,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 7,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 7,
+        "page_band_center_x": 2083,
+        "digit_row_band_in_page_band": [
+          187,
+          228
+        ],
+        "roi_in_page_band": [
+          2028,
+          179,
+          2139,
+          237
+        ],
+        "dark_lt128_pixels": 493,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 8,
+        "measure_ordinal": 1,
+        "group_in_measure_ordinal": 8,
+        "page_band_center_x": 2353,
+        "digit_row_band_in_page_band": [
+          158,
+          194
+        ],
+        "roi_in_page_band": [
+          2298,
+          150,
+          2409,
+          203
+        ],
+        "dark_lt128_pixels": 524,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 9,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 1,
+        "page_band_center_x": 2808,
+        "digit_row_band_in_page_band": [
+          175,
+          211
+        ],
+        "roi_in_page_band": [
+          2753,
+          167,
+          2864,
+          220
+        ],
+        "dark_lt128_pixels": 416,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 10,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 2,
+        "page_band_center_x": 3069,
+        "digit_row_band_in_page_band": [
+          175,
+          211
+        ],
+        "roi_in_page_band": [
+          3014,
+          167,
+          3125,
+          220
+        ],
+        "dark_lt128_pixels": 509,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 11,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 3,
+        "page_band_center_x": 3338,
+        "digit_row_band_in_page_band": [
+          175,
+          211
+        ],
+        "roi_in_page_band": [
+          3283,
+          167,
+          3394,
+          220
+        ],
+        "dark_lt128_pixels": 505,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 12,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 4,
+        "page_band_center_x": 3599,
+        "digit_row_band_in_page_band": [
+          170,
+          207
+        ],
+        "roi_in_page_band": [
+          3544,
+          162,
+          3655,
+          216
+        ],
+        "dark_lt128_pixels": 468,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 13,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 5,
+        "page_band_center_x": 3861,
+        "digit_row_band_in_page_band": [
+          175,
+          211
+        ],
+        "roi_in_page_band": [
+          3806,
+          167,
+          3917,
+          220
+        ],
+        "dark_lt128_pixels": 525,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 14,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 6,
+        "page_band_center_x": 4128,
+        "digit_row_band_in_page_band": [
+          129,
+          165
+        ],
+        "roi_in_page_band": [
+          4073,
+          121,
+          4184,
+          174
+        ],
+        "dark_lt128_pixels": 508,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 15,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 7,
+        "page_band_center_x": 4391,
+        "digit_row_band_in_page_band": [
+          158,
+          194
+        ],
+        "roi_in_page_band": [
+          4336,
+          150,
+          4447,
+          203
+        ],
+        "dark_lt128_pixels": 492,
+        "visual_printed_digit": "3"
+      },
+      {
+        "group_ordinal": 16,
+        "measure_ordinal": 2,
+        "group_in_measure_ordinal": 8,
+        "page_band_center_x": 4654,
+        "digit_row_band_in_page_band": [
+          175,
+          211
+        ],
+        "roi_in_page_band": [
+          4599,
+          167,
+          4710,
+          220
+        ],
+        "dark_lt128_pixels": 496,
+        "visual_printed_digit": "3"
+      }
+    ],
+    "result_per_measure": {
+      "1": [
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      "2": [
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3",
+        "3"
+      ]
+    },
+    "result": "All 16 groups visibly carry a complete printed 3 in the original-page 600 dpi band. The normalized line crop clips these glyphs and omits the raised measure-2 group 6 digit entirely; that visibility defect is preserved above and is not used to deny the printed 3."
+  },
+  "rhythm_voice_adjudication": {
+    "used_recognizer_output": false,
+    "upper_voice": "Each of 8 groups per measure has three beamed columns with exactly three beams and a printed 3, so every beamed note is a 32nd-note triplet: 3:2, actual duration 1/12 quarter, 8 groups x 3 notes x 1/12 = 2 quarters per measure.",
+    "measure_1_lower_voice": "One filled notehead at column 1 is shared with the upward beamed chord and also has its own plain unflagged downward stem: a distinct voice-2 quarter, duration 1, onset 0, not under the triplet. No rest is invented.",
+    "measure_2_lower_voice": "One separate hollow low notehead aligned with column 1 has its own plain unflagged downward stem: a distinct voice-2 half, duration 2, onset 0, not under the triplet. No rest is invented."
+  },
+  "no_rests_or_space_padding_was_invented": true,
+  "uncertainties": [
+    "This is a fresh AI visual adjudication, not a human signature or external performer transcription.",
+    "Pitch, printed meter/time signature, key, clef octave context, tie/slur, notehead shapes beyond filled/hollow, bbox and confidence are not adjudicated by this rhythm/voice truth.",
+    "The normalized crop itself clips several printed 3 glyphs; the original-page 600 dpi band supplies the complete printed digits as source-pixel evidence, not the recognizer.",
+    "The lower voice visibly prints only one quarter in measure 1 and one half in measure 2; no unprinted rest or other padding is asserted."
+  ]
+}

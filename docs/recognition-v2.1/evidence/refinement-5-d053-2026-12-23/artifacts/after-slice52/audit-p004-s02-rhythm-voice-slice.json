@@ -1,0 +1,1680 @@
+{
+  "schema": "d053.p004-s02-rhythm-voice-blind-audit/1.0",
+  "slice": "after-slice52",
+  "system_id": "p004-s02",
+  "acceptance_claimed": false,
+  "D053_closed": false,
+  "product_changed": false,
+  "source_image_sha256": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211",
+  "blind_annotation_sha256": "50acaee227bd23aa7048f977cc17a31989d7a299127c79e73eb6a780ecd0c5b8",
+  "truth_sha256": "1d5e616bfafa378e0db9ac61b60541275f78cc16204be80c6af876790eccdd65",
+  "score_sha256": "55f2c2135f230ce272b2c02671f98f7e136a41d21ff86cd7b453f4385287b704",
+  "candidate_sha256": "a7a7631141e56e292d7ffb8e582ae47f1c8031d507563fd02c1d07ac884699a4",
+  "checks": [
+    {
+      "name": "sha256:p004-s02.normalized.png",
+      "pass": true,
+      "detail": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211"
+    },
+    {
+      "name": "sha256:manifest.json",
+      "pass": true,
+      "detail": "396db365ee2d2ed358f06040f635d4ad4144e1d68f2eea9496a207893b4664f9"
+    },
+    {
+      "name": "sha256:blind-rhythm-p004-s02.json",
+      "pass": true,
+      "detail": "50acaee227bd23aa7048f977cc17a31989d7a299127c79e73eb6a780ecd0c5b8"
+    },
+    {
+      "name": "sha256:truth-p004-s02-rhythm-voice.json",
+      "pass": true,
+      "detail": "1d5e616bfafa378e0db9ac61b60541275f78cc16204be80c6af876790eccdd65"
+    },
+    {
+      "name": "sha256:field-score-p004-s02-rhythm-voice.json",
+      "pass": true,
+      "detail": "55f2c2135f230ce272b2c02671f98f7e136a41d21ff86cd7b453f4385287b704"
+    },
+    {
+      "name": "sha256:p004-s02.json",
+      "pass": true,
+      "detail": "a7a7631141e56e292d7ffb8e582ae47f1c8031d507563fd02c1d07ac884699a4"
+    },
+    {
+      "name": "sha256:p004-s02.orig600-page-band-y1500-2100.png",
+      "pass": true,
+      "detail": "89e8911444557826d3ea26cda7a8c6d7f4baa2bb2b5ac9334fb12d549c4dfd74"
+    },
+    {
+      "name": "sha256:p004-page5.pdfbox-600dpi.png",
+      "pass": true,
+      "detail": "61afb7b292c43a8b0589ca4b4bdcdcfacb99a931ce523558114723e30e36c806"
+    },
+    {
+      "name": "sha256:p004-s02.orig600-printed-3-contact-sheet-3x.png",
+      "pass": true,
+      "detail": "674c5f3c9fae365581878409ce8489c2a763fe74a4e72a26f6ebc69d7257bbd8"
+    },
+    {
+      "name": "blind manifest binds frozen normalized source",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind input hash:p004-s02-full-2x.png",
+      "pass": true,
+      "detail": "87572b8a8a9e52fcd5bc6ce3bdedfa69c3529aa62f26adfc1cf8d64d8a1b777b"
+    },
+    {
+      "name": "blind input hash:p004-s02-m1-left-3x.png",
+      "pass": true,
+      "detail": "9f05a3277cad5f406fdff6c697f88c8c3cdc9d0474f7737d42e10052bd76c5b8"
+    },
+    {
+      "name": "blind input hash:p004-s02-m1-right-3x.png",
+      "pass": true,
+      "detail": "577c2277925f645799e407ebe305b2926b5abe11c3cf7ad1e5952f91ce4c1e57"
+    },
+    {
+      "name": "blind input hash:p004-s02-m2-left-3x.png",
+      "pass": true,
+      "detail": "fe47ee9e6cb311e8a1b557d5798e1d5a72e8b9fbe6d06e3f58d1ced652499992"
+    },
+    {
+      "name": "blind input hash:p004-s02-m2-right-3x.png",
+      "pass": true,
+      "detail": "b36bff80c3ba251c1b4e45dc71f32d72245062ea8a608eb0d6e01aad8d7b3936"
+    },
+    {
+      "name": "blind input hash:p004-s02-m1-beams-3x.png",
+      "pass": true,
+      "detail": "1d5a334c59192d97e00af6cc2a96d420085c896d7874620170e9ba2032365711"
+    },
+    {
+      "name": "blind input hash:p004-s02-m2-beams-3x.png",
+      "pass": true,
+      "detail": "9c0d7c1154162934b57e1e1e084bae760df139ba89a52c678b261cb69717cfa9"
+    },
+    {
+      "name": "blind input hash:p004-s02-m1-low-4x.png",
+      "pass": true,
+      "detail": "2c001c6ac8576e73a412e77f86a700ed2eb0b194b9c13a768202f05e66c8ae31"
+    },
+    {
+      "name": "blind input hash:p004-s02-m2-low-4x.png",
+      "pass": true,
+      "detail": "d1aa91cb48578eb69ef39df9db71fe8e60c0a6ef4067943a24ef1be7377de666"
+    },
+    {
+      "name": "blind input manifest lists 9 neutral images",
+      "pass": true,
+      "detail": 9
+    },
+    {
+      "name": "blind is four independent AI visual reads",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind is independent of recognizer and not human signature",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind reader report hashes preserved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw reader report exists/hash:blind-p004-m1-a",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw report embedded verbatim:blind-p004-m1-a",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw reader identity:blind-p004-m1-a",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw reader report exists/hash:blind-p004-m1-b",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw report embedded verbatim:blind-p004-m1-b",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw reader identity:blind-p004-m1-b",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw reader report exists/hash:blind-p004-m2-a",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw report embedded verbatim:blind-p004-m2-a",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw reader identity:blind-p004-m2-a",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw reader report exists/hash:blind-p004-m2-b",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw report embedded verbatim:blind-p004-m2-b",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw reader identity:blind-p004-m2-b",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-a groups/columns 8x3x24",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-a initial+closeup beams all three",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-a notehead counts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-a all filled and no dots/grace/rest",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-a exactly one downward-voice event",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-a m1 shared filled quarter plain down stem",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-b groups/columns 8x3x24",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-b initial+closeup beams all three",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-b notehead counts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-b all filled and no dots/grace/rest",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-b exactly one downward-voice event",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m1-b m1 shared filled quarter plain down stem",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-a groups/columns 8x3x24",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-a initial+closeup beams all three",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-a notehead counts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-a all filled and no dots/grace/rest",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-a exactly one downward-voice event",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-a m2 separate hollow half plain down stem",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-b groups/columns 8x3x24",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-b initial+closeup beams all three",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-b notehead counts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-b all filled and no dots/grace/rest",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-b exactly one downward-voice event",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "blind-p004-m2-b m2 separate hollow half plain down stem",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m1 readers agree midi? top visible digit 3 groups",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m2 reader digit disagreement preserved verbatim",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "normalized image size 2380x285",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "source pixels: 16 groups",
+      "pass": true,
+      "detail": 16
+    },
+    {
+      "name": "source pixels: all groups exactly 3 beams",
+      "pass": true,
+      "detail": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "beam groups split 8 m1 + 8 m2 and match annotation x spans",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "beam adjudication did not use recognizer output",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original-page band size 4885x600",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "printed digit adjudication did not use recognizer output",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "printed digit contact sheet hash recorded",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 1 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 2 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 3 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 4 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 5 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 6 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 7 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 8 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 9 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 10 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 11 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 12 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 13 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 14 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 15 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "original page group 16 has complete printed digit band and ink",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all 16 original-page digit ROIs read 3",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "normalized-crop reader visibility disagreement preserved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m1 low notehead is filled (solid centre ink)",
+      "pass": true,
+      "detail": {
+        "head_dark": 286,
+        "center_dark": 99,
+        "center_total": 99
+      }
+    },
+    {
+      "name": "m2 low notehead is hollow (light open centre)",
+      "pass": true,
+      "detail": {
+        "head_dark": 182,
+        "head_light": 231,
+        "center_dark": 0,
+        "center_light": 36
+      }
+    },
+    {
+      "name": "m1 upward stem reaches first beam and low head",
+      "pass": true,
+      "detail": [
+        [
+          180,
+          [
+            [
+              27,
+              34,
+              8
+            ],
+            [
+              56,
+              224,
+              169
+            ]
+          ]
+        ],
+        [
+          181,
+          [
+            [
+              27,
+              34,
+              8
+            ],
+            [
+              56,
+              224,
+              169
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "m1 own downward plain stem ends without beam",
+      "pass": true,
+      "detail": [
+        [
+          160,
+          [
+            [
+              117,
+              124,
+              8
+            ],
+            [
+              131,
+              134,
+              4
+            ],
+            [
+              140,
+              149,
+              10
+            ],
+            [
+              162,
+              165,
+              4
+            ],
+            [
+              176,
+              179,
+              4
+            ],
+            [
+              190,
+              193,
+              4
+            ],
+            [
+              204,
+              207,
+              4
+            ],
+            [
+              218,
+              272,
+              55
+            ]
+          ]
+        ],
+        [
+          161,
+          [
+            [
+              115,
+              124,
+              10
+            ],
+            [
+              131,
+              134,
+              4
+            ],
+            [
+              138,
+              149,
+              12
+            ],
+            [
+              162,
+              165,
+              4
+            ],
+            [
+              176,
+              179,
+              4
+            ],
+            [
+              190,
+              193,
+              4
+            ],
+            [
+              204,
+              207,
+              4
+            ],
+            [
+              218,
+              272,
+              55
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "m2 hollow half own plain downward stem",
+      "pass": true,
+      "detail": [
+        [
+          1305,
+          [
+            [
+              100,
+              104,
+              5
+            ],
+            [
+              117,
+              122,
+              6
+            ],
+            [
+              131,
+              134,
+              4
+            ],
+            [
+              145,
+              149,
+              5
+            ],
+            [
+              162,
+              165,
+              4
+            ],
+            [
+              176,
+              179,
+              4
+            ],
+            [
+              190,
+              193,
+              4
+            ],
+            [
+              196,
+              252,
+              57
+            ]
+          ]
+        ],
+        [
+          1306,
+          [
+            [
+              95,
+              104,
+              10
+            ],
+            [
+              117,
+              124,
+              8
+            ],
+            [
+              131,
+              134,
+              4
+            ],
+            [
+              145,
+              149,
+              5
+            ],
+            [
+              162,
+              165,
+              4
+            ],
+            [
+              176,
+              179,
+              4
+            ],
+            [
+              190,
+              193,
+              4
+            ],
+            [
+              196,
+              252,
+              57
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "m2 low half is vertically separate from upper chord",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth identity and explicit rhythm/voice-only scope",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth remains not human-signed, not pitch, not meter",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth binds blind annotation, source and contact sheet",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth has 99 indexed notes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth voices 97 beamed + 2 lower",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth event sequence reconstructs 97 triplets + quarter + half",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth measure reading-order ranges",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth measure notes by voice 49+1 and 48+1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth both upper voice clocks total 2 quarters",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth lower visible totals m1=1 quarter and m2=2 quarters",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth beams/columns/digits per measure",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "truth no rests or invented padding",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "candidate is two-measure p004-s02 LineResult 1.1",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "independent scoring matches 99 expected events",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "independent scoring: all seven fields exact for all 99",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "independent scoring: no rest and 24 x-clusters each measure",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "frozen score summary equals independent score",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "frozen score fields equal independent field counts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "frozen score remains bounded (no pitch/meter/full/G-A acceptance)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "candidate has 99 concrete note events and 0 rest events",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "candidate ids are exactly n001..n099",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "product lock unchanged from slice51",
+      "pass": true,
+      "detail": {
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6",
+        "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55"
+      }
+    },
+    {
+      "name": "candidate model id/version/prompt match unchanged product lock",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "summary": {
+    "total": 116,
+    "passed": 116,
+    "failed": 0,
+    "pass": true
+  },
+  "evidence": {
+    "beam_groups": [
+      {
+        "ordinal": 1,
+        "x_span": [
+          179,
+          267
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            58,
+            65
+          ],
+          [
+            74,
+            80
+          ],
+          [
+            89,
+            94
+          ]
+        ]
+      },
+      {
+        "ordinal": 2,
+        "x_span": [
+          310,
+          396
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            58,
+            66
+          ],
+          [
+            75,
+            82
+          ],
+          [
+            90,
+            96
+          ]
+        ]
+      },
+      {
+        "ordinal": 3,
+        "x_span": [
+          444,
+          532
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            58,
+            66
+          ],
+          [
+            75,
+            82
+          ],
+          [
+            90,
+            96
+          ]
+        ]
+      },
+      {
+        "ordinal": 4,
+        "x_span": [
+          574,
+          664
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            45,
+            52
+          ],
+          [
+            58,
+            66
+          ],
+          [
+            75,
+            82
+          ]
+        ]
+      },
+      {
+        "ordinal": 5,
+        "x_span": [
+          708,
+          794
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 6,
+        "x_span": [
+          838,
+          926
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            31,
+            37
+          ],
+          [
+            45,
+            51
+          ],
+          [
+            59,
+            66
+          ]
+        ]
+      },
+      {
+        "ordinal": 7,
+        "x_span": [
+          972,
+          1058
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            45,
+            52
+          ],
+          [
+            58,
+            66
+          ],
+          [
+            75,
+            82
+          ]
+        ]
+      },
+      {
+        "ordinal": 8,
+        "x_span": [
+          1103,
+          1190
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            31,
+            37
+          ],
+          [
+            45,
+            52
+          ],
+          [
+            59,
+            66
+          ]
+        ]
+      },
+      {
+        "ordinal": 9,
+        "x_span": [
+          1325,
+          1411
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 10,
+        "x_span": [
+          1453,
+          1537
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            37,
+            43
+          ],
+          [
+            53,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 11,
+        "x_span": [
+          1583,
+          1670
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 12,
+        "x_span": [
+          1710,
+          1797
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            68,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 13,
+        "x_span": [
+          1839,
+          1923
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            68,
+            73
+          ]
+        ]
+      },
+      {
+        "ordinal": 14,
+        "x_span": [
+          1969,
+          2053
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            15,
+            21
+          ],
+          [
+            31,
+            37
+          ],
+          [
+            45,
+            52
+          ]
+        ]
+      },
+      {
+        "ordinal": 15,
+        "x_span": [
+          2098,
+          2181
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            31,
+            37
+          ],
+          [
+            45,
+            51
+          ],
+          [
+            58,
+            66
+          ]
+        ]
+      },
+      {
+        "ordinal": 16,
+        "x_span": [
+          2226,
+          2309
+        ],
+        "beam_count": 3,
+        "row_bands": [
+          [
+            37,
+            43
+          ],
+          [
+            54,
+            59
+          ],
+          [
+            67,
+            73
+          ]
+        ]
+      }
+    ],
+    "digit_roi_checks": [
+      {
+        "group": 1,
+        "center": 458,
+        "row_band": [
+          220,
+          253
+        ],
+        "dark_lt128": 402,
+        "visual_digit": "3"
+      },
+      {
+        "group": 2,
+        "center": 725,
+        "row_band": [
+          220,
+          257
+        ],
+        "dark_lt128": 529,
+        "visual_digit": "3"
+      },
+      {
+        "group": 3,
+        "center": 1002,
+        "row_band": [
+          216,
+          257
+        ],
+        "dark_lt128": 622,
+        "visual_digit": "3"
+      },
+      {
+        "group": 4,
+        "center": 1271,
+        "row_band": [
+          187,
+          224
+        ],
+        "dark_lt128": 544,
+        "visual_digit": "3"
+      },
+      {
+        "group": 5,
+        "center": 1541,
+        "row_band": [
+          175,
+          211
+        ],
+        "dark_lt128": 452,
+        "visual_digit": "3"
+      },
+      {
+        "group": 6,
+        "center": 1810,
+        "row_band": [
+          158,
+          194
+        ],
+        "dark_lt128": 412,
+        "visual_digit": "3"
+      },
+      {
+        "group": 7,
+        "center": 2083,
+        "row_band": [
+          187,
+          228
+        ],
+        "dark_lt128": 493,
+        "visual_digit": "3"
+      },
+      {
+        "group": 8,
+        "center": 2353,
+        "row_band": [
+          158,
+          194
+        ],
+        "dark_lt128": 524,
+        "visual_digit": "3"
+      },
+      {
+        "group": 9,
+        "center": 2808,
+        "row_band": [
+          175,
+          211
+        ],
+        "dark_lt128": 416,
+        "visual_digit": "3"
+      },
+      {
+        "group": 10,
+        "center": 3069,
+        "row_band": [
+          175,
+          211
+        ],
+        "dark_lt128": 509,
+        "visual_digit": "3"
+      },
+      {
+        "group": 11,
+        "center": 3338,
+        "row_band": [
+          175,
+          211
+        ],
+        "dark_lt128": 505,
+        "visual_digit": "3"
+      },
+      {
+        "group": 12,
+        "center": 3599,
+        "row_band": [
+          170,
+          207
+        ],
+        "dark_lt128": 468,
+        "visual_digit": "3"
+      },
+      {
+        "group": 13,
+        "center": 3861,
+        "row_band": [
+          175,
+          211
+        ],
+        "dark_lt128": 525,
+        "visual_digit": "3"
+      },
+      {
+        "group": 14,
+        "center": 4128,
+        "row_band": [
+          129,
+          165
+        ],
+        "dark_lt128": 508,
+        "visual_digit": "3"
+      },
+      {
+        "group": 15,
+        "center": 4391,
+        "row_band": [
+          158,
+          194
+        ],
+        "dark_lt128": 492,
+        "visual_digit": "3"
+      },
+      {
+        "group": 16,
+        "center": 4654,
+        "row_band": [
+          175,
+          211
+        ],
+        "dark_lt128": 496,
+        "visual_digit": "3"
+      }
+    ],
+    "measure_truth_checks": [
+      {
+        "measure": 1,
+        "upper_count": 49,
+        "lower_count": 1,
+        "upper_clock": "2",
+        "lower_clock": "1",
+        "lower_type": "quarter"
+      },
+      {
+        "measure": 2,
+        "upper_count": 48,
+        "lower_count": 1,
+        "upper_clock": "2",
+        "lower_clock": "2",
+        "lower_type": "half"
+      }
+    ],
+    "low_voice_pixels": {
+      "m1_head_dark_lt128": 286,
+      "m1_head_light_ge230": 202,
+      "m1_center_dark_lt128": 99,
+      "m1_center_total": 99,
+      "m2_head_dark_lt128": 182,
+      "m2_head_light_ge230": 231,
+      "m2_center_dark_lt128": 0,
+      "m2_center_light_ge230": 36,
+      "m2_center_total": 64,
+      "m1_upward_stem_columns_runs": [
+        [
+          180,
+          [
+            [
+              27,
+              34,
+              8
+            ],
+            [
+              56,
+              224,
+              169
+            ]
+          ]
+        ],
+        [
+          181,
+          [
+            [
+              27,
+              34,
+              8
+            ],
+            [
+              56,
+              224,
+              169
+            ]
+          ]
+        ]
+      ],
+      "m1_downward_stem_columns_runs": [
+        [
+          160,
+          [
+            [
+              117,
+              124,
+              8
+            ],
+            [
+              131,
+              134,
+              4
+            ],
+            [
+              140,
+              149,
+              10
+            ],
+            [
+              162,
+              165,
+              4
+            ],
+            [
+              176,
+              179,
+              4
+            ],
+            [
+              190,
+              193,
+              4
+            ],
+            [
+              204,
+              207,
+              4
+            ],
+            [
+              218,
+              272,
+              55
+            ]
+          ]
+        ],
+        [
+          161,
+          [
+            [
+              115,
+              124,
+              10
+            ],
+            [
+              131,
+              134,
+              4
+            ],
+            [
+              138,
+              149,
+              12
+            ],
+            [
+              162,
+              165,
+              4
+            ],
+            [
+              176,
+              179,
+              4
+            ],
+            [
+              190,
+              193,
+              4
+            ],
+            [
+              204,
+              207,
+              4
+            ],
+            [
+              218,
+              272,
+              55
+            ]
+          ]
+        ]
+      ],
+      "m2_downward_stem_columns_runs": [
+        [
+          1305,
+          [
+            [
+              100,
+              104,
+              5
+            ],
+            [
+              117,
+              122,
+              6
+            ],
+            [
+              131,
+              134,
+              4
+            ],
+            [
+              145,
+              149,
+              5
+            ],
+            [
+              162,
+              165,
+              4
+            ],
+            [
+              176,
+              179,
+              4
+            ],
+            [
+              190,
+              193,
+              4
+            ],
+            [
+              196,
+              252,
+              57
+            ]
+          ]
+        ],
+        [
+          1306,
+          [
+            [
+              95,
+              104,
+              10
+            ],
+            [
+              117,
+              124,
+              8
+            ],
+            [
+              131,
+              134,
+              4
+            ],
+            [
+              145,
+              149,
+              5
+            ],
+            [
+              162,
+              165,
+              4
+            ],
+            [
+              176,
+              179,
+              4
+            ],
+            [
+              190,
+              193,
+              4
+            ],
+            [
+              196,
+              252,
+              57
+            ]
+          ]
+        ]
+      ]
+    },
+    "independent_score": {
+      "truth_note_events_total": 99,
+      "actual_note_events_total": 99,
+      "actual_rest_events_total": 0,
+      "matched_expected_events": 99,
+      "missing_expected_events": 0,
+      "extra_actual_events": 0,
+      "all_adjudicated_fields_exact": 99,
+      "field_exact": {
+        "type": 99,
+        "duration": 99,
+        "dots": 99,
+        "onset": 99,
+        "voice": 99,
+        "grace": 99,
+        "tuplet": 99
+      },
+      "missing_truth_indexes": [],
+      "failures": [],
+      "actual_columns_per_measure": [
+        24,
+        24
+      ]
+    },
+    "published_score_summary": {
+      "truth_note_events_total": 99,
+      "actual_note_events_total": 99,
+      "actual_rest_events_total": 0,
+      "matched_expected_events": 99,
+      "missing_expected_events": 0,
+      "extra_actual_events": 0,
+      "all_adjudicated_fields_exact": 99,
+      "type_exact": 99,
+      "duration_exact": 99,
+      "dots_exact": 99,
+      "onset_exact": 99,
+      "voice_exact": 99,
+      "grace_exact": 99,
+      "tuplet_exact": 99,
+      "truth_note_events_by_voice": {
+        "1": 97,
+        "2": 2
+      },
+      "matched_expected_events_by_voice": {
+        "1": 97,
+        "2": 2
+      },
+      "missing_expected_events_by_voice": {
+        "1": 0,
+        "2": 0
+      },
+      "all_adjudicated_fields_exact_rate_of_truth": 1.0,
+      "type_rate_of_truth": 1.0,
+      "duration_rate_of_truth": 1.0,
+      "dots_rate_of_truth": 1.0,
+      "onset_rate_of_truth": 1.0,
+      "voice_rate_of_truth": 1.0,
+      "grace_rate_of_truth": 1.0,
+      "tuplet_rate_of_truth": 1.0,
+      "matched_expected_all_fields_exact_rate": 1.0,
+      "candidate_uncertainties_total": 7,
+      "uncertainties_excluded_from_denominator": false,
+      "printed_meter_adjudicated": false,
+      "pitch_truth_adjudicated": false,
+      "full_field_accuracy_claim": false,
+      "acceptance_claimed": false
+    }
+  },
+  "limitations": [
+    "The audit independently verifies source pixels, reader reports, digits' ROI ink and all event counts/onsets against the frozen blind truth.",
+    "Printed digit semantic value 3 is the recorded visual reading of the original-page 600 dpi contact sheet; the standard-library audit does not run OCR over glyph shapes.",
+    "This evidence covers only p004-s02 visible rhythm and voice layers; pitch, printed meter, key, tie/slur and all other systems are unadjudicated.",
+    "No product source/weights/thresholds/contracts changed in this slice; acceptance_claimed is false and D-053 remains open."
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "source_sha256": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211",
+  "source_size": [
+    2380,
+    285
+  ],
+  "purpose": "neutral isolated image-only blind input; contains no recognizer output or truth",
+  "images": {
+    "p004-s02-full-2x.png": {
+      "box": [
+        0,
+        0,
+        2380,
+        285
+      ],
+      "scale": 2,
+      "size": [
+        4760,
+        570
+      ],
+      "sha256": "87572b8a8a9e52fcd5bc6ce3bdedfa69c3529aa62f26adfc1cf8d64d8a1b777b"
+    },
+    "p004-s02-m1-left-3x.png": {
+      "box": [
+        100,
+        0,
+        740,
+        285
+      ],
+      "scale": 3,
+      "size": [
+        1920,
+        855
+      ],
+      "sha256": "9f05a3277cad5f406fdff6c697f88c8c3cdc9d0474f7737d42e10052bd76c5b8"
+    },
+    "p004-s02-m1-right-3x.png": {
+      "box": [
+        660,
+        0,
+        1255,
+        285
+      ],
+      "scale": 3,
+      "size": [
+        1785,
+        855
+      ],
+      "sha256": "577c2277925f645799e407ebe305b2926b5abe11c3cf7ad1e5952f91ce4c1e57"
+    },
+    "p004-s02-m2-left-3x.png": {
+      "box": [
+        1180,
+        0,
+        1830,
+        285
+      ],
+      "scale": 3,
+      "size": [
+        1950,
+        855
+      ],
+      "sha256": "fe47ee9e6cb311e8a1b557d5798e1d5a72e8b9fbe6d06e3f58d1ced652499992"
+    },
+    "p004-s02-m2-right-3x.png": {
+      "box": [
+        1750,
+        0,
+        2380,
+        285
+      ],
+      "scale": 3,
+      "size": [
+        1890,
+        855
+      ],
+      "sha256": "b36bff80c3ba251c1b4e45dc71f32d72245062ea8a608eb0d6e01aad8d7b3936"
+    },
+    "p004-s02-m1-beams-3x.png": {
+      "box": [
+        100,
+        0,
+        1255,
+        150
+      ],
+      "scale": 3,
+      "size": [
+        3465,
+        450
+      ],
+      "sha256": "1d5a334c59192d97e00af6cc2a96d420085c896d7874620170e9ba2032365711"
+    },
+    "p004-s02-m2-beams-3x.png": {
+      "box": [
+        1180,
+        0,
+        2380,
+        150
+      ],
+      "scale": 3,
+      "size": [
+        3600,
+        450
+      ],
+      "sha256": "9c0d7c1154162934b57e1e1e084bae760df139ba89a52c678b261cb69717cfa9"
+    },
+    "p004-s02-m1-low-4x.png": {
+      "box": [
+        100,
+        180,
+        300,
+        285
+      ],
+      "scale": 4,
+      "size": [
+        800,
+        420
+      ],
+      "sha256": "2c001c6ac8576e73a412e77f86a700ed2eb0b194b9c13a768202f05e66c8ae31"
+    },
+    "p004-s02-m2-low-4x.png": {
+      "box": [
+        1210,
+        170,
+        1420,
+        285
+      ],
+      "scale": 4,
+      "size": [
+        840,
+        460
+      ],
+      "sha256": "d1aa91cb48578eb69ef39df9db71fe8e60c0a6ef4067943a24ef1be7377de666"
+    }
+  }
+}
