@@ -1940,3 +1940,39 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮补上 p004-s02 的独立节奏/声部盲读真值与真实评分，并确认其 99 个可见节奏/声部事件全部对上；但 p004-s02 仍有 **7 条透明 uncertainty**（5 条无 raw note 行的 `sem-missing-*`、1 条派生时间 `sem-time-derived-001`、1 条无可见调号的 `sem-key-fallback-001`），其音高/印刷拍号/调号/连线及全字段真值未裁定；其余真实系统（p001-s01/p001-s03/p001-s04/p005 边界与 p006-s01 等）尚有未决曲线/关系，固定独立真值完整逐字段评分和最终模拟器/iPad 整本真实入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（裁边为既有 D-107，缺 raw 行/曲线属既有 D-053/D-058/D-059 范围）。
 
 **下一轮仍只继续 D-053**：核对剩余真实系统里仍透明未决的曲线/关系（优先 p001-s03 m4、p001-s04 m1、p006-s01 m1 的反向/中间列未决），只在原页像素、可见端点、声部/节奏/端点身份全部独立证实且保持 fail-closed 时才补窄门；同时不再改写既有盲读和真值。仍不开始 #06、不把本轮单线的 99/99 外推成整页/整本/全字段准确率，也不宣称 D-053、G-A、G-B 或 iPad 验收。
+
+## 58. 第五十三段：p006-s01 同声部延音线跨过另一声部印刷列窄门（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：恢复 `p006-s01` m1 两条 voice2 A3 quarter 之间、跨过 upper-voice 印刷列的 raw tie；不改 raw、模型权重、检测阈值、冻结契约或任何既有真值/期望。没有开始 #06。**
+
+### 58.1 独立原图/raw 证据：低位弧只接同声部 2 的两个 A3
+
+- 真实 `p006-s01` 归一化图 **2380×291**（[源图](artifacts/after-slice53/raw-evidence/p006-s01.normalized.png)，SHA-256 `c570acfa…d8b4`）与 raw-adaptive（[原件](artifacts/after-slice53/raw-evidence/p006-s01.raw-adaptive.json)）与 slice33 归档逐字节相同；低音局部见 [4×原图](artifacts/after-slice53/raw-evidence/p006-s01-m1-low-voice-tie-4x.png) 与 [蓝框端点/红框弧标注](artifacts/after-slice53/raw-evidence/p006-s01-m1-voice-tie-overlay-4x.png)。
+- raw 第 **12** 行是低位 `curve`，conf **0.997**，`xyxy=[189.2,230.6,323.6,243.2]`，框内 `<180` 暗像素 **456**；真实像素中它是谱表下方、两端分别朝向两个低音 A3 的弧，不是通栏线或编号。它原先把 old output `p006-s01` m1 留成 `sem-curve-unresolved-002`（“another printed event column lies between the two raw curve endpoints”）。同 m1 另一条 raw curve 第32行 `[104.8,95.4,168.7,104.8]` 是既有高位入界弧（`sem-curve-unresolved-001`），本轮保持未决。
+- 曲线两端的当前真实事件：`n002` 为 **A3 / quarter / duration=1 / onset=0 / voice=2**，bbox px `[169.9,211.4,190.0,227.2]`；`n006` 为 **A3 / quarter / duration=1 / onset=1 / voice=2**，bbox px `[324.8,211.5,345.9,227.3]`。曲线到两音头下缘的纵向间隙为 **3.4 / 3.3 px**（均 ≤8px）；水平中心为 179.95 / 335.35，曲线框位于两端之间并经既有 12px 端点容差连接。两处音头框内 `<128` 暗像素分别 **232 / 249**（实心）。
+- 按既有严格列顺序，两个端点之间真正落在两中心之间的只有 **`n005`：D5 / quarter / voice=1**（中心 318.95；其 bbox y=137.5–153.1，距曲线顶 230.6 有 >8px，不在弧的纵向带）。它是另一具体声部的普通有音高音符，不是第二个 voice2 事件；voice2 的这两个 A3 同写谱音高、同具体声部且 `0+1=1` 连续，几何和时值都闭合。
+
+### 58.2 最小实现：只放开“其他具体声部的印刷列严格夹在中间”的同声部同音 tie
+
+- [semantic_producer.py](../../../../tools/local-pitch-detector/semantic_producer.py) 的 `_project_curves` 在既有“端点已有 tie/slur”之后、原“任何中间印刷列”拒绝之前，增加一个窄分支：只有 **两端同写谱音高 `(step, alter, octave)`**、**同具体声部且为普通有音高音符**、**严格 x 中间出现的每一个印刷事件都是另一具体声部的普通有音高音符（非休止、非 grace、voice 非空/未定/同声部）** 时，才允许绕过中间列拒绝；之后仍走原全部门槛（端点、时值、连续时钟、无既有关系、写回成对 tie）。任何未知声部、休止、grace、同声部中间列或其他非普通音都不满足这个例外，保持原 fail-closed。
+- 新增 [语义单测](../../../../tools/local-pitch-detector/test_semantic_producer.py) `test_same_pitch_tie_in_one_voice_may_cross_only_other_voice_columns`：1 个同音高同声部 tie 跨 voice1 列的正例，以及同声部中间音、未知声部、休止、端点时钟不连续的 4 类反例。它证明放开的只是已独立 evidenced 的声部隔离 tie 形态，不是把任意长曲线当 slur/tie。
+- 没有改 raw 行、音高、时值、onset、声部、bbox、confidence、已有 tie/slur、拍号/调号、模型权重、全局阈值或冻结契约。新复合源码身份 `7ed43071…87e6` → **`8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba`**；[lock.json](../../../../tools/local-pitch-detector/lock.json) 与 App [LocalRecognitionHost.kt](../../../../ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt) 同值，权重 `0d62838e…22cd`、params `20a813f4…9b55` 未变。
+
+### 58.3 真实 29 系统前后：仅 p006-s01 改变，保留原有不确定性
+
+- 重建最终 CLI 后，对 r5 p000–p006 七页 + D-050 原 scan72 p003 输入共 **8 次 / 29 系统** `local-detect`：全部 exit 0、stderr 空；stdout 新身份/权重/params、逐系统 result SHA/事件数/小节数/uncertainty 数与落盘一致，严格 `line-result/1.1` schema **29/29**。见 [日志](artifacts/after-slice53/logs/)、[结果](artifacts/after-slice53/results/)、[schema 报告](artifacts/after-slice53/schema-validation.json)。
+- 与 slice51 的 29 份真实输出比较：**28/29 逐字节不变，仅 `r5/p006-s01.json` 改变**（`efa1742d…a6b9` → `37f2c998…1918`）。`p006-s01` 保持 **4 小节 / 40 事件 [6,13,10,11]**、音高/时值/onset/voice/bbox/confidence 与所有其他字段不变；只有 `n002.tie={start:true,stop:false}`、`n006.tie={start:false,stop:true}` 与 m1 的既有 `tie_endpoints_projected_from_isolated_raw_curve_geometry` warning 变化。旧 `sem-curve-unresolved-002` 被移除，m1 的 `sem-curve-unresolved-001`、`sem-time-derived-001`、`sem-key-fallback-001` 原样保留（4→3 条 uncertainty）。
+- 全局：`events=1546`、`notes=1530`、`rests=16`、null `type/duration/onset` 仍全为 **0/0/0**，slur 端点 **76** 不变；tie 端点 **16→18**、uncertainty **123→122**。新增的 App 真实输入回归 [NewRecognitionRealInputTest.kt](../../../../ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt) `realP006S01VoiceTwoTieAcrossInterveningUpperVoiceEntersProofreadingScore` 断言 38 recognized notes、4 小节、40 Score 事件、恰 1 个 tie start/stop 同组 A3、无 TIE 错误。
+
+### 58.4 验证与仍不能关闭 D-053
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品单测 | **98/98 OK**（新增 1 个正例+4 个反例） | [python-unittest.log](artifacts/after-slice53/logs/python-unittest.log) |
+| App JVM / CLI / iOS | App JVM **914/914**（112 文件，0 失败/错误/跳过；含新真实输入回归）；CLI **29/29**；`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL** | [Gradle 日志](artifacts/after-slice53/logs/gradle-app-cli-ios.log)、[junit-summary.json](artifacts/after-slice53/junit-summary.json) |
+| 真实 `local-detect` | 8 次 / **29/29** 系统 exit0、stderr 空；身份/result SHA 全绑定；严格 schema **29/29**；仅 p006-s01 变 | [results](artifacts/after-slice53/results/)、[schema](artifacts/after-slice53/schema-validation.json) |
+| 独立审计 | **27/27 pass**；不导入生产者，stdlib/Pillow 独立重读真实 PNG/raw/29 份前/后输出/日志/schema/锁/App 常量并复算像素 456、端点间隙 3.4/3.3、严格中间列仅 n005 voice1；`acceptance_claimed=false`、`D053_closed=false` | [审计脚本](audit_d053_p006s01_voice_tie_slice.py)、[审计报告](artifacts/after-slice53/audit-p006-s01-voice-tie-slice.json)、[验证汇总](artifacts/after-slice53/validation-summary.json) |
+
+- **D-053 仍不能关闭**：本轮只增加一个已由真实归一化像素/raw/独立输出证实的同声部同音高 tie 窄类；`p001-s03` m4 的高位 raw75、`p001-s04` m1 的 raw81（已证为小节编号连笔）仍没有可投影证据；`xpage/xsys` 边界类继续保持 hint 由 App 配对；固定独立真值的全字段、其余真实关系与最终模拟器/iPad 整本真实入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（残余曲线属既有 D-053/D-059，边界配对属既有实现）。
+
+**下一轮仍只继续 D-053**：优先用真实模拟器/最终 App 整本入口复核当前包（含本段新 tie 与既有边界配对），记录剩余阻断；仍不开始 #06、不宣称整页/整本准确率、G-A、G-B 或 iPad 验收。

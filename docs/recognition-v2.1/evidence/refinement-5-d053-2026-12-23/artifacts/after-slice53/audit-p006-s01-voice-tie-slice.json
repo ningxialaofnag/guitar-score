@@ -1,0 +1,358 @@
+{
+  "schema": "d053.audit.p006-s01-voice-tie.slice53/1.0",
+  "slice": "after-slice53",
+  "total": 27,
+  "passed": 27,
+  "pass": true,
+  "checks": [
+    {
+      "name": "29 before and after real outputs are present",
+      "pass": true,
+      "detail": {
+        "before": 29,
+        "after": 29
+      }
+    },
+    {
+      "name": "only r5/p006-s01.json changes among the 29 real outputs",
+      "pass": true,
+      "detail": [
+        "r5/p006-s01.json"
+      ]
+    },
+    {
+      "name": "global before counts are the slice-51 baseline",
+      "pass": true,
+      "detail": {
+        "events": 1546,
+        "notes": 1530,
+        "rests": 16,
+        "null_type": 0,
+        "null_duration": 0,
+        "null_onset": 0,
+        "uncertainties": 123,
+        "tie_endpoints": 16,
+        "slur_endpoints": 76
+      }
+    },
+    {
+      "name": "global after adds exactly two tie endpoints and removes one curve uncertainty",
+      "pass": true,
+      "detail": {
+        "events": 1546,
+        "notes": 1530,
+        "rests": 16,
+        "null_type": 0,
+        "null_duration": 0,
+        "null_onset": 0,
+        "uncertainties": 122,
+        "tie_endpoints": 18,
+        "slur_endpoints": 76
+      }
+    },
+    {
+      "name": "p006-s01 keeps 4 measures / 40 events with the same id order",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "only n002.tie and n006.tie change among all event fields",
+      "pass": true,
+      "detail": [
+        [
+          "n002",
+          0,
+          "tie"
+        ],
+        [
+          "n006",
+          0,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "name": "n002 is the tie start and n006 is the tie stop",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "both endpoints are voice 2 A3 quarter, onset 0 -> 1, no slur",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all six m1 ties/slurs remain absent except the new pair",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "only m1 gains the standard tie-projection warning",
+      "pass": true,
+      "detail": {
+        "m1": [
+          "v12_raw_field_projection",
+          "rhythm_semantics_detector_candidates",
+          "time_signature_derived_from_uniform_detected_durations_not_printed",
+          "key_signature_not_observed_in_this_crop_retained_line_default",
+          "tie_endpoints_projected_from_isolated_raw_curve_geometry"
+        ]
+      }
+    },
+    {
+      "name": "p006-s01 uncertainties 4 -> 3, removing only the intervening-column curve",
+      "pass": true,
+      "detail": {
+        "remaining": [
+          "sem-curve-unresolved-001",
+          "sem-time-derived-001",
+          "sem-key-fallback-001"
+        ]
+      }
+    },
+    {
+      "name": "archived normalized image and raw-adaptive bytes are the real source copies",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real image is 2380x291 and raw has exactly two curve rows",
+      "pass": true,
+      "detail": {
+        "curves": [
+          [
+            12,
+            0.997,
+            [
+              189.2,
+              230.6,
+              323.6,
+              243.2
+            ]
+          ],
+          [
+            32,
+            0.992,
+            [
+              104.8,
+              95.4,
+              168.7,
+              104.8
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "target raw curve is row 12, conf 0.997, [189.2,230.6,323.6,243.2]",
+      "pass": true,
+      "detail": {
+        "cls": "curve",
+        "conf": 0.997,
+        "xyxy": [
+          189.2,
+          230.6,
+          323.6,
+          243.2
+        ],
+        "bbox": [
+          189.24002161565815,
+          230.57151902396723,
+          134.3936923764787,
+          12.660294298855774
+        ]
+      }
+    },
+    {
+      "name": "curve and endpoint boxes meet with 3.4/3.3 px vertical gaps and <=12 px x tolerance",
+      "pass": true,
+      "detail": {
+        "first": [
+          169.90106,
+          211.39986,
+          190.00016,
+          227.199996
+        ],
+        "last": [
+          324.80098000000004,
+          211.499964,
+          345.89968,
+          227.30010000000001
+        ]
+      }
+    },
+    {
+      "name": "only n005 (voice 1 D5 quarter) is strictly between both endpoint columns",
+      "pass": true,
+      "detail": [
+        [
+          "n005",
+          "1",
+          318.95
+        ]
+      ]
+    },
+    {
+      "name": "n005 is a different concrete voice and not vertically on the curve",
+      "pass": true,
+      "detail": [
+        308.70027999999996,
+        137.500119,
+        329.19921999999997,
+        153.100047
+      ]
+    },
+    {
+      "name": "real grayscale curve box contains 456 dark pixels (<180)",
+      "pass": true,
+      "detail": 456
+    },
+    {
+      "name": "real low noteheads are solid black",
+      "pass": true,
+      "detail": {
+        "first": 232,
+        "last": 249
+      }
+    },
+    {
+      "name": "lock has the new composite source identity and unchanged weights/params",
+      "pass": true,
+      "detail": {
+        "protocol_version": "local-pitch-detector/1.0",
+        "model_id": "copisteria/copista-28m+v12-geometry",
+        "model_version": "v12",
+        "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+        "source_sha256": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba",
+        "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+        "device": "cpu"
+      }
+    },
+    {
+      "name": "App verified host identity carries the same new source identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all eight real local-detect runs exited 0",
+      "pass": true,
+      "detail": [
+        "p000 exit=0",
+        "p001 exit=0",
+        "p002 exit=0",
+        "p003 exit=0",
+        "p004 exit=0",
+        "p005 exit=0",
+        "p006 exit=0",
+        "d050 exit=0"
+      ]
+    },
+    {
+      "name": "all eight stderr files are empty and all stdout identities are the new lock",
+      "pass": true,
+      "detail": {
+        "stderr_empty": true,
+        "identity_ok": true
+      }
+    },
+    {
+      "name": "all 29 result hashes/counts are bound to authentic stdout entries",
+      "pass": true,
+      "detail": {
+        "bound": 29,
+        "recognized": 29
+      }
+    },
+    {
+      "name": "frozen line-result/1.1 schema validation is 29/29",
+      "pass": true,
+      "detail": {
+        "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e"
+      }
+    },
+    {
+      "name": "the audit does not claim D-053 acceptance or the two hard gates",
+      "pass": true,
+      "detail": {
+        "acceptance_claimed": false,
+        "D053_closed": false,
+        "GA_G_B_claimed": false
+      }
+    },
+    {
+      "name": "the increment changes only one narrow voice-separated tie class",
+      "pass": true,
+      "detail": {
+        "product_changed": true,
+        "narrow_gate": "same-pitch same-voice tie crosses only other concrete-voice pitched columns"
+      }
+    }
+  ],
+  "acceptance_claimed": false,
+  "D053_closed": false,
+  "GA_G_B_claimed": false,
+  "product_changed": true,
+  "expected_identity": {
+    "source_sha256": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba",
+    "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+    "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55"
+  },
+  "hashes": {
+    "before_p006_s01": "efa1742d50c56e1ac1a530b90439c9c11e15c00da34550263d2024e692f7a6b9",
+    "after_p006_s01": "37f2c9986f13e85d0ea2125003b51259397863df36e63165ec8b509cfaba1918",
+    "normalized_image": "5ad4f0aeecb48cc9b4523f8f04b6b167375fecc6d4ee2df5703ca050c82ad425",
+    "raw_adaptive": "7b7fe69401a30c0f8a00f276a550f6135be5e1cfe83cbf0c7aca3c744575a339",
+    "schema": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e"
+  },
+  "before_global": {
+    "events": 1546,
+    "notes": 1530,
+    "rests": 16,
+    "null_type": 0,
+    "null_duration": 0,
+    "null_onset": 0,
+    "uncertainties": 123,
+    "tie_endpoints": 16,
+    "slur_endpoints": 76
+  },
+  "after_global": {
+    "events": 1546,
+    "notes": 1530,
+    "rests": 16,
+    "null_type": 0,
+    "null_duration": 0,
+    "null_onset": 0,
+    "uncertainties": 122,
+    "tie_endpoints": 18,
+    "slur_endpoints": 76
+  },
+  "target": {
+    "start_event": "n002",
+    "stop_event": "n006",
+    "step": "A",
+    "octave": 3,
+    "voice": "2",
+    "type": "quarter",
+    "duration": "1",
+    "onsets": [
+      "0",
+      "1"
+    ],
+    "curve_raw_row": 12,
+    "curve_conf": 0.997,
+    "curve_xyxy_px": [
+      189.2,
+      230.6,
+      323.6,
+      243.2
+    ],
+    "strictly_between": [
+      [
+        "n005",
+        "1",
+        318.95
+      ]
+    ]
+  }
+}

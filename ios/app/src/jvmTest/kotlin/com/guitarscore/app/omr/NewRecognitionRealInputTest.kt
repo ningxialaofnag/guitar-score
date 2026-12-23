@@ -733,6 +733,74 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realP006S01VoiceTwoTieAcrossInterveningUpperVoiceEntersProofreadingScore() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice53/results/r5/p006-s01.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        val sourceEvents = line.measures.flatMap { it.events }
+        assertEquals(40, sourceEvents.size)
+        assertEquals(listOf(6, 13, 10, 11), line.measures.map { it.events.size })
+        val byId = sourceEvents.associateBy { it.id }
+        val start = byId.getValue("n002")
+        val stop = byId.getValue("n006")
+        assertEquals(1, sourceEvents.count { it.tie?.start == true })
+        assertEquals(1, sourceEvents.count { it.tie?.stop == true })
+        assertEquals(true, start.tie?.start)
+        assertEquals(false, start.tie?.stop)
+        assertEquals(false, stop.tie?.start)
+        assertEquals(true, stop.tie?.stop)
+        assertEquals("A", start.step)
+        assertEquals("A", stop.step)
+        assertEquals(3, start.octave)
+        assertEquals(3, stop.octave)
+        assertEquals("quarter", start.type)
+        assertEquals("quarter", stop.type)
+        assertEquals("1", start.duration)
+        assertEquals("1", stop.duration)
+        assertEquals("0", start.onset)
+        assertEquals("1", stop.onset)
+        assertEquals("2", start.voice)
+        assertEquals("2", stop.voice)
+        assertTrue(start.slur == null && stop.slur == null)
+        assertEquals("1", byId.getValue("n005").voice)
+
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)),
+            RasterPage(
+                page_id = "p006#p1", width_px = 4885, height_px = 598,
+                dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "v".repeat(64),
+            width = 4885, height = 598,
+            title = "彝族舞曲 p006-s01 voice-two tie crosses upper-voice columns",
+        )
+        assertEquals(38, proof.page.recognized_notes.size)
+        val score = proof.page.score
+        assertEquals(4, score.measures.size)
+        val scoreEvents = score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(40, scoreEvents.size)
+        val starts = scoreEvents.filter { it.tie?.is_tie_start == true }
+        val stops = scoreEvents.filter { it.tie?.is_tie_stop == true }
+        assertEquals(1, starts.size)
+        assertEquals(1, stops.size)
+        assertEquals(starts.single().tie?.tie_group_id, stops.single().tie?.tie_group_id)
+        assertEquals(PitchStep.A, starts.single().step)
+        assertEquals(PitchStep.A, stops.single().step)
+        assertEquals(3, starts.single().octave)
+        assertEquals(3, stops.single().octave)
+        assertTrue(starts.single().slur_ids.isEmpty() && stops.single().slur_ids.isEmpty())
+        assertTrue(
+            proofreadingIssues(score).none {
+                it.severity == IssueSeverity.ERROR && "TIE" in it.code
+            },
+            "同一声音内跨过另一声部印刷列的延音线不应产生 TIE 校验错误",
+        )
+    }
+
+    @Test
     fun realChordMemberTiesEnterProofreadingScoreAsTwoDistinctPairs() {
         val file = File(
             repoRoot(),

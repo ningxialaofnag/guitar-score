@@ -2366,6 +2366,66 @@ class SemanticProducerTests(unittest.TestCase):
                 )
                 self.assertIn(expected_reason, uncertainties[0]["reason"])
 
+    def test_same_pitch_tie_in_one_voice_may_cross_only_other_voice_columns(self):
+        def project_case(*, middle_voice="1", middle_kind="note",
+                         endpoint_duration="1", middle_rest=False):
+            first = event("n001", 100, 60)
+            middle = event("n002", 125, 40)
+            second = event("n003", 150, 60)
+            for item, onset, duration in (
+                (first, "0", endpoint_duration),
+                (second, "0" if endpoint_duration != "1" else "1", "1"),
+            ):
+                item.update(
+                    step="A", alter=0, octave=3, type="quarter",
+                    duration=duration, onset=onset, voice="2",
+                )
+            middle.update(
+                kind="rest" if middle_kind == "rest" else "note",
+                rest=middle_rest, step=None if middle_kind == "rest" else "D",
+                octave=None if middle_kind == "rest" else 5,
+                type="quarter", duration="1", onset="0", voice=middle_voice,
+            )
+            rows = [
+                raw("measure", 0, 20, 1000, 95),
+                raw("note_quarter", 90, 52, 110, 68, voice_slot="2"),
+                raw("note_quarter", 115, 32, 135, 48),
+                raw("note_quarter", 140, 52, 160, 68, voice_slot="2"),
+                raw("curve", 104, 69, 146, 75, conf=0.997),
+            ]
+            uncertainties = []
+            events = [first, middle, second]
+            slurs, ties, _ = producer._project_curves(
+                [events], rows, [[0, 20, 1000, 95]],
+                W, H, uncertainties,
+            )
+            return events, slurs, ties, uncertainties
+
+        events, slurs, ties, uncertainties = project_case()
+        self.assertEqual((slurs, ties), (set(), {0}))
+        self.assertEqual(events[0]["tie"], {"start": True, "stop": False})
+        self.assertEqual(events[2]["tie"], {"start": False, "stop": True})
+        self.assertIsNone(events[1]["tie"])
+        self.assertIsNone(events[0]["slur"])
+        self.assertIsNone(events[2]["slur"])
+        self.assertEqual(
+            [u for u in uncertainties if u["id"].startswith("sem-curve-")], []
+        )
+        for name, kwargs in {
+            "same-voice intervening note": {"middle_voice": "2"},
+            "unspecified intervening voice": {"middle_voice": "unspecified"},
+            "intervening rest": {"middle_kind": "rest", "middle_rest": True},
+            "non-contiguous endpoint clock": {"endpoint_duration": "1/2"},
+        }.items():
+            with self.subTest(name=name):
+                events, slurs, ties, uncertainties = project_case(**kwargs)
+                self.assertEqual((slurs, ties), (set(), set()))
+                self.assertTrue(all(e["tie"] is None for e in events))
+                self.assertEqual(
+                    len([u for u in uncertainties
+                         if u["id"].startswith("sem-curve-")]), 1
+                )
+
     def test_requires_pitch_only_1_0_input_and_matching_candidate_count(self):
         rows = [raw("measure", 0, 20, 1000, 95)]
         with self.assertRaises(producer.ProducerError):

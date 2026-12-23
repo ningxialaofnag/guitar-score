@@ -1,0 +1,139 @@
+{
+  "schema": "d053.validation-summary.slice53/1.0",
+  "slice": "after-slice53",
+  "date": "2026-12-23",
+  "status": "D-053 running (not accepted)",
+  "product_changed": true,
+  "product_files": [
+    "tools/local-pitch-detector/semantic_producer.py",
+    "tools/local-pitch-detector/test_semantic_producer.py",
+    "tools/local-pitch-detector/lock.json",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt"
+  ],
+  "source_sha256_before": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6",
+  "source_sha256_after": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "real_runs": {
+    "invocations": 8,
+    "systems": 29,
+    "all_exit_zero": true,
+    "stderr_empty": true,
+    "stdout_identity_bound": true,
+    "result_sha_bound": 29,
+    "schema_valid": 29,
+    "schema_total": 29,
+    "changed_systems": [
+      "r5/p006-s01.json"
+    ],
+    "byte_identical_others": 28
+  },
+  "audit": {
+    "total": 27,
+    "passed": 27,
+    "pass": true,
+    "acceptance_claimed": false
+  },
+  "tests": {
+    "python_product": {
+      "passed": 98,
+      "total": 98
+    },
+    "app_jvm": {
+      "passed": 914,
+      "total": 914,
+      "files": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "new_real_test": "realP006S01VoiceTwoTieAcrossInterveningUpperVoiceEntersProofreadingScore"
+    },
+    "recognition_cli": {
+      "passed": 29,
+      "total": 29,
+      "files": 8
+    },
+    "ios_simulator_compile": "BUILD SUCCESSFUL"
+  },
+  "target_p006_s01": {
+    "before_events": 40,
+    "after_events": 40,
+    "measures": [
+      6,
+      13,
+      10,
+      11
+    ],
+    "tie_endpoints_before": 0,
+    "tie_endpoints_after": 2,
+    "new_tie_pair": [
+      "n002",
+      "n006"
+    ],
+    "pitch": "A3",
+    "voice": "2",
+    "type": "quarter",
+    "duration": "1",
+    "onsets": [
+      "0",
+      "1"
+    ],
+    "uncertainties_before": 4,
+    "uncertainties_after": 3,
+    "removed_uncertainty": "sem-curve-unresolved-002",
+    "curve_raw_row": 12,
+    "curve_conf": 0.997,
+    "curve_xyxy_px": [
+      189.2,
+      230.6,
+      323.6,
+      243.2
+    ],
+    "strictly_between_columns": [
+      [
+        "n005",
+        "voice1",
+        "D5 quarter"
+      ]
+    ],
+    "before_sha256": "efa1742d50c56e1ac1a530b90439c9c11e15c00da34550263d2024e692f7a6b9",
+    "after_sha256": "37f2c9986f13e85d0ea2125003b51259397863df36e63165ec8b509cfaba1918"
+  },
+  "global_before": {
+    "events": 1546,
+    "notes": 1530,
+    "rests": 16,
+    "null_type": 0,
+    "null_duration": 0,
+    "null_onset": 0,
+    "uncertainties": 123,
+    "tie_endpoints": 16,
+    "slur_endpoints": 76
+  },
+  "global_after": {
+    "events": 1546,
+    "notes": 1530,
+    "rests": 16,
+    "null_type": 0,
+    "null_duration": 0,
+    "null_onset": 0,
+    "uncertainties": 122,
+    "tie_endpoints": 18,
+    "slur_endpoints": 76
+  },
+  "limitations": [
+    "This increment covers only the narrow same-pitch, same-voice tie case with strictly intervening columns all being concrete other-voice pitched notes.",
+    "D-053 remains running: full independent field truth, remaining unresolved relationships, and final simulator/iPad whole-book entrance are incomplete.",
+    "No metric G-A strictly >99% or G-B <=10.0s/page is claimed on one final package."
+  ],
+  "next_only": "Only continue D-053: examine remaining unresolved curve/relationship cases and full-field truth/final entry; do not start #06.",
+  "files": {
+    "audit": "artifacts/after-slice53/audit-p006-s01-voice-tie-slice.json",
+    "schema": "artifacts/after-slice53/schema-validation.json",
+    "junit": "artifacts/after-slice53/junit-summary.json",
+    "results": "artifacts/after-slice53/results/",
+    "logs": "artifacts/after-slice53/logs/",
+    "raw_evidence": "artifacts/after-slice53/raw-evidence/"
+  }
+}

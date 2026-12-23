@@ -1,0 +1,20 @@
+{
+  "schema": "d053.junit-summary.slice53/1.0",
+  "app_jvm": {
+    "files": 112,
+    "tests": 914,
+    "passed": 914,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli": {
+    "files": 8,
+    "tests": 29,
+    "passed": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "new_real_test": "realP006S01VoiceTwoTieAcrossInterveningUpperVoiceEntersProofreadingScore"
+}

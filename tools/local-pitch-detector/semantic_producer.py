@@ -4110,6 +4110,38 @@ def _project_curves(
                 reason = "raw curve endpoint already carries a slur"
             elif se.get("tie") is not None or te.get("tie") is not None:
                 reason = "raw curve endpoint already carries a tie"
+            elif (
+                # A tie belongs to one voice's independent clock.  Notes in
+                # another voice can be printed between its two same-pitch
+                # endpoints without lying on the arc's path (for example the
+                # p006-s01 low A3 quarter notes in voice 2 under upper-voice
+                # quarter notes).  Only let this exact voice-separated tie
+                # case bypass the all-events intervening-column guard:
+                # endpoints must have the same written pitch, and every
+                # strictly intervening printed column must be a pitched note
+                # with a concrete, different voice.  Unknown voices, rests,
+                # grace notes or another event of the endpoint voice still
+                # block the projection.
+                (se.get("step"), se.get("alter"), se.get("octave"))
+                == (te.get("step"), te.get("alter"), te.get("octave"))
+                and str(se.get("voice") or "") not in
+                ("", "unassigned", "unspecified")
+                and all(
+                    item is start or item is stop
+                    or not (start[5] < item[5] < stop[5])
+                    or (
+                        item[2].get("kind") == "note"
+                        and not item[2].get("rest")
+                        and not item[2].get("grace")
+                        and isinstance(item[2].get("voice"), str)
+                        and str(item[2].get("voice")) not in
+                        ("", "unassigned", "unspecified")
+                        and str(item[2].get("voice")) != str(se.get("voice"))
+                    )
+                    for item in flat
+                )
+            ):
+                pass
             elif any(
                 item is not start and item is not stop
                 and not (high_three_note_slur and item is middle_item)
