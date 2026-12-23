@@ -1,0 +1,3109 @@
+{
+  "slices": 38,
+  "passed": 309,
+  "total": 309,
+  "expectations_pass": true,
+  "acceptance_claimed": false,
+  "changed_systems": [
+    "p002/p002-s03.json",
+    "p003/p003-s02.json",
+    "p003/p003-s03.json",
+    "p003/p003-s04.json",
+    "p004/p004-s01.json",
+    "p004/p004-s02.json",
+    "p004/p004-s03.json"
+  ],
+  "byte_identical_outputs": 22,
+  "reassigned_events": 20,
+  "changed_onset_values": 89,
+  "null_onsets_before": 189,
+  "null_onsets_after": 155,
+  "checks": [
+    {
+      "name": "schema path recorded",
+      "ok": true,
+      "detail": "contracts/recognition/schema/line-result-1.1.schema.json"
+    },
+    {
+      "name": "recorded strict schema totals",
+      "ok": true,
+      "detail": {
+        "valid": 29,
+        "total": 29
+      }
+    },
+    {
+      "name": "strict schema results/d050/p002-s01.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p000/p000-s01.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p000/p000-s02.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p000/p000-s03.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p000/p000-s04.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p001/p001-s01.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p001/p001-s02.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p001/p001-s03.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p001/p001-s04.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p002/p002-s01.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p002/p002-s02.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p002/p002-s03.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p002/p002-s04.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p003/p003-s01.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p003/p003-s02.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p003/p003-s03.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p003/p003-s04.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p004/p004-s01.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p004/p004-s02.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p004/p004-s03.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p004/p004-s04.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p005/p005-s01.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p005/p005-s02.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p005/p005-s03.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p005/p005-s04.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p006/p006-s01.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p006/p006-s02.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p006/p006-s03.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "strict schema results/p006/p006-s04.json",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "independent strict schema valid count",
+      "ok": true,
+      "detail": 29
+    },
+    {
+      "name": "schema report hash matches contract",
+      "ok": true,
+      "detail": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e"
+    },
+    {
+      "name": "real result total",
+      "ok": true,
+      "detail": 29
+    },
+    {
+      "name": "unchanged real results are byte-identical",
+      "ok": true,
+      "detail": 22
+    },
+    {
+      "name": "only expected seven systems changed",
+      "ok": true,
+      "detail": [
+        "p002/p002-s03.json",
+        "p003/p003-s02.json",
+        "p003/p003-s03.json",
+        "p003/p003-s04.json",
+        "p004/p004-s01.json",
+        "p004/p004-s02.json",
+        "p004/p004-s03.json"
+      ]
+    },
+    {
+      "name": "manifest page p002",
+      "ok": true,
+      "detail": "p002"
+    },
+    {
+      "name": "p002-s03 crop hash bound to manifest",
+      "ok": true,
+      "detail": "23faa13c53295a250deff0d12425b7a74692be6bd9c60d16c76137c25cde2a57"
+    },
+    {
+      "name": "p002-s03 normalized grayscale image",
+      "ok": true,
+      "detail": {
+        "width": 2380,
+        "height": 292
+      }
+    },
+    {
+      "name": "manifest page p003",
+      "ok": true,
+      "detail": "p003"
+    },
+    {
+      "name": "p003-s02 crop hash bound to manifest",
+      "ok": true,
+      "detail": "009d59e38f22b3e1f89e039eb346aa9424808a3f87d2e35f347eec9d1865f673"
+    },
+    {
+      "name": "p003-s02 normalized grayscale image",
+      "ok": true,
+      "detail": {
+        "width": 2380,
+        "height": 346
+      }
+    },
+    {
+      "name": "p003-s03 crop hash bound to manifest",
+      "ok": true,
+      "detail": "60baba8547efc02dd8b6bd2e341b4d5539075f3aeeaa211e810e53b461509383"
+    },
+    {
+      "name": "p003-s03 normalized grayscale image",
+      "ok": true,
+      "detail": {
+        "width": 2380,
+        "height": 314
+      }
+    },
+    {
+      "name": "p003-s04 crop hash bound to manifest",
+      "ok": true,
+      "detail": "b4f1e5b8602e60831ec0992639a6ff53103509b638bdec8669fc09293975b132"
+    },
+    {
+      "name": "p003-s04 normalized grayscale image",
+      "ok": true,
+      "detail": {
+        "width": 2380,
+        "height": 299
+      }
+    },
+    {
+      "name": "manifest page p004",
+      "ok": true,
+      "detail": "p004"
+    },
+    {
+      "name": "p004-s01 crop hash bound to manifest",
+      "ok": true,
+      "detail": "f0db354b74138e91823d22da72fc6c1a31c494a23bd1d09d9b6bcf5a15586b03"
+    },
+    {
+      "name": "p004-s01 normalized grayscale image",
+      "ok": true,
+      "detail": {
+        "width": 2380,
+        "height": 287
+      }
+    },
+    {
+      "name": "p004-s02 crop hash bound to manifest",
+      "ok": true,
+      "detail": "652747c0e36e832498f672b6eebc4887ed6c422ac4b97d0188c34defe101c16b"
+    },
+    {
+      "name": "p004-s02 normalized grayscale image",
+      "ok": true,
+      "detail": {
+        "width": 2380,
+        "height": 285
+      }
+    },
+    {
+      "name": "p004-s03 crop hash bound to manifest",
+      "ok": true,
+      "detail": "50d1f489f1d32e3ed2d53a5230f5427c8c76838bf6183e888ac1081512905bd2"
+    },
+    {
+      "name": "p004-s03 normalized grayscale image",
+      "ok": true,
+      "detail": {
+        "width": 2380,
+        "height": 253
+      }
+    },
+    {
+      "name": "p002-s03 exactly two raw frames",
+      "ok": true,
+      "detail": [
+        [
+          -108.9,
+          134.4,
+          1281.5,
+          199.8
+        ],
+        [
+          1139.9,
+          131.3,
+          2505.8,
+          202.5
+        ]
+      ]
+    },
+    {
+      "name": "p002-s03 exactly three raw barlines",
+      "ok": true,
+      "detail": [
+        30.15,
+        1248.95,
+        2364.8
+      ]
+    },
+    {
+      "name": "p002-s03 ordered opening/middle/closing barlines",
+      "ok": true,
+      "detail": [
+        30.15,
+        1248.95,
+        2364.8
+      ]
+    },
+    {
+      "name": "p002-s03 both raw frames cross middle and cover outer barlines",
+      "ok": true,
+      "detail": {
+        "frames": [
+          [
+            -108.9,
+            134.4,
+            1281.5,
+            199.8
+          ],
+          [
+            1139.9,
+            131.3,
+            2505.8,
+            202.5
+          ]
+        ],
+        "barlines": [
+          30.15,
+          1248.95,
+          2364.8
+        ]
+      }
+    },
+    {
+      "name": "p002-s03 m1 positive printed span",
+      "ok": true,
+      "detail": [
+        30.15,
+        1248.95
+      ]
+    },
+    {
+      "name": "p002-s03 m2 positive printed span",
+      "ok": true,
+      "detail": [
+        1248.95,
+        2364.8
+      ]
+    },
+    {
+      "name": "p002-s03 event ID set unchanged",
+      "ok": true,
+      "detail": [
+        "n001",
+        "n002",
+        "n003",
+        "n004",
+        "n005",
+        "n006",
+        "n007",
+        "n008",
+        "n009",
+        "n010",
+        "n011",
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016",
+        "n017",
+        "n018",
+        "n019",
+        "n020",
+        "n021",
+        "n022",
+        "n023",
+        "n024",
+        "n025",
+        "n026",
+        "n027",
+        "n028",
+        "n029",
+        "n030",
+        "n031",
+        "n032",
+        "n033",
+        "n034",
+        "n035",
+        "n036",
+        "n037",
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049",
+        "n050",
+        "n051",
+        "n052",
+        "n053",
+        "n054",
+        "n055",
+        "n056",
+        "n057",
+        "n058",
+        "n059",
+        "n060",
+        "n061",
+        "n062",
+        "n063",
+        "n064",
+        "n065",
+        "n066",
+        "n067",
+        "n068",
+        "n069",
+        "n070",
+        "n071",
+        "n072",
+        "n073",
+        "n074",
+        "n075",
+        "n076",
+        "n077",
+        "n078",
+        "n079",
+        "n080",
+        "n081",
+        "n082",
+        "n083",
+        "n084",
+        "n085",
+        "n086",
+        "n087",
+        "n088",
+        "n089",
+        "n090",
+        "n091",
+        "n092",
+        "n093",
+        "n094",
+        "n095",
+        "n096",
+        "n097",
+        "n098"
+      ]
+    },
+    {
+      "name": "p002-s03 actual moved IDs",
+      "ok": true,
+      "detail": [
+        "n046",
+        "n047",
+        "n048",
+        "n049"
+      ]
+    },
+    {
+      "name": "p002-s03 measure event counts before -> after",
+      "ok": true,
+      "detail": [
+        [
+          45,
+          53
+        ],
+        [
+          49,
+          49
+        ]
+      ]
+    },
+    {
+      "name": "p002-s03 two output measures",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p002-s03 before wrong-side IDs",
+      "ok": true,
+      "detail": [
+        "n046",
+        "n047",
+        "n048",
+        "n049"
+      ]
+    },
+    {
+      "name": "p002-s03 no event left outside its printed-barline measure",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p002-s03 only onset fields differ",
+      "ok": true,
+      "detail": {
+        "onset": 29
+      }
+    },
+    {
+      "name": "p002-s03 null onset count before -> after",
+      "ok": true,
+      "detail": [
+        87,
+        60
+      ]
+    },
+    {
+      "name": "p002-s03 uncertainty count unchanged",
+      "ok": true,
+      "detail": [
+        10,
+        10
+      ]
+    },
+    {
+      "name": "p002-s03 uncertainty records unchanged",
+      "ok": true,
+      "detail": 10
+    },
+    {
+      "name": "p002-s03 top-level fields other than measures unchanged",
+      "ok": true,
+      "detail": [
+        "measures"
+      ]
+    },
+    {
+      "name": "p002-s03 m1 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p002-s03 m1 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p002-s03 m1 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p002-s03 m1 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p002-s03 m2 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p002-s03 m2 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p002-s03 m2 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p002-s03 m2 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p003-s02 exactly two raw frames",
+      "ok": true,
+      "detail": [
+        [
+          -142.2,
+          127.2,
+          1336.7,
+          188.7
+        ],
+        [
+          1000.7,
+          127.0,
+          2505.5,
+          187.4
+        ]
+      ]
+    },
+    {
+      "name": "p003-s02 exactly three raw barlines",
+      "ok": true,
+      "detail": [
+        29.9,
+        1236.75,
+        2364.6499999999996
+      ]
+    },
+    {
+      "name": "p003-s02 ordered opening/middle/closing barlines",
+      "ok": true,
+      "detail": [
+        29.9,
+        1236.75,
+        2364.6499999999996
+      ]
+    },
+    {
+      "name": "p003-s02 both raw frames cross middle and cover outer barlines",
+      "ok": true,
+      "detail": {
+        "frames": [
+          [
+            -142.2,
+            127.2,
+            1336.7,
+            188.7
+          ],
+          [
+            1000.7,
+            127.0,
+            2505.5,
+            187.4
+          ]
+        ],
+        "barlines": [
+          29.9,
+          1236.75,
+          2364.6499999999996
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 m1 positive printed span",
+      "ok": true,
+      "detail": [
+        29.9,
+        1236.75
+      ]
+    },
+    {
+      "name": "p003-s02 m2 positive printed span",
+      "ok": true,
+      "detail": [
+        1236.75,
+        2364.6499999999996
+      ]
+    },
+    {
+      "name": "p003-s02 event ID set unchanged",
+      "ok": true,
+      "detail": [
+        "n001",
+        "n002",
+        "n003",
+        "n004",
+        "n005",
+        "n006",
+        "n007",
+        "n008",
+        "n009",
+        "n010",
+        "n011",
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016",
+        "n017",
+        "n018",
+        "n019",
+        "n020",
+        "n021",
+        "n022",
+        "n023",
+        "n024",
+        "n025",
+        "n026",
+        "n027",
+        "n028",
+        "n029",
+        "n030",
+        "n031",
+        "n032",
+        "n033",
+        "n034",
+        "n035",
+        "n036",
+        "n037",
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049",
+        "n050",
+        "n051",
+        "n052",
+        "n053",
+        "n054",
+        "n055",
+        "n056",
+        "n057",
+        "n058",
+        "n059",
+        "n060",
+        "n061",
+        "n062",
+        "n063",
+        "n064"
+      ]
+    },
+    {
+      "name": "p003-s02 actual moved IDs",
+      "ok": true,
+      "detail": [
+        "n033",
+        "n034"
+      ]
+    },
+    {
+      "name": "p003-s02 measure event counts before -> after",
+      "ok": true,
+      "detail": [
+        [
+          34,
+          30
+        ],
+        [
+          32,
+          32
+        ]
+      ]
+    },
+    {
+      "name": "p003-s02 two output measures",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p003-s02 before wrong-side IDs",
+      "ok": true,
+      "detail": [
+        "n033",
+        "n034"
+      ]
+    },
+    {
+      "name": "p003-s02 no event left outside its printed-barline measure",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p003-s02 only onset fields differ",
+      "ok": true,
+      "detail": {
+        "onset": 15
+      }
+    },
+    {
+      "name": "p003-s02 null onset count before -> after",
+      "ok": true,
+      "detail": [
+        17,
+        17
+      ]
+    },
+    {
+      "name": "p003-s02 uncertainty count unchanged",
+      "ok": true,
+      "detail": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "p003-s02 uncertainty records unchanged",
+      "ok": true,
+      "detail": 7
+    },
+    {
+      "name": "p003-s02 top-level fields other than measures unchanged",
+      "ok": true,
+      "detail": [
+        "measures"
+      ]
+    },
+    {
+      "name": "p003-s02 m1 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p003-s02 m1 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s02 m1 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s02 m1 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p003-s02 m2 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p003-s02 m2 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s02 m2 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s02 m2 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p003-s03 exactly two raw frames",
+      "ok": true,
+      "detail": [
+        [
+          -61.7,
+          91.3,
+          1291.3,
+          159.6
+        ],
+        [
+          997.7,
+          94.6,
+          2477.2,
+          157.0
+        ]
+      ]
+    },
+    {
+      "name": "p003-s03 exactly three raw barlines",
+      "ok": true,
+      "detail": [
+        29.95,
+        1236.75,
+        2364.8
+      ]
+    },
+    {
+      "name": "p003-s03 ordered opening/middle/closing barlines",
+      "ok": true,
+      "detail": [
+        29.95,
+        1236.75,
+        2364.8
+      ]
+    },
+    {
+      "name": "p003-s03 both raw frames cross middle and cover outer barlines",
+      "ok": true,
+      "detail": {
+        "frames": [
+          [
+            -61.7,
+            91.3,
+            1291.3,
+            159.6
+          ],
+          [
+            997.7,
+            94.6,
+            2477.2,
+            157.0
+          ]
+        ],
+        "barlines": [
+          29.95,
+          1236.75,
+          2364.8
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 m1 positive printed span",
+      "ok": true,
+      "detail": [
+        29.95,
+        1236.75
+      ]
+    },
+    {
+      "name": "p003-s03 m2 positive printed span",
+      "ok": true,
+      "detail": [
+        1236.75,
+        2364.8
+      ]
+    },
+    {
+      "name": "p003-s03 event ID set unchanged",
+      "ok": true,
+      "detail": [
+        "n001",
+        "n002",
+        "n003",
+        "n004",
+        "n005",
+        "n006",
+        "n007",
+        "n008",
+        "n009",
+        "n010",
+        "n011",
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016",
+        "n017",
+        "n018",
+        "n019",
+        "n020",
+        "n021",
+        "n022",
+        "n023",
+        "n024",
+        "n025",
+        "n026",
+        "n027",
+        "n028",
+        "n029",
+        "n030",
+        "n031",
+        "n032",
+        "n033",
+        "n034",
+        "n035",
+        "n036",
+        "n037",
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049",
+        "n050",
+        "n051",
+        "n052",
+        "n053",
+        "n054",
+        "n055",
+        "n056",
+        "n057",
+        "n058",
+        "n059",
+        "n060",
+        "n061",
+        "n062",
+        "n063",
+        "n064"
+      ]
+    },
+    {
+      "name": "p003-s03 actual moved IDs",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p003-s03 measure event counts before -> after",
+      "ok": true,
+      "detail": [
+        [
+          32,
+          32
+        ],
+        [
+          32,
+          32
+        ]
+      ]
+    },
+    {
+      "name": "p003-s03 two output measures",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p003-s03 before wrong-side IDs",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p003-s03 no event left outside its printed-barline measure",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p003-s03 only onset fields differ",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "p003-s03 null onset count before -> after",
+      "ok": true,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "p003-s03 uncertainty count unchanged",
+      "ok": true,
+      "detail": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "p003-s03 uncertainty records unchanged",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p003-s03 top-level fields other than measures unchanged",
+      "ok": true,
+      "detail": [
+        "measures"
+      ]
+    },
+    {
+      "name": "p003-s03 m1 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p003-s03 m1 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s03 m1 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s03 m1 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p003-s03 m2 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p003-s03 m2 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s03 m2 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s03 m2 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p003-s04 exactly two raw frames",
+      "ok": true,
+      "detail": [
+        [
+          -33.2,
+          82.6,
+          1264.0,
+          148.3
+        ],
+        [
+          935.5,
+          80.5,
+          2417.0,
+          150.3
+        ]
+      ]
+    },
+    {
+      "name": "p003-s04 exactly three raw barlines",
+      "ok": true,
+      "detail": [
+        29.95,
+        1236.85,
+        2365.0
+      ]
+    },
+    {
+      "name": "p003-s04 ordered opening/middle/closing barlines",
+      "ok": true,
+      "detail": [
+        29.95,
+        1236.85,
+        2365.0
+      ]
+    },
+    {
+      "name": "p003-s04 both raw frames cross middle and cover outer barlines",
+      "ok": true,
+      "detail": {
+        "frames": [
+          [
+            -33.2,
+            82.6,
+            1264.0,
+            148.3
+          ],
+          [
+            935.5,
+            80.5,
+            2417.0,
+            150.3
+          ]
+        ],
+        "barlines": [
+          29.95,
+          1236.85,
+          2365.0
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 m1 positive printed span",
+      "ok": true,
+      "detail": [
+        29.95,
+        1236.85
+      ]
+    },
+    {
+      "name": "p003-s04 m2 positive printed span",
+      "ok": true,
+      "detail": [
+        1236.85,
+        2365.0
+      ]
+    },
+    {
+      "name": "p003-s04 event ID set unchanged",
+      "ok": true,
+      "detail": [
+        "n001",
+        "n002",
+        "n003",
+        "n004",
+        "n005",
+        "n006",
+        "n007",
+        "n008",
+        "n009",
+        "n010",
+        "n011",
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016",
+        "n017",
+        "n018",
+        "n019",
+        "n020",
+        "n021",
+        "n022",
+        "n023",
+        "n024",
+        "n025",
+        "n026",
+        "n027",
+        "n028",
+        "n029",
+        "n030",
+        "n031",
+        "n032",
+        "n033",
+        "n034",
+        "n035",
+        "n036",
+        "n037",
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049",
+        "n050",
+        "n051",
+        "n052",
+        "n053",
+        "n054",
+        "n055",
+        "n056",
+        "n057",
+        "n058",
+        "n059",
+        "n060",
+        "n061",
+        "n062",
+        "n063",
+        "n064"
+      ]
+    },
+    {
+      "name": "p003-s04 actual moved IDs",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p003-s04 measure event counts before -> after",
+      "ok": true,
+      "detail": [
+        [
+          32,
+          32
+        ],
+        [
+          32,
+          32
+        ]
+      ]
+    },
+    {
+      "name": "p003-s04 two output measures",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p003-s04 before wrong-side IDs",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p003-s04 no event left outside its printed-barline measure",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p003-s04 only onset fields differ",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "p003-s04 null onset count before -> after",
+      "ok": true,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "p003-s04 uncertainty count unchanged",
+      "ok": true,
+      "detail": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "p003-s04 uncertainty records unchanged",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p003-s04 top-level fields other than measures unchanged",
+      "ok": true,
+      "detail": [
+        "measures"
+      ]
+    },
+    {
+      "name": "p003-s04 m1 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p003-s04 m1 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s04 m1 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s04 m1 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p003-s04 m2 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p003-s04 m2 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s04 m2 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p003-s04 m2 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p004-s01 exactly two raw frames",
+      "ok": true,
+      "detail": [
+        [
+          -58.9,
+          75.8,
+          1343.2,
+          140.5
+        ],
+        [
+          890.9,
+          69.8,
+          2397.7,
+          145.5
+        ]
+      ]
+    },
+    {
+      "name": "p004-s01 exactly three raw barlines",
+      "ok": true,
+      "detail": [
+        29.8,
+        1236.85,
+        2364.8
+      ]
+    },
+    {
+      "name": "p004-s01 ordered opening/middle/closing barlines",
+      "ok": true,
+      "detail": [
+        29.8,
+        1236.85,
+        2364.8
+      ]
+    },
+    {
+      "name": "p004-s01 both raw frames cross middle and cover outer barlines",
+      "ok": true,
+      "detail": {
+        "frames": [
+          [
+            -58.9,
+            75.8,
+            1343.2,
+            140.5
+          ],
+          [
+            890.9,
+            69.8,
+            2397.7,
+            145.5
+          ]
+        ],
+        "barlines": [
+          29.8,
+          1236.85,
+          2364.8
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 m1 positive printed span",
+      "ok": true,
+      "detail": [
+        29.8,
+        1236.85
+      ]
+    },
+    {
+      "name": "p004-s01 m2 positive printed span",
+      "ok": true,
+      "detail": [
+        1236.85,
+        2364.8
+      ]
+    },
+    {
+      "name": "p004-s01 event ID set unchanged",
+      "ok": true,
+      "detail": [
+        "n001",
+        "n002",
+        "n003",
+        "n004",
+        "n005",
+        "n006",
+        "n007",
+        "n008",
+        "n009",
+        "n010",
+        "n011",
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016",
+        "n017",
+        "n018",
+        "n019",
+        "n020",
+        "n021",
+        "n022",
+        "n023",
+        "n024",
+        "n025",
+        "n026",
+        "n027",
+        "n028",
+        "n029",
+        "n030",
+        "n031",
+        "n032",
+        "n033",
+        "n034",
+        "n035",
+        "n036",
+        "n037",
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049",
+        "n050",
+        "n051",
+        "n052",
+        "n053",
+        "r001"
+      ]
+    },
+    {
+      "name": "p004-s01 actual moved IDs",
+      "ok": true,
+      "detail": [
+        "n022",
+        "n023"
+      ]
+    },
+    {
+      "name": "p004-s01 measure event counts before -> after",
+      "ok": true,
+      "detail": [
+        [
+          24,
+          30
+        ],
+        [
+          22,
+          32
+        ]
+      ]
+    },
+    {
+      "name": "p004-s01 two output measures",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p004-s01 before wrong-side IDs",
+      "ok": true,
+      "detail": [
+        "n022",
+        "n023"
+      ]
+    },
+    {
+      "name": "p004-s01 no event left outside its printed-barline measure",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p004-s01 only onset fields differ",
+      "ok": true,
+      "detail": {
+        "onset": 32
+      }
+    },
+    {
+      "name": "p004-s01 null onset count before -> after",
+      "ok": true,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "p004-s01 uncertainty count unchanged",
+      "ok": true,
+      "detail": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "p004-s01 uncertainty records unchanged",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p004-s01 top-level fields other than measures unchanged",
+      "ok": true,
+      "detail": [
+        "measures"
+      ]
+    },
+    {
+      "name": "p004-s01 m1 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p004-s01 m1 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "rest_projected_from_high_confidence_raw_rows",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default",
+        "slur_endpoints_projected_from_isolated_raw_curve_geometry"
+      ]
+    },
+    {
+      "name": "p004-s01 m1 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "rest_projected_from_high_confidence_raw_rows",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default",
+        "slur_endpoints_projected_from_isolated_raw_curve_geometry"
+      ]
+    },
+    {
+      "name": "p004-s01 m1 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p004-s01 m2 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p004-s01 m2 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p004-s01 m2 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p004-s01 m2 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p004-s02 exactly two raw frames",
+      "ok": true,
+      "detail": [
+        [
+          -136.7,
+          132.5,
+          1389.3,
+          193.9
+        ],
+        [
+          958.4,
+          133.8,
+          2461.1,
+          191.7
+        ]
+      ]
+    },
+    {
+      "name": "p004-s02 exactly three raw barlines",
+      "ok": true,
+      "detail": [
+        29.849999999999998,
+        1247.1,
+        2364.9
+      ]
+    },
+    {
+      "name": "p004-s02 ordered opening/middle/closing barlines",
+      "ok": true,
+      "detail": [
+        29.849999999999998,
+        1247.1,
+        2364.9
+      ]
+    },
+    {
+      "name": "p004-s02 both raw frames cross middle and cover outer barlines",
+      "ok": true,
+      "detail": {
+        "frames": [
+          [
+            -136.7,
+            132.5,
+            1389.3,
+            193.9
+          ],
+          [
+            958.4,
+            133.8,
+            2461.1,
+            191.7
+          ]
+        ],
+        "barlines": [
+          29.849999999999998,
+          1247.1,
+          2364.9
+        ]
+      }
+    },
+    {
+      "name": "p004-s02 m1 positive printed span",
+      "ok": true,
+      "detail": [
+        29.849999999999998,
+        1247.1
+      ]
+    },
+    {
+      "name": "p004-s02 m2 positive printed span",
+      "ok": true,
+      "detail": [
+        1247.1,
+        2364.9
+      ]
+    },
+    {
+      "name": "p004-s02 event ID set unchanged",
+      "ok": true,
+      "detail": [
+        "n001",
+        "n002",
+        "n003",
+        "n004",
+        "n005",
+        "n006",
+        "n007",
+        "n008",
+        "n009",
+        "n010",
+        "n011",
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016",
+        "n017",
+        "n018",
+        "n019",
+        "n020",
+        "n021",
+        "n022",
+        "n023",
+        "n024",
+        "n025",
+        "n026",
+        "n027",
+        "n028",
+        "n029",
+        "n030",
+        "n031",
+        "n032",
+        "n033",
+        "n034",
+        "n035",
+        "n036",
+        "n037",
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049",
+        "n050",
+        "n051",
+        "n052",
+        "n053",
+        "n054",
+        "n055",
+        "n056",
+        "n057",
+        "n058",
+        "n059",
+        "n060",
+        "n061",
+        "n062",
+        "n063",
+        "n064",
+        "n065",
+        "n066",
+        "n067",
+        "n068",
+        "n069",
+        "n070",
+        "n071",
+        "n072",
+        "n073",
+        "n074",
+        "n075",
+        "n076",
+        "n077",
+        "n078",
+        "n079",
+        "n080",
+        "n081",
+        "n082",
+        "n083",
+        "n084",
+        "n085",
+        "n086",
+        "n087",
+        "n088",
+        "n089",
+        "n090",
+        "n091",
+        "n092",
+        "n093",
+        "n094",
+        "n095",
+        "n096",
+        "n097",
+        "n098"
+      ]
+    },
+    {
+      "name": "p004-s02 actual moved IDs",
+      "ok": true,
+      "detail": [
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049"
+      ]
+    },
+    {
+      "name": "p004-s02 measure event counts before -> after",
+      "ok": true,
+      "detail": [
+        [
+          37,
+          61
+        ],
+        [
+          49,
+          49
+        ]
+      ]
+    },
+    {
+      "name": "p004-s02 two output measures",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p004-s02 before wrong-side IDs",
+      "ok": true,
+      "detail": [
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049"
+      ]
+    },
+    {
+      "name": "p004-s02 no event left outside its printed-barline measure",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p004-s02 only onset fields differ",
+      "ok": true,
+      "detail": {
+        "onset": 13
+      }
+    },
+    {
+      "name": "p004-s02 null onset count before -> after",
+      "ok": true,
+      "detail": [
+        85,
+        78
+      ]
+    },
+    {
+      "name": "p004-s02 uncertainty count unchanged",
+      "ok": true,
+      "detail": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "p004-s02 uncertainty records unchanged",
+      "ok": true,
+      "detail": 7
+    },
+    {
+      "name": "p004-s02 top-level fields other than measures unchanged",
+      "ok": true,
+      "detail": [
+        "measures"
+      ]
+    },
+    {
+      "name": "p004-s02 m1 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p004-s02 m1 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p004-s02 m1 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p004-s02 m1 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p004-s02 m2 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p004-s02 m2 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p004-s02 m2 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_not_observed_in_this_crop_retained_line_default",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p004-s02 m2 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p004-s03 exactly two raw frames",
+      "ok": true,
+      "detail": [
+        [
+          -145.0,
+          83.4,
+          1587.6,
+          153.7
+        ],
+        [
+          1362.9,
+          84.0,
+          2380.3,
+          149.2
+        ]
+      ]
+    },
+    {
+      "name": "p004-s03 exactly three raw barlines",
+      "ok": true,
+      "detail": [
+        30.0,
+        1417.4,
+        2364.9
+      ]
+    },
+    {
+      "name": "p004-s03 ordered opening/middle/closing barlines",
+      "ok": true,
+      "detail": [
+        30.0,
+        1417.4,
+        2364.9
+      ]
+    },
+    {
+      "name": "p004-s03 both raw frames cross middle and cover outer barlines",
+      "ok": true,
+      "detail": {
+        "frames": [
+          [
+            -145.0,
+            83.4,
+            1587.6,
+            153.7
+          ],
+          [
+            1362.9,
+            84.0,
+            2380.3,
+            149.2
+          ]
+        ],
+        "barlines": [
+          30.0,
+          1417.4,
+          2364.9
+        ]
+      }
+    },
+    {
+      "name": "p004-s03 m1 positive printed span",
+      "ok": true,
+      "detail": [
+        30.0,
+        1417.4
+      ]
+    },
+    {
+      "name": "p004-s03 m2 positive printed span",
+      "ok": true,
+      "detail": [
+        1417.4,
+        2364.9
+      ]
+    },
+    {
+      "name": "p004-s03 event ID set unchanged",
+      "ok": true,
+      "detail": [
+        "n001",
+        "n002",
+        "n003",
+        "n004",
+        "n005",
+        "n006",
+        "n007",
+        "n008",
+        "n009",
+        "n010",
+        "n011",
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016",
+        "n017",
+        "n018",
+        "n019",
+        "n020",
+        "n021",
+        "n022",
+        "n023",
+        "n024",
+        "n025",
+        "n026",
+        "n027",
+        "n028",
+        "n029",
+        "n030",
+        "n031",
+        "n032",
+        "n033",
+        "n034",
+        "n035",
+        "n036",
+        "n037",
+        "n038",
+        "n039",
+        "n040",
+        "n041",
+        "n042",
+        "n043",
+        "n044",
+        "n045",
+        "n046",
+        "n047",
+        "n048",
+        "n049",
+        "n050",
+        "n051",
+        "n052",
+        "n053",
+        "n054",
+        "n055"
+      ]
+    },
+    {
+      "name": "p004-s03 actual moved IDs",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p004-s03 measure event counts before -> after",
+      "ok": true,
+      "detail": [
+        [
+          29,
+          26
+        ],
+        [
+          29,
+          26
+        ]
+      ]
+    },
+    {
+      "name": "p004-s03 two output measures",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p004-s03 before wrong-side IDs",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p004-s03 no event left outside its printed-barline measure",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "p004-s03 only onset fields differ",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "p004-s03 null onset count before -> after",
+      "ok": true,
+      "detail": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "p004-s03 uncertainty count unchanged",
+      "ok": true,
+      "detail": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "p004-s03 uncertainty records unchanged",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "p004-s03 top-level fields other than measures unchanged",
+      "ok": true,
+      "detail": [
+        "measures"
+      ]
+    },
+    {
+      "name": "p004-s03 m1 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p004-s03 m1 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_derived_from_uniform_detected_durations_not_printed",
+        "key_signature_not_observed_in_this_crop_retained_line_default",
+        "slur_endpoints_projected_from_isolated_raw_curve_geometry"
+      ]
+    },
+    {
+      "name": "p004-s03 m1 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_derived_from_uniform_detected_durations_not_printed",
+        "key_signature_not_observed_in_this_crop_retained_line_default",
+        "slur_endpoints_projected_from_isolated_raw_curve_geometry"
+      ]
+    },
+    {
+      "name": "p004-s03 m1 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "p004-s03 m2 barline end now matches printed single barline",
+      "ok": true,
+      "detail": [
+        "unknown",
+        "single"
+      ]
+    },
+    {
+      "name": "p004-s03 m2 reclip warning added",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "overlapping_raw_measure_frames_reclipped_to_printed_barlines",
+        "time_signature_derived_from_uniform_detected_durations_not_printed",
+        "key_signature_not_observed_in_this_crop_retained_line_default",
+        "tie_endpoints_projected_from_isolated_raw_curve_geometry"
+      ]
+    },
+    {
+      "name": "p004-s03 m2 other warnings retained",
+      "ok": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "time_signature_derived_from_uniform_detected_durations_not_printed",
+        "key_signature_not_observed_in_this_crop_retained_line_default",
+        "tie_endpoints_projected_from_isolated_raw_curve_geometry"
+      ]
+    },
+    {
+      "name": "p004-s03 m2 attributes/texts/unknown symbols unchanged",
+      "ok": true,
+      "detail": [
+        "attributes",
+        "barline_end",
+        "events",
+        "number",
+        "texts",
+        "unknown_symbols",
+        "warnings"
+      ]
+    },
+    {
+      "name": "Python detector tests 87/87",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "new Python regression test ran",
+      "ok": true,
+      "detail": "test_crossed_overlapping_measure_frames_are_reclipped_to_printed_barlines"
+    },
+    {
+      "name": "App JVM tests 906/906 in 112 classes",
+      "ok": true,
+      "detail": [
+        112,
+        906,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "new App real-input regression ran",
+      "ok": true,
+      "detail": [
+        "realP003S02CrossedRawMeasureFramesFollowPrintedBarlineBoundaries[jvm]"
+      ]
+    },
+    {
+      "name": "CLI tests 29/29 in 8 classes",
+      "ok": true,
+      "detail": [
+        8,
+        29,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Gradle App/CLI/iOS tasks succeeded",
+      "ok": true,
+      "detail": "BUILD SUCCESSFUL"
+    },
+    {
+      "name": "iOS simulator-target compile task present",
+      "ok": true,
+      "detail": "compileKotlinIosSimulatorArm64"
+    },
+    {
+      "name": "new source identity computed and locked",
+      "ok": true,
+      "detail": "94b397c47b38ac39a3444f9f943a52397cb96ca7f99690b586c4d966c0bd276a"
+    },
+    {
+      "name": "App detector host carries same new source identity",
+      "ok": true,
+      "detail": "94b397c47b38ac39a3444f9f943a52397cb96ca7f99690b586c4d966c0bd276a"
+    },
+    {
+      "name": "weights and params unchanged",
+      "ok": true,
+      "detail": [
+        "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55"
+      ]
+    },
+    {
+      "name": "worker identity equals lock file",
+      "ok": true,
+      "detail": {
+        "protocol_version": "local-pitch-detector/1.0",
+        "model_id": "copisteria/copista-28m+v12-geometry",
+        "model_version": "v12",
+        "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+        "source_sha256": "94b397c47b38ac39a3444f9f943a52397cb96ca7f99690b586c4d966c0bd276a",
+        "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+        "device": "cpu"
+      }
+    },
+    {
+      "name": "eight real local-detect runs",
+      "ok": true,
+      "detail": [
+        "d050.exit",
+        "p000.exit",
+        "p001.exit",
+        "p002.exit",
+        "p003.exit",
+        "p004.exit",
+        "p005.exit",
+        "p006.exit"
+      ]
+    },
+    {
+      "name": "all eight real runs exit zero",
+      "ok": true,
+      "detail": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "all eight real runs have empty stderr",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "d050 stdout bound to current identity and system count",
+      "ok": true,
+      "detail": {
+        "systems_recognized": 1
+      }
+    },
+    {
+      "name": "p002-s01 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "5e224d63d8a25d0cfe0988d51c1c5248b1982ba877fd7bd9aa3888d451536aae"
+    },
+    {
+      "name": "p002-s01 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        42,
+        6,
+        3
+      ]
+    },
+    {
+      "name": "p000 stdout bound to current identity and system count",
+      "ok": true,
+      "detail": {
+        "systems_recognized": 4
+      }
+    },
+    {
+      "name": "p000-s01 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "9748e6c7d5d294b3e2386047b56ec39ad5e42f4919a26e7f0ffced8ad6ab9779"
+    },
+    {
+      "name": "p000-s01 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        30,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "p000-s02 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "28d7ede76644093a6f4d841da79c37d327755c4a289eff34c27981e3c7381ae4"
+    },
+    {
+      "name": "p000-s02 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        34,
+        3,
+        2
+      ]
+    },
+    {
+      "name": "p000-s03 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "298af2666e87639ac335d2ae0e5d0fd41f69686743cfa4e01866f46bc4cd633e"
+    },
+    {
+      "name": "p000-s03 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        48,
+        3,
+        11
+      ]
+    },
+    {
+      "name": "p000-s04 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "05f3d5e1bd7ffd98edfe72d9561bf970c63adae583859c806a980cbc519a0ff7"
+    },
+    {
+      "name": "p000-s04 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        61,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "p001 stdout bound to current identity and system count",
+      "ok": true,
+      "detail": {
+        "systems_recognized": 4
+      }
+    },
+    {
+      "name": "p001-s01 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "2fc3b7b3e2714dc15b034b5846cbebe01ce0ff8388a5dff763ae7cb2e17962e0"
+    },
+    {
+      "name": "p001-s01 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        63,
+        4,
+        11
+      ]
+    },
+    {
+      "name": "p001-s02 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "f579c62eb25b9cb95cc85ec6df4a63ce6040e3756d9cefb468b0594a072fb9c6"
+    },
+    {
+      "name": "p001-s02 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        71,
+        4,
+        8
+      ]
+    },
+    {
+      "name": "p001-s03 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "19235ccf832fbbc8dc10804fef3405d1c71cf13570f20b9e277574952fdeba1a"
+    },
+    {
+      "name": "p001-s03 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        72,
+        4,
+        7
+      ]
+    },
+    {
+      "name": "p001-s04 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "00a029a8397221a95deaefcc2f1e7322e8b160d8ff9d7ec4064bff718cebd13c"
+    },
+    {
+      "name": "p001-s04 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        59,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "p002 stdout bound to current identity and system count",
+      "ok": true,
+      "detail": {
+        "systems_recognized": 4
+      }
+    },
+    {
+      "name": "p002-s01 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "c78b6ff6bc59ae3f537fa1046907e0ebc3e997b3edf643e511b132ce75f3adce"
+    },
+    {
+      "name": "p002-s01 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        45,
+        4,
+        2
+      ]
+    },
+    {
+      "name": "p002-s02 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "50dbb63fe0a8bcb935357b3ad5de2cd671cc446956b753cf59c619fc3b58cdba"
+    },
+    {
+      "name": "p002-s02 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        35,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "p002-s03 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "b1c8ce7021733a42a4ae940ece95b8dc04a50452636f7e57cff7d8b1a1392583"
+    },
+    {
+      "name": "p002-s03 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        98,
+        2,
+        10
+      ]
+    },
+    {
+      "name": "p002-s04 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "87ea3f0e0b8111e9f6d1eb0e1f0e0bd371b1b70cc4e12b4df030988b187046f7"
+    },
+    {
+      "name": "p002-s04 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        75,
+        2,
+        9
+      ]
+    },
+    {
+      "name": "p003 stdout bound to current identity and system count",
+      "ok": true,
+      "detail": {
+        "systems_recognized": 4
+      }
+    },
+    {
+      "name": "p003-s01 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "3c1532f67e77965f2132d80283d6e79cc9cda21a6781ebdc5d4865ced8012fd8"
+    },
+    {
+      "name": "p003-s01 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        47,
+        4,
+        2
+      ]
+    },
+    {
+      "name": "p003-s02 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "628f966061ff7d67df9daed6381993775c6b5ba72c9fb3c9ec508d76606aa36d"
+    },
+    {
+      "name": "p003-s02 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        64,
+        2,
+        7
+      ]
+    },
+    {
+      "name": "p003-s03 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "936e4c8c01e36c1cfb030478cf74d62b5009033f8d8e1233ad20b39296b3cbfc"
+    },
+    {
+      "name": "p003-s03 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        64,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "p003-s04 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "3256a77fb38938d8f515431196186bc3ef3299baa9b6964db50fb8c00c2ffd9b"
+    },
+    {
+      "name": "p003-s04 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        64,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "p004 stdout bound to current identity and system count",
+      "ok": true,
+      "detail": {
+        "systems_recognized": 4
+      }
+    },
+    {
+      "name": "p004-s01 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "011f5dba5111e7e12d13b8e678c2d9b24f826f85d8cbe99ba93c8e6d2e970030"
+    },
+    {
+      "name": "p004-s01 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        54,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "p004-s02 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd"
+    },
+    {
+      "name": "p004-s02 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        98,
+        2,
+        7
+      ]
+    },
+    {
+      "name": "p004-s03 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "96b5e1af1d8d394d6e3f63dbeeef17cb5cec3f838cfd84504bcbeb9ad1acf39b"
+    },
+    {
+      "name": "p004-s03 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        55,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "p004-s04 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "c09b360bd2f1b61bc45bb4156344f0b157402c0ade4bc53fa92abb36265efa9e"
+    },
+    {
+      "name": "p004-s04 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        46,
+        4,
+        2
+      ]
+    },
+    {
+      "name": "p005 stdout bound to current identity and system count",
+      "ok": true,
+      "detail": {
+        "systems_recognized": 4
+      }
+    },
+    {
+      "name": "p005-s01 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "9f9abfeb13ac88b51f23f32438c1d5b254d556a41cc4d018845902913dc509ae"
+    },
+    {
+      "name": "p005-s01 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        46,
+        4,
+        3
+      ]
+    },
+    {
+      "name": "p005-s02 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "94a66cc7269ed6098ccd2641526c0018f9411c95129b3b0dc75fc33367cb47a9"
+    },
+    {
+      "name": "p005-s02 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        32,
+        5,
+        3
+      ]
+    },
+    {
+      "name": "p005-s03 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "7ffd670665bdf57993a8380b71609e0d3e2b579bbb0b5977566943aa3db0df3d"
+    },
+    {
+      "name": "p005-s03 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        35,
+        5,
+        4
+      ]
+    },
+    {
+      "name": "p005-s04 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "ad29690017cb59320600aacf1359cedaa492801d6c3016a4b7a0c79de5e64b3a"
+    },
+    {
+      "name": "p005-s04 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        29,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "p006 stdout bound to current identity and system count",
+      "ok": true,
+      "detail": {
+        "systems_recognized": 4
+      }
+    },
+    {
+      "name": "p006-s01 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "efa1742d50c56e1ac1a530b90439c9c11e15c00da34550263d2024e692f7a6b9"
+    },
+    {
+      "name": "p006-s01 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        40,
+        4,
+        4
+      ]
+    },
+    {
+      "name": "p006-s02 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "1bcd4cf0b6a5b0c10609e6424a19062961017cad65ad2fe0ff1ef8e83f58cd69"
+    },
+    {
+      "name": "p006-s02 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        42,
+        4,
+        2
+      ]
+    },
+    {
+      "name": "p006-s03 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "6d97271b97e5a46da28f33ce7ecc89971d9b1d7f0455a24af9430b7ad3dd3560"
+    },
+    {
+      "name": "p006-s03 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        44,
+        4,
+        2
+      ]
+    },
+    {
+      "name": "p006-s04 file SHA equals stdout result_sha256",
+      "ok": true,
+      "detail": "cb09b6d674a2e4c107e3067f56e5f4f29c706850b99715104b2cfd8712796776"
+    },
+    {
+      "name": "p006-s04 stdout counts equal file",
+      "ok": true,
+      "detail": [
+        40,
+        4,
+        2
+      ]
+    },
+    {
+      "name": "eight runs cover 29 systems",
+      "ok": true,
+      "detail": 29
+    }
+  ]
+}

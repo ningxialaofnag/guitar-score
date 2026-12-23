@@ -2171,6 +2171,54 @@ class SemanticProducerTests(unittest.TestCase):
             rows[:3], [[0, 20, 540, 95]], 1000.0,
         ))
 
+    def test_crossed_overlapping_measure_frames_are_reclipped_to_printed_barlines(self):
+        rows = [
+            raw("measure", 0, 20, 540, 95),
+            raw("measure", 450, 20, 990, 95),
+            raw("barLine_single", 48, 20, 52, 95),
+            raw("barLine_single", 498, 20, 502, 95),
+            raw("barLine_single", 948, 20, 952, 95),
+        ]
+        xs = [100.0, 480.0, 520.0, 800.0]
+        events, candidates = [], []
+        for index, x in enumerate(xs):
+            eid = f"n{index + 1:03d}"
+            events.append(event(eid, x, 38))
+            candidates.append(candidate(index, x, 38, index))
+            rows.append(raw("note_quarter", x - 10, 30, x + 10, 46))
+
+        reconciled = producer.project_semantics(
+            line(events), rows, candidates, width=W, height=H,
+        )
+        measures = reconciled["measures"]
+        self.assertEqual(len(measures), 2)
+        self.assertEqual([e["id"] for e in measures[0]["events"]], ["n001", "n002"])
+        self.assertEqual([e["id"] for e in measures[1]["events"]], ["n003", "n004"])
+        self.assertEqual([e["onset"] for e in measures[0]["events"]], ["0", "1"])
+        self.assertEqual([e["onset"] for e in measures[1]["events"]], ["0", "1"])
+        self.assertEqual([m["barline_end"] for m in measures], ["single", "single"])
+        for measure in measures:
+            self.assertIn(
+                producer.OVERLAPPING_MEASURE_FRAMES_RECLIPPED_WARNING,
+                measure["warnings"],
+            )
+
+        # Keep the original fail-closed containing-frame assignment unless
+        # exactly two crossed frames and three ordered printed barlines agree.
+        self.assertIsNone(producer._reclip_overlapping_measure_boxes_to_barlines(
+            rows[:-6], [[0, 20, 540, 95], [450, 20, 990, 95]], W,
+        ))
+        self.assertIsNone(producer._reclip_overlapping_measure_boxes_to_barlines(
+            rows, [[0, 20, 480, 95], [450, 20, 990, 95]], W,
+        ))
+        self.assertIsNone(producer._reclip_overlapping_measure_boxes_to_barlines(
+            rows + [raw("barLine_single", 700, 20, 704, 95)],
+            [[0, 20, 540, 95], [450, 20, 990, 95]], W,
+        ))
+        self.assertIsNone(producer._reclip_overlapping_measure_boxes_to_barlines(
+            rows, [[0, 20, 540, 95]], W,
+        ))
+
     def test_beamed_two_note_chord_triplets_use_three_columns_not_six_members(self):
         def chord_triplet_case(*, omit_label: bool = False):
             xs = [100, 150, 200, 300, 350, 400, 500, 550, 600]

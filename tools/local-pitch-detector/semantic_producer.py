@@ -64,6 +64,9 @@ TRAILING_MEASURE_FRAME_RECOVERED_WARNING = (
 TRAILING_MEASURE_FRAME_AFTER_OVERSHOOT_WARNING = (
     "missing_trailing_measure_frame_recovered_after_raw_frame_overshoot"
 )
+OVERLAPPING_MEASURE_FRAMES_RECLIPPED_WARNING = (
+    "overlapping_raw_measure_frames_reclipped_to_printed_barlines"
+)
 BEAMED_CHORD_TRIPLET_WARNING = (
     "beamed_chord_triplet_durations_reconciled_from_printed_3_and_unique_three_column_beams"
 )
@@ -327,6 +330,45 @@ def _assign_measure(center_x: float, boxes: list[list[float]]) -> int | None:
     return min(range(len(boxes)), key=lambda i: min(
         abs(center_x - boxes[i][0]), abs(center_x - boxes[i][2]),
     ))
+
+
+def _reclip_overlapping_measure_boxes_to_barlines(
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    width: float,
+) -> list[list[float]] | None:
+    """Clip two crossed raw measure frames to three printed barlines.
+
+    The real p003-s02 detector emits two long overlapping ``measure`` frames:
+    both straddle the middle barline and extend past the opening/closing
+    barlines.  Assigning an event by the narrower containing frame therefore
+    puts the first two notes after the middle barline in measure 1.  Only
+    this exact two-frame/three-barline geometry is reconciled: the frames
+    must cover opening..closing in order and both must cross the middle
+    boundary.  The raw rows are unchanged; the returned horizontal extents
+    are the printed barline boundaries while each frame keeps its own
+    vertical extent.  Anything else stays untouched for the older recovery
+    paths and the original containing-frame assignment.
+    """
+    if len(measure_boxes) != 2:
+        return None
+    boundaries = _barline_boundaries(raw_rows, width)
+    if len(boundaries) != 3:
+        return None
+    opening, middle, closing = boundaries
+    if not (opening < middle < closing):
+        return None
+    first, second = sorted(measure_boxes, key=lambda box: (box[0], box[2]))
+    if not (first[0] <= opening and first[2] > middle):
+        return None
+    if not (second[0] < middle and second[2] >= closing):
+        return None
+    if not (first[2] <= closing and second[0] >= opening):
+        return None
+    return [
+        [opening, first[1], middle, first[3]],
+        [middle, second[1], closing, second[3]],
+    ]
 
 
 def _event_center(normalized_bbox: list[float], width: float, height: float) -> tuple[float, float]:
@@ -3838,23 +3880,31 @@ def project_semantics(
     # presented as a detected measure number.
     measure_boxes = _measure_boxes(raw_rows)
     measure_source = "raw_measure_frames"
+    reclipped_overlapping_measure_frames = False
     recovered_trailing_measure = False
     recovered_trailing_measure_after_overshoot = False
     if not measure_boxes:
         measure_boxes = _fallback_bucket_boxes(_barline_boundaries(raw_rows, width), width)
         measure_source = "raw_barline_buckets"
     else:
-        recovered_box = _recover_trailing_measure_box(raw_rows, measure_boxes, width)
-        if recovered_box is not None:
-            measure_boxes.append(recovered_box)
-            recovered_trailing_measure = True
+        reclipped_boxes = _reclip_overlapping_measure_boxes_to_barlines(
+            raw_rows, measure_boxes, width,
+        )
+        if reclipped_boxes is not None:
+            measure_boxes = reclipped_boxes
+            reclipped_overlapping_measure_frames = True
         else:
-            recovered_box = _recover_trailing_measure_box_after_overshoot(
-                raw_rows, measure_boxes, width,
-            )
+            recovered_box = _recover_trailing_measure_box(raw_rows, measure_boxes, width)
             if recovered_box is not None:
                 measure_boxes.append(recovered_box)
-                recovered_trailing_measure_after_overshoot = True
+                recovered_trailing_measure = True
+            else:
+                recovered_box = _recover_trailing_measure_box_after_overshoot(
+                    raw_rows, measure_boxes, width,
+                )
+                if recovered_box is not None:
+                    measure_boxes.append(recovered_box)
+                    recovered_trailing_measure_after_overshoot = True
     if not measure_boxes:
         raise ProducerError("raw detector produced neither measure frames nor two barlines")
 
@@ -4341,6 +4391,8 @@ def project_semantics(
             m_warnings.append(TRAILING_MEASURE_FRAME_RECOVERED_WARNING)
         if recovered_trailing_measure_after_overshoot and mi == len(measure_boxes) - 1:
             m_warnings.append(TRAILING_MEASURE_FRAME_AFTER_OVERSHOOT_WARNING)
+        if reclipped_overlapping_measure_frames:
+            m_warnings.append(OVERLAPPING_MEASURE_FRAMES_RECLIPPED_WARNING)
         if time_states[mi] == "derived":
             m_warnings.append(TIME_DERIVED_WARNING)
         if time_states[mi] == "inherited":

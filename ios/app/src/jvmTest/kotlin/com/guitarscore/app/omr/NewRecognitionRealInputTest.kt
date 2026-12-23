@@ -1232,8 +1232,35 @@ class NewRecognitionRealInputTest {
         assertEquals(2, allEvents.count { it.tie?.is_tie_stop == true })
         assertTrue(
             ScoreSemantics.validate(page.score)
-                .none { it.severity == IssueSeverity.ERROR && "TIE" in it.code },
+               .none { it.severity == IssueSeverity.ERROR && "TIE" in it.code },
         )
+    }
+
+    @Test
+    fun realP003S02CrossedRawMeasureFramesFollowPrintedBarlineBoundaries() {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice38/results",
+        )
+        val line = LineResultParser.parse(
+            File(dir, "p003/p003-s02.json").readText(),
+        ) as LineResult
+        assertEquals(2, line.measures.size)
+        assertEquals(listOf(32, 32), line.measures.map { it.events.size })
+        assertTrue(line.measures.all {
+            "overlapping_raw_measure_frames_reclipped_to_printed_barlines" in it.warnings
+        })
+        assertEquals(0, line.measures[0].events.count { it.onset == null })
+        assertEquals(17, line.measures[1].events.count { it.onset == null })
+        val moved = line.measures[1].events.associateBy { it.id }
+        assertEquals("0", moved.getValue("n033").onset)
+        assertEquals("1/8", moved.getValue("n034").onset)
+        assertEquals("32nd", moved.getValue("n033").type)
+        assertEquals("64th", moved.getValue("n034").type)
+        // The three raw-missing notes still block measure 2's clock.  This
+        // boundary repair must not turn those unresolved fields into guesses.
+        assertEquals(3, line.measures[1].events.count { it.type == null })
     }
 
     private fun parserRational(value: String): Double {
