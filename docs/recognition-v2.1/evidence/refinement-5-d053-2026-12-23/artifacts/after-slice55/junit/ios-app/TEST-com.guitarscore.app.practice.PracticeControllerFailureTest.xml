@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PracticeControllerFailureTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.694Z" hostname="kevindeMacBook-Pro.local" time="0.008">
+  <properties/>
+  <testcase name="finish_before_start_is_null_and_empty_timeline_cannot_start[jvm]" classname="com.guitarscore.app.practice.PracticeControllerFailureTest" time="0.001"/>
+  <testcase name="strictness_is_frozen_while_a_run_is_active[jvm]" classname="com.guitarscore.app.practice.PracticeControllerFailureTest" time="0.007"/>
+  <testcase name="platform_start_failure_surfaces_as_error_without_throwing[jvm]" classname="com.guitarscore.app.practice.PracticeControllerFailureTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

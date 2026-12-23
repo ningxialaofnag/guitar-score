@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderGestureTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.765Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="horizontalSwipeTurnsPageAndVerticalScrollDoesNot[jvm]" classname="com.guitarscore.app.ReaderGestureTest" time="0.0"/>
+  <testcase name="tapZonesAreThirdsLikeForScore[jvm]" classname="com.guitarscore.app.ReaderGestureTest" time="0.0"/>
+  <testcase name="outOfRangeOrZeroWidthFallsBackToCenter[jvm]" classname="com.guitarscore.app.ReaderGestureTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

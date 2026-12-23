@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderZoomPreferencesTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.778Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="putChangesOnlyOneScoreAndChoosingFitClearsItsPreference[jvm]" classname="com.guitarscore.app.ReaderZoomPreferencesTest" time="0.0"/>
+  <testcase name="malformedOrOutOfRangeRecordsFallBackToNoPreferences[jvm]" classname="com.guitarscore.app.ReaderZoomPreferencesTest" time="0.0"/>
+  <testcase name="codecRoundTripsNonDefaultModesAndUnicodeScoreIds[jvm]" classname="com.guitarscore.app.ReaderZoomPreferencesTest" time="0.0"/>
+  <testcase name="settingsStoreRoundTripsZoomText[jvm]" classname="com.guitarscore.app.ReaderZoomPreferencesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

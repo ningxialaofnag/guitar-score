@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderPageZoomAnchorTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.770Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="movingTwoFingersPansTheAnchoredScore[jvm]" classname="com.guitarscore.app.ReaderPageZoomAnchorTest" time="0.0"/>
+  <testcase name="centerButtonAccountsForLetterboxInset[jvm]" classname="com.guitarscore.app.ReaderPageZoomAnchorTest" time="0.0"/>
+  <testcase name="zoomStepChangeUsesToleranceNotEquality[jvm]" classname="com.guitarscore.app.ReaderPageZoomAnchorTest" time="0.0"/>
+  <testcase name="zoomingOutClampsAtTheTopLeftWhenPageFits[jvm]" classname="com.guitarscore.app.ReaderPageZoomAnchorTest" time="0.0"/>
+  <testcase name="anchorIsClampedToTheNewScrollableRange[jvm]" classname="com.guitarscore.app.ReaderPageZoomAnchorTest" time="0.0"/>
+  <testcase name="centerPinchKeepsThePointBetweenFingers[jvm]" classname="com.guitarscore.app.ReaderPageZoomAnchorTest" time="0.0"/>
+  <testcase name="invalidGeometryFallsBackToCurrentScroll[jvm]" classname="com.guitarscore.app.ReaderPageZoomAnchorTest" time="0.0"/>
+  <testcase name="tapZonesStayScreenRelativeAfterHorizontalZoomScroll[jvm]" classname="com.guitarscore.app.ReaderPageZoomAnchorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderAudioTrackTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.749Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="manualPageJumpFindsThatPagesEntranceCueAndRewindsTheFirstPage[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="backupTurnPointTextIsStrictAndKeepsOrder[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="preferenceStoreKeepsAudioAssociationsAcrossReads[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.001"/>
+  <testcase name="clockReadsMinutesAndSecondsAndNeverShowsNegativeTime[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="pointLabelUsesOneBasedPageAndClock[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="replayGoesToLatestPointReachedButNeverTurnsBackwards[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="manualPageJumpDoesNotGuessWhenThereAreNoCuesOrThePageHasNone[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="seekFractionConvertsToClampedAudioTime[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="pointsRoundTripWithUnicodeNameAndManyScores[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="replayIgnoresBadPointsAtReadTime[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="seekPutsTheScoreOnThePageForThatAudioTime[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.001"/>
+  <testcase name="seekLeavesPageAloneWithoutRealCuesAndIgnoresBadEntries[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="recordingKeepsOnlyForwardNewPageTimes[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <testcase name="badStoredTextFallsBackToNoAssociationsInsteadOfCrashing[jvm]" classname="com.guitarscore.app.ReaderAudioTrackTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

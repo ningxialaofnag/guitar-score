@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LibraryBackupTest[jvm]" tests="45" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:14.847Z" hostname="kevindeMacBook-Pro.local" time="0.099">
+  <properties/>
+  <testcase name="settingsWithUnknownAppearanceOrSpeedAreRejectedWithoutPartialDecode[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.003"/>
+  <testcase name="restoreMigratesLegacyScoreIdAndRemapsLinksAndAnnotations[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.009"/>
+  <testcase name="r70RestoreOriginalZoomsMapsImportedOriginalAndKeepsLocalOnes[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="audioTrackBytesDisplayNameAndTurnPointsRoundTrip[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.002"/>
+  <testcase name="r69CollectCarriesOnlyNonDefaultReaderZooms[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.005"/>
+  <testcase name="r95PerScoreMetronomeSettingsRoundTripRestoreAndMigrateWithLegacyId[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.005"/>
+  <testcase name="decodeRejectsBadMagicTruncatedAndUnknownRecords[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="r69ReaderZoomRestoreFollowsMigratedLegacyScoreId[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.003"/>
+  <testcase name="r93CollectReaderScrollsSkipsPageTopAndRoundTripsOptionalRecord[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="r64NewPreferencesAndHalfPageSplitsRoundTripAndRestoreImmediately[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="restoreWritesAudioTurnsAndFollowsMigratedScoreId[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.003"/>
+  <testcase name="restoreSetlistRemapsItsOriginalMemberToTheRestoredOriginalId[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="r88OriginalInkCollectsRoundTripsAndRestoresWithImportedOriginalId[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.002"/>
+  <testcase name="r131ProofreadingPagesAreCollectedRestoredAndCanRebuildTheBook[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.005"/>
+  <testcase name="restorePositionsFollowMigratedLegacyScoreId[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.003"/>
+  <testcase name="collectIncludesOriginalViewerPositions[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="r70CollectCarriesOnlyStoredOriginalZoomsOfExistingOriginals[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="restoreImportsScoresOriginalsLinksAnnotationsAndSettings[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="r135MigratedProofreadingPagesFollowTheNewOriginalAndStayDeletable[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.023"/>
+  <testcase name="r131BadProofreadingPageOnRestoreIsReportedWithoutStoppingEverythingElse[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="r93RestoreReaderScrollsMapsMigratedScoreAndKeepsUnmentionedLocalPages[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.003"/>
+  <testcase name="restoreMalformedFingeringLogIsReportedAndKeepsExistingRecord[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="restoreRejectsLinkIdsThatWouldCorruptTheLinksFile[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="r185RestoringAnUnchangedProofreadingPageKeepsTheBackupBytesExact[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.003"/>
+  <testcase name="r64MalformedNewPreferenceOrHalfSplitRecordRejectsWholeBackup[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="defaultLoopModeRoundTripsAndRestoresWithoutCountingTwice[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="r74CollectOriginalScrollsOnlyForExistingOriginalsAndRoundTripsOptionalRecord[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.003"/>
+  <testcase name="restoreMetadataFollowsMigratedLegacyScoreIdAndDoesNotPileIntoErrors[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.002"/>
+  <testcase name="encodeDecodeRoundTripPreservesAllPartsAndUnicode[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="collectBacksUpOnlyValidSavedFingeringEdits[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="r69RestoreReaderZoomsOverridesMappedScoreAndKeepsLocalOnes[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="restoreMigratesCaseConflictingScoreIdsInsteadOfOverwriting[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.004"/>
+  <testcase name="restoreReplacesPositionsFromBackupAndKeepsUnmentionedLocalOnes[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="restoreOriginalBookmarksFollowsImportedOriginalIdAndKeepsScoresApart[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="restoreMergesBookmarksWithoutDroppingLocalOnes[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="r74RestoreOriginalScrollsMapsImportedOriginalAndKeepsUnmentionedLocalPages[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="r64RestoredHalfPageSplitFollowsMigratedScoreId[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.002"/>
+  <testcase name="restoreSetlistsMergesByIdRemapsMigratedScoreIdsAndKeepsOtherSetlists[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.003"/>
+  <testcase name="restoreFingeringFollowsMigratedScoreIdAndKeepsUnmentionedLocalOnes[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.002"/>
+  <testcase name="restoreReturnsThemeSpeedLoopAndTranslationToUserPreferences[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="restoreOriginalPositionsUsesImportedIdAndKeepsOldBackupCompatible[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="legacyLoopPlaybackBooleanStillRestoresAsWholeLoop[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="restoreContinuesWhenOneScoreIsInvalid[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <testcase name="legacyThreeFieldSettingsStillDecodeWithoutKeepAwake[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.0"/>
+  <testcase name="restoreAudioWriteFailureKeepsExistingAssociationAndReportsOneError[jvm]" classname="com.guitarscore.app.LibraryBackupTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ScoreDocumentBuilderTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.919Z" hostname="kevindeMacBook-Pro.local" time="0.055">
+  <properties/>
+  <testcase name="every_bundled_score_builds_a_nonempty_layout[jvm]" classname="com.guitarscore.app.ScoreDocumentBuilderTest" time="0.054"/>
+  <testcase name="malformed_musicxml_fails_loudly_instead_of_returning_an_empty_score[jvm]" classname="com.guitarscore.app.ScoreDocumentBuilderTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

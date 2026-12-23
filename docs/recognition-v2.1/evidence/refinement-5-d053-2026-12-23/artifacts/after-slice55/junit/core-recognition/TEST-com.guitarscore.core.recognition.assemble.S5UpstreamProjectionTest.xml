@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5UpstreamProjectionTest[jvm]" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.405Z" hostname="kevindeMacBook-Pro.local" time="0.031">
+  <properties/>
+  <testcase name="multiPageMultiSystemAddressesStayInOriginalOrderWithoutReordering[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.001"/>
+  <testcase name="sourceFieldsWithoutAFrozenDestinationAreReportedNotSilentlyDropped[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="verifiedPageMapsOnlyExplicitAddressesAndEventFacts[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.001"/>
+  <testcase name="pendingUncertaintyAndViolationArePreservedInStableOrderAndBlock[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="pageOrderGapOrDuplicateFailsClosedBeforeAnyMapping[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="missingAndInvalidRationalsBlockWithoutRounding[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="duplicateEventIdKindRestConflictAndRestPitchAreNotSilentlyResolved[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="voiceBindingIsPerSourceStaffVoiceAndNeverGuessedAsInteger[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.001"/>
+  <testcase name="projectionIsDeterministicAndDoesNotMutateInputs[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.023"/>
+  <testcase name="observationsAreNeverPromotedToSemanticFields[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.001"/>
+  <testcase name="projectedPartialListsStillCannotProduceACandidateScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="dotsZeroAndApplicabilityAreExplicitButNullFieldsAreNotVerifiedNone[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="nullOrEmptyPagesAndManifestResultMismatchFailClosed[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="graceTypeIsMappedOnlyWhenSourceHasIt[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.001"/>
+  <testcase name="sourceTextsUnknownSymbolsAndWarningsStayInSourceProjectionWithGaps[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.002"/>
+  <testcase name="emptyUnresolvedListsAreNotAttestedAsVerifiedNone[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.0"/>
+  <testcase name="exactRationalsKeepTheirSourceNumeratorAndDenominator[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamProjectionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OriginalBookReaderStateMigrationTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:14.978Z" hostname="kevindeMacBook-Pro.local" time="0.706">
+  <properties/>
+  <testcase name="incompleteNoteMappingLeavesFingeringLogUntouchedInsteadOfGuessing[jvm]" classname="com.guitarscore.app.OriginalBookReaderStateMigrationTest" time="0.0"/>
+  <testcase name="reorderedChordMembersMapByContentInsteadOfEventIndexAndMigrateFingering[jvm]" classname="com.guitarscore.app.OriginalBookReaderStateMigrationTest" time="0.006"/>
+  <testcase name="reorderedSpillingPageMigratesBookmarksAndPositionWithTheActualReaderLayout[jvm]" classname="com.guitarscore.app.OriginalBookReaderStateMigrationTest" time="0.678"/>
+  <testcase name="reorderedBookMovesPageStateAndFingeringOpsToTheSameContent[jvm]" classname="com.guitarscore.app.OriginalBookReaderStateMigrationTest" time="0.005"/>
+  <testcase name="removedPageDropsItsStateAndMovesReadingPositionToNearestRemainingPage[jvm]" classname="com.guitarscore.app.OriginalBookReaderStateMigrationTest" time="0.004"/>
+  <testcase name="spilledOriginalPageMapsEachLayoutPageByContentNotByOriginalPageNumber[jvm]" classname="com.guitarscore.app.OriginalBookReaderStateMigrationTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

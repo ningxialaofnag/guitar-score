@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ProofreadingDirectEditsTest[jvm]" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.410Z" hostname="kevindeMacBook-Pro.local" time="0.013">
+  <properties/>
+  <testcase name="dotAndTripletTogglesApplyToCurrentBase[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="shiftUpOneLineFromNaturalUsesNextDiatonicNote[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.001"/>
+  <testcase name="pitchDragReSolvesOnlyClusterAndNeighboursAndKeepsLockedFingering[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.006"/>
+  <testcase name="moveOnsetRejectsNegativeAndOutOfMeasureTargets[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.001"/>
+  <testcase name="directRenderHandlesRepeatsWithoutDroppingNotes[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.001"/>
+  <testcase name="directRenderBuildsStaffTabAndSignatureGlyphsFromScore[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="shiftZeroStepsIsIdentityAndRestIsNotEditable[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="shiftAcrossOctaveBoundaryChangesOctave[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.001"/>
+  <testcase name="diatonicTargetReportsSoundingMidiWithOctaveShift[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="durationEditStateSeparatesBaseFromDotAndTriplet[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="fillMeasureGapAddsRestToReachTimeSignature[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="onsetSnapGridIsSixteenthOrTripletMeasureGrid[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="moveOnsetMovesWholeChordGroup[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.001"/>
+  <testcase name="moveOnsetChangesOnlyThatNoteAndKeepsMeasureLength[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="shiftDropsOldExplicitAccidentalWhenMovingToAnotherPosition[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="shiftUsesKeySignatureDefaultAlterAtTargetPosition[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.0"/>
+  <testcase name="manualStringFretAndFingersOverrideSolverInDirectRender[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectEditsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

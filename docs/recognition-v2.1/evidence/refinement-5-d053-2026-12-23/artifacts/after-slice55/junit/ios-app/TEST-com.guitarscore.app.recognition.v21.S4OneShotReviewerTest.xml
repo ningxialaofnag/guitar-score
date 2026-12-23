@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S4OneShotReviewerTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.339Z" hostname="kevindeMacBook-Pro.local" time="0.018">
+  <properties/>
+  <testcase name="invalidClockIsRejectedBeforeTransport[jvm]" classname="com.guitarscore.app.recognition.v21.S4OneShotReviewerTest" time="0.004"/>
+  <testcase name="transportFailureIsCategorizedWithoutLeakingItsMessageAsAResult[jvm]" classname="com.guitarscore.app.recognition.v21.S4OneShotReviewerTest" time="0.0"/>
+  <testcase name="adapterAndEngineAutoCorrectR04ThroughOneStrictOfflineCall[jvm]" classname="com.guitarscore.app.recognition.v21.S4OneShotReviewerTest" time="0.012"/>
+  <testcase name="unsafeOrUnknownResponsesAreRejectedWithoutFabricatingAReviewResult[jvm]" classname="com.guitarscore.app.recognition.v21.S4OneShotReviewerTest" time="0.002"/>
+  <testcase name="requiresSameConfigBoundProfileBeforeCallingTransport[jvm]" classname="com.guitarscore.app.recognition.v21.S4OneShotReviewerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

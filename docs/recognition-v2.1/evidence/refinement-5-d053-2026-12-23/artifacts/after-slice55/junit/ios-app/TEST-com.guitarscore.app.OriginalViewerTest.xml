@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OriginalViewerTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.717Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="original_page_persists_per_original_and_clamps_to_page_count[jvm]" classname="com.guitarscore.app.OriginalViewerTest" time="0.0"/>
+  <testcase name="rerender_only_when_existing_bitmap_is_not_sharp_enough[jvm]" classname="com.guitarscore.app.OriginalViewerTest" time="0.0"/>
+  <testcase name="render_failure_copy_is_plain_language_and_gives_next_steps[jvm]" classname="com.guitarscore.app.OriginalViewerTest" time="0.0"/>
+  <testcase name="render_width_is_monotonic_and_survives_bad_input[jvm]" classname="com.guitarscore.app.OriginalViewerTest" time="0.001"/>
+  <testcase name="render_width_quantizes_up_and_caps[jvm]" classname="com.guitarscore.app.OriginalViewerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

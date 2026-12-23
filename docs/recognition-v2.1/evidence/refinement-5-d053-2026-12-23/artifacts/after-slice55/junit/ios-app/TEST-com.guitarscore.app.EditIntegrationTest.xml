@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="EditIntegrationTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:09.003Z" hostname="kevindeMacBook-Pro.local" time="0.407">
+  <properties/>
+  <testcase name="enteringEditPicksVisiblePageAndRememberedNoteOnlyOnThatPage[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.076"/>
+  <testcase name="bundled_score_can_enter_edit_session_and_has_rows[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.037"/>
+  <testcase name="newEditClearsRedoBranchAndSavedLogStillReplaysAsUndoable[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.079"/>
+  <testcase name="applying_alternative_rebuilds_layout_and_survives_reSolveAll[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.061"/>
+  <testcase name="unlock_lets_reSolve_change_the_note_back_non_vacuously[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.041"/>
+  <testcase name="edit_and_demo_launch_flags_parse_without_breaking_existing_arguments[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.0"/>
+  <testcase name="editing_keeps_existing_load_playback_annotation_and_performance_assembly[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.036"/>
+  <testcase name="rejected_edit_returns_stable_code_and_leaves_state_untouched[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.019"/>
+  <testcase name="scoreTapLookupOnlyResolvesEditableEventsAndEveryRowHasAHittableNotehead[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.024"/>
+  <testcase name="undoRedoRestoresApplyAndLockWithWholeAssignmentState[jvm]" classname="com.guitarscore.app.EditIntegrationTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

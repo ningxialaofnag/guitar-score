@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5ProductCandidateCompositionTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:49.993Z" hostname="kevindeMacBook-Pro.local" time="0.016">
+  <properties/>
+  <testcase name="missingTieOrSlurEvidenceBlocksEvenWithAnAdmittedContextAndCompleteEventSupplements[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.011"/>
+  <testcase name="everyMissingEmptyCollectionAttestationBlocksTheComposedScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.001"/>
+  <testcase name="pageCacheOrUnknownScopeCannotReachUpstreamOrProduceAScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.0"/>
+  <testcase name="missingHostSupplementsBlockWithoutWeakeningProductContextAdmission[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.001"/>
+  <testcase name="admittedWholeScoreContextPlusVerifiedPagesAndSupplementsYieldsAnInternalCandidate[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.001"/>
+  <testcase name="absentWholeScoreCannotReachUpstreamOrProduceAScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.0"/>
+  <testcase name="unprovenUnresolvedEvidenceFromThePageRemainsBlockingAndIsPreserved[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.0"/>
+  <testcase name="adapterOnlyTuningConflictStopsEvenWhenTheContextObjectIsNotNull[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.001"/>
+  <testcase name="noVerifiedPagesOrAGapInPageOrderBlocksTheComposedScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.001"/>
+  <testcase name="missingWrittenToSoundingOffsetsKeepTheComposedScoreBlocked[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductCandidateCompositionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

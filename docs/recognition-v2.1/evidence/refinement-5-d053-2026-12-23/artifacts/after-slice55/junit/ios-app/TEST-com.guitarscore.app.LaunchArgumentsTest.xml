@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LaunchArgumentsTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:14.844Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="parses_import_source_flags[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_original_demo_name[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.001"/>
+  <testcase name="parses_omr_save_auto_flag[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_practice_flag[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_open_flag_with_score_id[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_omr_demo_state_only_for_known_states[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_omr_preview_auto_flag[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_scan_demo_flag[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_queue_preview_flags[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_tuner_and_metronome_tool_flags[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_autoplay_flag_only_when_present[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="no_flag_or_missing_value_returns_null[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_omr_preview_flag[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <testcase name="parses_settings_and_about_flags[jvm]" classname="com.guitarscore.app.LaunchArgumentsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

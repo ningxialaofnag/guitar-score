@@ -167,7 +167,10 @@ class S1PagePreprocessor : PagePreprocessor {
         // 5) 投影估斜 + 行带检测。先检测再按 maxDeskew 拒收，避免把歪斜的谱误判成无谱。
         val estimated = estimateSkewDeg(raw, config)
         val foundRuns = classifyRuns(findLineBands(lineProfile(raw, estimated, config), raw.width, config), config)
-        val detectedStaff = foundRuns.count { it.bands.size == 5 }
+        val initialCompactTab = compactTabRuns(raw, estimated, config)
+        val detectedStaff = foundRuns.count {
+            it.bands.size == 5 && !isCompactTabFiveLineRun(it.bands, initialCompactTab, config)
+        }
         if (detectedStaff == 0) {
             checks += check(
                 "staff_detection", false, "systems=0", "1..${config.maxSystemsPerPage}",
@@ -202,15 +205,34 @@ class S1PagePreprocessor : PagePreprocessor {
         val angle = if (abs(estimated) < config.deskewSkipBelowDeg) 0.0 else estimated
         val bands = findLineBands(lineProfile(raw, angle, config), raw.width, config)
         val runs = classifyRuns(bands, config)
-        val staffs = runs.filter { it.bands.size == 5 }
+        val plainProfile = plainRowProfile(raw, angle, config.inkThreshold)
+        val compactTab = tabLineRuns(
+            plainProfile, raw.width, config,
+            config.compactTabGuardLineSpacingMinPx,
+            config.compactTabGuardLineSpacingMaxPx,
+            config.compactTabGuardMinLines,
+        )
+        var compactTabSkipped = 0
+        val staffs = mutableListOf<LineRun>()
+        for (run in runs) {
+            if (run.bands.size != 5) continue
+            if (isCompactTabFiveLineRun(run.bands, compactTab, config)) {
+                compactTabSkipped++
+            } else {
+                staffs += run
+            }
+        }
         val tabCount = runs.count { it.bands.size == 6 }
         // V21-103：真实吉他谱的 TAB 线距（约 46px@600dpi）大于五线谱线距上限，
         // 不会被 classifyRuns 当成六线谱。这里独立检测五线谱下方的等距长横线序列（TAB），
         // 作为裁图下沿的硬护栏，防止把 TAB 线、品位数字或符杠带进系统图。
-        val tabTops = tabLineTops(plainRowProfile(raw, angle, config.inkThreshold), raw.width, config)
+        val tabTops = tabLineTops(plainProfile, raw.width, config)
         if (angle != 0.0) warnings += "已去斜 ${fmt(angle)}°（小角度重采样，仅作用于派生裁图，原图像素未改）。"
         if (tabCount > 0) warnings += "已跳过 $tabCount 个六线谱（TAB）区域，不送入 S2。"
         if (tabTops.isNotEmpty()) warnings += "已识别 ${tabTops.size} 个 TAB 区域并从系统图下沿排除。"
+        if (compactTabSkipped > 0) {
+            warnings += "已按紧凑 TAB 六线证据跳过 $compactTabSkipped 组被误识别为五线谱的 TAB 行。"
+        }
         val systems = mutableListOf<ManifestSystem>()
         val crops = linkedMapOf<String, GrayPage>()
         val pngs = linkedMapOf<String, ByteArray>()
@@ -557,7 +579,20 @@ class S1PagePreprocessor : PagePreprocessor {
      * 返回每个候选中首条线的起始行；裁图下沿由其上方的 TAB 标注簇首行决定（见 tabArtifactTop）。
      * 仅按几何等距长横线判断；15 页真实样本上每个系统恰好对应一个候选。
      */
-    private fun tabLineTops(profile: IntArray, width: Int, config: PreprocessConfig): List<Int> {
+    private data class TabGuardRun(val topRow: Int, val lineCenters: List<Double>)
+
+    private fun tabLineTops(profile: IntArray, width: Int, config: PreprocessConfig): List<Int> =
+        tabLineRuns(
+            profile, width, config,
+            config.tabGuardLineSpacingMinPx,
+            config.tabGuardLineSpacingMaxPx,
+            config.tabGuardMinLines,
+        ).map { it.topRow }
+
+    private fun tabLineRuns(
+        profile: IntArray, width: Int, config: PreprocessConfig,
+        minSpacingPx: Double, maxSpacingPx: Double, minLines: Int,
+    ): List<TabGuardRun> {
         val weak = max(6, ceil(width * config.tabGuardTopWeakCoverage).toInt())
         val strong = max(6, ceil(width * config.tabGuardRowInkCoverage).toInt())
         data class RowBand(val y: Double, val start: Int, val end: Int, val peak: Int)
@@ -577,31 +612,54 @@ class S1PagePreprocessor : PagePreprocessor {
             }
             bands += RowBand(weighted.toDouble() / weight.toDouble(), start, y, peak)
         }
-        val out = mutableListOf<Int>()
+        val out = mutableListOf<TabGuardRun>()
         var i = 0
         while (i < bands.size - 1) {
             val firstGap = bands[i + 1].y - bands[i].y
-            if (firstGap < config.tabGuardLineSpacingMinPx || firstGap > config.tabGuardLineSpacingMaxPx) {
+            if (firstGap < minSpacingPx || firstGap > maxSpacingPx) {
                 i++
                 continue
             }
             var j = i + 2
             while (j < bands.size) {
                 val gap = bands[j].y - bands[j - 1].y
-                if (gap < config.tabGuardLineSpacingMinPx || gap > config.tabGuardLineSpacingMaxPx) break
+                if (gap < minSpacingPx || gap > maxSpacingPx) break
                 if (abs(gap - firstGap) > config.tabGuardSpacingToleranceRatio * firstGap) break
                 j++
             }
             val run = bands.subList(i, j)
             val strongCount = run.count { it.peak >= strong }
-            if (run.size >= config.tabGuardMinLines && strongCount >= minOf(config.tabGuardMinLines - 1, run.size)) {
-                out += run.first().start
+            if (run.size >= minLines && strongCount >= minOf(minLines - 1, run.size)) {
+                out += TabGuardRun(run.first().start, run.map { it.y })
                 i = j
             } else {
                 i++
             }
         }
         return out
+    }
+
+    private fun compactTabRuns(p: GrayPage, angleDeg: Double, config: PreprocessConfig): List<TabGuardRun> =
+        tabLineRuns(
+            plainRowProfile(p, angleDeg, config.inkThreshold), p.width, config,
+            config.compactTabGuardLineSpacingMinPx,
+            config.compactTabGuardLineSpacingMaxPx,
+            config.compactTabGuardMinLines,
+        )
+
+    private fun isCompactTabFiveLineRun(
+        bands: List<LineBand>, compactRuns: List<TabGuardRun>, config: PreprocessConfig,
+    ): Boolean {
+        if (bands.size != 5 || compactRuns.isEmpty()) return false
+        val spacing = (bands.last().y - bands.first().y) / 4.0
+        if (spacing < config.compactTabGuardLineSpacingMinPx ||
+            spacing > config.compactTabGuardLineSpacingMaxPx
+        ) return false
+        return compactRuns.any { tab ->
+            bands.count { band ->
+                tab.lineCenters.any { abs(it - band.y) <= config.compactTabGuardLineMatchTolerancePx }
+            } >= config.compactTabGuardMinMatchedLines
+        }
     }
 
     /**
@@ -809,6 +867,11 @@ class S1PagePreprocessor : PagePreprocessor {
         "tabGuardTopWeakCoverage=${c.tabGuardTopWeakCoverage}",
         "tabArtifactTouchGapPx=${c.tabArtifactTouchGapPx}",
         "tabArtifactJoinGapPx=${c.tabArtifactJoinGapPx}",
+        "compactTabGuardLineSpacingMinPx=${c.compactTabGuardLineSpacingMinPx}",
+        "compactTabGuardLineSpacingMaxPx=${c.compactTabGuardLineSpacingMaxPx}",
+        "compactTabGuardMinLines=${c.compactTabGuardMinLines}",
+        "compactTabGuardMinMatchedLines=${c.compactTabGuardMinMatchedLines}",
+        "compactTabGuardLineMatchTolerancePx=${c.compactTabGuardLineMatchTolerancePx}",
         "horizontalPaddingPx=${c.horizontalPaddingPx}",
         "angleSearchMaxDeg=${c.angleSearchMaxDeg}",
         "angleCoarseStepDeg=${c.angleCoarseStepDeg}",

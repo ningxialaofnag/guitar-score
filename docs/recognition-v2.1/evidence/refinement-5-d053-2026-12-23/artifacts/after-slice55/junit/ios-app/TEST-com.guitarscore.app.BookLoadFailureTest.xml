@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="BookLoadFailureTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:08.842Z" hostname="kevindeMacBook-Pro.local" time="0.005">
+  <properties/>
+  <testcase name="every_parse_error_gets_plain_reason_without_internal_parser_text[jvm]" classname="com.guitarscore.app.BookLoadFailureTest" time="0.004"/>
+  <testcase name="missing_book_file_reason_is_plain_and_does_not_echo_internal_id[jvm]" classname="com.guitarscore.app.BookLoadFailureTest" time="0.0"/>
+  <testcase name="unknown_failure_does_not_echo_exception_name_or_message[jvm]" classname="com.guitarscore.app.BookLoadFailureTest" time="0.0"/>
+  <testcase name="invalid_format_explains_likely_damage_and_where_to_go_next[jvm]" classname="com.guitarscore.app.BookLoadFailureTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

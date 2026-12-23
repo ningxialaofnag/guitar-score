@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TunerRealAudioTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.634Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="real_open_string_plucks_are_detected_on_the_right_string[jvm]" classname="com.guitarscore.app.tuner.TunerRealAudioTest" time="0.0"/>
+  <system-out><![CDATA[[tuner-real] 跳过：未设置 TUNER_REAL_AUDIO_DIR
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="SetlistPlaybackTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.042Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="only_a_non_looping_score_with_a_next_fingered_member_continues[jvm]" classname="com.guitarscore.app.SetlistPlaybackTest" time="0.0"/>
+  <testcase name="last_member_and_original_next_member_never_auto_start_audio[jvm]" classname="com.guitarscore.app.SetlistPlaybackTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

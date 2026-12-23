@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="RedPointsAndCropTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:51.309Z" hostname="kevindeMacBook-Pro.local" time="0.11">
+  <properties/>
+  <testcase name="collectorKeepsNullBboxRedPointAndIsDeterministic[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.001"/>
+  <testcase name="cropMapsS3MeasureBackToOriginalPageAndIncludesNeighborMeasures[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.104"/>
+  <testcase name="untrustedModelBboxIsIgnoredAndCropFallsBackToProgramSystemBox[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.001"/>
+  <testcase name="collectorAcceptsAllSourcesAndMergesSameEvent[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.0"/>
+  <testcase name="cropClipsAtPageEdgesAndHonorsNeighborConfig[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.001"/>
+  <testcase name="cropLineLevelUsesAllMeasuresAndHandlesNullBbox[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.0"/>
+  <testcase name="cropRejectsWrongSourcePageAndWrongLineSystem[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.001"/>
+  <testcase name="r04StructuredSubcasesRouteToTargetEventAndNeverShareOneRedPoint[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.001"/>
+  <testcase name="collectorMergesUnalignedExternalSignalByPageBboxButNotWholeMeasure[jvm]" classname="com.guitarscore.core.recognition.verify.RedPointsAndCropTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

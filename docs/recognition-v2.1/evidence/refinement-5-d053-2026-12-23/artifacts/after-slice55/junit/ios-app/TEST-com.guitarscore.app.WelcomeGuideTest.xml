@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="WelcomeGuideTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.064Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="skip_guide_argument_is_only_explicit[jvm]" classname="com.guitarscore.app.WelcomeGuideTest" time="0.0"/>
+  <testcase name="guide_rows_all_have_a_detail_sentence[jvm]" classname="com.guitarscore.app.WelcomeGuideTest" time="0.002"/>
+  <testcase name="gestures_name_the_five_reader_actions[jvm]" classname="com.guitarscore.app.WelcomeGuideTest" time="0.0"/>
+  <testcase name="welcome_seen_preference_defaults_false_and_remembers[jvm]" classname="com.guitarscore.app.WelcomeGuideTest" time="0.0"/>
+  <testcase name="places_point_at_tools_add_and_page_turner[jvm]" classname="com.guitarscore.app.WelcomeGuideTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

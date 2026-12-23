@@ -69,6 +69,16 @@ data class PreprocessConfig(
     val tabArtifactTouchGapPx: Int = 2,
     /** 同一 TAB 标注簇内（数字、箭头、连音弧）相邻墨迹行段允许的最大空白行数。 */
     val tabArtifactJoinGapPx: Int = 18,
+    /**
+     * 2380px 排印页路径的紧凑 TAB 护栏。600dpi 样本的 38–60px 范围在 2380px
+     * 下缩为约 18.2–28.8px；只在原始行墨迹里同时找到至少六条等距线，且五线谱
+     * 候选至少四条线与其对齐时，才把该候选认作 TAB。600dpi 的既有护栏不变。
+     */
+    val compactTabGuardLineSpacingMinPx: Double = 18.2,
+    val compactTabGuardLineSpacingMaxPx: Double = 28.8,
+    val compactTabGuardMinLines: Int = 6,
+    val compactTabGuardMinMatchedLines: Int = 4,
+    val compactTabGuardLineMatchTolerancePx: Double = 5.0,
     val horizontalPaddingPx: Int = 28,
     val angleSearchMaxDeg: Double = 3.0,
     val angleCoarseStepDeg: Double = 0.08,

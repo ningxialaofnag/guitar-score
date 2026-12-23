@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PageRecognitionTest[jvm]" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.570Z" hostname="kevindeMacBook-Pro.local" time="0.043">
+  <properties/>
+  <testcase name="canonicalResultBytesAreStableStrictAndSensitive[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.008"/>
+  <testcase name="bundleBuilderProducesFourFilesAndVerifierAccepts[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.007"/>
+  <testcase name="missingExtraOrReorderedOutcomesReject[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.002"/>
+  <testcase name="unknownCostIsNullAndZeroCostAndZeroCallsAreKnownZero[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.005"/>
+  <testcase name="emptySkippedAndNonPassPageOutcomesAreExplicit[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.001"/>
+  <testcase name="wrongCropAndInvalidLinesReject[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.003"/>
+  <testcase name="explicitPageClockAndStageTimingsAreCopiedNotDerived[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.003"/>
+  <testcase name="verifierRejectsWrongRootTamperingAndMalformedFileSet[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.002"/>
+  <testcase name="invalidClockCacheOrStageTimingsReject[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.001"/>
+  <testcase name="duplicateIdsAcrossLinesRejectWithoutDedup[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.001"/>
+  <testcase name="allEightObservationKindsRoundtripThroughCanonicalLineCodec[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.0"/>
+  <testcase name="canonicalEvidenceSortsPolymorphicMapsAndRoundtrips[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.001"/>
+  <testcase name="mixedLineVersionsFinalizeIntoCanonicalResultAndUniqueEvidence[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.002"/>
+  <testcase name="verifierIndependentlyRejectsConsistentlyResealedInvalidPayloads[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.003"/>
+  <testcase name="manifestMismatchOrInvalidJsonRejects[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.0"/>
+  <testcase name="evidenceScopePageSystemAndScalarViolationAreValidated[jvm]" classname="com.guitarscore.core.recognition.page.PageRecognitionTest" time="0.003"/>
+  <system-out><![CDATA[PAGE_BUNDLE_ROOT=eb0ead42199900dec496b94f1f01615faceb894d8dbcfc5166e47c3ac860a004 CHECKSUMS_SHA=bb981207f70541eecb62574037037aa5bfd7aea236fc92444c783525f6505023
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

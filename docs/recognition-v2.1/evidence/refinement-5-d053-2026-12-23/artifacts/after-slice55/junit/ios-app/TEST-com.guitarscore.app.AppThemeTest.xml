@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AppThemeTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:08.829Z" hostname="kevindeMacBook-Pro.local" time="0.012">
+  <properties/>
+  <testcase name="bothPalettesMeetReadableContrastOnTheirOwnSurfaces[jvm]" classname="com.guitarscore.app.AppThemeTest" time="0.004"/>
+  <testcase name="darkRasterMatrixMapsWhitePaperToPureBlackAndBlackInkToPureWhite[jvm]" classname="com.guitarscore.app.AppThemeTest" time="0.002"/>
+  <testcase name="fixedAppearanceIgnoresSystemSettingButSystemFollowsIt[jvm]" classname="com.guitarscore.app.AppThemeTest" time="0.0"/>
+  <testcase name="scoreRulesFollowAppearanceAndDarkPaperKeepsSemanticMarksReadable[jvm]" classname="com.guitarscore.app.AppThemeTest" time="0.004"/>
+  <testcase name="appearanceWireRoundTripsAndUnknownFallsBackToSystem[jvm]" classname="com.guitarscore.app.AppThemeTest" time="0.001"/>
+  <testcase name="savedAnnotationInkStaysOriginalInLightAndIsPureWhiteOnlyForDarkPaper[jvm]" classname="com.guitarscore.app.AppThemeTest" time="0.0"/>
+  <testcase name="appearanceChoiceIsPersistedInSettings[jvm]" classname="com.guitarscore.app.AppThemeTest" time="0.0"/>
+  <testcase name="fingeringPanelDarkAndLightPalettesKeepTextReadable[jvm]" classname="com.guitarscore.app.AppThemeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

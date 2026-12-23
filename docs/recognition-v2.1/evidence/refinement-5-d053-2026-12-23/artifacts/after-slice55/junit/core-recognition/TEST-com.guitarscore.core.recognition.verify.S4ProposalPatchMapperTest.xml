@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S4ProposalPatchMapperTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:51.439Z" hostname="kevindeMacBook-Pro.local" time="0.003">
+  <properties/>
+  <testcase name="mapperOnlyMapsPatchAndDoesNotNormalizeZeroOrNegativeMeasure[jvm]" classname="com.guitarscore.core.recognition.verify.S4ProposalPatchMapperTest" time="0.0"/>
+  <testcase name="accidentalObservationReplaceAndRemoveMapStrictlyWithoutChangingIdentity[jvm]" classname="com.guitarscore.core.recognition.verify.S4ProposalPatchMapperTest" time="0.001"/>
+  <testcase name="insertEventMapsMeasureIndexAndCompleteEventWithoutRenumbering[jvm]" classname="com.guitarscore.core.recognition.verify.S4ProposalPatchMapperTest" time="0.0"/>
+  <testcase name="replaceEventMapsAllFieldsAndKeepsCompleteReplacementEvent[jvm]" classname="com.guitarscore.core.recognition.verify.S4ProposalPatchMapperTest" time="0.0"/>
+  <testcase name="removeEventMapsMeasureAndEventIdOnly[jvm]" classname="com.guitarscore.core.recognition.verify.S4ProposalPatchMapperTest" time="0.001"/>
+  <testcase name="mappingIsRepeatableAndDoesNotCarryProposalBindingOrReason[jvm]" classname="com.guitarscore.core.recognition.verify.S4ProposalPatchMapperTest" time="0.0"/>
+  <testcase name="mapperDoesNotRepairObservationIdentityOrNormalizeObservationIds[jvm]" classname="com.guitarscore.core.recognition.verify.S4ProposalPatchMapperTest" time="0.0"/>
+  <testcase name="removeUnknownSymbolMapsMeasureAndSymbolIdOnly[jvm]" classname="com.guitarscore.core.recognition.verify.S4ProposalPatchMapperTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

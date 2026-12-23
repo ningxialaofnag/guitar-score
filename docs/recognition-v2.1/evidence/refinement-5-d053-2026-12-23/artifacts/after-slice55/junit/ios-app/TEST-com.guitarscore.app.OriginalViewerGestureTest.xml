@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OriginalViewerGestureTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.711Z" hostname="kevindeMacBook-Pro.local" time="0.005">
+  <properties/>
+  <testcase name="tapsUseTheSameThirdsAsScoreReading[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.004"/>
+  <testcase name="plusButtonKeepsTheScreenCenterInsteadOfTopLeft[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.001"/>
+  <testcase name="pinchKeepsTheSpotBetweenTheFingers[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.0"/>
+  <testcase name="swipeTurnsPageOnlyAtFitZoom[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.0"/>
+  <testcase name="pinchAnchorNeverScrollsOutsideThePage[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.0"/>
+  <testcase name="pageGeometryCentersTheFittedPage[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.0"/>
+  <testcase name="pinchAnchorFallsBackSafelyWithoutAPage[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.0"/>
+  <testcase name="pinchAlsoPansWithTheMovingFingersAndKeepsExistingScroll[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.0"/>
+  <testcase name="invalidTapCoordinatesKeepControlsReachable[jvm]" classname="com.guitarscore.app.OriginalViewerGestureTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

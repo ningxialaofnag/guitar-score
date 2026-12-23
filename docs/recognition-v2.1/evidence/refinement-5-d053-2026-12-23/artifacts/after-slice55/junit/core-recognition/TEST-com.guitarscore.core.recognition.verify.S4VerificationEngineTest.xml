@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S4VerificationEngineTest[jvm]" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:51.443Z" hostname="kevindeMacBook-Pro.local" time="0.06">
+  <properties/>
+  <testcase name="unknownSymbolAndR12RedPointsResolveByWhitelistedRemovalWithoutDoubleCall[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.003"/>
+  <testcase name="r04RejectsAnUnrelatedNotePatchWithoutApplyingIt[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="falsePositiveAfterEarlierCorrectionMatchesByRuleSemanticsNotReusedViolationId[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.004"/>
+  <testcase name="failedRevalidationIsRolledBackButKeepsAuditAndEscalatesToHighestEffort[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.004"/>
+  <testcase name="r04SpuriousPrintedAccidentalCanBeRemovedAutomatically[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="r04SubcasesAreIndependentAndDoNotBlockOtherRedPoints[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.003"/>
+  <testcase name="replaceReferencedNoteWithRestIsRejectedByObservationSubjectGuard[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="r04CannotBeSilencedByRuleFalsePositiveAndRemainsOnePending[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.001"/>
+  <testcase name="r04ScopeConflictIsAutoCorrectedByChangingItsTargetNote[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.003"/>
+  <testcase name="r04TwoObservationSubcasesAreReviewedAndCorrectedSeparately[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.007"/>
+  <testcase name="r04ObservationConflictAutoCorrectsWrongPrintedGlyph[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="unrelatedBarreObservationSurvivesAcceptedRemoveEvent[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="ruleFalsePositiveCannotDismissUncertaintyOrClearOldUncertaintyList[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="patchOutsideEventRedPointIsRejectedEvenIfReplacementIsValid[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="finalReviewerWithHighestEffortCanResolveAfterReviewerUncertain[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.001"/>
+  <testcase name="budgetLimitProducesPendingAndNeverFakesPass[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.001"/>
+  <testcase name="reviewerCorrectionFixesS3RevalidatesAuditsAndKeepsOldUncertainty[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="r04ObservationConflictAutoCorrectsTheNoteAndRevalidates[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="defaultOneShotBinderKeepsReviewerRequestEvidenceAndCacheProfileAligned[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.001"/>
+  <testcase name="removeEventReferencedByObservationIsRejectedAndLeavesLineUnchanged[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="missingRecallIsCorrectedByWhitelistedInsertAndAudited[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="changeToProtectedGeometryIsRejectedByPatchWhitelist[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.001"/>
+  <testcase name="finalModelBelowDeclaredHighestEffortIsRejectedBeforeAnyCall[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.001"/>
+  <testcase name="wrongEvidenceHashRejectsProposalWithNoMutationAndBudgetStillPending[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.001"/>
+  <testcase name="r04WrongNoteCorrectionFailsRevalidationAndRollsBack[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="documentedRuleFalsePositiveResolvesWithoutRewritingAndStaysInLedger[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.002"/>
+  <testcase name="missingRecallCannotBeClosedByReplacingAnExistingEvent[jvm]" classname="com.guitarscore.core.recognition.verify.S4VerificationEngineTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

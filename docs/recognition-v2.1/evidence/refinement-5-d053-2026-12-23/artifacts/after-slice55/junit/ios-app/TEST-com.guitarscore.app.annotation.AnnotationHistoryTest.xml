@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AnnotationHistoryTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.090Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="undo_after_erase_can_redo_back_to_the_erased_state[jvm]" classname="com.guitarscore.app.annotation.AnnotationHistoryTest" time="0.0"/>
+  <testcase name="undo_after_a_new_stroke_can_redo_that_stroke[jvm]" classname="com.guitarscore.app.annotation.AnnotationHistoryTest" time="0.0"/>
+  <testcase name="empty_session_history_never_deletes_existing_strokes[jvm]" classname="com.guitarscore.app.annotation.AnnotationHistoryTest" time="0.0"/>
+  <testcase name="history_keeps_only_the_last_64_snapshots[jvm]" classname="com.guitarscore.app.annotation.AnnotationHistoryTest" time="0.001"/>
+  <testcase name="a_new_edit_after_undo_drops_the_redo_branch[jvm]" classname="com.guitarscore.app.annotation.AnnotationHistoryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

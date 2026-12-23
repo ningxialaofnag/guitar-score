@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="SetlistRunTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.043Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="one_page_score_uses_both_boundaries_and_out_of_range_is_safe[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <testcase name="landing_pages_are_first_or_last_with_empty_safety[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <testcase name="titles_are_the_display_titles_provided_by_the_caller[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.001"/>
+  <testcase name="middle_score_sees_both_neighbours_and_its_position[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <testcase name="boundary_turn_goals_keep_page_turns_before_score_turns[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <testcase name="single_item_setlist_has_no_neighbours[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <testcase name="removed_members_and_duplicate_ids_do_not_shift_the_reading_order[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <testcase name="missing_active_setlist_or_non_member_is_plain_reading[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <testcase name="first_and_last_have_only_the_side_that_exists[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <testcase name="original_member_keys_participate_in_the_same_continuous_order[jvm]" classname="com.guitarscore.app.SetlistRunTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

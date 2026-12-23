@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="RecognitionEvidenceCacheTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.467Z" hostname="kevindeMacBook-Pro.local" time="0.071">
+  <properties/>
+  <testcase name="cacheKeyIncludesImagePreprocessPromptModelParamsAndTrueEffort[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.002"/>
+  <testcase name="lineFingerprintAndCacheKeyBindObservationsInV11[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.038"/>
+  <testcase name="evidenceJsonIsValidDeterministicAndBundleChecksHashes[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.006"/>
+  <testcase name="evidenceJsonWithNullResultHashRejectsUnexpectedResultFile[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.003"/>
+  <testcase name="bookRunnerIsolatesFailedPageContinuesAndResumesCompletedPages[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.008"/>
+  <testcase name="lowEffortCacheEntryIsNeverReusedAsHighEffortReview[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.006"/>
+  <testcase name="sameKeyCacheHitSkipsDelegateAndRecordsZeroNewCost[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.002"/>
+  <testcase name="bookRunnerMarksWrongPageIdentityAsPageFailureNotCrash[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.002"/>
+  <testcase name="malformedJsonTextIsRejectedNotCoerced[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.001"/>
+  <testcase name="cacheKeyChangesWithWorkingLineAndRoundContext[jvm]" classname="com.guitarscore.core.recognition.evidence.RecognitionEvidenceCacheTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

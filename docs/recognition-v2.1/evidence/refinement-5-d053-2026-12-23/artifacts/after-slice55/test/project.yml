@@ -1,0 +1,37 @@
+name: IPadUITestD053R146
+options:
+  minimumXcodeGenVersion: 2.40.0
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  UITestHost:
+    type: application
+    platform: iOS
+    sources:
+      - Host
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.guitarscore.uitesthost.d053r146
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      SWIFT_VERSION: "5.0"
+  D053R146UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests
+    dependencies:
+      - target: UITestHost
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.guitarscore.uitest.d053r146
+      TEST_TARGET_NAME: UITestHost
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: "5.0"
+schemes:
+  D053R146UITests:
+    build:
+      targets:
+        UITestHost: all
+        D053R146UITests: [test]
+    test:
+      targets:
+        - D053R146UITests

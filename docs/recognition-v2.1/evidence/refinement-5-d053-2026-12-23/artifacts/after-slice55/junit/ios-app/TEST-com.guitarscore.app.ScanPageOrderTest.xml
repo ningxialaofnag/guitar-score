@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ScanPageOrderTest[jvm]" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.788Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="rotateLeftUsesTheSameQuarterTurnStateSpace[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="removingTheOnlyPhotoLeavesAnEmptyReview[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="rotationListMustMatchThePhotosBeforeArchiving[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="moveAtEdgesOrWithInvalidIndexLeavesTheSameListUntouched[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="moveToLaterPageChangesOnlyThatOnePosition[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="appendedPagesGoToTheEndAndKeepExistingOrderAndRotation[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="appendingWithNoRoomOrNoPickedPhotosLeavesEverythingUntouched[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="rotateInvalidIndexOrNetZeroTurnsIsTheSameUntouchedList[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="undoRemoveClampsThePositionIfTheListChangedShape[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="rotationLabelTellsWhichWayThePageWasTurned[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="removingAllThenUndoRestoresTheLastPhoto[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="appendingOverTheLimitIsRejectedWithoutTruncatingOrReplacingPages[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="moveBackwardCarriesTheWholePhotoToTheEarlierPosition[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="rotateRightAdvancesQuarterTurnAndWrapsAfterAFullTurn[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="removeDropsOnlyTheChosenPhotoAndKeepsOrder[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="undoRemovePutsTheSamePageBackAtItsOriginalPosition[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="addingPhotosAfterRemovingEverythingCanStartAFreshList[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <testcase name="appendingCanFillTheLastRemainingSlot[jvm]" classname="com.guitarscore.app.ScanPageOrderTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

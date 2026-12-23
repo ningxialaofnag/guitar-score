@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5EndToEndAcceptanceTest[jvm]" tests="29" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:49.920Z" hostname="kevindeMacBook-Pro.local" time="0.048">
+  <properties/>
+  <testcase name="s5ctx06_revisionMustBeExplicitPositiveAndIsNeverIncremented[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.002"/>
+  <testcase name="s5ctx24_systemLocalIdsAreNamespacedAndReferencesRewritten[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx27_accidentalObservationNeverAutoWritesFinalAlterOrDisplay[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.006"/>
+  <testcase name="s5ctx04_versionIsTheFrozenContractConstant[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <testcase name="s5ctx05_scoreIdMissingBlankAndPageLikeAreRejected[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx16_historyNeedsProofAndValidStrictUtcEntriesArePreserved[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx19_onlyVerifiedPlaybackStructuresAreMapped[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.004"/>
+  <testcase name="s5ctx18_emptyPlaybackRequiresVerifiedAttestationAndUnknownIsNotDropped[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <testcase name="s5ctx21_keyAndTimeSignaturesAreExplicitAcrossPagesAndNoPlaceholderIsWritten[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.002"/>
+  <testcase name="s5ctx15_measureClockComesFromVerifiedDurationsNotMeterGuess[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <testcase name="s5ctx10_capoMissingInvalidAndExplicitZeroAreDistinct[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx23_unparsedLedgerIsLosslesslyCarriedAndUnprovenContentBlocks[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <testcase name="s5ctx17_missingOnsetDurationVoiceAreNotDefaulted[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx02_missingContextReturnsMissingContextAndNoScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <testcase name="s5ctx01_completeExplicitEvidenceProducesValidatedCandidateScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx08_sourceProvenanceTypeRefAssetsAndHashShapeAreRequired[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <testcase name="s5ctx25_unresolvedItemsAndPendingReviewArePreservedAndBlock[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.005"/>
+  <testcase name="s5ctx03_missingFieldsDifferFromExplicitNullAndEmpty[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx29_assemblyIsDeterministicAndDoesNotMutateInputs[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.006"/>
+  <testcase name="s5ctx20_crossPageTieAndSlurMapToGlobalIdsAndDanglingRejected[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.003"/>
+  <testcase name="s5ctx28_allOptionalEventAttributesAreMappedAndMissingEvidenceCannotDropThem[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.002"/>
+  <testcase name="s5ctx26_measureLocationOrderCoverageAndDuplicatesBlock[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx09_tuningMissingBlocksStandardDefaultAndDeclaredSnapshotAreExplicit[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx14_ticksAreExactAndGraceZeroIsExplicit[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.002"/>
+  <testcase name="s5ctx13_pitchConversionUsesExplicitOffsetAndCapoOnce[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <testcase name="s5ctx22_tempoRehearsalHarmonyMustBeVerifiedAndInRange[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.005"/>
+  <testcase name="s5ctx12_partsAndVoiceReferencesAreExplicitAndNeverSynthesized[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.001"/>
+  <testcase name="s5ctx07_explicitNullMetaAllowedMissingMetaRejectedNoTitleInference[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <testcase name="s5ctx11_ticksPerQuarterMissingBoundsAndExplicitInRangeValue[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EndToEndAcceptanceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

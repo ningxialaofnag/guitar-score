@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="RecognitionModelHttpTransportTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.060Z" hostname="kevindeMacBook-Pro.local" time="0.01">
+  <properties/>
+  <testcase name="anthropicOffExplicitlyDisablesThinkingWithoutOutputConfig[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.003"/>
+  <testcase name="anthropicMergesParallelToolResultsIntoOneUserTurnAndCarriesToolImages[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.001"/>
+  <testcase name="openAiToolCallResponseAndContinuationRoundTripArgumentsExactly[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.001"/>
+  <testcase name="openAiMapsSystemMultimodalUserToolsEffortAndPreservesRawResponse[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.0"/>
+  <testcase name="anthropicMapsSystemMultimodalUserToolsEffortAndResponseBlocks[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.001"/>
+  <testcase name="httpErrorsKeepRetryabilityButRedactTokenInMessage[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.001"/>
+  <testcase name="malformedSuccessResponsesAreRejectedNotDefaultedToZeroTokensOrDroppedToolCalls[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.001"/>
+  <testcase name="networkFailureIsSanitizedAndNotRetriedByTransport[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.0"/>
+  <testcase name="malformedRequestsRejectedBeforeHttp[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.001"/>
+  <testcase name="openAiRejectsToolImagesAndUnsupportedConfigurationsBeforeAnyHttpCall[jvm]" classname="com.guitarscore.app.recognition.v21.RecognitionModelHttpTransportTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

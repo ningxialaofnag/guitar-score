@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PlaybackPlayerTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.688Z" hostname="kevindeMacBook-Pro.local" time="0.005">
+  <properties/>
+  <testcase name="loop_restarts_the_platform_player_after_it_stops_at_the_wave_end[jvm]" classname="com.guitarscore.app.playback.PlaybackPlayerTest" time="0.001"/>
+  <testcase name="seek_to_linear_index_aligns_audio_and_cursor[jvm]" classname="com.guitarscore.app.playback.PlaybackPlayerTest" time="0.0"/>
+  <testcase name="loop_wraps_and_speeds_up_until_cap[jvm]" classname="com.guitarscore.app.playback.PlaybackPlayerTest" time="0.0"/>
+  <testcase name="reach_end_stops_and_restart_begins_from_zero[jvm]" classname="com.guitarscore.app.playback.PlaybackPlayerTest" time="0.0"/>
+  <testcase name="slow_rate_changes_audio_clock_speed_not_cursor_mapping[jvm]" classname="com.guitarscore.app.playback.PlaybackPlayerTest" time="0.0"/>
+  <testcase name="ten_minutes_of_frame_callbacks_do_not_accumulate_cursor_drift[jvm]" classname="com.guitarscore.app.playback.PlaybackPlayerTest" time="0.004"/>
+  <testcase name="pause_holds_cursor_and_resume_continues_from_audio_clock[jvm]" classname="com.guitarscore.app.playback.PlaybackPlayerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

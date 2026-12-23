@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderSpreadTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.776Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="spread_annotation_undo_removes_latest_stroke_across_visible_pages[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.001"/>
+  <testcase name="page_label_shows_range_for_spread[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <testcase name="single_page_landscape_does_not_waste_half_screen[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <testcase name="cursor_on_right_page_keeps_current_spread[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <testcase name="single_page_turns_by_one_page[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <testcase name="spread_turns_by_two_pages_and_stops_at_last_spread[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <testcase name="spread_shows_pairs_and_last_odd_page_alone[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <testcase name="pair_start_rounds_down_to_even_page[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <testcase name="single_page_ignores_pairs_and_clamps_out_of_range[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <testcase name="launch_arguments_parse_page_flag[jvm]" classname="com.guitarscore.app.ReaderSpreadTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

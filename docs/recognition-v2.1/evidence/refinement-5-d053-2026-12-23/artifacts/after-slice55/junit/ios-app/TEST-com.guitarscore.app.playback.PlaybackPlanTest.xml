@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PlaybackPlanTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.663Z" hostname="kevindeMacBook-Pro.local" time="0.025">
+  <properties/>
+  <testcase name="plan_is_built_from_real_score_with_expanded_timeline[jvm]" classname="com.guitarscore.app.playback.PlaybackPlanTest" time="0.001"/>
+  <testcase name="empty_plan_cursor_is_minus_one[jvm]" classname="com.guitarscore.app.playback.PlaybackPlanTest" time="0.0"/>
+  <testcase name="repeats_produce_multiple_passes_with_their_own_onsets[jvm]" classname="com.guitarscore.app.playback.PlaybackPlanTest" time="0.0"/>
+  <testcase name="cursor_uses_audio_time_and_takes_highest_linear_index_of_chord[jvm]" classname="com.guitarscore.app.playback.PlaybackPlanTest" time="0.0"/>
+  <testcase name="plan_and_synthesis_fit_background_preparation_budget[jvm]" classname="com.guitarscore.app.playback.PlaybackPlanTest" time="0.018"/>
+  <testcase name="cursor_change_is_observed_within_sixteen_ms_of_onset[jvm]" classname="com.guitarscore.app.playback.PlaybackPlanTest" time="0.0"/>
+  <testcase name="cursor_page_and_system_point_at_the_printed_position_for_every_event[jvm]" classname="com.guitarscore.app.playback.PlaybackPlanTest" time="0.006"/>
+  <system-out><![CDATA[PERF playback plan avg=0.01640000000000001ms synth=16.022ms wav=2228256B
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

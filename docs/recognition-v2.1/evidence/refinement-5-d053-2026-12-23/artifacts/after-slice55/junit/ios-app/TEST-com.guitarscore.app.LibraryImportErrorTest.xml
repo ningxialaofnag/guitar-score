@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LibraryImportErrorTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:14.951Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="unsafe_internal_identifier_is_explained_without_raw_require_text[jvm]" classname="com.guitarscore.app.LibraryImportErrorTest" time="0.0"/>
+  <testcase name="every_parse_error_gets_a_curated_title_and_actionable_message[jvm]" classname="com.guitarscore.app.LibraryImportErrorTest" time="0.001"/>
+  <testcase name="unknown_failure_does_not_echo_exception_name_or_message[jvm]" classname="com.guitarscore.app.LibraryImportErrorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

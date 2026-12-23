@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderZoomTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.778Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="modeResolverRecomputesQuickModesFromCurrentSlot[jvm]" classname="com.guitarscore.app.ReaderZoomTest" time="0.001"/>
+  <testcase name="wholePageFitsHeightWhenViewportIsWide[jvm]" classname="com.guitarscore.app.ReaderZoomTest" time="0.0"/>
+  <testcase name="chromeBarsShrinkFitWidthToWholePageOnly[jvm]" classname="com.guitarscore.app.ReaderZoomTest" time="0.0"/>
+  <testcase name="actualSizeIsOneLayoutPixelPerPhysicalPixel[jvm]" classname="com.guitarscore.app.ReaderZoomTest" time="0.0"/>
+  <testcase name="zoomStepClampsBothEnds[jvm]" classname="com.guitarscore.app.ReaderZoomTest" time="0.0"/>
+  <testcase name="wholePageRespectsLowerZoomBound[jvm]" classname="com.guitarscore.app.ReaderZoomTest" time="0.0"/>
+  <testcase name="displayPercentUsesActualPhysicalScale[jvm]" classname="com.guitarscore.app.ReaderZoomTest" time="0.0"/>
+  <testcase name="wholePageStaysAtFitWidthWhenViewportIsTall[jvm]" classname="com.guitarscore.app.ReaderZoomTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

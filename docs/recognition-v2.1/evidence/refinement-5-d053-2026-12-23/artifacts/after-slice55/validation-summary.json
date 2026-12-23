@@ -1,0 +1,138 @@
+{
+  "schema": "d053.validation-summary.slice55/1.0",
+  "slice": "after-slice55",
+  "date": "2026-12-23",
+  "status": "D-053 running (not accepted); D-108 fixed and verified in the real rebuilt App; page 1 now fails on the already-registered D-053 p000-s03 missing-duration residual",
+  "product_changed": true,
+  "changes": {
+    "summary": "Add a compact 2380px TAB guard: six equally spaced raw-profile lines at 18.2-28.8px whose centers align with at least four of five long-profile staff bands identify the lower five TAB lines as TAB, not staff.",
+    "files": [
+      "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/preprocess/PageImage.kt",
+      "core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/preprocess/S1PagePreprocessor.kt",
+      "core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/preprocess/S1PreprocessTest.kt"
+    ],
+    "s1_page_geometry_params_hash_before": "71bf771705cb87b6c7e820398d347d5c0ce5423c1eeaef70e199783570a6219b",
+    "s1_page_geometry_params_hash_after": "9e3f43a9793e4522b427e9ee2cfbcaf7601b31f3284ca16ae9a78b85420299b3",
+    "unchanged": [
+      "model weights and detector runtime params",
+      "all existing 600dpi TAB guard thresholds",
+      "S1 version string v21-s1-0.2",
+      "contracts, raw outputs, truth files, acceptance thresholds"
+    ],
+    "not_done": [
+      "did not lower the 0.70 staff ink threshold or any detector confidence threshold",
+      "did not special-case pages or system IDs",
+      "did not fix the remaining p000-s03 missing rows or other D-053 recognition gaps"
+    ]
+  },
+  "candidate": {
+    "app_build": "BUILD SUCCESSFUL",
+    "app_binary_sha256": "5199d534275b9e156570a6fec59375a9861757635036b459a648bbfbf4f330e8",
+    "installed_clone_binary_sha256": "5199d534275b9e156570a6fec59375a9861757635036b459a648bbfbf4f330e8",
+    "app_binary_previous": "c3cdba68ae38d8fcbfddd7e20eb43ae9326ceb98a28a948bf405e7f414ade952",
+    "host_identity_sha256_current": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba",
+    "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+    "detector_params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55"
+  },
+  "s1_before_after": {
+    "all_pages_before_dpi288_systems": [7, 4, 4, 6, 4, 7, 5, 5, 4, 5, 7, 6, 4, 6, 4],
+    "all_pages_before_total": 78,
+    "all_pages_after_dpi288_systems": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 4, 5, 4],
+    "all_pages_after_total": 63,
+    "all_pages_600dpi_systems": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 4, 5, 4],
+    "all_pages_600dpi_total": 63,
+    "after_matches_600dpi_counts_on_every_page": true,
+    "600dpi_manifest_content_unchanged_except_s1_params_hash": true,
+    "page1_at_actual_app_scale": {
+      "dimensions": [2380, 3368],
+      "dpi": 288.0,
+      "quality_status": "pass",
+      "before_systems": 7,
+      "after_systems": 4,
+      "after_line_spacing_px": [14.5, 14.5, 14.5, 15.0],
+      "after_true_staff_crop_sha256": [
+        "12b23ee00463f37d96b15a4285624235b51c5c227030023560fae8b9691984b3",
+        "e1a1ce7bf137abe1be37c05cee973d13853f1491a8c688e7cf88d4e356b9d888",
+        "5b3c7aac4400e0918324f19ac46b9790d8e5f80d2b65045cc5c8ebce303302f0",
+        "0b7bae12d6cb84ef3ab9db3879a955a720a502c8b73e8a4a1a6a43af40b97284"
+      ]
+    }
+  },
+  "real_final_app_entry": {
+    "device": "isolated fresh clone D053-FinalEntry-R146 (7529E495-FB82-4B01-9AC5-616EAFE225E5)",
+    "original_pdf": "彝族舞曲（杨雪霏版）.pdf",
+    "original_pdf_sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1",
+    "pages_in_imported_card": 15,
+    "pages_attempted": [1],
+    "pages_saved": [],
+    "whole_book_generated": false,
+    "detector_rows_shown": "1/4",
+    "progress_changed_from": "1/7",
+    "failure": "新识别事件 p000-s03/n005 缺少可解析时值，拒绝合成占位谱",
+    "failure_is_new_defect": false,
+    "xctest_exit_code": 65,
+    "xctest_elapsed_seconds": 86.507,
+    "D108_verified_fixed": true,
+    "D053_still_running": true
+  },
+  "deterministic_fixed_path": {
+    "detector_exit_code": 0,
+    "stderr_bytes": 0,
+    "systems": 4,
+    "events_by_system": [30, 34, 48, 61],
+    "p000_s03": {
+      "events": 48,
+      "null_type": 6,
+      "null_duration": 6,
+      "null_onset": 24,
+      "n005": {
+        "step": "D",
+        "octave": 6,
+        "confidence": 0.618,
+        "type": null,
+        "duration": null,
+        "onset": null,
+        "voice": "unassigned"
+      },
+      "missing_duration_ids": ["n005", "n008", "n014", "n017", "n020", "n023"]
+    }
+  },
+  "tests": {
+    "core_recognition_jvm": {"files": 31, "tests": 380, "failures": 0, "errors": 0, "skipped": 0},
+    "s1_preprocess_targeted": {"files": 1, "tests": 20, "failures": 0, "errors": 0, "skipped": 0},
+    "app_jvm": {"files": 112, "tests": 914, "failures": 0, "errors": 0, "skipped": 0},
+    "recognition_cli": {"files": 8, "tests": 29, "failures": 0, "errors": 0, "skipped": 0},
+    "local_detector_python": {"tests": 98, "result": "OK"},
+    "ios_simulator_app_build": "BUILD SUCCESSFUL",
+    "full_app_real_ui": "FAILED page 1 with exit 65 on existing D-053 missing duration; this is not an accuracy pass"
+  },
+  "new_defects": [],
+  "new_defect_note": "No new independent ID: the post-fix real App reaches the already-registered D-053 residual p000-s03/n005 missing raw row/duration; it is not a D-108 recurrence and cannot be skipped.",
+  "D108": {
+    "status": "fixed_and_verified",
+    "real_app_rows_before": "1/7",
+    "real_app_rows_after": "1/4",
+    "deterministic_s1": "78 to 63 systems; page1 7 to 4; matches 600dpi counts on all 15 pages",
+    "field_scope": "final App 2380px PDF render path",
+    "independent_audit": "audit-r146-compact-tab-fix.json"
+  },
+  "queue": {
+    "closed": 23,
+    "public_queue_remaining": 50,
+    "archived": 33,
+    "only_running": "D-053",
+    "next_refinement_06_started": false
+  },
+  "hard_targets": {
+    "GA_strict_gt_99_percent": "not achieved / not claimed",
+    "GB_page_lte_10_0_seconds": "not achieved / not claimed; whole page did not reach proofreading",
+    "same_final_package": false,
+    "iPad_real_device": "not done"
+  },
+  "limitations": [
+    "Only page 1 of the 15-page book was attempted in the real App and it still fails before proofreading; zero pages saved and no whole book generated.",
+    "The deterministic S1 before/after uses PDFBox rendering; actual final-App UI uses PDFKit and independently shows the same 1/4 staff count.",
+    "Tests prove the narrow grouping change and regression safety; they do not prove whole-book accuracy, speed, or D-053 closure."
+  ],
+  "next_only": "Stay on D-053. The next blocker is the already-registered p000-s03 six missing raw rows/durations (n005 first) now exposed by the fixed final App; fix under D-053 without lowering confidence thresholds or inventing placeholders, then rerun the real first page / whole-book entry. Do not start #06."
+}

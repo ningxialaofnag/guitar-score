@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TunerStaffTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.634Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="readingUsesNearestSoundingPitchAndWrittenOctave[jvm]" classname="com.guitarscore.app.tuner.TunerStaffTest" time="0.001"/>
+  <testcase name="octaveBoundaryMovesOneDiatonicStepFromLineToSpace[jvm]" classname="com.guitarscore.app.tuner.TunerStaffTest" time="0.0"/>
+  <testcase name="blackKeysUseSharpsAndLandOnTheirDiatonicPosition[jvm]" classname="com.guitarscore.app.tuner.TunerStaffTest" time="0.0"/>
+  <testcase name="standardTuningMapsToWrittenPitchesOnOneTrebleStaff[jvm]" classname="com.guitarscore.app.tuner.TunerStaffTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

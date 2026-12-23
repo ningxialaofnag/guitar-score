@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PitchLineEvaluatorTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.615Z" hostname="kevindeMacBook-Pro.local" time="0.003">
+  <properties/>
+  <testcase name="lineLevelAndUnknownEventUncertaintiesStayVisible[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.002"/>
+  <testcase name="pitchlessNoteIsInvalidNotSilentlyZeroAlter[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <testcase name="missingReferenceNoteIsSeparate[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <testcase name="extraCandidateIsSeparate[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <testcase name="wrongSpellingIsWrongNotCorrect[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <testcase name="adjacentSwapIsTwoWrongNotMissingPlusExtra[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <testcase name="lowConfidenceOrReportedUncertaintyIsSingleUncertainColumn[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <testcase name="wrongLineIsRejected[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <testcase name="exactSequenceMatchesAll[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <testcase name="tokenParserKeepsSpellingAndRejectsJunk[jvm]" classname="com.guitarscore.core.recognition.pitch.PitchLineEvaluatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

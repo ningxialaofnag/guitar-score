@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PlaybackAudioSynthTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.655Z" hostname="kevindeMacBook-Pro.local" time="0.008">
+  <properties/>
+  <testcase name="notes_make_sound_rests_are_silent_and_output_is_deterministic[jvm]" classname="com.guitarscore.app.playback.PlaybackAudioSynthTest" time="0.007"/>
+  <testcase name="wav_header_and_payload_size_are_consistent[jvm]" classname="com.guitarscore.app.playback.PlaybackAudioSynthTest" time="0.001"/>
+  <testcase name="empty_plan_is_a_valid_empty_wav[jvm]" classname="com.guitarscore.app.playback.PlaybackAudioSynthTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

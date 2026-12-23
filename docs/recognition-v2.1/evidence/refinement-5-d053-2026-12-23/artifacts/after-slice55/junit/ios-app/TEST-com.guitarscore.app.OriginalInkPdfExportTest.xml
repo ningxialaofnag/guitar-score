@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OriginalInkPdfExportTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.686Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="imagePdfPageSizeKeepsAspectRatioAndCapsLongSide[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.0"/>
+  <testcase name="annotatedPdfNameReplacesKnownImageExtensionsButKeepsOrdinaryDots[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.0"/>
+  <testcase name="visualNormalizedPointsMapToOriginalPdfUserSpaceForAllFourRotations[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.0"/>
+  <testcase name="annotatedPdfNameAddsSuffixAndKeepsPdfExtension[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.001"/>
+  <testcase name="exportRejectsEmptyOutOfRangeOrInvalidInkInsteadOfDroppingIt[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.0"/>
+  <testcase name="pdfDetectionUsesExtensionOrMagicHeader[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.0"/>
+  <testcase name="rotatedCornersStayInsideTheRotatedMediaBox[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.001"/>
+  <testcase name="exportKeepsValidStrokesFromAllPagesAndDropsOnlyEmptyPointLists[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.0"/>
+  <testcase name="argbColorsBecomeOriginalRgbaWithoutDarkModeBrightening[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.0"/>
+  <testcase name="annotatedPdfNameHasNoPathsAndRespectsExportLengthLimit[jvm]" classname="com.guitarscore.app.OriginalInkPdfExportTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

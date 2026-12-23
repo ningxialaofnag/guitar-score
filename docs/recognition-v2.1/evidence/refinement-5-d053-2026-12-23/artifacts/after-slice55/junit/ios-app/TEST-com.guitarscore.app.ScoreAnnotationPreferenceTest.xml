@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ScoreAnnotationPreferenceTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.790Z" hostname="kevindeMacBook-Pro.local" time="0.128">
+  <properties/>
+  <testcase name="tuner_preferences_are_empty_by_default_and_remembered[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.0"/>
+  <testcase name="product_default_and_tab_only_document_differ_in_staff_glyphs[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.007"/>
+  <testcase name="default_loop_mode_remembers_three_choices_and_keeps_legacy_boolean_in_sync[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.0"/>
+  <testcase name="playback_defaults_start_at_original_speed_and_are_remembered[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.0"/>
+  <testcase name="level_survives_after_fingering_edit_and_re_solve[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.012"/>
+  <testcase name="product_default_keeps_full_tab_and_hides_hand_markers[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.04"/>
+  <testcase name="wire_parsing_round_trips_and_falls_back_to_product_default[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.0"/>
+  <testcase name="host_switch_rebuilds_and_is_idempotent_without_touching_playback_or_coordinates[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.008"/>
+  <testcase name="none_hides_tab_lines_and_all_annotations_but_keeps_notation[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.016"/>
+  <testcase name="in_memory_settings_starts_at_default_and_remembers_saved_level[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.0"/>
+  <testcase name="launch_flag_parses_all_levels_and_rejects_unknown_values[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.0"/>
+  <testcase name="practice_strictness_defaults_to_standard_and_remembers_all_three_wire_values[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.0"/>
+  <testcase name="full_performance_and_minimal_keep_pagination_and_none_reflows_vertically[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.045"/>
+  <testcase name="metronome_spec_preference_is_empty_by_default_and_remembered[jvm]" classname="com.guitarscore.app.ScoreAnnotationPreferenceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

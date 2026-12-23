@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5ScopeSemanticsTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.350Z" hostname="kevindeMacBook-Pro.local" time="0.008">
+  <properties/>
+  <testcase name="harmoniesNeedExplicitValidScopeTextAndOrder[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.005"/>
+  <testcase name="validPlaybackStructurePassesWhenAllTargetsExist[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.001"/>
+  <testcase name="explicitEmptyFactsPassAndMeasureCountIsReported[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.0"/>
+  <testcase name="unparsedLedgerRequiresIdentityNonemptyRawFragmentAndKnownFormat[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.0"/>
+  <testcase name="pickupMarksAreCheckedAgainstActualMeasureDuration[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.0"/>
+  <testcase name="tempoMarksUseMeasureTickRangeBpmAndOrder[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.0"/>
+  <testcase name="keyTimeAndRehearsalMarksCheckScopeValuesDuplicatesAndOrder[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.001"/>
+  <testcase name="scopeGateFailsClosedOnInvalidMeasuresAndContext[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.0"/>
+  <testcase name="playbackRejectsOutOfRangeInvalidDirectionsCountsAndMissingJumpTargets[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScopeSemanticsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

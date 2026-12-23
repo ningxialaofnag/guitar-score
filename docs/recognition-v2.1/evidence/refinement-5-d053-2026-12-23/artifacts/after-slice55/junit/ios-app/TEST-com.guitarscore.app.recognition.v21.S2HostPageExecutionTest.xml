@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S2HostPageExecutionTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.279Z" hostname="kevindeMacBook-Pro.local" time="0.046">
+  <properties/>
+  <testcase name="parseExhaustionKeepsActualUsageButReturnsFailedNotCompleted[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostPageExecutionTest" time="0.006"/>
+  <testcase name="invalidManifestAndCropBindingsAreRejectedBeforeAnyCall[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostPageExecutionTest" time="0.001"/>
+  <testcase name="passPageRunsSystemsInManifestOrderAndCarriesOnlyPreviousResultAttributes[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostPageExecutionTest" time="0.003"/>
+  <testcase name="transportFailureStopsPageKeepsCompletedPrefixButNeverExposesPartialLines[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostPageExecutionTest" time="0.002"/>
+  <testcase name="toolRoundParseRetryAndAcceptedCallAreAllInHostLedger[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostPageExecutionTest" time="0.001"/>
+  <testcase name="invalidClockAndModelIdentityAreNeverSilentlyAccepted[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostPageExecutionTest" time="0.001"/>
+  <testcase name="skippedOrRejectedOrEmptyPagesNeverStartS2[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostPageExecutionTest" time="0.0"/>
+  <testcase name="realS1OutputFeedsSequentialS2AndCompletesWithoutClaimingProductAcceptance[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostPageExecutionTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

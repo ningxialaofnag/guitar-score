@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ScoreAssemblyAuditTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.452Z" hostname="kevindeMacBook-Pro.local" time="0.013">
+  <properties/>
+  <testcase name="failClosedAssemblerNeverInventsScoreAndPreservesEvidenceAndPending[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.008"/>
+  <testcase name="onlyVerifiedBundleCanBeProjectedToAcceptedPage[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.001"/>
+  <testcase name="placeholderBridgeFieldsAreReportedWithStableLocators[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.001"/>
+  <testcase name="restDoesNotNeedPitchButStillNeedsRhythmAndVoice[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.0"/>
+  <testcase name="emptyAndOutOfOrderPagesAreReportedWithoutReordering[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.001"/>
+  <testcase name="graceMayOmitTypeButStillNeedsDurationAndOnset[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.0"/>
+  <testcase name="uncertaintyPendingAndEvidenceBindingMismatchAreNotHidden[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.001"/>
+  <testcase name="coverageAndBindingMismatchesAreCaught[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.001"/>
+  <testcase name="completeSyntheticPagePassesDataChecksButPolicyRemainsExplicitlyBlocked[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.0"/>
+  <testcase name="failClosedAssemblerStillRefusesCompleteLookingSyntheticDataWithoutPolicies[jvm]" classname="com.guitarscore.core.recognition.assemble.ScoreAssemblyAuditTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

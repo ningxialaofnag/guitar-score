@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AudioCaptureSessionTest[jvm]" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.183Z" hostname="kevindeMacBook-Pro.local" time="0.046">
+  <properties/>
+  <testcase name="measured capture latency is copied into the snapshot[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.005"/>
+  <testcase name="platform errors surface without throwing[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.0"/>
+  <testcase name="pitch is analysed after each onset and published in the snapshot[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.014"/>
+  <testcase name="dropped samples are reported separately[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.001"/>
+  <testcase name="stop returns to IDLE and clears the pipeline[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.0"/>
+  <testcase name="sample rate change mid-session rebuilds chunking and pitch analysis[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.016"/>
+  <testcase name="onset detector runs on chunks and publishes a snapshot[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.006"/>
+  <testcase name="start returning false is an error state[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.0"/>
+  <testcase name="actual platform block frames are reported separately from configured frame size[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.001"/>
+  <testcase name="stereo block counts frames not floats and emits a mono chunk[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.001"/>
+  <testcase name="starts in STARTING and becomes RUNNING after the first block[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.0"/>
+  <testcase name="empty or invalid blocks are ignored[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.0"/>
+  <testcase name="silence never publishes a pitch[jvm]" classname="com.guitarscore.app.audio.AudioCaptureSessionTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

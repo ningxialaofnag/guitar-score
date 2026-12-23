@@ -1,0 +1,494 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "D164F31C-CE84-4858-A896-04618BA9CF1F",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.34 下午",
+        "timestamp" : 1798003654.169
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "28DDDAE0-718F-4404-8346-8B035FCBAD86",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.34 下午",
+        "timestamp" : 1798003654.458
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "621DFE51-8B15-432E-9C23-00D6AB54A698.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r146-page1-02-preflight_0_A60ABD60-B6F3-461E-9D7D-5AA66831A62A.png",
+        "timestamp" : 1798003654.134
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "656E0B99-2200-407D-9D4C-86393BF84227.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Any (First Match)`_0_92423CAD-C62D-41FD-8A03-B27A64300A90.txt",
+        "timestamp" : 1798003651.873
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "14B72D3E-5C9C-4010-8EDB-B3AE573D4492.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Any (First Match)`_0_5528A696-1AEF-4A7E-A2A5-B4B37370271A.txt",
+        "timestamp" : 1798003650.898
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "AF89EA4C-60D7-4A22-97F1-28B961815652",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.29 下午",
+        "timestamp" : 1798003649.54
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "8C84D8DA-D0B8-4B1E-9344-0A9098B701EC",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.29 下午",
+        "timestamp" : 1798003649.824
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "305AAE49-6AD7-4973-85FB-DA15B876960B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r146-page1-01-original_0_9CE799F7-3B25-4F88-BC51-EA274D5FE139.png",
+        "timestamp" : 1798003649.502
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "13A95CE5-7E7A-4457-AA52-4F34F9488D9C",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.24 下午",
+        "timestamp" : 1798003644.616
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "1E6F96A6-9B07-471D-AE8D-50B38E01FDF0",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.24 下午",
+        "timestamp" : 1798003644.917
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "FF76ACB5-DDC4-4AC8-80BE-0D35FB6C654B.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for com.guitarscore_0_82A29A16-1C5D-483A-852B-B78AB185E516.app",
+        "timestamp" : 1798003644.583
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "C4B84B84-C49F-46C7-9535-A9BFC39E61A2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.24 下午",
+        "timestamp" : 1798003644.583
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "9942FD46-15D6-4AF3-8DB8-BC2CECB69391.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"更多\" Button`_0_25F5D531-23B3-4AC7-8C7F-83EDC5CD1FE2.txt",
+        "timestamp" : 1798003644.097
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "12DFD54B-CD7A-48BE-802D-3CB2DE43A9B2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.19 下午",
+        "timestamp" : 1798003639.461
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "B4B795BE-D7A1-4BE8-B2BB-C173365841CB",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.19 下午",
+        "timestamp" : 1798003639.748
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "F38B7152-136F-432C-9AD8-D0CE4A237BF5",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.17 下午",
+        "timestamp" : 1798003637.032
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "0300D9F0-32D9-4436-B32B-41F25F38233E",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.17 下午",
+        "timestamp" : 1798003637.32
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "B3D3614D-47F5-453F-A5B9-EB764DE1FB73",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.15 下午",
+        "timestamp" : 1798003635.657
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "FF80BE99-3DC1-4B81-930D-E965F1E268D9",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.15 下午",
+        "timestamp" : 1798003635.937
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "F621713D-EEF6-4644-B342-A402E7DD14A3",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.14 下午",
+        "timestamp" : 1798003634.527
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "5AF5C60F-F8A6-4DAB-8D9B-D4D49EB545D8",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.14 下午",
+        "timestamp" : 1798003634.815
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "EB4383B7-733E-4F47-804B-AE61F5D0189A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.11 下午",
+        "timestamp" : 1798003631.01
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "E92040B8-DE51-4CFE-896C-D9097972E4A5",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.11 下午",
+        "timestamp" : 1798003631.296
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "55DC8C28-222A-4A10-8EDA-9246B60967B2.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r146-00-imported_0_274ECA6C-2481-404B-AB2F-7C6C1BC9E97E.png",
+        "timestamp" : 1798003630.968
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "7EBBC5C3-5C19-447C-B4FB-87ECF6F0EF78",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.08 下午",
+        "timestamp" : 1798003628.399
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "3C85F616-FCB3-4023-9E85-D0AE0A1B0DFC",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.08 下午",
+        "timestamp" : 1798003628.687
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "00C32F1D-A9CB-472C-9CE6-A3B6720A6E0F",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.07 下午",
+        "timestamp" : 1798003627.002
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "6AF5BF7A-4CC7-405E-B3E2-77571B087E4B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.07 下午",
+        "timestamp" : 1798003627.283
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "29577BD9-4FA9-4176-8FF0-D0318B05B9B2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.05 下午",
+        "timestamp" : 1798003625.916
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "9D61FAE9-7655-41A4-8562-ED8002D25890",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.06 下午",
+        "timestamp" : 1798003626.212
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "94BD8778-61FA-45A8-ADE5-8EF7B9014AAF",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.27.02 下午",
+        "timestamp" : 1798003622.481
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "730CAD8D-EAC6-481B-B4F8-D861FF926C7B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.27.02 下午",
+        "timestamp" : 1798003622.775
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "A9BBA16D-2060-4F0E-A66B-2DF99D793629",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.26.58 下午",
+        "timestamp" : 1798003618.78
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "3DFF9E3D-B310-4A70-9B2C-91D0B78A21E3",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.26.59 下午",
+        "timestamp" : 1798003619.075
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "191A6A6C-CA47-4F91-B03D-9E2B67BD24F2.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for com.guitarscore_0_3C695D4F-5891-4B01-8798-A90ABBDA982D.app",
+        "timestamp" : 1798003617.549
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "64AE76AA-DB20-46F9-9E5E-DD6BDE20C3E2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.26.57 下午",
+        "timestamp" : 1798003617.549
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "8196C647-B871-4B6E-9263-8005AB9CACE7.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Cell (First Match)`_0_82FF7495-3978-424A-92D3-8BB2064FF417.txt",
+        "timestamp" : 1798003617.408
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "C4DC32E3-42BD-4EC1-A542-5E43AC5A24F3.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Cell (First Match)`_0_84C5F9E6-F95C-467B-8A08-AF2440127225.txt",
+        "timestamp" : 1798003616.437
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "DF1178C0-FDC5-44B8-A989-E199C1AFC9D1",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.26.53 下午",
+        "timestamp" : 1798003613.037
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "E57AD8C7-D9A6-4F79-B688-B324F5E67B5B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.26.53 下午",
+        "timestamp" : 1798003613.331
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "63EF5D53-B353-43C4-95E2-5C4AD14DB31C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for com.guitarscore_0_3DD90A6D-C3D7-44FC-8035-8DE22AFC078F.app",
+        "timestamp" : 1798003611.816
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "DC446BA4-2466-4265-A698-909FD008AC8A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.26.51 下午",
+        "timestamp" : 1798003611.816
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "B4C527B5-3759-4397-ABC8-4F2DE4F448C3.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Cell (First Match)`_0_0FD92600-79F1-4D3F-BD02-8B8C680FCDBE.txt",
+        "timestamp" : 1798003611.676
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "7E3D32A0-A8CD-4E28-A94A-ECC8436460B8.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Cell (First Match)`_0_5F59EF9F-948F-4C2F-B9C0-5E6EB5C4F8C0.txt",
+        "timestamp" : 1798003610.699
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "F09CD6A6-AA11-4081-BA83-6FCD8C8AF91E",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.26.48 下午",
+        "timestamp" : 1798003608.301
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "404D7283-17C9-4A70-85ED-2BC24FA15DD2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.26.48 下午",
+        "timestamp" : 1798003608.6
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "036CEA8B-553A-4353-87B2-C94FF491D22F.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for com.guitarscore_0_3B782D1D-5329-4523-A9BE-C8153B6EEA99.app",
+        "timestamp" : 1798003607.079
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "4460F20A-2DD3-4063-90C0-AEC55847A3D9",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 01.26.47 下午",
+        "timestamp" : 1798003607.079
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "AFB91C12-66C8-4E39-A5E1-9CCBEA238A0A.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Cell (First Match)`_0_6E171C6D-FD37-434A-84CE-226692C37242.txt",
+        "timestamp" : 1798003606.521
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "A6D0A720-D632-45CF-A1F7-7A7821C40236.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Cell (First Match)`_0_F22BD2F0-058B-44F0-A162-6BF3BE418358.txt",
+        "timestamp" : 1798003605.531
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "9D257DED-D4BF-4B7D-BB5B-5D673D305C80",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.26.41 下午",
+        "timestamp" : 1798003601.212
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "A0AF4567-9833-4837-8C9F-D0F095BEE8E2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-23 at 01.26.38 下午",
+        "timestamp" : 1798003598.818
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "DADBE660-C46C-46EF-8B52-541B4B34EE86.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "r146-00-library-before_0_DB805B60-0EDE-43F9-B28F-872B0F58D4E0.png",
+        "timestamp" : 1798003597.321
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+        "deviceName" : "D053-FinalEntry-R146",
+        "exportedFileName" : "BFCBE35B-0CCF-4C90-87DF-D8CE290725A2.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-23 at 01.26.28 下午.mp4",
+        "timestamp" : 1798003588.821
+      }
+    ],
+    "testIdentifier" : "D053R146WholeBookTests/testD053R146OriginalFifteenPageBookThroughFinalApp()",
+    "testIdentifierURL" : "test://com.apple.xcode/IPadUITestD053R146/D053R146UITests/D053R146WholeBookTests/testD053R146OriginalFifteenPageBookThroughFinalApp"
+  }
+]

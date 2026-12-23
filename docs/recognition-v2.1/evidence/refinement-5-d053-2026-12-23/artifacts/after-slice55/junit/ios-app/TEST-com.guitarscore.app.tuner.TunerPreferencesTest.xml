@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TunerPreferencesTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.632Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="missing_malformed_or_out_of_range_preferences_fall_back_to_null[jvm]" classname="com.guitarscore.app.tuner.TunerPreferencesTest" time="0.0"/>
+  <testcase name="in_tune_follows_reference_not_hardcoded_440[jvm]" classname="com.guitarscore.app.tuner.TunerPreferencesTest" time="0.0"/>
+  <testcase name="reference_pitch_415_is_about_a_semitone_above_440_target_for_e4[jvm]" classname="com.guitarscore.app.tuner.TunerPreferencesTest" time="0.0"/>
+  <testcase name="r94_optional_tuning_field_round_trips_and_old_v1_defaults_to_standard[jvm]" classname="com.guitarscore.app.tuner.TunerPreferencesTest" time="0.001"/>
+  <testcase name="preferences_round_trip_auto_and_locked[jvm]" classname="com.guitarscore.app.tuner.TunerPreferencesTest" time="0.0"/>
+  <testcase name="manual_lock_uses_the_locked_string_even_after_reference_change[jvm]" classname="com.guitarscore.app.tuner.TunerPreferencesTest" time="0.0"/>
+  <testcase name="normalization_clamps_reference_and_turns_out_of_range_lock_into_auto[jvm]" classname="com.guitarscore.app.tuner.TunerPreferencesTest" time="0.0"/>
+  <testcase name="reference_pitch_442_moves_string_frequency_and_cents_together[jvm]" classname="com.guitarscore.app.tuner.TunerPreferencesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

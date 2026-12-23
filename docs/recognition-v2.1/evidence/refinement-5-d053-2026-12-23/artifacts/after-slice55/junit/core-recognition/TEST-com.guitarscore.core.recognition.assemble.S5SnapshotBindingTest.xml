@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5SnapshotBindingTest[jvm]" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.365Z" hostname="kevindeMacBook-Pro.local" time="0.037">
+  <properties/>
+  <testcase name="absentSnapshotIsRejectedBeforeV69[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.017"/>
+  <testcase name="verifiedPageEvidenceMustActuallyReferenceItsCanonicalResult[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.004"/>
+  <testcase name="eachOfTheThreePageHashesMustMatchItsDeclaredValue[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.003"/>
+  <testcase name="fewerOrMoreActualPagesThanDeclaredAreRejected[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.001"/>
+  <testcase name="sourceHashOrPreprocessVersionMustMatchTheDeclaredPage[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.001"/>
+  <testcase name="passingGuardDoesNotBypassV69Gate[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.0"/>
+  <testcase name="verifiedPagesMustBePresentAndNonEmpty[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.0"/>
+  <testcase name="swappedReversedOrDuplicatedActualPagesCannotPassByIdentity[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.001"/>
+  <testcase name="declarationMustCarryAnIdScoreIdentityAndRevisionAndAtLeastOnePage[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.0"/>
+  <testcase name="declaredPagesMustStartAtZeroBeOrderedAndHaveUniqueIds[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.001"/>
+  <testcase name="declaredPageIdentityAndHashesMustBeCompleteLowercaseHex[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.002"/>
+  <testcase name="missingOrDifferentWholeScoreCannotMatchTheSnapshot[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.001"/>
+  <testcase name="matchingSnapshotStillPassesEveryV69GateAndIsDeterministic[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.001"/>
+  <testcase name="pageThatCannotBeCanonicallyHashedIsRejectedInsteadOfThrowing[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.002"/>
+  <testcase name="internallyContradictoryVerifiedIdentityIsRejectedEvenWhenItsHashIsDeclared[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.001"/>
+  <testcase name="orderedMultiPageSnapshotPassesOnlyTheGuard[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SnapshotBindingTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

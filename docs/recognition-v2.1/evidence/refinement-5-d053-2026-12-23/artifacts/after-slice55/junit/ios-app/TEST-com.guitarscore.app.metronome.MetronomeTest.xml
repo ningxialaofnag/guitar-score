@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="MetronomeTest[jvm]" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.235Z" hostname="kevindeMacBook-Pro.local" time="0.007">
+  <properties/>
+  <testcase name="subdivision_positions_and_accent_toggle[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="spec_derives_beat_subdivision_and_bar_lengths[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="corrupt_or_out_of_range_metronome_spec_text_is_rejected[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="metronome_spec_roundtrips_all_fields_through_saved_text[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="tap_tempo_resets_after_long_pause_and_clamps[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.001"/>
+  <testcase name="subdivision_clicks_are_softer_than_on_beat_clicks[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.001"/>
+  <testcase name="beat_position_maps_to_beat_and_subdivision_across_loop_wrap[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="common_tempo_shortcuts_and_beats_cover_the_whole_metronome_range[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="spec_rejects_out_of_range_values[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="pcm_has_exact_bar_length_and_clicks_are_louder_at_accent[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.001"/>
+  <testcase name="tap_tempo_uses_median_of_last_intervals[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="click_offsets_are_sample_exact_even_offsets[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.0"/>
+  <testcase name="wav_roundtrips_pcm_and_sample_rate[jvm]" classname="com.guitarscore.app.metronome.MetronomeTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

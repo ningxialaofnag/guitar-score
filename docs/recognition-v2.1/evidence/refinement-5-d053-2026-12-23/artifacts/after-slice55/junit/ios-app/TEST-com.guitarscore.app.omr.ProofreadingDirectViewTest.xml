@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ProofreadingDirectViewTest[jvm]" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.424Z" hostname="kevindeMacBook-Pro.local" time="0.009">
+  <properties/>
+  <testcase name="tabPitchMismatchExplainsBothSoundingPitchesAndHowToFix[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.001"/>
+  <testcase name="noteLevelIssueNamesMeasureBeatAndFix[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.0"/>
+  <testcase name="eventPlaceNamesMeasureBeatAndPitchWithoutWritingNoteId[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.001"/>
+  <testcase name="autoRepairDetailsAndBlockReasonsArePlainLanguage[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.0"/>
+  <testcase name="measureDurationPopupSpeaksBeatsNotTicks[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.001"/>
+  <testcase name="shortMeasureExplainsMissingBeatAndRestFix[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.0"/>
+  <testcase name="overfullMeasureExplainsActualRequiredAndDelta[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.0"/>
+  <testcase name="directRenderUsesReadingDensityForLongScore[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.005"/>
+  <testcase name="groupedIssuesReportExtraCount[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.001"/>
+  <testcase name="beatTextDropsTrailingZeroesAndRoundsToTwoDecimals[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.0"/>
+  <testcase name="scaleIsClampedAndLabelIsPercent[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.0"/>
+  <testcase name="tieLinkTextUsesTwoHumanReadableLocations[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.0"/>
+  <testcase name="fitWidthAndWholePageScaleFollowViewportAndPageSize[jvm]" classname="com.guitarscore.app.omr.ProofreadingDirectViewTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

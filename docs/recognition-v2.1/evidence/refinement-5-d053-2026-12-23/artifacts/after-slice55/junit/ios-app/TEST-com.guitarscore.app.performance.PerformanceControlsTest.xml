@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PerformanceControlsTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.601Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="unknown_key_is_not_swallowed[jvm]" classname="com.guitarscore.app.performance.PerformanceControlsTest" time="0.0"/>
+  <testcase name="pedal_previous_and_toggle_pause_work[jvm]" classname="com.guitarscore.app.performance.PerformanceControlsTest" time="0.002"/>
+  <testcase name="stale_owner_dispose_cannot_clear_a_new_session[jvm]" classname="com.guitarscore.app.performance.PerformanceControlsTest" time="0.0"/>
+  <testcase name="manual_actions_pause_auto_and_auto_still_advances_by_time[jvm]" classname="com.guitarscore.app.performance.PerformanceControlsTest" time="0.0"/>
+  <testcase name="dispatch_without_registered_session_is_unhandled[jvm]" classname="com.guitarscore.app.performance.PerformanceControlsTest" time="0.0"/>
+  <testcase name="pedal_next_row_moves_and_pauses_auto[jvm]" classname="com.guitarscore.app.performance.PerformanceControlsTest" time="0.0"/>
+  <testcase name="page_up_down_and_arrows_map_to_row_actions[jvm]" classname="com.guitarscore.app.performance.PerformanceControlsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

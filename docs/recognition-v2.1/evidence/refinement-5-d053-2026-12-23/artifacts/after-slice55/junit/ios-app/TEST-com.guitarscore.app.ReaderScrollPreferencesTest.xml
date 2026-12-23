@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderScrollPreferencesTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.775Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="brokenOrDuplicateScrollTextFallsBackToNoRecords[jvm]" classname="com.guitarscore.app.ReaderScrollPreferencesTest" time="0.0"/>
+  <testcase name="deletingScoreClearsItsScrollPreferencesButNotOthers[jvm]" classname="com.guitarscore.app.ReaderScrollPreferencesTest" time="0.0"/>
+  <testcase name="scrollRoundTripsPerScoreAndPageWithStableOrder[jvm]" classname="com.guitarscore.app.ReaderScrollPreferencesTest" time="0.0"/>
+  <testcase name="zeroScrollClearsOnlyThatPageAndLeavesOtherScoresAlone[jvm]" classname="com.guitarscore.app.ReaderScrollPreferencesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="FingeringEditSaveTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:13.347Z" hostname="kevindeMacBook-Pro.local" time="0.091">
+  <properties/>
+  <testcase name="edit_log_codec_round_trips_apply_lock_and_unlock[jvm]" classname="com.guitarscore.app.FingeringEditSaveTest" time="0.001"/>
+  <testcase name="right_hand_choice_is_recorded_undoable_and_replayed_on_reopen[jvm]" classname="com.guitarscore.app.FingeringEditSaveTest" time="0.019"/>
+  <testcase name="edit_log_records_only_successful_operations[jvm]" classname="com.guitarscore.app.FingeringEditSaveTest" time="0.012"/>
+  <testcase name="reset_restores_the_auto_fingering_and_clears_all_saved_effects[jvm]" classname="com.guitarscore.app.FingeringEditSaveTest" time="0.022"/>
+  <testcase name="restore_replays_saved_log_into_a_fresh_host_and_gives_the_same_fingering[jvm]" classname="com.guitarscore.app.FingeringEditSaveTest" time="0.019"/>
+  <testcase name="restore_skips_stale_or_impossible_ops_without_dropping_the_rest[jvm]" classname="com.guitarscore.app.FingeringEditSaveTest" time="0.017"/>
+  <testcase name="edit_log_empty_or_broken_text_is_ignored_not_crashed[jvm]" classname="com.guitarscore.app.FingeringEditSaveTest" time="0.0"/>
+  <testcase name="fingering_log_is_stored_per_score_and_can_be_cleared[jvm]" classname="com.guitarscore.app.FingeringEditSaveTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

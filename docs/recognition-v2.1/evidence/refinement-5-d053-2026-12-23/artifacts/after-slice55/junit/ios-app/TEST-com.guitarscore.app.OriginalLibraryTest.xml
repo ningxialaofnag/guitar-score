@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OriginalLibraryTest[jvm]" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.694Z" hostname="kevindeMacBook-Pro.local" time="0.004">
+  <properties/>
+  <testcase name="entriesReuseCachedPageCountsWithoutRereadingEveryOriginal[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="rewritingPagesReplacesContentMigratesLinksAndKeepsTheName[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.001"/>
+  <testcase name="importNamesStorageAndIsIdempotentByContent[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="pdfNameIsClassifiedAsPdf[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="renameKeepsIdentityBytesPagesAndLinks[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.001"/>
+  <testcase name="rewritingWithAddedPhotoSourcesUsesTheWorkingPageCount[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="renameKeepsTheOriginalSuffixAndDoesNotRewriteThePlaceholderUnchanged[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="renameRejectsBlankWithoutChangingTheOriginal[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="emptyFileIsRejectedAndMissingReadIsNull[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="unlinkScoreRemovesEveryLinkToThatScoreOnly[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="deletingOriginalRemovesAllPageLinks[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="rewritingIntoAnExistingOriginalIsRefusedAndLeavesEverythingIntact[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.001"/>
+  <testcase name="sourceLinkIsListedAndDeletedWithOriginal[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="sourceLinksAreRecordedPerPageAndDoNotOverwriteEachOther[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="linkRejectsIdsThatCouldBreakTheTsvFile[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.001"/>
+  <testcase name="longChineseFileNameIsTruncatedByUtf8BytesAndKeepsPdfSuffix[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="chinesePunctuationIsKeptButPathAndControlCharactersAreNeutralized[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <testcase name="rewritingWithTheSameBytesIsAQuietNoOp[jvm]" classname="com.guitarscore.app.OriginalLibraryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

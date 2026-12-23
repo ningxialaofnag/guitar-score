@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5SchemaValidationTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.016Z" hostname="kevindeMacBook-Pro.local" time="0.332">
+  <properties/>
+  <testcase name="s5ctx30_candidateJsonPassesTheFrozenScoreSchemaWithoutAddingFields[jvm]" classname="com.guitarscore.core.recognition.assemble.S5SchemaValidationTest" time="0.332"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

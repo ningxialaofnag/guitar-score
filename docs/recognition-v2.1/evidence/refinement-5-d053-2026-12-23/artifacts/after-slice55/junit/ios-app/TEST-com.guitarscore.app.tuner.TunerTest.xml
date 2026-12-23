@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TunerTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.635Z" hostname="kevindeMacBook-Pro.local" time="0.136">
+  <properties/>
+  <testcase name="cents_between_follows_equal_temperament[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.0"/>
+  <testcase name="tuner_core_rejects_silence_and_low_confidence[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.001"/>
+  <testcase name="detuned_string_is_measured_in_cents[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.043"/>
+  <testcase name="tuner_core_manual_target_never_switches_string[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.0"/>
+  <testcase name="noise_and_mains_hum_alone_do_not_produce_a_pitch[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.003"/>
+  <testcase name="strong_mains_hum_does_not_pull_the_e2_reading[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.009"/>
+  <testcase name="note_names_cover_sharps_and_octaves[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.0"/>
+  <testcase name="tuner_core_requires_two_consecutive_in_tune_frames[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.0"/>
+  <testcase name="standard_tuning_open_strings_have_expected_frequencies[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.0"/>
+  <testcase name="all_six_open_strings_detected_with_ninety_ms_window_at_48k[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.042"/>
+  <testcase name="nearest_string_uses_cents_not_hertz[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.0"/>
+  <testcase name="tuner_core_median_smoothing_ignores_one_outlier_within_jump_window[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.0"/>
+  <testcase name="all_six_open_strings_detected_within_five_cents_after_noise_suppression[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.037"/>
+  <testcase name="tuner_core_jump_to_another_string_resets_history[jvm]" classname="com.guitarscore.app.tuner.TunerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

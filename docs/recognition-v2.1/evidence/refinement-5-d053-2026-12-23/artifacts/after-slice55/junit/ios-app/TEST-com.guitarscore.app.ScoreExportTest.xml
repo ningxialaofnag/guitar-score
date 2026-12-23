@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ScoreExportTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.038Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="savedReceiptUsesTheNameReturnedByTheSystemAfterRename[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.001"/>
+  <testcase name="illegalCharactersAndControlCharsAreReplaced[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.0"/>
+  <testcase name="surroundingWhitespaceAndDotsAreTrimmed[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.0"/>
+  <testcase name="blankTitleAndSourceFallBackToIdThenGenericName[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.0"/>
+  <testcase name="missingOrBlankSavedNameFallsBackToTheSuggestedName[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.0"/>
+  <testcase name="longNamesAreTruncatedWithoutSplittingSurrogatePair[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.001"/>
+  <testcase name="pathSeparatorsCanNeverEscapeTheExportDirectory[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.0"/>
+  <testcase name="titleWinsAndKnownScoreExtensionIsNotDoubled[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.0"/>
+  <testcase name="blankTitleFallsBackToSourceFileWithoutExtension[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.0"/>
+  <testcase name="fileExtensionLookingNameIsKeptWhenNotScoreExtension[jvm]" classname="com.guitarscore.app.ScoreExportTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

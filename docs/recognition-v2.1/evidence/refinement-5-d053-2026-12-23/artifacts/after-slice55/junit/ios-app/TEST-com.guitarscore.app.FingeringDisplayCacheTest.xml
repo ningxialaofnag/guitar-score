@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="FingeringDisplayCacheTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:09.418Z" hostname="kevindeMacBook-Pro.local" time="3.909">
+  <properties/>
+  <testcase name="postRecognitionWarmupMakesTheFirstOpenUseTheSameSnapshot[jvm]" classname="com.guitarscore.app.FingeringDisplayCacheTest" time="1.726"/>
+  <testcase name="cacheIsRejectedOnInputTimelineVersionOrDamage[jvm]" classname="com.guitarscore.app.FingeringDisplayCacheTest" time="0.802"/>
+  <testcase name="corruptCacheFallsBackToSolveAndRepairsTheFile[jvm]" classname="com.guitarscore.app.FingeringDisplayCacheTest" time="0.653"/>
+  <testcase name="secondOpenUsesDisplayCacheAndKeepsTheSameReadOnlyLayout[jvm]" classname="com.guitarscore.app.FingeringDisplayCacheTest" time="0.728"/>
+  <system-out><![CDATA[R115CACHE firstMs=571.119 secondMs=124.953 bytes=1190216 pages=39
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

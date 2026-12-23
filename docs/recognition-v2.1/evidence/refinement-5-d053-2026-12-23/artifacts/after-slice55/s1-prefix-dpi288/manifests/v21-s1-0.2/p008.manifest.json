@@ -1,0 +1,29 @@
+{
+  "schema_version": "recognition.page_manifest/1.0",
+  "page_index": 8,
+  "page_id": "p008",
+  "preprocess_version": "v21-s1-0.2",
+  "render_dpi": 288.0,
+  "source": {"file_hash": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1", "width_px": 2380, "height_px": 3368, "dpi": 288.0},
+  "systems": [
+    {"system_id": "p008-s01", "order": 1, "bbox_in_page": [16.0, 146.0, 2380.0, 478.0], "crop_ref": "derived/v21-s1-0.2/p008/p008-s01.png", "crop_sha256": "ecfacc99f067bc463e056b460150d9e1c4e0c5284a5307a77e1f5191eaf59f78", "crop_size_px": [2364, 332], "transform": {"offset_x": 16.0, "offset_y": 146.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 15.0},
+    {"system_id": "p008-s02", "order": 2, "bbox_in_page": [16.0, 807.0, 2380.0, 1134.0], "crop_ref": "derived/v21-s1-0.2/p008/p008-s02.png", "crop_sha256": "3ff0a6270ffc4558ce521a5136ca00225096ccb939d30737f1e4fb6549f8b4e3", "crop_size_px": [2364, 327], "transform": {"offset_x": 16.0, "offset_y": 807.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.495137},
+    {"system_id": "p008-s03", "order": 3, "bbox_in_page": [16.0, 1459.0, 2380.0, 1812.0], "crop_ref": "derived/v21-s1-0.2/p008/p008-s03.png", "crop_sha256": "61b279ebdb911dd82819a4db657aa4e57e54a5d5432b7f0a8d75b05480b6e00e", "crop_size_px": [2364, 353], "transform": {"offset_x": 16.0, "offset_y": 1459.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.999674},
+    {"system_id": "p008-s04", "order": 4, "bbox_in_page": [16.0, 2134.0, 2380.0, 2460.0], "crop_ref": "derived/v21-s1-0.2/p008/p008-s04.png", "crop_sha256": "03253361f6612539b51e0d47a3da0cea7ed1a14dd42d233c8bea45d1a56f405b", "crop_size_px": [2364, 326], "transform": {"offset_x": 16.0, "offset_y": 2134.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.5}
+  ],
+  "no_staff": false,
+  "quality": {"status": "pass", "checks": [
+    {"name": "resolution", "status": "pass", "actual": "2380x3368", "expected": ">=600x800", "message": null},
+    {"name": "exposure", "status": "pass", "actual": "mean=225.604", "expected": "mean>=40.0", "message": null},
+    {"name": "contrast", "status": "pass", "actual": "range=255", "expected": "range>=28", "message": null},
+    {"name": "sharpness", "status": "pass", "actual": "lapVar=2953.203", "expected": "lapVar>=40.0", "message": null},
+    {"name": "deskew", "status": "pass", "actual": "angleDeg=-0.02", "expected": "abs(angleDeg)<=0.6", "message": null},
+    {"name": "staff_count", "status": "pass", "actual": "systems=4", "expected": "1..12", "message": null}
+  ]},
+  "warnings": ["已跳过 4 个六线谱（TAB）区域，不送入 S2。"],
+  "stage_versions": [
+    {"name": "s1-page-geometry", "version": "v21-s1-0.2", "params_hash": "71bf771705cb87b6c7e820398d347d5c0ce5423c1eeaef70e199783570a6219b"},
+    {"name": "s1-png-encoder", "version": "stored-deflate-png-1.0", "params_hash": "95c275e7de333075fdd5e7b9feed665a1c83dcd496f24d4ddf667e4359ee8ff3"}
+  ],
+  "original_preserved": true
+}

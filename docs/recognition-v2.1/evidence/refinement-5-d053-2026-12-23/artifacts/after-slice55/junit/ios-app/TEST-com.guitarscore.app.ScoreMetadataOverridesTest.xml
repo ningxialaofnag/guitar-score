@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ScoreMetadataOverridesTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.041Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="emptyOverrideRecordsAreNotPersisted[jvm]" classname="com.guitarscore.app.ScoreMetadataOverridesTest" time="0.0"/>
+  <testcase name="emptyAndCorruptTextFallsBackToNoOverrides[jvm]" classname="com.guitarscore.app.ScoreMetadataOverridesTest" time="0.0"/>
+  <testcase name="unchangedBaseOrBlankTitleDoesNotCreateOverride[jvm]" classname="com.guitarscore.app.ScoreMetadataOverridesTest" time="0.0"/>
+  <testcase name="codecRoundTripsUnicodeEmptyAndNull[jvm]" classname="com.guitarscore.app.ScoreMetadataOverridesTest" time="0.0"/>
+  <testcase name="overrideOnlyStoresChangedFieldsAndNormalizesWhitespace[jvm]" classname="com.guitarscore.app.ScoreMetadataOverridesTest" time="0.0"/>
+  <testcase name="applyLeavesUnchangedEntriesAndOriginalObjectsAlone[jvm]" classname="com.guitarscore.app.ScoreMetadataOverridesTest" time="0.0"/>
+  <testcase name="clearingComposerIsARealOverrideAndTitleCanBeUnchanged[jvm]" classname="com.guitarscore.app.ScoreMetadataOverridesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

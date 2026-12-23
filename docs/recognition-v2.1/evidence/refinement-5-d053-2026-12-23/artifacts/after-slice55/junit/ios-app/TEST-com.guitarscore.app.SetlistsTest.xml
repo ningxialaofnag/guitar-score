@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="SetlistsTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.044Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="codecRoundTripsUnicodeSpacesEmptyMembersAndKeepsOrder[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.001"/>
+  <testcase name="codecRejectsDuplicateIdsAndDirtyMembers[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <testcase name="addingFromLibraryCreatesANewSetlistWithThatScoreAndNothingElse[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <testcase name="moveChangesOrderOnlyInsideTargetSetlistAndRejectsBoundaries[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <testcase name="validatesNameByTrimCollapseLengthAndDuplicate[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <testcase name="newIdTakesNextPositiveSuffixEvenAfterGapOrClockFreeData[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <testcase name="originalMembersUseAReservedKeyAndKeepTheSameOrderAndPruneRules[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <testcase name="removeAndPruneNeverTouchOtherSetlists[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <testcase name="addingTwiceOrEmptyIdDoesNotDuplicateOrReuseAnotherSetlist[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <testcase name="renameDeleteAndStrictNameGuard[jvm]" classname="com.guitarscore.app.SetlistsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

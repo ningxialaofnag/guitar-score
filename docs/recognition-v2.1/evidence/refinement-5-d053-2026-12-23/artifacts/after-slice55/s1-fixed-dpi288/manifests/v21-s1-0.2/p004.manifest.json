@@ -1,0 +1,29 @@
+{
+  "schema_version": "recognition.page_manifest/1.0",
+  "page_index": 4,
+  "page_id": "p004",
+  "preprocess_version": "v21-s1-0.2",
+  "render_dpi": 288.0,
+  "source": {"file_hash": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1", "width_px": 2380, "height_px": 3368, "dpi": 288.0},
+  "systems": [
+    {"system_id": "p004-s01", "order": 1, "bbox_in_page": [16.0, 108.0, 2380.0, 372.0], "crop_ref": "derived/v21-s1-0.2/p004/p004-s01.png", "crop_sha256": "6efa7dedc3cf56377fad8ca773c4669fb7a853a3a78a779670df563be723776c", "crop_size_px": [2364, 264], "transform": {"offset_x": 16.0, "offset_y": 108.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.5},
+    {"system_id": "p004-s02", "order": 2, "bbox_in_page": [16.0, 793.0, 2380.0, 1102.0], "crop_ref": "derived/v21-s1-0.2/p004/p004-s02.png", "crop_sha256": "c43c9635932e53b4b3018585fc0a6c7d9074375d8c709351e1653c09b013bd08", "crop_size_px": [2364, 309], "transform": {"offset_x": 16.0, "offset_y": 793.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.49182},
+    {"system_id": "p004-s03", "order": 3, "bbox_in_page": [16.0, 1508.0, 2380.0, 1722.0], "crop_ref": "derived/v21-s1-0.2/p004/p004-s03.png", "crop_sha256": "ddf204377c76b6115c5c603da1055b67d7fb59554064e97e0d4eed45f436cf88", "crop_size_px": [2364, 214], "transform": {"offset_x": 16.0, "offset_y": 1508.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.999457},
+    {"system_id": "p004-s04", "order": 4, "bbox_in_page": [16.0, 2066.0, 2380.0, 2376.0], "crop_ref": "derived/v21-s1-0.2/p004/p004-s04.png", "crop_sha256": "4e4aa82f6e04a2e3d4d25043754b75a313f096accd12a3f19b5c0ee91274f08c", "crop_size_px": [2364, 310], "transform": {"offset_x": 16.0, "offset_y": 2066.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.5}
+  ],
+  "no_staff": false,
+  "quality": {"status": "pass", "checks": [
+    {"name": "resolution", "status": "pass", "actual": "2380x3368", "expected": ">=600x800", "message": null},
+    {"name": "exposure", "status": "pass", "actual": "mean=235.603", "expected": "mean>=40.0", "message": null},
+    {"name": "contrast", "status": "pass", "actual": "range=255", "expected": "range>=28", "message": null},
+    {"name": "sharpness", "status": "pass", "actual": "lapVar=2275.533", "expected": "lapVar>=40.0", "message": null},
+    {"name": "deskew", "status": "pass", "actual": "angleDeg=-0.02", "expected": "abs(angleDeg)<=0.6", "message": null},
+    {"name": "staff_count", "status": "pass", "actual": "systems=4", "expected": "1..12", "message": null}
+  ]},
+  "warnings": [],
+  "stage_versions": [
+    {"name": "s1-page-geometry", "version": "v21-s1-0.2", "params_hash": "9e3f43a9793e4522b427e9ee2cfbcaf7601b31f3284ca16ae9a78b85420299b3"},
+    {"name": "s1-png-encoder", "version": "stored-deflate-png-1.0", "params_hash": "95c275e7de333075fdd5e7b9feed665a1c83dcd496f24d4ddf667e4359ee8ff3"}
+  ],
+  "original_preserved": true
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TuningSummaryTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.046Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="standard_tuning_is_listed_by_string_number_without_octave[jvm]" classname="com.guitarscore.app.TuningSummaryTest" time="0.0"/>
+  <testcase name="drop_d_says_six_is_d_not_e[jvm]" classname="com.guitarscore.app.TuningSummaryTest" time="0.0"/>
+  <testcase name="summary_is_sorted_by_string_number_not_input_order[jvm]" classname="com.guitarscore.app.TuningSummaryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

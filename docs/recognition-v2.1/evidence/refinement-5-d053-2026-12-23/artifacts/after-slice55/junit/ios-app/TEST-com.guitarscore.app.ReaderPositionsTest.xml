@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderPositionsTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.774Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="malformedStoredTextFallsBackToNoPositions[jvm]" classname="com.guitarscore.app.ReaderPositionsTest" time="0.0"/>
+  <testcase name="codecRoundTripKeepsUnicodeIdsAndDropsInvalidPages[jvm]" classname="com.guitarscore.app.ReaderPositionsTest" time="0.0"/>
+  <testcase name="preferencesStoreRoundTripThePositionText[jvm]" classname="com.guitarscore.app.ReaderPositionsTest" time="0.0"/>
+  <testcase name="resumePageIsClampedToCurrentPageCount[jvm]" classname="com.guitarscore.app.ReaderPositionsTest" time="0.0"/>
+  <testcase name="putReaderPositionStoresPagesAndRejectsOutOfRangeValues[jvm]" classname="com.guitarscore.app.ReaderPositionsTest" time="0.0"/>
+  <testcase name="explicitOpenPageWinsOverResumeIncludingTheFirstPage[jvm]" classname="com.guitarscore.app.ReaderPositionsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5ContextAdmissionTest[jvm]" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:49.912Z" hostname="kevindeMacBook-Pro.local" time="0.006">
+  <properties/>
+  <testcase name="validExplicitContextIsAdmittedWithModelVersionAndStandardTuning[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.001"/>
+  <testcase name="incompleteOrInconsistentNonStandardMarkingBlocksInsteadOfFallingBackToStandard[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.001"/>
+  <testcase name="omrSourceMustBeRealOmrImageOrPdfWithWellFormedAssets[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.0"/>
+  <testcase name="unmarkedTuningUsesStandardWhileAFullScoreMarkedNonStandardSnapshotIsAccepted[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.0"/>
+  <testcase name="missingContextIsNotConfusedWithExplicitEmptyValues[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.001"/>
+  <testcase name="stableIdentityAndRevisionAreNotFilledFromPageNumberOrRandomDefaults[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.0"/>
+  <testcase name="tpqMustBeExplicitAndInTheFrozenRange[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.0"/>
+  <testcase name="emptyCollectionsRequireProofButNonEmptyValuesDoNot[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.002"/>
+  <testcase name="emptyRevisionHistoryNeedsHostProofWhileBadTimestampsAreRejected[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.0"/>
+  <testcase name="partsMustBeUniqueAndPerPartPitchOffsetsMustCoverExactlyThoseParts[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.001"/>
+  <testcase name="capoZeroIsExplicitlyAllowedAndOutOfRangeValuesRejected[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ContextAdmissionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

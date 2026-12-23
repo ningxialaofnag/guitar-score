@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PracticeEndToEndTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.703Z" hostname="kevindeMacBook-Pro.local" time="0.168">
+  <properties/>
+  <testcase name="practiceScopeSkipsInitialRestAndFallsBackWhenPageHasNoNotes[jvm]" classname="com.guitarscore.app.practice.PracticeEndToEndTest" time="0.001"/>
+  <testcase name="standard_acceptance_detects_80_percent_of_injected_errors_with_few_false_alarms[jvm]" classname="com.guitarscore.app.practice.PracticeEndToEndTest" time="0.098"/>
+  <testcase name="practiceControllerReportsRangeAndKeepsDocumentLinearOffset[jvm]" classname="com.guitarscore.app.practice.PracticeEndToEndTest" time="0.0"/>
+  <testcase name="ignore_last_problem_feeds_ignored_error_note_ids_for_ignore_rate[jvm]" classname="com.guitarscore.app.practice.PracticeEndToEndTest" time="0.003"/>
+  <testcase name="strict_mode_still_produces_a_report_and_moves_the_cursor[jvm]" classname="com.guitarscore.app.practice.PracticeEndToEndTest" time="0.066"/>
+  <testcase name="practiceFromSecondPageStartsAtItsFirstNoteAndRebasesContractIndices[jvm]" classname="com.guitarscore.app.practice.PracticeEndToEndTest" time="0.0"/>
+  <system-out><![CDATA[T-0508 E2E STANDARD: total=20 judged=20 correct=12 wrong=5 missed=3 extra=2 undetermined=0 accuracy=0.6 detected=10/10 wrongDetected=5 missedDetected=3 extraDetected=2 falsePositives=0/12 maxLatency=0.1124s meanLatency=0.1064s latencySamples=17 blocks=961
+T-0508 E2E STRICT: accuracy=0.6 judged=20 falsePositives=0/12 maxLatency=0.1124s
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LibraryHomeTextTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:14.949Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="composerWithoutYearsIsUnchanged[jvm]" classname="com.guitarscore.app.LibraryHomeTextTest" time="0.001"/>
+  <testcase name="bilingualUsesTranslatedTitleWithOriginalSubtitle[jvm]" classname="com.guitarscore.app.LibraryHomeTextTest" time="0.0"/>
+  <testcase name="originalCardShowsFileNameWithoutExtensionAndPages[jvm]" classname="com.guitarscore.app.LibraryHomeTextTest" time="0.0"/>
+  <testcase name="originalModeKeepsOriginalAndStripsYears[jvm]" classname="com.guitarscore.app.LibraryHomeTextTest" time="0.0"/>
+  <testcase name="translatedModeUsesTranslatedOnly[jvm]" classname="com.guitarscore.app.LibraryHomeTextTest" time="0.0"/>
+  <testcase name="scrollReturnsToTopOnlyWhenLibraryContextActuallyChanges[jvm]" classname="com.guitarscore.app.LibraryHomeTextTest" time="0.001"/>
+  <testcase name="missingTranslationFallsBackToOriginal[jvm]" classname="com.guitarscore.app.LibraryHomeTextTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

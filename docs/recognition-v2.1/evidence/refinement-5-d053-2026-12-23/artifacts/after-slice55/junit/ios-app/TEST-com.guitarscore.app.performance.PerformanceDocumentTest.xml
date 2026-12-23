@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PerformanceDocumentTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.604Z" hostname="kevindeMacBook-Pro.local" time="0.05">
+  <properties/>
+  <testcase name="repeated_sections_are_timed_in_actual_playback_order[jvm]" classname="com.guitarscore.app.performance.PerformanceDocumentTest" time="0.005"/>
+  <testcase name="performance_layout_is_independent_of_page_layout[jvm]" classname="com.guitarscore.app.performance.PerformanceDocumentTest" time="0.006"/>
+  <testcase name="every_bundled_score_has_a_usable_performance_document[jvm]" classname="com.guitarscore.app.performance.PerformanceDocumentTest" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

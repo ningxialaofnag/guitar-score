@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OriginalInkTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.689Z" hostname="kevindeMacBook-Pro.local" time="0.004">
+  <properties/>
+  <testcase name="historyUndoRedoAndNewEditDropsRedoBranch[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.0"/>
+  <testcase name="builderClampsToPageAndBuildsNormalizedStroke[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.001"/>
+  <testcase name="codecRejectsUnknownMalformedOutOfRangeAndTruncatedInk[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.0"/>
+  <testcase name="editingAddsErasesAndClearsOnlyRequestedPages[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.0"/>
+  <testcase name="deletingOriginalClearsItsInkFileButLeavesOtherOriginals[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.0"/>
+  <testcase name="pageEditKeepsInkOnSamePageAndRotatesWithPage[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.002"/>
+  <testcase name="codecRoundTripsAllPagesColorsAndWidths[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.0"/>
+  <testcase name="eraserHitsNearestStrokeOnCurrentPageWithinTolerance[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.001"/>
+  <testcase name="normalizedPointTurnsClockwiseAndMatchesPdfRotation[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.0"/>
+  <testcase name="storeMigrationWritesNewIdThenClearsOldAndCanDropLastInk[jvm]" classname="com.guitarscore.app.OriginalInkTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

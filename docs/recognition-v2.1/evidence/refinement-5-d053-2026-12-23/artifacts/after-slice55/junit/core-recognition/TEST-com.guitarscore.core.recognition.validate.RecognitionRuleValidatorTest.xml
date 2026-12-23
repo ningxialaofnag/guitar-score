@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="RecognitionRuleValidatorTest[jvm]" tests="46" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:51.287Z" hostname="kevindeMacBook-Pro.local" time="0.021">
+  <properties/>
+  <testcase name="r04_persistingSameAlterPasses[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.002"/>
+  <testcase name="r08_fingeringOnRestAndIllegalValueFail[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r11_overlappingTextRegionsAreWarnings[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r01_underfullNonPickupMeasureFails[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r05_voiceAcrossStaffsAndNegativeOnsetFail[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r04_samePitchAlterChangeInsideMeasureFails[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.002"/>
+  <testcase name="r09_missingPitchZeroWidthBoxAndDuplicateIdFail[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r09_rejectsDuplicateObservationAndV10WithObservations[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.002"/>
+  <testcase name="r09_danglingUncertaintyAndWrongPageIdFail[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r06_tieOnRestFails[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r01_onlyFirstMeasurePickupIsExempt[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r04_accidentalObservationDefersMultiReferenceAndLeavesInvalidReferencesToR09[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r01_fullMeasuresAndTripletsPass[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r08_validLeftRightFingersPass[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r01_chordsSameOnsetCountOnceAndMissingDurationIsUnknownNotZero[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r12_unknownSymbolIsPerItemWarningWithLocalBbox[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r06_tieAcrossLinesUsesCarryWithoutFalseUnclosedError[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r10_wrongValueMissingDurationAndInvalidTypeDotsFail[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r06_matchingTieSamePitchPasses[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r10_invalidRationalZeroDurationAndBadTupletFail[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r11_disjointTextAndUnknownPass[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r13_clefOrKeyOrTimeMismatchFails[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r09_completeNormalizedLinePasses[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r07_unmatchedStopUnclosedStartAndRestEndpointFail[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r07_startStopOnNotesPassAndOneNoteSlurPasses[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r03_explicitLaterMeasureKeyChangeIsAllowed[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r02_consecutiveNumbersAcrossStartContextPass[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r04_accidentalObservationConflictDoesNotRemoveLegacyScopeViolation[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r03_topKeyAndFirstMeasureKeyConflictFails[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r05_sameVoiceOverlapFails[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r04_exposesStructuredSubcaseIdentityIndependentOfMessageText[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r13_callerMarkedStartChangeAndInternalAttributeChangeAreAllowed[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r06_unmatchedStopWrongPitchAndUnclosedStartFail[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r04_accidentalObservationPointwiseCheckDoesNotUseKeyOrChangeV10Behaviour[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r04_otherOctaveAndNewMeasureDoNotInherit[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r04_accidentalObservationMismatchIgnoresConfidenceAndChecksAllGlyphValues[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r09_acceptsValidV11ObservationsAndRejectsDanglingOrWrongSubject[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r02_gapOrWrongStartFails[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r05_chordsAtSameOnsetAndSequentialNotesPass[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r04_accidentalObservationMismatchReportsSingleTargetEvidence[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="r07_crossLineCarryClosesSlur[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r13_matchingExpectedStartPasses[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r04_accidentalObservationConsistentWithSingleTargetPassesForAllGlyphs[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="validatorIsReadOnlyDeterministicAndAllViolationIdsAreUnique[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <testcase name="r10_plainDottedDoubleDottedAndTripletDurationsPass[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.001"/>
+  <testcase name="rationalParsingIsExactAndRejectsDecimal[jvm]" classname="com.guitarscore.core.recognition.validate.RecognitionRuleValidatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

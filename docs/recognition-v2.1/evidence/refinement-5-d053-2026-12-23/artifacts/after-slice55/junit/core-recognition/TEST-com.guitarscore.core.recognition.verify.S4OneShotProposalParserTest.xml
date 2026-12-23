@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S4OneShotProposalParserTest[jvm]" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:51.421Z" hostname="kevindeMacBook-Pro.local" time="0.012">
+  <properties/>
+  <testcase name="rejectsUnknownActionAndAllActionPatchMatrixViolations[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.003"/>
+  <testcase name="ruleFalsePositiveIsOnlyParsedAsSyntaxNotAsExecutionPermission[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.001"/>
+  <testcase name="rejectsPatchKeysMissingOrExtraEvenWhenEventIsComplete[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="rejectsBlankExpectedRedPointIdAsCallerError[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="acceptedAccidentalObservationReplaceAndRemoveUseClosedStrictShapes[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.003"/>
+  <testcase name="rejectsRootNotObjectAndMissingOrExtraRootKeys[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.001"/>
+  <testcase name="acceptedInsertRemoveAndRemoveUnknownSymbolAreClosedVariants[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.001"/>
+  <testcase name="rejectsWrongVersionAndRedPointBinding[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="rejectsIncompleteExtraOrInvalidEventFields[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="rejectsOversizedResponseBeforeJsonParsing[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="rejectsMarkdownProseDuplicateKeysTrailingAndTruncatedJson[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.001"/>
+  <testcase name="acceptedReplaceEventUsesAllTwentyTwoFieldsFromFrozenDecoder[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="acceptedUncertainKeepsBindingAndReasonAndAllowsJsonWhitespace[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="rejectsMalformedOrNonAccidentalObservationPatches[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="rejectsHostOwnedOrExtraRootFieldsInsteadOfTrustingThem[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.001"/>
+  <testcase name="rejectsGenericOrUnknownObservationPatchAndUnknownPatchKind[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="rejectsBlankReasonAndBlankIds[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="strictJsonPreservesNumberLexemeForProtocolIntegerChecks[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <testcase name="rejectsDecimalExponentStringAndOutOfRangeProtocolIntegers[jvm]" classname="com.guitarscore.core.recognition.verify.S4OneShotProposalParserTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

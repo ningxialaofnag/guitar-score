@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ExifOrientationTest[jvm]" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.244Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="stopsScanningAtStartOfScan[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="nonJpegAndTruncatedBytesAreNormal[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="rotationsSwapDimensions[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.001"/>
+  <testcase name="readsOrientationFromLittleEndianExif[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="normalKeepsPixelsAndDimensions[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="rotate90TwiceEqualsRotate180[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="skipsNonExifApp1AndApp0BeforeExif[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="transposesMatchExifDefinitions[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="rejectsMismatchedRgbLength[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="readsOrientationFromBigEndianExif[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="flipsAndRotate180KeepDimensions[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <testcase name="unknownOrMissingOrientationStaysNormal[jvm]" classname="com.guitarscore.app.omr.ExifOrientationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

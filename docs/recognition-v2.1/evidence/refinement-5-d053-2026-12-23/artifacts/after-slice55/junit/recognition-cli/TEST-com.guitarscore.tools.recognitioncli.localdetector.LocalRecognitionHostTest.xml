@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.guitarscore.tools.recognitioncli.localdetector.LocalRecognitionHostTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.097Z" hostname="kevindeMacBook-Pro.local" time="0.191">
+  <properties/>
+  <testcase name="badInputAndMissingSystemFailClosedWithProtocolError" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalRecognitionHostTest" time="0.184"/>
+  <testcase name="productCarrierUsesVerifiedHostBoundaryAndCachesVerifiedSuccess" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalRecognitionHostTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -2008,3 +2008,37 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮首次真正把当前最终 App 放到原 15 页整本入口，立即发现第 1 页就无法进入校对，0 页/0 本成功；因此「最终模拟器/最终 App 整本入口」不是待补材料而是**实际阻断**。剩余曲线/关系、固定独立真值全字段及整本准确率/耗时也仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，不宣称达标。**新登记 D-108**（最终 App 2380px S1 分行错配导致页1 `p000-s05/n005` 缺时值、整本入口阻断；未修）。
 
 **下一轮仍只继续 D-053**：优先处理其当前验收的直接阻断 **D-108**——只修“最终 App 的 PDF 2380px 渲染路径与 600dpi 基线 S1 分行不一致”的根因，不靠降低识别/验收标准、改真值或绕开真实入口；修后重跑真实 15 页整本入口并保留成功/失败原证，同时不开始 #06、不宣称整本准确率、G-A、G-B 或 iPad 验收。
+
+## 60. 第五十五段：修复 D-108 的 2380px 紧凑 TAB 护栏；真实 App 从 1/7 前进到 1/4，但第 1 页仍被既有 D-053 缺行阻断（2026-12-23，仍 running，未验收）
+
+**计划出处**：精修 #05 D-053，第五十五段；只处理上一段登记的直接阻断 D-108。**完成项**：给 S1 补 2380px 路径的 TAB 隔离，不降低任何现有阈值；重建最终 App 并在全新隔离克隆模拟器上重跑真实 15 页整本入口。App 已不再把 4 个五线谱+TAB 系统误分成 7 组，真实界面显示 **“本地检测器读取第 1/4 行”**；但第 1 页随后因既有 D-053 的 `p000-s03/n005` 缺 raw 行/缺时值而拒绝合成。**D-108 已修复并在真实 App 验收；D-053 仍未关闭，不开始 #06。**
+
+### 60.1 最小实现：2380px 紧凑 TAB 六线只用于排除“被误当五线谱的 TAB 五行”
+
+- 现有 600dpi TAB 护栏线距 `38–60px`、最少 4 条线；真实 2380px 路径的 TAB 线距约为其 0.48 倍（本页 20–22px），旧护栏完全找不到，而 `classifyRuns` 在部分系统只看到五条连续长横线（TAB 顶线被品位数字打断），把 TAB 当做五线谱。600dpi 原有的 4 条/38–60px 规则保持不变。
+- [PreprocessConfig](../../../../core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/preprocess/PageImage.kt) 新增紧凑护栏参数：线距 **18.2–28.8px**、原始行墨迹中至少 **6** 条等距线、五线谱候选至少 **4** 条线在 **5.0px** 容差内与这些线对齐。参数全部进入 S1 参数哈希，新 `s1-page-geometry` 哈希 `9e3f43a9…99b3`（旧 `71bf7717…6219b`）；版本仍 `v21-s1-0.2`，权重/检测器 runtime params/冻结契约不变。
+- [S1PagePreprocessor](../../../../core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/preprocess/S1PagePreprocessor.kt) 把原 TAB 行带扫描抽成可传入线距范围的 `tabLineRuns`；默认路径仍用原参数。新增紧凑扫描只用于识别并丢弃五条线的伪系统，**不扩裁图、不改旧 `tabTops` 裁剪、不改检测器输入或任何音高/节奏阈值**；真实页警告明确写“已按紧凑 TAB 六线证据跳过 N 组”。早期 staff_count/无谱判定也使用同一过滤，避免报告 7 个系统后实际只送 4 个的自相矛盾。
+- [S1PreprocessTest](../../../../core/recognition/src/commonTest/kotlin/com/guitarscore/core/recognition/preprocess/S1PreprocessTest.kt) 新增 2 条：2380px 下“顶线被数字打断成短段的 6 线 TAB + 1 个真五线谱”必须只输出 1 个真系统并写紧凑隔离警告；单独五线谱即使线距恰落在紧凑范围（20px）也绝不因只有五条线被误删。全部 **20/20** S1 单测通过。
+
+### 60.2 全部 15 页的 S1 前后：2380px 78→63，与 600dpi 的 63 系统逐页相同
+
+- 先保留修复前的同 PDF 2380px/600dpi 全页 manifest，再用修复后的同一 CLI 重建并跑同样两套输入。修复前 2380px 每页系统数为 `[7,4,4,6,4,7,5,5,4,5,7,6,4,6,4]`，合计 **78**；修复后为 `[4,4,4,4,4,4,4,4,4,4,5,5,4,5,4]`，合计 **63**，与 600dpi 的 **63** 逐页相同。受影响的 9 页正是修复前把 TAB 误当 staff 的页。
+- 第 1 页实测 2380×3368、dpi=288、质量 `pass`：修复前 7 个系统、线距 `[14.5,21.7,14.5,22.0,14.5,22.0,15.0]`；修复后 **4 个系统**、线距 `[14.5,14.5,14.499565,15.0]`。每个保留系统的 `crop_sha256`/bbox/transform 与修复前同内容真五线谱逐一相同；600dpi 的 15 页 manifest 除 S1 参数哈希外逐字段不变。
+- 全页前后 manifest 见 [修复前 2380px](artifacts/after-slice55/s1-prefix-dpi288/manifests/v21-s1-0.2)、[修复后 2380px](artifacts/after-slice55/s1-fixed-dpi288/manifests/v21-s1-0.2)、[修复前 600dpi](artifacts/after-slice55/s1-prefix-dpi600/manifests/v21-s1-0.2)、[修复后 600dpi](artifacts/after-slice55/s1-fixed-dpi600/manifests/v21-s1-0.2)。
+
+### 60.3 真实最终 App 复核：D-108 的 1/7 分行错配已消除，但未进入校对，0 页保存
+
+- 用当前源码重新执行 `ios/build_app.sh` 与 `:tools:recognition-cli:installDist`；新 App 可执行 SHA-256 **`5199d534275b9e156570a6fec59375a9861757635036b459a648bbfbf4f330e8`**（旧 `c3cdba68…e952`），候选与全新隔离克隆 `D053-FinalEntry-R146`（`7529E495-FB82-4B01-9AC5-616EAFE225E5`）内安装二进制同值。检测宿主/Python 源/权重/params 仍 `8d80eac9…36ba` / `0d62838e…22cd` / `20a813f4…9b55`。
+- 全新克隆由上一测试克隆关闭后克隆并用 `simctl erase` 清零；原始 15 页 PDF（`36f29a89…70b1`）字节不变，由系统文件选择器真实导入为 **“彝族舞曲（杨雪霏版）, 15 页”**。接口预检仍通过，实际点识别后日志记录 **`D053R146 DETECTOR page=1 saw=true progress=新识别：本地检测器读取第 1/4 行`**；不再出现修复前的 **1/7** 或 `p000-s05/n005` 错误。
+- 随后第 1 页仍无法进入校对，界面原文：**`新识别事件 p000-s03/n005 缺少可解析时值，拒绝合成占位谱`**。XCUITest 在 **86.507 秒、exit 65** 失败，日志无任何 `READY / SAVED / WHOLE_BOOK_OPENED / COMPLETED` 里程碑；**页 1 未保存，整本未生成**。这不是新的独立缺陷编号，而是 D-053 一直登记在案的缺 raw 行/缺时值残余，在 D-108 修复后第一次由真实最终 App 暴露；不能将 D-053 关闭。
+- 截图：[第 1 页原图](artifacts/after-slice55/screens/r146-page1-01-original.png)、[预检](artifacts/after-slice55/screens/r146-page1-02-preflight.png)、[新失败界面](artifacts/after-slice55/screens/r146-page1-03-failed.png)、[15 页导入卡片](artifacts/after-slice55/screens/r146-00-imported.png)；[真实 UI 日志](artifacts/after-slice55/logs/xcodebuild-whole-book.log)、[新 App/克隆身份](artifacts/after-slice55/simulator-identities.json)、[宿主身份](artifacts/after-slice55/host-identity.json)、[UI 驱动](artifacts/after-slice55/test/D053R146WholeBookTests.swift)。
+
+### 60.4 同页确定性复现与验证：4 系统真实 local-detect 输出与 App 报错对象逐字段相同
+
+- 对修复后的 2380px S1 `p000.manifest.json` 以同身份真实 `local-detect`，exit **0**、stderr **空**、4/4 系统身份与结果 SHA 绑定。事件数 **30 / 34 / 48 / 61**；`p000-s03` 48 事件 / 3 小节（实际分布 `[12,17,19]`），其中 **6 条缺 type、6 条缺 duration、24 条缺 onset**，缺 duration 的 ID 是 `n005,n008,n014,n017,n020,n023`。首个 `n005`：D6、confidence **0.618**、type/duration/onset 均 null、voice=`unassigned`，与真实 App 错误完全一致。输出见 [local-detect stdout](artifacts/after-slice55/logs/local-detect-fixed288.stdout)、[stderr](artifacts/after-slice55/logs/local-detect-fixed288.stderr)、[p000-s03 结果](artifacts/after-slice55/after-fix-detect/p000-s03.json)。
+- 回归：核心识别 JVM **380/380**（31 文件，含 S1 20/20）、App JVM **914/914**（112 文件）、CLI **29/29**（8 文件）、本地检测 Python **98/98**；`ios/build_app.sh` 成功重建真实候选。完整 [Gradle 回归日志](artifacts/after-slice55/logs/gradle-regression.log)、[Python 日志](artifacts/after-slice55/logs/python-unittest.log)、[JUnit 归档](artifacts/after-slice55/junit)。
+- 独立审计不导入生产者/App，重读新旧全页 manifests、候选/安装二进制、PDF/克隆夹具、真实 UI 日志/截图、检测 stdout/结果、JUnit：**36/36 pass**，`D108_fixed_verified=true`、`acceptance_claimed=false`、`D053_closed=false`。见 [审计脚本](audit_d053_r146_compact_tab_fix.py)、[审计报告](artifacts/after-slice55/audit-r146-compact-tab-fix.json)、[验证汇总](artifacts/after-slice55/validation-summary.json)。
+
+- **并未验收**：D-108 的“最终 App 2380px 把 TAB 误分五线谱”已消除并在真实 App 验证，但 D-053 仍因 `p000-s03` 的 6 条缺 raw 行/缺时值在页 1 拒收；剩余曲线/关系、固定独立真值完整字段、整本准确率与耗时均未完。累计仍关闭 **23**、公开队列 **50**、归档 **33**，D-053 唯一 running；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒都没有同包实测，未宣称达标。**未新增独立缺陷编号**：下一阻断是既有 D-053 残余，不是 D-108 复发。
+
+**下一轮只继续 D-053**：处理当前页 1 第一个阻断 `p000-s03` 的 6 条缺 raw 行/缺时值（不得降置信度门、不编造占位符），再重跑真实入口；不开始 #06。

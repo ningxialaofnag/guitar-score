@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="UserLibraryTest[jvm]" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.047Z" hostname="kevindeMacBook-Pro.local" time="0.016">
+  <properties/>
+  <testcase name="adopt_pending_imports_moves_inbox_files_into_library_and_skips_bad_ones[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.001"/>
+  <testcase name="mxl_import_is_unpacked_to_its_root_xml_and_keeps_the_same_score_id[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.004"/>
+  <testcase name="reimporting_same_bytes_is_idempotent[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.002"/>
+  <testcase name="broken_mxl_is_rejected_before_any_write[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.002"/>
+  <testcase name="import_parses_metadata_from_musicxml_and_lists_it[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.001"/>
+  <testcase name="score_id_path_traversal_is_rejected_before_any_write[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.0"/>
+  <testcase name="malformed_musicxml_is_rejected_and_does_not_enter_the_library[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.0"/>
+  <testcase name="corrupt_stored_file_is_skipped_not_fatal[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.001"/>
+  <testcase name="photo_filename_title_becomes_readable_default[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.001"/>
+  <testcase name="score_ids_that_differ_only_by_case_are_rejected_before_overwrite[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.002"/>
+  <testcase name="delete_removes_user_score_from_storage[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.001"/>
+  <testcase name="read_bytes_dispatches_by_source_and_missing_user_score_is_null[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.0"/>
+  <testcase name="entries_are_rescanned_from_storage_so_a_new_instance_sees_them[jvm]" classname="com.guitarscore.app.UserLibraryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

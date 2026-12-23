@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LineResultParserTest[jvm]" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.539Z" hostname="kevindeMacBook-Pro.local" time="0.017">
+  <properties/>
+  <testcase name="lineResult10RejectsObservationsAnd11RequiresObservations[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.001"/>
+  <testcase name="parsesCompleteLineResultWithoutLosingFields[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.0"/>
+  <testcase name="rejectsMissingRequiredFieldsEvenWhenNullable[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.0"/>
+  <testcase name="rejectsInvalidPatternsAndBounds[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.001"/>
+  <testcase name="rejectsDuplicateObservationIdAndDanglingEventReference[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.004"/>
+  <testcase name="rejectsInputOverConfiguredSizeBeforeParsing[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.0"/>
+  <testcase name="rejectsFieldsOutsideSchemaAtNestedLevels[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.0"/>
+  <testcase name="rejectsMarkdownFenceAndTrailingProse[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.001"/>
+  <testcase name="rejectsInvalidObservationEnumAndDuplicateEventIds[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.004"/>
+  <testcase name="noteOnlyObservationRejectsRestButTupletMayReferenceRest[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.001"/>
+  <testcase name="rejectsDuplicateKeysAndMalformedJson[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.001"/>
+  <testcase name="rejectsInvalidEnumsAndSchemaVersion[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.0"/>
+  <testcase name="parsesLineResult11WithAllEightObservationKinds[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.002"/>
+  <testcase name="rejectsOutOfRangeAndNonIntegralNumbers[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.001"/>
+  <testcase name="distinguishesNullableFieldsFromMissingFields[jvm]" classname="com.guitarscore.core.recognition.identify.LineResultParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="BundledLibraryTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:08.848Z" hostname="kevindeMacBook-Pro.local" time="0.003">
+  <properties/>
+  <testcase name="entries_have_unique_ids_and_bundled_assets[jvm]" classname="com.guitarscore.app.BundledLibraryTest" time="0.002"/>
+  <testcase name="unknown_id_and_missing_asset_are_null_not_crash[jvm]" classname="com.guitarscore.app.BundledLibraryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

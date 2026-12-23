@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OriginalRecognitionMigrationTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.701Z" hostname="kevindeMacBook-Pro.local" time="0.008">
+  <properties/>
+  <testcase name="appendedPageWaitsForItsOwnRecognitionThenReusesTheSameBookId[jvm]" classname="com.guitarscore.app.OriginalRecognitionMigrationTest" time="0.002"/>
+  <testcase name="removedPageDropsOnlyItsSavedPageAndRebuildsTheRemainingBook[jvm]" classname="com.guitarscore.app.OriginalRecognitionMigrationTest" time="0.002"/>
+  <testcase name="reorderedOriginalMovesSavedPagesAndKeepsTheExistingBookId[jvm]" classname="com.guitarscore.app.OriginalRecognitionMigrationTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

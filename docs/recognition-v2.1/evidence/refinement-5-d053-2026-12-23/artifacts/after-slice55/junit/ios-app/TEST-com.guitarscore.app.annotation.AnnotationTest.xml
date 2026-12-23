@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AnnotationTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.092Z" hostname="kevindeMacBook-Pro.local" time="0.088">
+  <properties/>
+  <testcase name="stroke_offsets_are_relative_to_the_anchor_not_the_screen[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.008"/>
+  <testcase name="editing_undo_clear_and_ids_are_scoped_per_page[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.0"/>
+  <testcase name="input_to_anchor_pipeline_fits_well_inside_the_50ms_budget[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.019"/>
+  <testcase name="demo_stroke_is_anchored_and_resolves_on_both_layouts[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.015"/>
+  <testcase name="compound_annotations_are_not_valid_so_they_do_not_overwrite_anything[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.008"/>
+  <testcase name="platform_store_saves_loads_and_clears_a_score[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.003"/>
+  <testcase name="builder_keeps_stroke_scale_invariant_and_anchor_identity_constant_across_zooms[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.007"/>
+  <testcase name="rebuilding_the_same_score_keeps_the_anchor_and_does_not_drift[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.013"/>
+  <testcase name="codec_round_trips_all_fields_and_rejects_corrupt_files[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.0"/>
+  <testcase name="sync_bridge_delivers_all_four_events_in_both_directions[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.001"/>
+  <testcase name="safe_annotation_id_strips_path_separators[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.0"/>
+  <testcase name="overlay_paths_use_renderer_transform_and_report_lost_anchors[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.007"/>
+  <testcase name="launch_arguments_parse_annotation_flags_and_zoom[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.0"/>
+  <testcase name="nearest_anchor_resolves_to_itself_and_reproduces_the_logical_point[jvm]" classname="com.guitarscore.app.annotation.AnnotationTest" time="0.007"/>
+  <system-out><![CDATA[annotation bench: input=0.002673 ms/point (budget 50 ms), overlay(frame)=1.095 ms for 50 strokes (2000 points)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

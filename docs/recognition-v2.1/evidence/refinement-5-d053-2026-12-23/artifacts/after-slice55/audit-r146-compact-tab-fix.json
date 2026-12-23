@@ -1,0 +1,353 @@
+{
+  "schema": "d053.audit.slice55/1.0",
+  "total": 36,
+  "passed": 36,
+  "pass": true,
+  "checks": [
+    {
+      "name": "candidate and installed R146 App are the same rebuilt binary",
+      "pass": true,
+      "detail": "5199d534275b9e156570a6fec59375a9861757635036b459a648bbfbf4f330e8"
+    },
+    {
+      "name": "R146 App binary is distinct from the R145 blocker candidate",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "detector worker/weights/params identity matches the current lock",
+      "pass": true,
+      "detail": {
+        "source_sha256": "8d80eac96350b0169805cb116a5cec556df2d177cd7c93c3c610033822d936ba",
+        "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55"
+      }
+    },
+    {
+      "name": "PDF under test is the unchanged original fifteen-page book",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "R146 clone is the separate device recorded in identities",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "clone fixture remains byte-identical to the original PDF",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all 15 fixed 2380px S1 pages pass with no-staff false",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all 15 fixed 600dpi S1 pages pass with no-staff false",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "fixed 2380px page system counts equal the validated 600dpi counts on all pages",
+      "pass": true,
+      "detail": {
+        "dpi288": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          4,
+          5,
+          4
+        ],
+        "dpi600": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          4,
+          5,
+          4
+        ]
+      }
+    },
+    {
+      "name": "fixed 2380px totals are 63 systems, down from 78 before the fix",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "every fixed 2380px retained line spacing is real staff spacing (below compact TAB 18.2px)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all 15 manifests bind the new S1 page-geometry params hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "page 1 at the actual App 2380px scale is now exactly 4 true staff systems",
+      "pass": true,
+      "detail": [
+        [
+          "p000-s01",
+          [
+            16.0,
+            404.0,
+            2380.0,
+            614.0
+          ],
+          14.5,
+          "12b23ee00463f37d96b15a4285624235b51c5c227030023560fae8b9691984b3"
+        ],
+        [
+          "p000-s02",
+          [
+            16.0,
+            960.0,
+            2380.0,
+            1182.0
+          ],
+          14.5,
+          "e1a1ce7bf137abe1be37c05cee973d13853f1491a8c688e7cf88d4e356b9d888"
+        ],
+        [
+          "p000-s03",
+          [
+            16.0,
+            1545.0,
+            2380.0,
+            1854.0
+          ],
+          14.499565,
+          "5b3c7aac4400e0918324f19ac46b9790d8e5f80d2b65045cc5c8ebce303302f0"
+        ],
+        [
+          "p000-s04",
+          [
+            16.0,
+            2228.0,
+            2380.0,
+            2470.0
+          ],
+          15.0,
+          "0b7bae12d6cb84ef3ab9db3879a955a720a502c8b73e8a4a1a6a43af40b97284"
+        ]
+      ]
+    },
+    {
+      "name": "page 1 warning records exactly three compact TAB false staff candidates rejected",
+      "pass": true,
+      "detail": [
+        "已按紧凑 TAB 六线证据跳过 3 组被误识别为五线谱的 TAB 行。"
+      ]
+    },
+    {
+      "name": "affected pages record only the compact TAB rejections as staff-count changes",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "600dpi system geometry/manifest content is unchanged apart from the S1 params hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real UI imports the original book as 15 pages",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real UI now shows four local-detector lines rather than seven",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real UI no longer reports the R145 p000-s05/n005 missing-duration failure",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real UI now fails at existing D-053 p000-s03/n005 missing duration before proofreading",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "R146 UI test exits 65 in 86.507s with zero READY/SAVED/WHOLE_BOOK milestones",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "actual PNG screenshot exists and is nonempty: r146-00-library-before.png",
+      "pass": true,
+      "detail": {
+        "sha256": "88665035579695c5c07b3b5f64314a46b48ef7be4ba3451828f2697a03803812",
+        "bytes": 136489
+      }
+    },
+    {
+      "name": "actual PNG screenshot exists and is nonempty: r146-00-imported.png",
+      "pass": true,
+      "detail": {
+        "sha256": "a630e046a3b4e9f59fa0852403be9791ea63f5a5fa151c43f0976adc260e62cd",
+        "bytes": 330513
+      }
+    },
+    {
+      "name": "actual PNG screenshot exists and is nonempty: r146-page1-01-original.png",
+      "pass": true,
+      "detail": {
+        "sha256": "9d5d8eb539547ace198dd5761b90f9173914f72104a01550a8e6aa7eca67e5de",
+        "bytes": 1271265
+      }
+    },
+    {
+      "name": "actual PNG screenshot exists and is nonempty: r146-page1-02-preflight.png",
+      "pass": true,
+      "detail": {
+        "sha256": "1c4170e14d6b5da86b8b62e106d9f90dfeccdc05ef830585beb2ac7f0d4ee52d",
+        "bytes": 705005
+      }
+    },
+    {
+      "name": "actual PNG screenshot exists and is nonempty: r146-page1-03-failed.png",
+      "pass": true,
+      "detail": {
+        "sha256": "256b7f0585c22e91acdf911c92d9bb49a56c76f3afa73147406fb98d53538972",
+        "bytes": 178975
+      }
+    },
+    {
+      "name": "fixed-path real detector exits 0 with empty stderr and worker identity bound",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "deterministic fixed-path p000-s03 has 48 events",
+      "pass": true,
+      "detail": [
+        12,
+        17,
+        19
+      ]
+    },
+    {
+      "name": "p000-s03 has exactly six missing type, six missing duration and 24 null onset",
+      "pass": true,
+      "detail": {
+        "ids_missing_duration": [
+          "n005",
+          "n008",
+          "n017",
+          "n023",
+          "n020",
+          "n014"
+        ]
+      }
+    },
+    {
+      "name": "n005 deterministically matches the real App refusal",
+      "pass": true,
+      "detail": {
+        "id": "n005",
+        "kind": "note",
+        "step": "D",
+        "alter": 0,
+        "octave": 6,
+        "duration": null,
+        "type": null,
+        "dots": 0,
+        "rest": false,
+        "grace": false,
+        "voice": "unassigned",
+        "staff": 1,
+        "onset": null,
+        "tie": null,
+        "slur": null,
+        "tuplet": null,
+        "notehead": null,
+        "finger_left": null,
+        "finger_right": null,
+        "tech": null,
+        "bbox": [
+          0.128992,
+          0.329582,
+          0.137311,
+          0.374598
+        ],
+        "confidence": 0.618
+      }
+    },
+    {
+      "name": "all four fixed-path line results parse as JSON and keep their own unique IDs",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "core recognition JVM regression is 380/380 across 31 files",
+      "pass": true,
+      "detail": {
+        "files": 31,
+        "tests": 380,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "App JVM regression is 914/914 across 112 files",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "tests": 914,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "recognition CLI tests are 29/29 across 8 files",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "local-detector Python regression is 98/98",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "scope stayed D-108 S1 compact TAB guard and its tests (no raw/weights/threshold-lowering/contract edits)",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "acceptance_claimed": false,
+  "D108_fixed_verified": true,
+  "D053_closed": false,
+  "next_blocker_is_existing_D053_p000_s03_missing_duration": true,
+  "GA_G_B_claimed": false
+}

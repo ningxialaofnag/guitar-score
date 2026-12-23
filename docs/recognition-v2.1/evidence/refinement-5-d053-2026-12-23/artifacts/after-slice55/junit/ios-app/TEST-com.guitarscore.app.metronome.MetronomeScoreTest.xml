@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="MetronomeScoreTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.231Z" hostname="kevindeMacBook-Pro.local" time="0.003">
+  <properties/>
+  <testcase name="per_score_settings_round_trip_with_spaces_and_chinese_ids[jvm]" classname="com.guitarscore.app.metronome.MetronomeScoreTest" time="0.0"/>
+  <testcase name="score_start_reads_first_tempo_and_common_meter[jvm]" classname="com.guitarscore.app.metronome.MetronomeScoreTest" time="0.002"/>
+  <testcase name="score_ownership_is_released_only_when_leaving_that_score[jvm]" classname="com.guitarscore.app.metronome.MetronomeScoreTest" time="0.0"/>
+  <testcase name="score_start_ignores_unavailable_fields_instead_of_inventing_them[jvm]" classname="com.guitarscore.app.metronome.MetronomeScoreTest" time="0.001"/>
+  <testcase name="corrupt_per_score_settings_are_rejected_as_a_whole[jvm]" classname="com.guitarscore.app.metronome.MetronomeScoreTest" time="0.0"/>
+  <testcase name="score_start_apply_preserves_other_fields_and_matches_only_when_applied[jvm]" classname="com.guitarscore.app.metronome.MetronomeScoreTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

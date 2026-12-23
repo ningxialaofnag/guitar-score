@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="PageManifestJsonEncodingTest[jvm]" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.564Z" hostname="kevindeMacBook-Pro.local" time="0.003">
+  <properties/>
+  <testcase name="nonFiniteManifestNumbersAreRejectedByEncoder[jvm]" classname="com.guitarscore.core.recognition.page.PageManifestJsonEncodingTest" time="0.001"/>
+  <testcase name="parseReturnsExactlyTheCanonicalizedManifestAndReencodesIdentically[jvm]" classname="com.guitarscore.core.recognition.page.PageManifestJsonEncodingTest" time="0.001"/>
+  <testcase name="coreEncoderMatchesPreChangeCliGoldenBytes[jvm]" classname="com.guitarscore.core.recognition.page.PageManifestJsonEncodingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

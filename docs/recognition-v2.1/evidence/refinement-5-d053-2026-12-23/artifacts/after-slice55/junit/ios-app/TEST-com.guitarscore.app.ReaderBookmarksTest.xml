@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ReaderBookmarksTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.757Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="codecRoundTripKeepsUnicodeIdsAndDropsInvalidPages[jvm]" classname="com.guitarscore.app.ReaderBookmarksTest" time="0.0"/>
+  <testcase name="invalidStoredPagesAreHiddenButValidOnesSurvive[jvm]" classname="com.guitarscore.app.ReaderBookmarksTest" time="0.0"/>
+  <testcase name="malformedStoredTextFallsBackToNoBookmarks[jvm]" classname="com.guitarscore.app.ReaderBookmarksTest" time="0.0"/>
+  <testcase name="originalBookmarksUseTheirOwnNamespaceAndShareTheSameTable[jvm]" classname="com.guitarscore.app.ReaderBookmarksTest" time="0.0"/>
+  <testcase name="preferencesStoreRoundTripTheBookmarkText[jvm]" classname="com.guitarscore.app.ReaderBookmarksTest" time="0.0"/>
+  <testcase name="pageCellsChunkIntoFiveColumnRowsWithoutPadding[jvm]" classname="com.guitarscore.app.ReaderBookmarksTest" time="0.002"/>
+  <testcase name="toggleAddsRemovesAndRejectsOutOfRangePages[jvm]" classname="com.guitarscore.app.ReaderBookmarksTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

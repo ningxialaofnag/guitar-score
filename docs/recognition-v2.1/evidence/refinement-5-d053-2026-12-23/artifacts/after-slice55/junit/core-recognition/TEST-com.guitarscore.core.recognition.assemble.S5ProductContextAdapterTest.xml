@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5ProductContextAdapterTest[jvm]" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.010Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="declaredTuningMustMatchTheScoreAndUnmarkedStandardCannotHideANonStandardSnapshot[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.0"/>
+  <testcase name="pageCacheOrUnknownScopeCanNeverStandInForTheWholeScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.0"/>
+  <testcase name="noWholeScoreMeansMissingContextNotAnEmptyContext[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.0"/>
+  <testcase name="aNonEmptyCollectionNeedsNoEmptyAttestation[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.001"/>
+  <testcase name="tuningBasisIsExplicitAndMissingBasisIsNotFilledWithStandard[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.0"/>
+  <testcase name="wholeStoredScorePlusExplicitEvidenceReproducesTheEighteenFieldContext[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.0"/>
+  <testcase name="writtenToSoundingOffsetsAreNeverDerivedFromCapoOrPartName[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.0"/>
+  <testcase name="adapterNeverRepairsAnInadmissibleStoredScoreOrChangesTheOldOrmBoundary[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.0"/>
+  <testcase name="everyEmptyScoreCollectionNeedsItsOwnNonBlankAttestation[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ProductContextAdapterTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

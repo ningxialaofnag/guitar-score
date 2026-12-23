@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5ScoreAssemblySmokeTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.359Z" hostname="kevindeMacBook-Pro.local" time="0.0">
+  <properties/>
+  <testcase name="minimalExplicitCandidatePassesUnchangedValidator[jvm]" classname="com.guitarscore.core.recognition.assemble.S5ScoreAssemblySmokeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

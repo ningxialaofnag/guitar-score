@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="OriginalPageEditingTest[jvm]" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.699Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="appendingPhotosKeepsTheDraftOrderAndTurnAndUsesFreshSources[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="bookmarksOnOriginalPagesStillFollowContentWhenNewPhotosAreAdded[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="setlistMemberMovesToTheSamePositionAndDoesNotDuplicate[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="zoomCarriesToTheNewOriginalId[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="changeDetectionIgnoresNoOpAndInvalidDraft[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.001"/>
+  <testcase name="addedSourcesMakeASavedOriginalDirtyAndAreValidAfterARemoval[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="savedPageFollowsItsContentAndRemovedPageFallsBackToNearest[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="scoreLinksMoveWithTheirPageAndRemovedPageLinksAreDropped[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="photoPageSlotsCountSourcePagesUpToTheSharedTwentyPageLimit[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="recentOriginalKeyMovesWithTheNewIdAndKeepsOrder[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="bookmarksFollowTheirPagesAndRemovedBookmarkDisappears[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="saveRequiresANonEmptyUniqueInRangeSubset[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="invalidRotateReturnsTheSameList[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="draftStartsWithEverySourcePageInOrderAndUnrotated[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="reorderAndRotationStayOnTheSamePage[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="scrollPositionSurvivesOnlyForUnrotatedRemainingPages[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="appendingTooManyPhotosRejectsTheWholeBatchWithoutChangingTheDraft[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <testcase name="undoRemovalRestoresBothSourceAndTurnAtItsOldPosition[jvm]" classname="com.guitarscore.app.OriginalPageEditingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

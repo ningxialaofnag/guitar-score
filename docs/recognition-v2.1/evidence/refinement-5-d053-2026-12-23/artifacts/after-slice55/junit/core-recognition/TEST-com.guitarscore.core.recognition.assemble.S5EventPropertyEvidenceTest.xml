@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5EventPropertyEvidenceTest[jvm]" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:49.970Z" hostname="kevindeMacBook-Pro.local" time="0.007">
+  <properties/>
+  <testcase name="graceOnlyFactsAreRejectedOnNonGraceAndLegalOnGrace[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.0"/>
+  <testcase name="fingeringAssignedRangesAndExplicitNotAssignedAreDistinct[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.001"/>
+  <testcase name="missingFactsBlockWhileVerifiedNoneMapsToContractNulls[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.001"/>
+  <testcase name="emptyEventAttributeListsRequireTheirVerifiedAttestation[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.001"/>
+  <testcase name="harmonyFrameOutsideFrozenSchemaRangesBlocksCandidate[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.0"/>
+  <testcase name="tieStopAndHammerTargetCannotCarryARightFinger[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.002"/>
+  <testcase name="scalarEventFieldsRejectInvalidValues[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.0"/>
+  <testcase name="groupEvidenceMustAgreeWithPhaseBAndEventMappingIsExact[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.001"/>
+  <testcase name="techniqueNestedRangesAreCheckedBeforeCandidateAcceptance[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.0"/>
+  <testcase name="validHammerOnWithSameStringAndNullTargetRightFingerPasses[jvm]" classname="com.guitarscore.core.recognition.assemble.S5EventPropertyEvidenceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="NewRecognitionRealInputTest[jvm]" tests="30" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.255Z" hostname="kevindeMacBook-Pro.local" time="0.142">
+  <properties/>
+  <testcase name="realP004S04StemBothTwoBarLowNotesDeriveTwoFourForAllMeasures[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.007"/>
+  <testcase name="realP001S04TwoHighCurvesResolveFromSeparatePartialRawOwners[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.004"/>
+  <testcase name="realP003S02FourUpwardPixelBeamsReconcileAllSixtyFourNotesToTwoFour[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.004"/>
+  <testcase name="realP005FourSystemsPairTwoSamePageBoundaryTiesWithoutLeakingInnerHints[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.011"/>
+  <testcase name="realRestProjectionCarriesQuarterRestIntoProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.003"/>
+  <testcase name="realShortHighPairSlursEnterProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.005"/>
+  <testcase name="realCrossBarlineTiesEnterProofreadingScoreAsAdjacentMeasurePairs[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.003"/>
+  <testcase name="realP003S01SharedHeadUnflaggedDownStemAddsLowerVoiceQuarters[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.003"/>
+  <testcase name="realNewRecognitionPageProducesNonEmptyStructuralProofreadingData[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realChordMemberTiesEnterProofreadingScoreAsTwoDistinctPairs[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.003"/>
+  <testcase name="realP001CrossPageTieSurvivesWholeBookCacheWritebackColdRebuildAndReopen[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.022"/>
+  <testcase name="realP004S02TopClippedTripletsAndSharedHeadQuarterEnterWholeLineProofreading[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.004"/>
+  <testcase name="realLagrimaTwoPagesCarryMeasuresRhythmAndVoicesIntoScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.017"/>
+  <testcase name="realHighRawCurveOverThreeBeamedNotesEntersProofreadingAsOneOuterLegatoSlur[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.001"/>
+  <testcase name="realP001S04BlankGapGhostDroppedAndWholeLineDerivesTwoFour[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realRecoveredP001PageEntersScoreAndPairsItsA3WithThePreviousPage[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.004"/>
+  <testcase name="realP002S04MissingChordMembersRecoverAndWholeLineEntersProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.003"/>
+  <testcase name="realHighBeamedPairSlursEnterProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.001"/>
+  <testcase name="realP001BeamedChordTripletsEnterProofreadingAndP002S04SourceEndsInTwoTies[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.004"/>
+  <testcase name="realRecognizeEntryCallsInstalledNewRecognitionAndNeverOldPath[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.007"/>
+  <testcase name="realP006S01VoiceTwoTieAcrossInterveningUpperVoiceEntersProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realAdjacentBoundaryCurvesExposeExactlyOneA3HintInEachDirection[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.003"/>
+  <testcase name="realUniquePixelResolvedSlurEntersProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realP005S04HighA5OutgoingPairsWithP006S01IncomingAcrossPageBoundary[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.012"/>
+  <testcase name="realP003S02CrossedRawMeasureFramesFollowPrintedBarlineBoundaries[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realProjectedSlursSurviveIntoProofreadingScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.001"/>
+  <testcase name="realP002S03HighresChordTripletsAndSharedHeadLowerVoicesEnterWholeLineProofreading[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.004"/>
+  <testcase name="realP003S02MissingHighres64thsUnblockWholeLineProofreading[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realP004S01ThreeBar64thAndGrayBoundaryFourBar32ndReconcileWholeLineToTwoFour[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.002"/>
+  <testcase name="realDoubleFlagSixteenthsCompleteInheritedTwoFourMeasureInScore[jvm]" classname="com.guitarscore.app.omr.NewRecognitionRealInputTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

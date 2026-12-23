@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S2HostEvidenceProjectionTest[jvm]" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.272Z" hostname="kevindeMacBook-Pro.local" time="0.005">
+  <properties/>
+  <testcase name="onlyExplicitKindTableIsAllowedAndBlindStageIsNeverInvented[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.001"/>
+  <testcase name="mergeRejectsDuplicateAndCollidingAttemptIds[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.001"/>
+  <testcase name="knownZeroUsageIsKeptAsZeroAndUnknownCostRemainsNull[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.001"/>
+  <testcase name="transportFailureWithoutResponseOrUsageBlocksWholeProjection[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.001"/>
+  <testcase name="mergeRejectsNullOrUnknownS4System[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="traceObservationMismatchBlocksInsteadOfTrustingEitherSide[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="mergeIsBlockedWhenAnyS2CallIsUnrepresentable[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="invalidTimeLatencyIdentityAndHashesBlock[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="callIndexesMustStartAtOneAndSystemsMustBeContiguous[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="multipleSystemsKeepOrderAndDeterministicUniqueAttemptIds[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="observedResponseWithErrorIsRepresentableAndKeepsNonNullError[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="followUpKindsShareS2LineStageWhileSourceLedgerKeepsExactKinds[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="mergePlacesS2BeforeS4PerSystemInS2SystemOrder[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.001"/>
+  <testcase name="mergeAllowsNoS4Calls[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <testcase name="initialCallMapsAllFieldsWithoutInventingObservedValues[jvm]" classname="com.guitarscore.app.recognition.v21.S2HostEvidenceProjectionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

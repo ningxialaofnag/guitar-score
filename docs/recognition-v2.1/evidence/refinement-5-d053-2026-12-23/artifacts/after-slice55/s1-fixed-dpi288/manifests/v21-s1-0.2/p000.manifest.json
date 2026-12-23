@@ -1,0 +1,29 @@
+{
+  "schema_version": "recognition.page_manifest/1.0",
+  "page_index": 0,
+  "page_id": "p000",
+  "preprocess_version": "v21-s1-0.2",
+  "render_dpi": 288.0,
+  "source": {"file_hash": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1", "width_px": 2380, "height_px": 3368, "dpi": 288.0},
+  "systems": [
+    {"system_id": "p000-s01", "order": 1, "bbox_in_page": [16.0, 404.0, 2380.0, 614.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s01.png", "crop_sha256": "12b23ee00463f37d96b15a4285624235b51c5c227030023560fae8b9691984b3", "crop_size_px": [2364, 210], "transform": {"offset_x": 16.0, "offset_y": 404.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.5},
+    {"system_id": "p000-s02", "order": 2, "bbox_in_page": [16.0, 960.0, 2380.0, 1182.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s02.png", "crop_sha256": "e1a1ce7bf137abe1be37c05cee973d13853f1491a8c688e7cf88d4e356b9d888", "crop_size_px": [2364, 222], "transform": {"offset_x": 16.0, "offset_y": 960.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.5},
+    {"system_id": "p000-s03", "order": 3, "bbox_in_page": [16.0, 1545.0, 2380.0, 1854.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s03.png", "crop_sha256": "5b3c7aac4400e0918324f19ac46b9790d8e5f80d2b65045cc5c8ebce303302f0", "crop_size_px": [2364, 309], "transform": {"offset_x": 16.0, "offset_y": 1545.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 14.499565},
+    {"system_id": "p000-s04", "order": 4, "bbox_in_page": [16.0, 2228.0, 2380.0, 2470.0], "crop_ref": "derived/v21-s1-0.2/p000/p000-s04.png", "crop_sha256": "0b7bae12d6cb84ef3ab9db3879a955a720a502c8b73e8a4a1a6a43af40b97284", "crop_size_px": [2364, 242], "transform": {"offset_x": 16.0, "offset_y": 2228.0, "scale_x": 1.0, "scale_y": 1.0, "rotation_deg": 0.0, "perspective": null}, "line_spacing_px": 15.0}
+  ],
+  "no_staff": false,
+  "quality": {"status": "pass", "checks": [
+    {"name": "resolution", "status": "pass", "actual": "2380x3368", "expected": ">=600x800", "message": null},
+    {"name": "exposure", "status": "pass", "actual": "mean=236.664", "expected": "mean>=40.0", "message": null},
+    {"name": "contrast", "status": "pass", "actual": "range=255", "expected": "range>=28", "message": null},
+    {"name": "sharpness", "status": "pass", "actual": "lapVar=2305.68", "expected": "lapVar>=40.0", "message": null},
+    {"name": "deskew", "status": "pass", "actual": "angleDeg=-0.02", "expected": "abs(angleDeg)<=0.6", "message": null},
+    {"name": "staff_count", "status": "pass", "actual": "systems=4", "expected": "1..12", "message": null}
+  ]},
+  "warnings": ["已按紧凑 TAB 六线证据跳过 3 组被误识别为五线谱的 TAB 行。"],
+  "stage_versions": [
+    {"name": "s1-page-geometry", "version": "v21-s1-0.2", "params_hash": "9e3f43a9793e4522b427e9ee2cfbcaf7601b31f3284ca16ae9a78b85420299b3"},
+    {"name": "s1-png-encoder", "version": "stored-deflate-png-1.0", "params_hash": "95c275e7de333075fdd5e7b9feed665a1c83dcd496f24d4ddf667e4359ee8ff3"}
+  ],
+  "original_preserved": true
+}

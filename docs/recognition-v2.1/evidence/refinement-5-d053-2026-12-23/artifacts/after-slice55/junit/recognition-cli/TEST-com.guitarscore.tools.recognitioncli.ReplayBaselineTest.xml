@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.guitarscore.tools.recognitioncli.ReplayBaselineTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.038Z" hostname="kevindeMacBook-Pro.local" time="0.027">
+  <properties/>
+  <testcase name="sameFixtureBytesProduceSameBaselineHashInAnyDirectory" classname="com.guitarscore.tools.recognitioncli.ReplayBaselineTest" time="0.015"/>
+  <testcase name="tamperedExpectationAndExistingBaselineAreNeverOverwritten" classname="com.guitarscore.tools.recognitioncli.ReplayBaselineTest" time="0.009"/>
+  <testcase name="committedBaselineMatchesAndMissingResultCannotHideAsComplete" classname="com.guitarscore.tools.recognitioncli.ReplayBaselineTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

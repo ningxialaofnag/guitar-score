@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="MetadataTranslationTest[jvm]" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:14.958Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="bundled_scores_have_curated_accurate_translations[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <testcase name="query_encoding_and_request_url_are_percent_encoded[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <testcase name="cache_round_trips_and_corruption_falls_back_to_empty[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <testcase name="parses_mymemory_json_and_unescapes_unicode[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <testcase name="missing_translation_calls_each_text_once_and_skips_chinese[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.001"/>
+  <testcase name="in_memory_settings_remember_translation_mode_and_cache[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <testcase name="mixed_chinese_text_is_not_sent_and_dates_are_kept_outside_translation[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <testcase name="modes_parse_and_display_original_translation_or_both[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <testcase name="cancelledBatchReportsCompletedEntriesSoTheyCanBePersisted[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.001"/>
+  <testcase name="failed_translation_keeps_no_cache_and_raw_text_stays[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <testcase name="cancellationStopsFurtherRequestsAndMissingCountIgnoresPureChinese[jvm]" classname="com.guitarscore.app.MetadataTranslationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

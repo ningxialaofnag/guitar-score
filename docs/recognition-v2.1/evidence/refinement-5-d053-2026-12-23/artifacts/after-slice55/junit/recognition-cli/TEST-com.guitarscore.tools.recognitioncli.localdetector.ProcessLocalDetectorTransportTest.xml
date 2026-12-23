@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.guitarscore.tools.recognitioncli.localdetector.ProcessLocalDetectorTransportTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.289Z" hostname="kevindeMacBook-Pro.local" time="0.739">
+  <properties/>
+  <testcase name="suspiciousOrWrongProtocolIsRejected" classname="com.guitarscore.tools.recognitioncli.localdetector.ProcessLocalDetectorTransportTest" time="0.185"/>
+  <testcase name="workerErrorBecomesTypedRejection" classname="com.guitarscore.tools.recognitioncli.localdetector.ProcessLocalDetectorTransportTest" time="0.067"/>
+  <testcase name="roundTripHandshakeRecognizeAndShutdown" classname="com.guitarscore.tools.recognitioncli.localdetector.ProcessLocalDetectorTransportTest" time="0.09"/>
+  <testcase name="crashIncludesBoundedStderrTail" classname="com.guitarscore.tools.recognitioncli.localdetector.ProcessLocalDetectorTransportTest" time="0.078"/>
+  <testcase name="silentWorkerHitsTimeoutAndIsKilled" classname="com.guitarscore.tools.recognitioncli.localdetector.ProcessLocalDetectorTransportTest" time="0.319"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

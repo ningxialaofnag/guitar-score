@@ -1,0 +1,15 @@
+{
+  "source_simulator_udid": "2B1C6A68-8194-44FD-8B74-B61AA1C68164",
+  "isolated_clone_udid": "7529E495-FB82-4B01-9AC5-616EAFE225E5",
+  "isolated_clone_name": "D053-FinalEntry-R146",
+  "candidate_app_path": "ios/build/GuitarScore-debug.app",
+  "candidate_binary_sha256": "5199d534275b9e156570a6fec59375a9861757635036b459a648bbfbf4f330e8",
+  "installed_clone_binary_sha256": "5199d534275b9e156570a6fec59375a9861757635036b459a648bbfbf4f330e8",
+  "installed_clone_binary_path": "/Users/kevin/Library/Developer/CoreSimulator/Devices/7529E495-FB82-4B01-9AC5-616EAFE225E5/data/Containers/Bundle/Application/3D127C31-32F4-443D-929B-D7FC800A4CA7/GuitarScore-debug.app/GuitarScore",
+  "cloned_fixture_path": "/Users/kevin/Library/Developer/CoreSimulator/Devices/7529E495-FB82-4B01-9AC5-616EAFE225E5/data/Containers/Data/Application/D1575573-9793-461B-A12B-128452102A3E/Documents/AP06-fixtures/彝族舞曲（杨雪霏版）.pdf",
+  "cloned_fixture_sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1",
+  "original_pdf": "/Users/kevin/Downloads/古典吉他谱全集/彝族舞曲（杨雪霏版）.pdf",
+  "original_pdf_sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1",
+  "installed_host_identity_sha256": "68f72f03885fc69ea66bdc968a8e0aa6f04544594c7da1e929780d479df9d046",
+  "s1_page_geometry_params_hash": "9e3f43a9793e4522b427e9ee2cfbcaf7601b31f3284ca16ae9a78b85420299b3"
+}

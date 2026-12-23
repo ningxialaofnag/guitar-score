@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5AcceptanceSupplementsTest[jvm]" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:49.880Z" hostname="kevindeMacBook-Pro.local" time="0.031">
+  <properties/>
+  <testcase name="i05_measureNumbersComeFromPrintedEvidenceAndMayRepeatUnderAddresses[jvm]" classname="com.guitarscore.core.recognition.assemble.S5AcceptanceSupplementsTest" time="0.024"/>
+  <testcase name="i14_harmoniesMissingIsNotVerifiedNoneAndUnmappedTextStaysLossless[jvm]" classname="com.guitarscore.core.recognition.assemble.S5AcceptanceSupplementsTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="FingeringFallbackTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:13.439Z" hostname="kevindeMacBook-Pro.local" time="1.404">
+  <properties/>
+  <testcase name="hardBookSurvivesFourteenRoundsOfPhysicallyUnreachableEvents[jvm]" classname="com.guitarscore.app.FingeringFallbackTest" time="0.603"/>
+  <testcase name="singlePageBookHasNoMistakenMultiPageMapping[jvm]" classname="com.guitarscore.app.FingeringFallbackTest" time="0.026"/>
+  <testcase name="displaySolverSkipsExplanationsButKeepsTheSameAssignmentsAndTotals[jvm]" classname="com.guitarscore.app.FingeringFallbackTest" time="0.038"/>
+  <testcase name="skippedBookEditsOnlyAssignedNotesAndUndoRestoresThePartialResult[jvm]" classname="com.guitarscore.app.FingeringFallbackTest" time="0.183"/>
+  <testcase name="loveBookNoLongerLosesEveryFingeringToNineImpossibleEvents[jvm]" classname="com.guitarscore.app.FingeringFallbackTest" time="0.137"/>
+  <testcase name="proofreadingScreenUsesTheFallbackAndReportsTheSkippedCount[jvm]" classname="com.guitarscore.app.FingeringFallbackTest" time="0.248"/>
+  <testcase name="ameliaBookAlsoGetsFingeringsInsteadOfWholeBookBlank[jvm]" classname="com.guitarscore.app.FingeringFallbackTest" time="0.02"/>
+  <testcase name="denseBookMapsOriginalPagesToActualOverflowedLayoutPages[jvm]" classname="com.guitarscore.app.FingeringFallbackTest" time="0.146"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

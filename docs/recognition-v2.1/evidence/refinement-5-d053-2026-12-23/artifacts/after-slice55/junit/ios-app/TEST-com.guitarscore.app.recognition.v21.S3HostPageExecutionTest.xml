@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S3HostPageExecutionTest[jvm]" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.326Z" hostname="kevindeMacBook-Pro.local" time="0.012">
+  <properties/>
+  <testcase name="continuationCannotSkipAPageOrArriveWithoutPreviousAttributes[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.005"/>
+  <testcase name="everySystemIdOrderCropAndFinalLineBindingIsChecked[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.0"/>
+  <testcase name="lineSeedCountAndStructuralInvariantsAreCheckedBeforeValidation[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.001"/>
+  <testcase name="manifestSystemsMustHaveUniqueIdsAndOrderMatchingListPositions[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.0"/>
+  <testcase name="pageIdentityAndManifestHashMustMatchBetweenS1AndS2[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.001"/>
+  <testcase name="nonCompletedS2CannotEnterS3[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.0"/>
+  <testcase name="nextLineSeedIsNeverDerivedFromPreviousCandidateMeasureCount[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.001"/>
+  <testcase name="finalLineWithOpenTieReportsR06AndDoesNotExposeContinuation[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.001"/>
+  <testcase name="twoSystemsUseExplicitSeedsAndOnlyPreviousOutcomeCarry[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.001"/>
+  <testcase name="explicitSeedControlsR02AndR13InsteadOfCandidateAttributes[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.001"/>
+  <testcase name="verifiedEmptyCarryStillRequiresTheActualContinuationToken[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.0"/>
+  <testcase name="continuationCarriesActualOpenTieToAdjacentPage[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.001"/>
+  <testcase name="explicitSequenceStartCanKeepKnownPreviousAttributesForDiagnostics[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.0"/>
+  <testcase name="invalidManifestBytesAndNonEligiblePagesAreBlocked[jvm]" classname="com.guitarscore.app.recognition.v21.S3HostPageExecutionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

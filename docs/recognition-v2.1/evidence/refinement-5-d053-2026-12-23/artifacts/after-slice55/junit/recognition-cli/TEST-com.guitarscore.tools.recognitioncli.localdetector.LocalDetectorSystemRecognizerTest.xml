@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.082Z" hostname="kevindeMacBook-Pro.local" time="0.014">
+  <properties/>
+  <testcase name="strictResultIsBoundAndSuccessIsCached" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.006"/>
+  <testcase name="cacheCapacityEvictsLeastRecentlyUsedAndNeverCachesFailures" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.001"/>
+  <testcase name="parserRejectsMalformedResultAndNothingIsCached" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.0"/>
+  <testcase name="wrongResultBindingOrDigestIsRejectedAndNotCached" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.002"/>
+  <testcase name="changedPreprocessVersionOrSpacingIsCacheMiss" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.0"/>
+  <testcase name="hostJsonIsStrict" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.002"/>
+  <testcase name="failedCallIsNotCachedAndCanBeRetriedByCaller" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.0"/>
+  <testcase name="handshakeMismatchStopsBeforeAnyRecognition" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.0"/>
+  <testcase name="recomputingEarlierSystemEvictsSameAndLaterContextButCacheHitsDoNot" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.002"/>
+  <testcase name="cacheKeyCoversIdentityAndAllResultAffectingInputs" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.0"/>
+  <testcase name="badS1StateAndManifestCropBindingAreRejectedBeforeWorker" classname="com.guitarscore.tools.recognitioncli.localdetector.LocalDetectorSystemRecognizerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

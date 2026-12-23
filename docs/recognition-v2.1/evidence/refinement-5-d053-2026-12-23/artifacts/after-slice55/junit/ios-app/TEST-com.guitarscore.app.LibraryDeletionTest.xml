@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="LibraryDeletionTest[jvm]" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:14.946Z" hostname="kevindeMacBook-Pro.local" time="0.003">
+  <properties/>
+  <testcase name="deletingOriginalClearsOnlyItsOwnRecentEntryAndRememberedPage[jvm]" classname="com.guitarscore.app.LibraryDeletionTest" time="0.001"/>
+  <testcase name="deleteScoreClearsOnlyItsOwnStoredTraces[jvm]" classname="com.guitarscore.app.LibraryDeletionTest" time="0.0"/>
+  <testcase name="deletingAnOriginalNeverOpenedWritesNoEmptyPreferenceRecord[jvm]" classname="com.guitarscore.app.LibraryDeletionTest" time="0.0"/>
+  <testcase name="deleteScoreRemovesAnnotationsAndSourceLinksButKeepsTheOriginal[jvm]" classname="com.guitarscore.app.LibraryDeletionTest" time="0.002"/>
+  <testcase name="deletingFirstScoreRemovesTheOnlyTraceInsteadOfLeavingAnEmptyRecord[jvm]" classname="com.guitarscore.app.LibraryDeletionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

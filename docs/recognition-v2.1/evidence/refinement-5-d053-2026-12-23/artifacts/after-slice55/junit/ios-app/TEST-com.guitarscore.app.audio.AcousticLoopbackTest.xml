@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AcousticLoopbackTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.181Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="unavailable_probe_explains_why_instead_of_claiming_zero[jvm]" classname="com.guitarscore.app.audio.AcousticLoopbackTest" time="0.0"/>
+  <testcase name="jvm_probe_is_explicitly_unavailable[jvm]" classname="com.guitarscore.app.audio.AcousticLoopbackTest" time="0.001"/>
+  <testcase name="empty_trials_have_no_median[jvm]" classname="com.guitarscore.app.audio.AcousticLoopbackTest" time="0.0"/>
+  <testcase name="median_uses_middle_for_odd_and_average_for_even[jvm]" classname="com.guitarscore.app.audio.AcousticLoopbackTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

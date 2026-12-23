@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AnnotationEraserTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:16.067Z" hostname="kevindeMacBook-Pro.local" time="0.022">
+  <properties/>
+  <testcase name="tap_on_a_stroke_erases_only_that_stroke_even_with_another_stroke_present[jvm]" classname="com.guitarscore.app.annotation.AnnotationEraserTest" time="0.008"/>
+  <testcase name="overlapping_strokes_pick_the_later_topmost_and_unresolvable_or_other_page_are_skipped[jvm]" classname="com.guitarscore.app.annotation.AnnotationEraserTest" time="0.007"/>
+  <testcase name="hit_uses_distance_to_segments_and_ignores_blank_points[jvm]" classname="com.guitarscore.app.annotation.AnnotationEraserTest" time="0.007"/>
+  <testcase name="remove_stroke_keeps_other_pages_and_is_noop_for_unknown_or_missing_id[jvm]" classname="com.guitarscore.app.annotation.AnnotationEraserTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

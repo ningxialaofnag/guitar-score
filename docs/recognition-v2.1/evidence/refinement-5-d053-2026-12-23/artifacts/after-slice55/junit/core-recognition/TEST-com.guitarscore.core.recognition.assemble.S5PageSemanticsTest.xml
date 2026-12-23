@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5PageSemanticsTest[jvm]" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:49.980Z" hostname="kevindeMacBook-Pro.local" time="0.008">
+  <properties/>
+  <testcase name="outOfRangeOrIncompletePitchIsRejectedWithoutPartialEvents[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="soundingPitchUsesExplicitPartOffsetAndCapoExactlyOnce[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.001"/>
+  <testcase name="printedAccidentalFactsAreRequiredAndNeverInferredOrRewritten[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="scheduleAssignsContinuousAddressesTicksAndExplicitDisplayNumbers[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="eventsAreSortedPerMeasureAndVoiceByOnsetThenGlobalNoteId[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="writtenPitchNameKeepsSpellingAndNeverComesFromSoundingMidi[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="scheduleRequiresExplicitVerbMatchesAndValidVoiceBindings[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="eventTicksAreExactAndNeverRounded[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.001"/>
+  <testcase name="graceNotesRequireExplicitZeroDuration[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="scheduleRejectsMissingNegativeRoundedAndOverflowingDurations[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.001"/>
+  <testcase name="eventsMustResolveToAKnownMeasureAndBoundVoiceWithinThatMeasure[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.001"/>
+  <testcase name="restsRequireAllPitchFieldsNullAndVerifiedNoDisplay[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.001"/>
+  <testcase name="globalIdsAreStableNamespacedAndReferencesAreRewritten[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="missingEvidenceAndUnadmittedContextFailClosed[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.0"/>
+  <testcase name="scheduleRejectsGapsReorderingAndMissingDisplayNumbers[jvm]" classname="com.guitarscore.core.recognition.assemble.S5PageSemanticsTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

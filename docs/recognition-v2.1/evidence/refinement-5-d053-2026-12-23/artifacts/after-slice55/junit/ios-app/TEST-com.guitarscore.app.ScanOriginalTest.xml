@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ScanOriginalTest[jvm]" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:15.785Z" hostname="kevindeMacBook-Pro.local" time="0.002">
+  <properties/>
+  <testcase name="nextScannedOriginalNameIsReadableAndIncrementsPastExistingScans[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="cropBoundsScaleFromAnalysisImageToFullResolution[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="cropBoundsScaleClampsToImageEdges[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="allDarkFrameIsNotCropped[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.001"/>
+  <testcase name="anyEmptyPhotoRejectsTheWholeBatch[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="fullPaperFrameIsNotCropped[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="emptyPhotoDoesNotProduceArchive[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="smallBrightObjectIsNotCropped[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="emptyPhotoBatchDoesNotProduceArchive[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="brightPaperOnDarkTableBecomesCropBoundsWithMargin[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="scannedPdfNameIsContentBoundAndChinese[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.001"/>
+  <testcase name="invalidLuminanceSizeIsNotCropped[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <testcase name="darkInkInsidePaperDoesNotChangePaperBounds[jvm]" classname="com.guitarscore.app.ScanOriginalTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

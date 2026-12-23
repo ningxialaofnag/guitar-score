@@ -282,6 +282,39 @@ class S1PreprocessTest {
         }
     }
 
+    @Test fun compactTabWithInterruptedTopLineIsNotReportedAsFiveLineStaff() {
+        val page = blank(2380, 1200)
+        val staffSpacing = 15
+        page.staff(top = 180, spacing = staffSpacing, x0 = 100, x1 = 2280)
+        // 2380px 路径的 TAB：顶线被品位数字打断成短段，长连续行投影只剩下面五条线。
+        val tabTop = 650
+        val tabSpacing = 22
+        for (start in 100 until 2280 step 80) {
+            page.hline({ tabTop.toDouble() }, start, minOf(start + 59, 2280), thickness = 2)
+        }
+        page.staff(top = tabTop + tabSpacing, spacing = tabSpacing, x0 = 100, x1 = 2280, lines = 5)
+
+        val out = engine.preprocess(page, sourceDpi = 288.0)
+        val m = out.manifest
+        assertEquals("pass", m.quality.status)
+        assertEquals(1, m.systems.size)
+        assertNear(staffSpacing.toDouble(), m.systems.single().lineSpacingPx, 1e-6, "real staff spacing")
+        assertTrue(m.warnings.any { it.contains("紧凑 TAB 六线证据") }, "compact TAB rejection is recorded")
+        assertTrue(out.crops.keys.none { it == "p000-s02" })
+    }
+
+    @Test fun fiveLineStaffInsideCompactSpacingRangeIsKeptWithoutSixLineTabEvidence() {
+        val page = blank(2380, 1200)
+        page.staff(top = 260, spacing = 20, x0 = 100, x1 = 2280)
+
+        val out = engine.preprocess(page, sourceDpi = 288.0)
+        val m = out.manifest
+        assertEquals("pass", m.quality.status)
+        assertEquals(1, m.systems.size)
+        assertNear(20.0, m.systems.single().lineSpacingPx, 1e-6, "five-line staff spacing")
+        assertTrue(m.warnings.none { it.contains("紧凑 TAB 六线证据") })
+    }
+
     @Test fun paramsVersionAndThresholdChangeAreRecorded() {
         val page = blank(1200, 1600)
         page.staff(top = 260, spacing = 16)

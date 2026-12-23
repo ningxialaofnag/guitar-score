@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5RelationSemanticsTest[jvm]" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.012Z" hostname="kevindeMacBook-Pro.local" time="0.003">
+  <properties/>
+  <testcase name="slurRejectsMissingUnknownBadEndpointsKindIdAndDuplicates[jvm]" classname="com.guitarscore.core.recognition.assemble.S5RelationSemanticsTest" time="0.001"/>
+  <testcase name="slurDeclarationsMustExactlyMatchVerifiedContext[jvm]" classname="com.guitarscore.core.recognition.assemble.S5RelationSemanticsTest" time="0.001"/>
+  <testcase name="explicitEmptyTieAndSlurEvidenceIsAcceptedButMissingEvidenceIsBlocked[jvm]" classname="com.guitarscore.core.recognition.assemble.S5RelationSemanticsTest" time="0.0"/>
+  <testcase name="crossPageTieChainProducesStatesForEveryEndpoint[jvm]" classname="com.guitarscore.core.recognition.assemble.S5RelationSemanticsTest" time="0.0"/>
+  <testcase name="phaseAResolvedTuningDoesNotChangeRelationSemantics[jvm]" classname="com.guitarscore.core.recognition.assemble.S5RelationSemanticsTest" time="0.0"/>
+  <testcase name="slursMapBothEndpointsToGlobalIdsAndAttachIdsToBothEnds[jvm]" classname="com.guitarscore.core.recognition.assemble.S5RelationSemanticsTest" time="0.0"/>
+  <testcase name="tieChainsRejectBreaksMultipleEdgesAndCrossGroupMiddle[jvm]" classname="com.guitarscore.core.recognition.assemble.S5RelationSemanticsTest" time="0.001"/>
+  <testcase name="tieRejectsDanglingMissingSelfRestWrongPitchReversedAndNoGroup[jvm]" classname="com.guitarscore.core.recognition.assemble.S5RelationSemanticsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

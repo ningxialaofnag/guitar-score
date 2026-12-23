@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="TunerTuningTest[jvm]" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.772Z" hostname="kevindeMacBook-Pro.local" time="0.001">
+  <properties/>
+  <testcase name="score_tuning_maps_to_preset_or_keeps_custom_name_and_all_six_strings[jvm]" classname="com.guitarscore.app.tuner.TunerTuningTest" time="0.001"/>
+  <testcase name="presets_have_exact_open_strings_including_drop_d_and_dadgad[jvm]" classname="com.guitarscore.app.tuner.TunerTuningTest" time="0.0"/>
+  <testcase name="manual_lock_uses_same_number_in_current_tuning[jvm]" classname="com.guitarscore.app.tuner.TunerTuningTest" time="0.0"/>
+  <testcase name="drop_d_core_auto_selects_sixth_d2_instead_of_e2[jvm]" classname="com.guitarscore.app.tuner.TunerTuningTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

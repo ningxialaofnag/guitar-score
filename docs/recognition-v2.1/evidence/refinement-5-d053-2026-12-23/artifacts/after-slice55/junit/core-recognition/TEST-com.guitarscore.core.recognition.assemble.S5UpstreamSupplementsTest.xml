@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S5UpstreamSupplementsTest[jvm]" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:50.438Z" hostname="kevindeMacBook-Pro.local" time="0.012">
+  <properties/>
+  <testcase name="structuralProjectionGapIsNotRepairableBySupplements[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.0"/>
+  <testcase name="resultIsDeterministicAndDoesNotRewriteSourcePages[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.002"/>
+  <testcase name="emptyUnresolvedAndEmptyPropertyListsRequireExplicitAttestation[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.0"/>
+  <testcase name="explicitTieEdgeClosesTieGapsAndProducesTieStates[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.001"/>
+  <testcase name="nullSupplementsCannotConstructEvidenceOrScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.0"/>
+  <testcase name="explicitSlurMustMatchHostContextAndBeTheSameFrozenObject[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.001"/>
+  <testcase name="explicitBaseVoiceAndAccidentalEvidenceAreCarriedIntoTheCandidateEvidence[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.002"/>
+  <testcase name="chordGroupFactsFlowIntoPhaseBIdentifiersAndScore[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.001"/>
+  <testcase name="unknownSupplementAddressesAndVoiceOutsideMeasureAreBlocking[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.001"/>
+  <testcase name="sourceFingerHintsConflictWithHostNotAssignedAndCannotBeSilentlyErased[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.001"/>
+  <testcase name="emptySupplementsExposeEveryUnsuppliedRequiredFactAndStillReject[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.0"/>
+  <testcase name="hardSourceSemanticsGapIsNotRepairableBySupplements[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.0"/>
+  <testcase name="hostPropertyRefMustMatchItsEventAddress[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.0"/>
+  <testcase name="hostCannotOverrideProjectionDotsAndConflictIsReported[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.001"/>
+  <testcase name="unresolvedEvidenceFromSourceIsPreservedAndBlocksEvenWhenHostAddsNothing[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.0"/>
+  <testcase name="missingTieOrSlurListIsDifferentFromAnExplicitEmptyList[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.001"/>
+  <testcase name="completeExplicitSupplementsProduceAnInternalCandidateThroughUnchangedGates[jvm]" classname="com.guitarscore.core.recognition.assemble.S5UpstreamSupplementsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

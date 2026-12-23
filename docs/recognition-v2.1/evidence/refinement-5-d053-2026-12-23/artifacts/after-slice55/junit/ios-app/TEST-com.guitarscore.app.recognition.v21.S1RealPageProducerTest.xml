@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="S1RealPageProducerTest[jvm]" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:29:17.071Z" hostname="kevindeMacBook-Pro.local" time="0.199">
+  <properties/>
+  <testcase name="invalidPageOrDecodedRgbIsRejectedBeforeAnyS1Result[jvm]" classname="com.guitarscore.app.recognition.v21.S1RealPageProducerTest" time="0.0"/>
+  <testcase name="s1InMemoryDoublePrecisionIsNormalizedToTheExactCanonicalManifestBytes[jvm]" classname="com.guitarscore.app.recognition.v21.S1RealPageProducerTest" time="0.092"/>
+  <testcase name="decodedSingleImagePageProducesCanonicalManifestRealCropsAndNoInventedDpi[jvm]" classname="com.guitarscore.app.recognition.v21.S1RealPageProducerTest" time="0.043"/>
+  <testcase name="skippedBlankPageStaysSkippedWithCanonicalManifestAndNoCrops[jvm]" classname="com.guitarscore.app.recognition.v21.S1RealPageProducerTest" time="0.005"/>
+  <testcase name="rejectedDarkPageStaysRejectedWithRealReasonAndNoFakeSuccessPage[jvm]" classname="com.guitarscore.app.recognition.v21.S1RealPageProducerTest" time="0.004"/>
+  <testcase name="rgbToGrayIsExactLegacyFormulaAndRejectsWrongByteCounts[jvm]" classname="com.guitarscore.app.recognition.v21.S1RealPageProducerTest" time="0.0"/>
+  <testcase name="pdfPageNeverHashesWholeContainerAndUsesCanonicalGrayPngPageHash[jvm]" classname="com.guitarscore.app.recognition.v21.S1RealPageProducerTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
