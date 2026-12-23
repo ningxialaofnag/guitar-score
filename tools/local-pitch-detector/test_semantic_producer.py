@@ -2142,6 +2142,136 @@ class SemanticProducerTests(unittest.TestCase):
             for item in bad_measure["events"]
         ))
 
+    def test_missing_chord_siblings_recover_only_from_verified_eight_three_bar_beams(self):
+        width, height = 1000.0, 200.0
+        xs = [75 + 36 * index for index in range(24)]
+        missing_groups = {1, 4, 13, 16, 19}
+
+        def run(*, omit_label: bool = False, omit_bar: bool = False,
+                omit_both_raw_rows: bool = False):
+            rows = [raw("measure", 0, 20, 1000, 195)]
+            events, candidates = [], []
+            number = 0
+            for group, x in enumerate(xs):
+                for member, (y, step) in enumerate(((52, "E"), (82, "G"))):
+                    number += 1
+                    item = event(f"n{number:03d}", x, y)
+                    item.update(
+                        step=step, octave=6 if step == "E" else 5,
+                        bbox=[
+                            (x - 10) / width, (y - 8) / height,
+                            (x + 10) / width, (y + 8) / height,
+                        ],
+                    )
+                    events.append(item)
+                    candidates.append(candidate(number - 1, x, y, group))
+                    drop_raw = group in missing_groups and (
+                        member == 1 or (omit_both_raw_rows and group == 4)
+                    )
+                    if not drop_raw:
+                        rows.append(raw(
+                            "note_32nd", x - 10, y - 8, x + 10, y + 8,
+                            voice_slot="1",
+                        ))
+            number += 1
+            bass = event(f"n{number:03d}", xs[0], 158)
+            bass.update(
+                step="D", octave=4,
+                bbox=[
+                    (xs[0] - 10) / width, (158 - 8) / height,
+                    (xs[0] + 10) / width, (158 + 8) / height,
+                ],
+            )
+            events.append(bass)
+            candidates.append(candidate(number - 1, xs[0], 158, 0))
+            rows.append(raw(
+                "note_half", xs[0] - 10, 158 - 8, xs[0] + 10, 158 + 8,
+                voice_slot="2",
+            ))
+            dark: set[tuple[int, int]] = set()
+            for beam_index, group in enumerate(range(0, 24, 3)):
+                left = xs[group] - 5
+                right = xs[group + 2] + 5
+                rows.append(raw("beam", left, 14, right, 44, conf=0.20))
+                bars = [(18, 21), (27, 30), (36, 39)]
+                if omit_bar and beam_index == 3:
+                    bars = bars[1:]
+                for y0, y1 in bars:
+                    for y in range(y0, y1 + 1):
+                        for x in range(left, right + 1):
+                            dark.add((x, y))
+                if not (omit_label and beam_index == 2):
+                    center = (xs[group] + xs[group + 2]) / 2
+                    rows.append(raw(
+                        "tupletNum", center - 6, 1, center + 6, 12, conf=0.95,
+                    ))
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "p002-s04-chord-beams.png"
+                path.write_bytes(gray_png(int(width), int(height), dark))
+                return producer.project_semantics(
+                    line(events), rows, candidates,
+                    width=width, height=height, image_path=path,
+                )
+
+        recovered = run()
+        measure = recovered["measures"][0]
+        self.assertIn(
+            producer.BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING,
+            measure["warnings"],
+        )
+        by_id = {item["id"]: item for item in measure["events"]}
+        for number in range(1, 49):
+            item = by_id[f"n{number:03d}"]
+            self.assertEqual(item["type"], "32nd")
+            self.assertEqual(item["duration"], "1/12")
+            self.assertEqual(item["tuplet"], {"actual": 3, "normal": 2})
+            self.assertEqual(item["voice"], "1")
+        for group in range(24):
+            upper = by_id[f"n{2 * group + 1:03d}"]
+            lower = by_id[f"n{2 * group + 2:03d}"]
+            expected = producer._rational(producer.Fraction(group, 12))
+            self.assertEqual(upper["onset"], expected)
+            self.assertEqual(lower["onset"], expected)
+        bass = by_id["n049"]
+        self.assertEqual(
+            (bass["type"], bass["duration"], bass["voice"], bass["onset"]),
+            ("half", "2", "2", "0"),
+        )
+        missing_uncertainties = [
+            item for item in recovered["uncertainties"]
+            if str(item.get("id", "")).startswith("sem-missing-")
+        ]
+        self.assertEqual(len(missing_uncertainties), 5)
+        self.assertTrue(all(
+            "pixel-verified three-bar beam groups" in item["reason"]
+            for item in missing_uncertainties
+        ))
+        self.assertEqual(
+            {item["event_id"] for item in missing_uncertainties},
+            {f"n{2 * group + 2:03d}" for group in missing_groups},
+        )
+
+        for variant in (
+            {"omit_label": True},
+            {"omit_bar": True},
+            {"omit_both_raw_rows": True},
+        ):
+            rejected = run(**variant)
+            rejected_measure = rejected["measures"][0]
+            self.assertNotIn(
+                producer.BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING,
+                rejected_measure["warnings"],
+            )
+            rejected_by_id = {
+                item["id"]: item for item in rejected_measure["events"]
+            }
+            for group in missing_groups:
+                missing = rejected_by_id[f"n{2 * group + 2:03d}"]
+                self.assertIsNone(missing["type"])
+                self.assertIsNone(missing["duration"])
+                self.assertEqual(missing["voice"], "unassigned")
+                self.assertIsNone(missing["onset"])
+
     def test_pixel_bow_below_chord_selects_upper_member_and_arch_selects_lower(self):
         width, height = float(producer.DETECTOR_WIDTH), 120.0
 

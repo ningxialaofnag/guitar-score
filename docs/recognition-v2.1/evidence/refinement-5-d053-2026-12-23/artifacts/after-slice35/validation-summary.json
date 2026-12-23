@@ -1,0 +1,150 @@
+{
+  "recorded_at": "2026-12-23T09:34:10+08:00",
+  "scope": "D-053 slice 35: real p002-s04 left measure has 24 two-note chord columns (48 notes) plus one independent half bass. Five lower G5 pitch candidates have no raw note row; each is paired with the unique raw-backed sibling in its same candidate onset column. Eight raw beam boxes are independently proven by normalized pixels to contain three continuous horizontal bars, each covers exactly three consecutive columns and has one high-confidence printed 3. All 48 chord notes become 32nd / 1/12 / tuplet 3:2 / voice 1, onsets 0..23/12, and both voice totals reach 2. The whole real LineResult now passes the App JVM proofreading adapter. D-053 remains running, not acceptance.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "f6a8e7926eb09c3161e5dd6468814cd0b882ae2728753fab876e1eb27250cbdf",
+  "source_identity_after": "4765005a5a0f9508fa0041056e426248714196331b9ba66b002c785241023561",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "832dd9a24429796c766e2d10b3eb1d60637a80ae6b92b0d6a304d9fabbd86a90",
+    "tools/local-pitch-detector/test_semantic_producer.py": "1bbfef3c042e7e10f55e27498c184695f71743cb7825749b358d4d6e1b8660c2",
+    "tools/local-pitch-detector/lock.json": "98ec57dfd47d381be4a219ca0d6158b4531d0b9b12d5c24334178659e7358bfd",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "8d68fd21db08f00a762a366638a83acd3f3c8fed496c70708b0bdda6a844de2e",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "267ab6fb4a038549a927493d91dc865c887c01d1aa3505c91c753c366d80659e"
+  },
+  "python_unittest": {
+    "files": 5,
+    "tests": 85,
+    "status": "OK",
+    "log": "a5ebabbea22594cf91d2b804a0b535e73b0768bd0ffd16d880cfd098f02407f1"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 903,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "log": "8e128cdf5fcaa11bc0772f3fb1220999fa42c622eba3e6ff4b6dba49894e8251"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "scan72-p003"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "f52d8f6f05e47d5628b1f66fa5784d2efbe8a4c227569b23ec2746ac49cfe7f3"
+  },
+  "compared_prior_real_outputs": {
+    "count": 29,
+    "byte_identical": 28,
+    "changed": 1,
+    "changed_systems": [
+      "p002/p002-s04.json"
+    ]
+  },
+  "p002_s04": {
+    "before_measures": 2,
+    "after_measures": 2,
+    "events": 75,
+    "measure_event_counts": [
+      49,
+      26
+    ],
+    "left_chord_columns": 24,
+    "left_chord_notes": 48,
+    "left_bass_half_notes": 1,
+    "left_chord_members_with_raw_rows_before": 43,
+    "left_missing_raw_rows_before": 5,
+    "missing_raw_row_ids": [
+      "n005",
+      "n011",
+      "n029",
+      "n035",
+      "n041"
+    ],
+    "verified_three_bar_beam_boxes": 8,
+    "pixel_one_bar_fragment_boxes": 4,
+    "printed_3_labels": 8,
+    "left_triplet_chord_notes": 48,
+    "left_triplet_duration": "1/12",
+    "left_triplet_type": "32nd",
+    "left_triplet_voices": [
+      "1"
+    ],
+    "left_bass_voice": "2",
+    "left_voice_totals_quarters": {
+      "1": "2",
+      "2": "2"
+    },
+    "left_chord_onsets": 24,
+    "left_onsets_range": [
+      "0",
+      "23/12"
+    ],
+    "changed_field_counts": {
+      "duration": 48,
+      "tuplet": 48,
+      "onset": 46,
+      "type": 5,
+      "voice": 5
+    },
+    "warnings_added": [
+      "beamed_chord_triplet_durations_reconciled_from_printed_3_and_unique_three_column_beams",
+      "beamed_chord_triplets_and_missing_members_recovered_from_same_column_sibling_and_pixel_verified_three_bar_beams_with_printed_3"
+    ],
+    "uncertainties_before": 9,
+    "uncertainties_after": 9,
+    "missing_row_uncertainties_kept_with_reason_updated": 5,
+    "right_measure_unchanged": true,
+    "app_recognized_notes": 75,
+    "app_score_measures": 2,
+    "app_duration_trip40_count": 72,
+    "app_duration_quarter480_count": 2,
+    "app_duration_half960_count": 1,
+    "app_result": "BUILD SUCCESSFUL with real whole-line LineResult→Score regression"
+  },
+  "audit": {
+    "passed": 22,
+    "total": 22,
+    "acceptance_claimed": false,
+    "report": "e2fc6e4dc2e8e5cff550fce82fc4d063c1a9c98090e8eec37109996fff40e829"
+  },
+  "raw_evidence_sha256": {
+    "p002-s04-left-eight-groups-2x.png": "dd86e185e5eb092834dd453dcf576138a5b5ccd637030817c0b7f919981b4fb0",
+    "p002-s04.candidates-sys4.json": "a36e3e162ab93068d52f5850ecaad1d9cf656eb08e9af81b03b5c640cd4d742a",
+    "p002-s04.normalized.png": "db2f55dc82282ecdeeb1b07aaa5bd99e9312d27c3dc8aaa82ede7c8dada07657",
+    "p002-s04.raw-adaptive.json": "b0f9caea73b1e3a0b4fc84cb14f264571ab6c8f038696a8ff26e8928764a9f92",
+    "p002.manifest.json": "be676ab3f1cedd7b1e6af59f334e02b24e7859bda544d7c85dac0cc5398e0127"
+  }
+}

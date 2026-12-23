@@ -1045,6 +1045,79 @@ class NewRecognitionRealInputTest {
         assertTrue(p001LastEvents.none { it.tie != null || it.slur_ids.isNotEmpty() })
     }
 
+    @Test
+    fun realP002S04MissingChordMembersRecoverAndWholeLineEntersProofreadingScore() {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice35/results",
+        )
+        val line = LineResultParser.parse(
+            File(dir, "p002/p002-s04.json").readText(),
+        ) as LineResult
+        assertEquals(2, line.measures.size)
+        assertEquals(75, line.measures.sumOf { it.events.size })
+        val left = line.measures.first()
+        assertEquals(49, left.events.size)
+        assertTrue(left.events.all {
+            it.type != null && it.duration != null && it.onset != null &&
+                it.voice != "unassigned" && it.duration != "null"
+        })
+        assertEquals(48, left.events.count { it.tuplet == Tuplet(3, 2) })
+        assertEquals(48, left.events.count { it.duration == "1/12" && it.voice == "1" })
+        assertEquals(1, left.events.count { it.type == "half" && it.duration == "2" && it.voice == "2" })
+        val missingRowIds = setOf("n005", "n011", "n029", "n035", "n041")
+        for (id in missingRowIds) {
+            val event = left.events.single { it.id == id }
+            assertEquals("32nd", event.type)
+            assertEquals("1/12", event.duration)
+            assertEquals("1", event.voice)
+            assertEquals(Tuplet(3, 2), event.tuplet)
+            assertTrue(event.onset != null)
+        }
+        assertEquals(
+            listOf("0", "1/12", "1/6", "1/4", "1/3", "5/12", "1/2", "7/12",
+                "2/3", "3/4", "5/6", "11/12", "1", "13/12", "7/6", "5/4",
+                "4/3", "17/12", "3/2", "19/12", "5/3", "7/4", "11/6", "23/12"),
+            left.events.filter { it.voice == "1" }
+                .map { it.onset!! }.distinct().sortedBy { parserRational(it) },
+        )
+
+        val page = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)),
+            RasterPage(
+                page_id = "p002#p1", width_px = 4885, height_px = 548, dpi = 600,
+                format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "v".repeat(64),
+            width = 4885, height = 548,
+            title = "彝族舞曲 p002-s04 eight chord-triplet groups",
+        ).page
+        assertEquals(75, page.recognized_notes.size)
+        assertEquals(2, page.score.measures.size)
+        val first = page.score.measures.first().voices.flatMap { it.events }
+        assertEquals(49, first.size)
+        assertEquals(48, first.count { it.duration_tick == 40L && it.slur_ids.isEmpty() })
+        assertEquals(1, first.count { it.duration_tick == 960L })
+        val allEvents = page.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(75, allEvents.size)
+        assertEquals(72, allEvents.count { it.duration_tick == 40L })
+        assertEquals(2, allEvents.count { it.duration_tick == 480L })
+        assertEquals(1, allEvents.count { it.duration_tick == 960L })
+        assertEquals(2, allEvents.count { it.tie?.is_tie_start == true })
+        assertEquals(2, allEvents.count { it.tie?.is_tie_stop == true })
+        assertTrue(
+            ScoreSemantics.validate(page.score)
+                .none { it.severity == IssueSeverity.ERROR && "TIE" in it.code },
+        )
+    }
+
+    private fun parserRational(value: String): Double {
+        val parts = value.split("/")
+        return if (parts.size == 1) parts[0].toDouble()
+        else parts[0].toDouble() / parts[1].toDouble()
+    }
+
     private fun realR160Lines(): List<LineResult> {
         val dir = File(
             repoRoot(),

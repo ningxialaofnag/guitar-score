@@ -67,6 +67,10 @@ TRAILING_MEASURE_FRAME_AFTER_OVERSHOOT_WARNING = (
 BEAMED_CHORD_TRIPLET_WARNING = (
     "beamed_chord_triplet_durations_reconciled_from_printed_3_and_unique_three_column_beams"
 )
+BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING = (
+    "beamed_chord_triplets_and_missing_members_recovered_from_same_column_sibling_"
+    "and_pixel_verified_three_bar_beams_with_printed_3"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -1313,6 +1317,387 @@ def _nearest_raw_note_for_entry(
         if math.hypot(entry[0] - cx, entry[1] - cy) <= 3.0:
             matches.append(row)
     return matches[0] if len(matches) == 1 else None
+
+
+def _pixel_verified_three_bar_beam_boxes(
+    raw_rows: list[dict[str, Any]],
+    measure_box: list[float],
+    width: float,
+    height: float,
+    image_path: Path | None,
+) -> list[list[float]]:
+    """Return raw beam boxes whose normalized pixels prove exactly three bars.
+
+    Some real chord-beam detector rows carry low detector confidence even
+    though their boxes contain three complete, continuous horizontal beam
+    bars.  This helper deliberately does not relax that global confidence
+    gate.  It is used only by the complete-measure chord-triplet gate below,
+    which still requires the printed 3 labels and every chord column to fit
+    the same eight three-column groups.  A box is returned only when its own
+    normalized ink has exactly three separated, near-full-width dark bands
+    (3..12px tall, at least 3px apart), each with a continuous dark run over
+    at least 85% of the box width.  Missing/mismatched images, short or tall
+    boxes, fragments with one/two bars, and boxes with four or more bars are
+    rejected without changing any raw row or threshold.
+    """
+    if image_path is None:
+        return []
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            if (
+                image_width != int(round(width))
+                or image_height != int(round(height))
+            ):
+                return []
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return []
+
+    def has_three_bars(box: list[float]) -> bool:
+        left = max(0, int(math.floor(box[0])))
+        right = min(image_width - 1, int(math.ceil(box[2])))
+        top = max(0, int(math.floor(box[1])))
+        bottom = min(image_height - 1, int(math.ceil(box[3])))
+        span = right - left + 1
+        if span < 30 or bottom - top + 1 < 15:
+            return False
+        runs: list[tuple[int, int]] = []
+        run_start: int | None = None
+        for y in range(top, bottom + 1):
+            longest = 0
+            run = 0
+            base = y * image_width
+            for x in range(left, right + 1):
+                if pixels[base + x] < 128:
+                    run += 1
+                    if run > longest:
+                        longest = run
+                else:
+                    run = 0
+            if longest >= 0.85 * span:
+                if run_start is None:
+                    run_start = y
+            elif run_start is not None:
+                runs.append((run_start, y - 1))
+                run_start = None
+        if run_start is not None:
+            runs.append((run_start, bottom))
+        if len(runs) != 3:
+            return False
+        if any(not (3 <= end - start + 1 <= 12) for start, end in runs):
+            return False
+        return all(runs[index + 1][0] - runs[index][1] - 1 >= 3 for index in range(2))
+
+    out: list[list[float]] = []
+    for row in raw_rows:
+        if row.get("cls") != "beam":
+            continue
+        confidence = _finite(row.get("conf"))
+        if confidence is None or not (0.0 <= confidence <= 1.0):
+            continue
+        box = _box(row.get("xyxy"))
+        if box is None:
+            continue
+        center_x = (box[0] + box[2]) * 0.5
+        if not (measure_box[0] - 2.0 <= center_x <= measure_box[2] + 2.0):
+            continue
+        if has_three_bars(box):
+            out.append(box)
+    out.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+    return out
+
+
+def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
+    events_by_measure: list[list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]]],
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    width: float,
+    height: float,
+    image_path: Path | None,
+    extra_uncertainties: list[dict[str, Any]],
+) -> set[int]:
+    """Recover one complete eight-group chord-triplet measure conservatively.
+
+    p002-s04 m1 has 24 repeated two-note chord columns (48 notes) plus one
+    independent half-note bass, eight printed ``3`` labels, and eight raw
+    beam boxes.  Five lower G5 chord members have pitch candidates and
+    candidate groups but no raw note row, so the ordinary chord-triplet gate
+    cannot match every member to a raw row.  Only when all of the following
+    independent evidence agrees does this helper recover that complete
+    measure:
+
+    * exactly 48 chord members in 24 same-candidate-group two-note columns,
+      all raw-backed members are the same concrete voice and raw ``32nd``
+      with no dots/grace, and exactly one separate half-note bass has a
+      concrete different voice and duration two;
+    * at least one (here five) chord member has no raw row, and every such
+      member is in a two-note column whose unique other member is raw-backed
+      with the same horizontal extent, a distinct written pitch, a
+      vertically separate notehead, and a concrete raw nominal duration and
+      voice;
+    * exactly eight raw beam boxes in this measure are proven by normalized
+      pixels to contain three continuous horizontal bars each (the low raw
+      detector confidences are never treated as a global threshold change);
+    * those eight boxes each span exactly three consecutive two-note columns,
+      cover all 24 columns once, and each has exactly one separately detected
+      high-confidence printed ``3`` label inside its horizontal span;
+    * the eight groups' three 32nd-triplet members total exactly the bass
+      half note's independent duration two quarters.
+
+    Only after every check passes are the missing members and their siblings
+    assigned the verified nominal ``32nd``, 3:2 duration, tuplet and voice.
+    Original ``sem-missing-*`` uncertainties remain, with their reason
+    updated to name the sibling/beam evidence.  Raw rows, pitches, bboxes,
+    confidences, existing ties/slurs, model weights and thresholds are never
+    changed.
+    """
+    out: set[int] = set()
+    if image_path is None:
+        return out
+    raw_notes = _raw_notes(raw_rows)
+    for mi, entries in enumerate(events_by_measure):
+        if not entries or mi >= len(measure_boxes):
+            continue
+        matches = [_nearest_raw_note_for_entry(entry, raw_notes) for entry in entries]
+        if not any(raw is None for raw in matches):
+            continue
+        measure_box = measure_boxes[mi]
+        chord_backed: list[tuple[Any, dict[str, Any]]] = []
+        unmatched: list[Any] = []
+        others: list[tuple[Any, dict[str, Any], str | None, Fraction | None, int, bool, str | None]] = []
+        eligible = True
+        for entry, raw in zip(entries, matches):
+            event = entry[3]
+            if raw is None:
+                if (
+                    event.get("kind") != "note" or event.get("rest")
+                    or event.get("grace") or event.get("dots") != 0
+                    or event.get("type") is not None
+                    or event.get("duration") is not None
+                    or str(event.get("voice")) != "unassigned"
+                    or event.get("tie") is not None or event.get("slur") is not None
+                    or event.get("tuplet") is not None
+                ):
+                    eligible = False
+                    break
+                unmatched.append(entry)
+                continue
+            raw_type, raw_duration, dots, grace = _raw_duration(raw)
+            voice = _voice_of(raw)
+            if (
+                raw_type == "32nd" and raw_duration is not None
+                and voice not in (None, "unassigned", "unspecified")
+                and dots == 0 and not grace
+            ):
+                chord_backed.append((entry, raw))
+            else:
+                others.append((entry, raw, raw_type, raw_duration, dots, grace, voice))
+        if not eligible or not unmatched or len(chord_backed) + len(unmatched) != 48:
+            continue
+        if len(others) != 1:
+            continue
+        chord_voices = {_voice_of(raw) for _, raw in chord_backed}
+        if len(chord_voices) != 1:
+            continue
+        chord_voice = next(iter(chord_voices))
+        if chord_voice in (None, "unassigned", "unspecified"):
+            continue
+
+        bass_entry, _, bass_type, bass_duration, bass_dots, bass_grace, bass_voice = others[0]
+        if (
+            bass_type != "half" or bass_duration != Fraction(2)
+            or bass_dots != 0 or bass_grace
+            or bass_voice in (None, "unassigned", "unspecified")
+            or bass_voice == chord_voice
+        ):
+            continue
+        bass_event = bass_entry[3]
+        if (
+            bass_event.get("kind") != "note" or bass_event.get("rest")
+            or bass_event.get("grace") or bass_event.get("dots") != 0
+            or bass_event.get("type") != "half"
+            or bass_event.get("duration") != _rational(bass_duration)
+            or str(bass_event.get("voice")) != bass_voice
+            or bass_event.get("tie") is not None
+            or bass_event.get("slur") is not None
+            or bass_event.get("tuplet") is not None
+        ):
+            continue
+
+        columns: dict[int, list[tuple[Any, dict[str, Any] | None]]] = {}
+        for entry, raw in chord_backed:
+            candidate = entry[4]
+            group = candidate.get("group") if isinstance(candidate, dict) else None
+            if not isinstance(group, int) or isinstance(group, bool):
+                eligible = False
+                break
+            columns.setdefault(group, []).append((entry, raw))
+        if not eligible:
+            continue
+        for entry in unmatched:
+            candidate = entry[4]
+            group = candidate.get("group") if isinstance(candidate, dict) else None
+            if not isinstance(group, int) or isinstance(group, bool):
+                eligible = False
+                break
+            columns.setdefault(group, []).append((entry, None))
+        if not eligible or len(columns) != 24 or any(len(members) != 2 for members in columns.values()):
+            continue
+
+        missing_ids: set[str] = set()
+        for members in columns.values():
+            missing_members = [(entry, raw) for entry, raw in members if raw is None]
+            backed_members = [(entry, raw) for entry, raw in members if raw is not None]
+            if not missing_members:
+                continue
+            if len(missing_members) > 1 or len(backed_members) != 1:
+                eligible = False
+                break
+            missing_entry = missing_members[0][0]
+            sibling_entry, _ = backed_members[0]
+            missing_event = missing_entry[3]
+            sibling_event = sibling_entry[3]
+            if (
+                (missing_event.get("step"), missing_event.get("alter"), missing_event.get("octave"))
+                == (sibling_event.get("step"), sibling_event.get("alter"), sibling_event.get("octave"))
+            ):
+                eligible = False
+                break
+            missing_box = _box(missing_event.get("bbox"))
+            sibling_box = _box(sibling_event.get("bbox"))
+            if missing_box is None or sibling_box is None:
+                eligible = False
+                break
+            overlap = max(
+                0.0,
+                min(missing_box[2], sibling_box[2])
+                - max(missing_box[0], sibling_box[0]),
+            )
+            narrower = min(
+                missing_box[2] - missing_box[0],
+                sibling_box[2] - sibling_box[0],
+            )
+            if narrower <= 0.0 or overlap / narrower < 0.80:
+                eligible = False
+                break
+            if not (
+                missing_box[3] <= sibling_box[1]
+                or sibling_box[3] <= missing_box[1]
+            ):
+                eligible = False
+                break
+            identifier = missing_event.get("id")
+            if not isinstance(identifier, str):
+                eligible = False
+                break
+            missing_ids.add(identifier)
+        if not eligible or not missing_ids:
+            continue
+
+        beams = _pixel_verified_three_bar_beam_boxes(
+            raw_rows, measure_box, width, height, image_path,
+        )
+        if len(beams) != 8:
+            continue
+        centers = {
+            group: sum(entry[0] for entry, _ in members) / len(members)
+            for group, members in columns.items()
+        }
+        ordered_groups = sorted(columns, key=lambda group: (centers[group], group))
+        if len({centers[group] for group in ordered_groups}) != 24:
+            continue
+        claimed_groups: set[int] = set()
+        beam_groups: list[tuple[list[float], list[int]]] = []
+        for beam_box in beams:
+            hit = [
+                group for group in ordered_groups
+                if beam_box[0] - _TUPLE_BEAM_X_TOLERANCE
+                <= centers[group]
+                <= beam_box[2] + _TUPLE_BEAM_X_TOLERANCE
+            ]
+            if len(hit) != 3 or claimed_groups.intersection(hit):
+                eligible = False
+                break
+            indices = [ordered_groups.index(group) for group in hit]
+            if sorted(indices) != list(range(indices[0], indices[0] + 3)):
+                eligible = False
+                break
+            claimed_groups.update(hit)
+            beam_groups.append((beam_box, hit))
+        if not eligible or claimed_groups != set(ordered_groups):
+            continue
+
+        labels: list[list[float]] = []
+        for row in raw_rows:
+            if row.get("cls") != "tupletNum" or not _valid_detector_confidence(row):
+                continue
+            box = _box(row.get("xyxy"))
+            if box is None:
+                continue
+            center_x = (box[0] + box[2]) * 0.5
+            if measure_box[0] - 2.0 <= center_x <= measure_box[2] + 2.0:
+                labels.append(box)
+        if len(labels) != len(beam_groups):
+            continue
+        label_claims = [0] * len(beam_groups)
+        for label_box in labels:
+            label_x = (label_box[0] + label_box[2]) * 0.5
+            containing: list[int] = []
+            for bi, (beam_box, _) in enumerate(beam_groups):
+                if not (beam_box[0] <= label_x <= beam_box[2]):
+                    continue
+                if label_box[3] < beam_box[1]:
+                    vertical_gap = beam_box[1] - label_box[3]
+                elif label_box[1] > beam_box[3]:
+                    vertical_gap = label_box[1] - beam_box[3]
+                else:
+                    vertical_gap = 0.0
+                if vertical_gap <= 120.0:
+                    containing.append(bi)
+            if len(containing) != 1:
+                eligible = False
+                break
+            label_claims[containing[0]] += 1
+        if not eligible or any(count != 1 for count in label_claims):
+            continue
+
+        nominal_type = "32nd"
+        per_note = _TYPE_TO_FRACTION[nominal_type] * Fraction(2, 3)
+        if per_note <= 0 or len(columns) * per_note != bass_duration:
+            continue
+
+        for entry, _ in chord_backed:
+            event = entry[3]
+            event["type"] = nominal_type
+            event["duration"] = _rational(per_note)
+            event["tuplet"] = {"actual": 3, "normal": 2}
+            event["voice"] = chord_voice
+            event["dots"] = 0
+            event["grace"] = False
+        for entry in unmatched:
+            event = entry[3]
+            event["type"] = nominal_type
+            event["duration"] = _rational(per_note)
+            event["tuplet"] = {"actual": 3, "normal": 2}
+            event["voice"] = chord_voice
+            event["dots"] = 0
+            event["grace"] = False
+        out.add(mi)
+        for uncertainty in extra_uncertainties:
+            if (
+                str(uncertainty.get("id", "")).startswith("sem-missing-")
+                and uncertainty.get("event_id") in missing_ids
+            ):
+                uncertainty["reason"] = (
+                    "v12 raw note row missing; same-column raw-backed chord sibling "
+                    "and eight pixel-verified three-bar beam groups with one printed "
+                    "3 each establish 32nd type, voice and 3:2 duration; raw row "
+                    "itself remains absent"
+                )
+    return out
 
 
 def _reconcile_concurrent_voice_triplets(
@@ -3608,6 +3993,13 @@ def project_semantics(
     chord_triplet_reconciled_measures = _reconcile_beamed_chord_triplets(
         events_by_measure, raw_rows, measure_boxes, width, height,
     )
+    chord_triplet_sibling_ink_measures = (
+        _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
+            events_by_measure, raw_rows, measure_boxes, width, height,
+            image_path, extra_uncertainties,
+        )
+    )
+    chord_triplet_reconciled_measures |= chord_triplet_sibling_ink_measures
     for mi in chord_triplet_reconciled_measures:
         measure_events[mi] = _assign_measure_onsets(events_by_measure[mi], height)
         flag_reconciled_warnings.get(mi, set()).discard(
@@ -3744,6 +4136,8 @@ def project_semantics(
             m_warnings.append(TRIPLET_RECONCILED_WARNING)
         if mi in chord_triplet_reconciled_measures:
             m_warnings.append(BEAMED_CHORD_TRIPLET_WARNING)
+        if mi in chord_triplet_sibling_ink_measures:
+            m_warnings.append(BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING)
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
         if recovered_trailing_measure and mi == len(measure_boxes) - 1:
