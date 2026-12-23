@@ -1,4 +1,4 @@
-# 精修 #05 · D-053 实施记录（首段至第三十二段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第三十四段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
 > 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17，持久宿主跨页属性第十三段见 §18，孤立同音高双音弧 tie 第十四段见 §19，双符尾16分消解 m3 冲突第十五段见 §20，唯一可见连通弧解决重叠 raw curve 第十六段见 §21，曲线端点同谱带与开口弧留证第十七段见 §22，跨页开口弧成对装配与真实页面缺口第十八段见 §23，真实 p001-s01 补齐记谱字段并通过应用层 Score/跨页 A3 配对第十九段见 §24，跨页持久化第二十段见 §25，高位符梁上方曲线双端点第二十一段见 §26，raw 漏框六条高位短弧的归一化墨迹恢复第二十二段见 §27，固定独立真值的首份真实逐字段评分第二十三段见 §28**。
@@ -1181,3 +1181,43 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只接通这一条跨页 A5、只纠正同一像素模式的四个32分音符；仍缺独立固定真值的完整逐字段评分、p002-s04 多命中/缺 onset、其余多音/和弦/低/长/开口/跨小节/跨页曲线与其余 tie/slur/tuplet/附点/节奏/声部组合、最终模拟器/iPad 整本入口。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
 
 **下一轮仍只继续 D-053**：取 `p002-s04` 的真实 raw/归一化图核对两个未决（`sem-curve-unresolved-001` 端点缺 onset、`-002` 4 个纵向命中）；同时复核 `p004-s04` 拍号退回 fallback 后的真实拍号证据是否可独立恢复；只有原始像素、端点和节奏证据能独立复核且不放松 fail-closed 时才补窄门，否则保留明确未决。不开始 #06。
+
+## 39. 第三十四段：真实和弦符梁三连音恢复与 p002-s04 两条 E6/G5 延音线（2026-12-23，仍 running，未验收）
+
+**本轮仍只继续 D-053：先补 `p002-s04` 的一个真实小节框缺口及其右小节整组和弦三连音，再让两条 U 形下弯弧各按像素与几何唯一选中 E6、G5；同一完整和弦符梁模式也纠正 `p001-s01` m4 的 24 个三连音成员。没有开始 #06，没有改模型权重、检测阈值、冻结契约或真值。**
+
+### 39.1 真实 raw 与图像证据：单框越界、四个三列和弦梁、两条 U 形下弯弧
+
+- `p002-s04` 真实归一化图 [2380×267](artifacts/after-slice34/raw-evidence/p002-s04.normalized.png)（SHA-256 `db2f55dc…7657`；源 manifest [p002](artifacts/after-slice34/raw-evidence/p002.manifest.json) 绑定 crop `5ec7124e…55fa`）。真实 raw [p002-s04.raw-adaptive.json](artifacts/after-slice34/raw-evidence/p002-s04.raw-adaptive.json)（`b0f9caea…9f92`）只报 **1 个** measure 框 `[-49.3,132.2,1313.1,197.0]`，却有 **3 条**小节线，中心 `30.3 / 1234.6 / 2364.8`。旧框左边覆盖开线，右边越过中线 **79.5px**，又在终点前 **1051.7px**，因此旧辅助只会在“框右缘距中线≤20px、恰余两线”时补尾框，完全匹配不到，75 个事件全落在一个小节。
+- 右小节真实有 **4 条高置信 raw beam**（conf `.983/.984/.986/.996`，x 分别 `1291.7–1381.9`、`1419.9–1506.8`、`1549.8–1641.2`、`1682.4–1771.1`），每条按既有 ±16px 横差不松不紧恰跨 **3 个不同候选同-onset列**；每列是两个音头（E6＋G5 的重复二音和弦，前两列有时为其他上声部音），故一条梁有 **6 个 notehead、3 个时间成员**，旧三连音辅助按成员数==3计数会把它误当两个组而放弃。右小节高置信 `tupletNum` 恰 **4 个**（x中心约1338/1464/1597/1727，y≈49–71），每个印面3字都在唯一一条梁的横向范围内、梁上方约80px。原始4条梁都完全在图内，且均有一一对应的印刷3。详见 [右端弧/和弦细节5×](artifacts/after-slice34/raw-evidence/curves-detail.png) 与 [上下文3×](artifacts/after-slice34/raw-evidence/curves-context.png)。
+- `p002-s04` 右小节两条真实 raw `curve`：上弧 `.998 [1788.0,106.8,1819.6,117.1]`、下弧 `.991 [1787.1,141.5,1820.5,153.5]`。旧纵向带 ±8px 各命中 **4** 个事件（末组最后一列的 E6/G5 与终止和弦的 E6/G5），旧窄门只接受“音头顶在弧底下方0..8px”的下成员，几何上会把上弧归给 G5；两条真实弧在归一化灰度下均为**中间更低、两端更高**的 U 形（曲线上每个x取暗像素 `<128` 的 y均值，按三等份列求均值）：上弧 33列、中心均值减两端均值 **+5.35px**，下弧35列、**+1.57px**；作为形状对照，已评审的 `p004-s03` 两弧为 **−0.65 / −2.93px**（上拱）。所以必须以像素弓向区分“位于上成员下方的下弯”与“位于下成员上方的上拱”，不能只凭垂直距离。
+- 以弧顶 y 减各音头框底 y：上弧对两列 E6 均为 **7.1px**，对两列 G5 均为负（音头延伸到弧顶下）；下弧对终止列 G5 为 **3.2px**，对前一列 G5 为 **3.7px**，对两 E6 为 **41.8px**。每列恰一个候选在 `0..8px`，且弓向向下，因此两弧分别唯一属于 E6、G5。两列所选写谱音高各自相同（E6/E6、G5/G5），与两弧下弯的排版一致；不是同音高 G5 的双重 tie，也没有借用邻列或其他声部。
+- `p001-s01` 的旧归档 raw 与归一化图（2380×268，SHA-256 `95038999…5c9`、raw `a506ad7b…fc44`）显示同完整模式：m4 有4条高置信梁各跨3个二音和弦列，各有一个印刷3（conf .943–.994），全小节24音、单声部1；旧输出写16th/`1/4`且 total 3 quarters、无 tuplet，是错的。像素 [p001 m4 2×](artifacts/after-slice34/raw-evidence/p001-s01-m4-2x.png) 实看就是四组三连弓法的重复和弦列，每组3列占1/2 quarter，四组合2 quarters。
+
+### 39.2 窄门实现与边界
+
+- Python `tools/local-pitch-detector/semantic_producer.py` 新增 `_recover_trailing_measure_box_after_overshoot`：只在已有恰 **1** 个 raw measure框、raw小节线恰 **3** 条、`opening<middle<closing`、框起点不超过开线+2且距开线≤120px、框右缘越过中线至少4px且未到终线前24px、越线量小于中线至终线宽度的1/4时，补一个 `[middle, frame.y0, closing, frame.y1]` 尾框。原框保留，重叠区事件由既有“包含框取较窄者”规则归到新框；不改 raw/阈值。该 warning为 `missing_trailing_measure_frame_recovered_after_raw_frame_overshoot`。
+- 新增 `_reconcile_beamed_chord_triplets`：只在完整 measure 具备至少3组、每候选列至少2音、全部事件 kind=note且无休止/grace/dots/既有tie-slur-tuplet、同一具体声部；对measure内每条 conf≥.5 的 raw beam 按 ±16px恰取3个不同候选同-onset列（`candidate.group`），每个6-member梁所有成员都有唯一 raw note row、raw dots/grace无、同一受支持名义时值；measure内所有 conf≥.5 的 `tupletNum` 都必须横向属于唯一一条梁、与梁垂直距离≤120px，且每条梁恰一label；所有梁名义时值类别一致；不在任何梁内的列也必须已各自有具体同声部时值，且按“一列推进一次声部时钟”算的完整总时值为正且各声部一致。所有校验完成后才把梁成员投影为该名义type、duration=名义×2/3、`tuplet={actual:3,normal:2}`、dots0/gracefalse/同voice；不推导拍号、不改其他列或raw。调用点放在统一时值派生之前，并在受影响measure重算onset；warning是 `beamed_chord_triplet_durations_reconciled_from_printed_3_and_unique_three_column_beams`。`p002-s04` m1目前不满足（只有部分梁≥.5且5个缺行），保持未变。
+- 新增 `_curve_immediately_below_notehead`（`0 ≤ 弧top − 音头bottom ≤ 8px`）、`_curve_bow_direction_from_pixels`（标准化8-bit灰度，弧raw框内每列暗像素<128取y均值，需≥12有墨列，三等份均值：中心−两端≥+0.5为downward、≤−0.5为upward，否则None；尺寸不符/缺图/库不可用即None）与 `_narrow_chord_pair_immediately_below_from_downward_bow`。仅当旧纵带命中>2、像素弓向确为downward、命中按x恰归两印刷列且每列≥2成员、每列恰一成员符合下缘0..8px、两端同写谱音高/具体声部/具体节奏/无既有tie或slur时，收窄为两端。`_project_curves` 先试新下弯规则，失败才回旧上拱规则；因此 p004-s03 两个上拱短弧仍由旧路径选下成员，行为不变；p002-s04两U形弧走新路径选上/下各自成员。后续同音高、同声部、同小节、连续onset仍需全过。
+- 未改 raw 行、模型/权重/检测阈值/置信度/bbox/音高/voice/冻结契约/期望；源码身份 `dafa3953…d02a`→**`f6a8e7926eb09c3161e5dd6468814cd0b882ae2728753fab876e1eb27250cbdf`**，`lock.json` 与 App `LocalRecognitionHost.kt` 同值，权重 `0d62838e…22cd`、params `20a813f4…9b55` 未变。
+
+### 39.3 真实 before / after、应用层与回归
+
+- 新身份下跑8次真实 `recognition-cli local-detect`（r5 p000–p006 + D-050），共 **29/29系统** exit0、stderr空、stdout身份/权重/params与每系统结果SHA/事件数/小节数/uncertainty数全绑定；严格 `line-result/1.1` schema **29/29**。原始8份stdout/stderr/exit与全部结果在 [after-slice34](artifacts/after-slice34/)，before为[上一段29份真实输出的逐字节副本](artifacts/after-slice34/before/)（仅对比时把旧目录 r5-p001 对应到新 p001，未改旧证据）。
+- 与上一段比 **27/29份逐字节相同**，仅 `p002/p002-s04.json`、`p001/p001-s01.json` 变。`p002-s04`：小节 **1→2**，事件仍75、ID集合相同，按新框为 **[49,26]**；只改变右半26事件的 `onset`、其中24个三连梁成员 `duration 1/8→1/12` 并新增 `tuplet3:2`、4端点 `tie`；音高/alter/octave/bbox/confidence/voice/type及左半49事件全部字段不变。右小节24个符梁成员全部 `32nd / 1/12 / tuplet3:2 / voice1`，按12个时间列 onsets `0,1/12,1/6,1/4,1/3,5/12,1/2,7/12,2/3,3/4,5/6,11/12` 每列2个同时发声音；末 `n074 E6`、`n075 G5` 为 `quarter/1`、onset1，收于2。两延长音为唯一的4个tie字段：`n072→n074`（E6）、`n073→n075`（G5）各一对互补 start/stop，各起于11/12+1/12恰好接1；无slur。右小节warning新增和弦三连音、补尾框、延音线三项并保留派生拍号/调号未盲认；uncertainties **11→9**，恰移除两条 `sem-curve-unresolved-*`，5条缺raw行、越框休止、时间/调号未决与原u035全保留。新结果 [p002-s04.json](artifacts/after-slice34/results/p002/p002-s04.json)（SHA-256 `fc2f7cdd…cf09`）。
+- `p002-s04` **左小节仍不能用于App**：45/49事件的onset仍为null，5个缺raw行（G5 `n005/n011/n029/n035/n041`）的duration/voice仍为null；`NewRecognitionAdapter.toProofreadingPage` 仍按真入口拒绝（`新识别事件 p002-s04/n022 缺少可解析 onset，拒绝合成占位谱`），测试显式锁定该 fail-closed，不宣称整系统可用。右小节2条tie的语义正确只由真实LineResult与独立审计验证，待左小节证据补齐后再做整线App回归。
+- `p001-s01`：仍4小节63事件、ID/其它小节全字段不变；仅m4的24个 `duration 1/4→1/6`、新增24个 `tuplet3:2`、22个 `onset` 校正（每三连音首列0/1/2/3的6音本来就在0,1/2,1,3/2，未变）；type保持16th，tie/slur全null，旧5个review/1条dropped-accidental/1条rest-low-confidence/1条rest-outside/1条incoming-curve未决全保留。因四小节各声部均完整收于2，top `time` 由 `4/4 fallback` 改为 **派生2/4**；`sem-time-fallback-001` 改 `sem-time-derived-001`，依旧不是印面拍号读取。新增真实LineResult→MusicXML→Score JVM回归：m4全24音进Score，24个 `duration_tick=80`、总63事件中62 recognized notes、4小节、末小节无tie/slur；iOS模拟器目标编译通过。证据 [p001-s01.json](artifacts/after-slice34/results/p001/p001-s01.json)（`2fc3b7b3…62e0`）。
+
+### 39.4 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品检测器单测 | **84/84 OK**（新增3条：单框越界补尾框正反；真实形状三列×二音和弦梁三连音及缺label反例；U形选上成员/arch选下成员的像素弓向正反） | [python-unittest.log](artifacts/after-slice34/logs/python-unittest.log) |
+| 真实 `local-detect` | 8次 / **29系统**全部exit0、stderr空、身份/权重/params与结果SHA绑定；严格schema **29/29** | [logs](artifacts/after-slice34/logs/)、[results](artifacts/after-slice34/results/)、[schema报告](artifacts/after-slice34/schema-validation.json) |
+| 真实回归 | **27/29份逐字节同**，仅p002-s04、p001-s01变（上面精确delta）；原始输入/归一化/raw/图像证据归档 | [验证汇总](artifacts/after-slice34/validation-summary.json)、[raw-evidence](artifacts/after-slice34/raw-evidence/) |
+| App JVM / CLI | **902/902**（112测试类，0失败/错误/跳过；新增真实输入回归1条）、**29/29**（8类）；iOS模拟器目标编译 **BUILD SUCCESSFUL** | [Gradle日志](artifacts/after-slice34/logs/gradle-app-cli-ios.log)、[验证汇总](artifacts/after-slice34/validation-summary.json) |
+| 独立审计 | **25/25**；不导入生产者；用标准库独立解码8-bit灰度PNG，重读raw/旧新输出/日志/JUnit/身份锁，复算1框3线回补、4梁×3列×6符头×1印刷3、24三连音时长/onset/2条tie、U形弧中心偏置+5.35/+1.57px、下缘间隙0..8px唯一选成员、p001精确delta与未决保留；`acceptance_claimed=false` | [审计脚本](audit_d053_chord_triplet_slice.py)、[审计报告](artifacts/after-slice34/audit-chord-triplet-slice.json) |
+
+- **D-053 仍不能关闭**：本轮只补全 `p002-s04` 右小节的真实和弦三连音与两条tie，并修正 `p001-s01` m4 同模式；`p002-s04` 左小节5缺raw行/45 null onset仍在，App整线仍拒绝合成。其余多音/和弦/低/长/开口/跨小节/跨页弧、其余 tie/slur/tuplet/附点/节奏/声部组合、独立固定真值完整逐字段评分、最终模拟器/iPad整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053仍唯一running，不开始#06；G-A严格>99%与G-B单页≤10.0秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
+
+**下一轮仍只继续 D-053**：优先补 `p002-s04` 左小节未决——真实5个缺raw行的G5与已检出上成员组成可见二音和弦列（同一onset候选组、水平框重叠、共享高/低置信raw beam），先以同列唯一确定上成员复制名义时值/voice并保留原缺行uncertainty；再以完整八组和弦梁的逐组印刷3/梁像素独立证据恢复48个三连音成员及低音half的时钟（不能降置信门槛或猜拍号）。成功前App继续fail-closed；随后核对 `p004-s04` 真实拍号证据与其余关系。不开始 #06。

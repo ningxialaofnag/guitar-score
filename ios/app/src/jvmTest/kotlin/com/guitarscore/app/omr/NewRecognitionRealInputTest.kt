@@ -20,6 +20,7 @@ import com.guitarscore.contract.SlurKind
 import com.guitarscore.core.musicxml.MusicXmlScoreParser
 import com.guitarscore.core.musicxml.MusicXmlWriter
 import com.guitarscore.core.recognition.contracts.LineResult
+import com.guitarscore.core.recognition.contracts.Tuplet
 import com.guitarscore.core.recognition.identify.LineResultParser
 import com.guitarscore.core.semantic.ScoreSemantics
 import java.io.File
@@ -957,6 +958,91 @@ class NewRecognitionRealInputTest {
         val reopenedStart = reopenedEvents.single { it.tie?.is_tie_start == true }
         val reopenedStop = reopenedEvents.single { it.tie?.is_tie_stop == true }
         assertEquals(reopenedStart.tie?.tie_group_id, reopenedStop.tie?.tie_group_id)
+    }
+
+    @Test
+    fun realP001BeamedChordTripletsEnterProofreadingAndP002S04SourceEndsInTwoTies() {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice34/results",
+        )
+        val p002Line = LineResultParser.parse(
+            File(dir, "p002/p002-s04.json").readText(),
+        ) as LineResult
+        assertEquals(2, p002Line.measures.size)
+        assertEquals(75, p002Line.measures.sumOf { it.events.size })
+        val p002Source = p002Line.measures.flatMap { it.events }
+        assertEquals(24, p002Source.count { it.tuplet == Tuplet(3, 2) })
+        assertEquals(24, p002Source.count { it.type == "32nd" && it.duration == "1/12" })
+        for (group in listOf("E" to 6, "G" to 5)) {
+            val start = p002Source.single {
+                it.id == if (group.first == "E") "n072" else "n073"
+            }
+            val stop = p002Source.single {
+                it.id == if (group.first == "E") "n074" else "n075"
+            }
+            assertEquals(group.first, start.step)
+            assertEquals(group.first, stop.step)
+            assertEquals(group.second, start.octave)
+            assertEquals(group.second, stop.octave)
+            assertEquals("11/12", start.onset)
+            assertEquals("32nd", start.type)
+            assertEquals("1/12", start.duration)
+            assertEquals("1", stop.onset)
+            assertEquals("quarter", stop.type)
+            assertEquals("1", stop.duration)
+            assertEquals(true, start.tie?.start)
+            assertTrue(start.tie?.stop == false)
+            assertEquals(true, stop.tie?.stop)
+            assertTrue(stop.tie?.start == false)
+        }
+
+        // Only the right measure is complete; the left measure still has 45
+        // null onsets from missing chord rows and low-confidence raw beams.
+        // Keep the real proofreading input fail-closed until those are proven.
+        assertEquals(45, p002Line.measures.first().events.count { it.onset == null })
+        assertTrue(
+            runCatching {
+                NewRecognitionAdapter.toProofreadingPage(
+                    NewRecognitionPageDraft(listOf(p002Line)),
+                    RasterPage(
+                        page_id = "p002#p1", width_px = 4885, height_px = 548, dpi = 600,
+                        format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+                    ),
+                    pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "t".repeat(64),
+                    width = 4885, height = 548,
+                    title = "彝族舞曲 p002-s04 beamed chord triplets",
+                )
+            }.exceptionOrNull()?.message?.contains("缺少可解析 onset") == true,
+        )
+
+        // The same complete chord-beam pattern was also present in the last
+        // measure of p001-s01. Its older 16th/eighth-style values were wrong:
+        // four printed triplet groups each contain three dyad columns.
+        val p001Line = LineResultParser.parse(
+            File(dir, "p001/p001-s01.json").readText(),
+        ) as LineResult
+        val p001Last = p001Line.measures.last()
+        assertEquals(24, p001Last.events.size)
+        assertTrue(p001Last.events.all {
+            it.type == "16th" && it.duration == "1/6" && it.tuplet == Tuplet(3, 2)
+        })
+        val p001Proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(p001Line)),
+            RasterPage(
+                page_id = "p001#p1", width_px = 4885, height_px = 598, dpi = 600,
+                format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "u".repeat(64),
+            width = 4885, height = 598, title = "彝族舞曲 p001-s01 chord triplets",
+        ).page
+        assertEquals(62, p001Proof.recognized_notes.size)
+        assertEquals(4, p001Proof.score.measures.size)
+        val p001LastEvents = p001Proof.score.measures.last().voices.flatMap { it.events }
+        assertEquals(24, p001LastEvents.size)
+        assertEquals(24, p001LastEvents.count { it.duration_tick == 80L })
+        assertTrue(p001LastEvents.none { it.tie != null || it.slur_ids.isNotEmpty() })
     }
 
     private fun realR160Lines(): List<LineResult> {

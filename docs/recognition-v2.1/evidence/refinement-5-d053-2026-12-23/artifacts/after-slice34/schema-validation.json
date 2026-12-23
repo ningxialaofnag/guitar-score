@@ -1,0 +1,182 @@
+{
+ "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+ "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+ "valid": 29,
+ "total": 29,
+ "items": [
+  {
+   "path": "results/d050/p002-s01.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p000/p000-s01.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p000/p000-s02.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p000/p000-s03.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p000/p000-s04.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p001/p001-s01.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p001/p001-s02.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p001/p001-s03.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p001/p001-s04.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p002/p002-s01.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p002/p002-s02.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p002/p002-s03.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p002/p002-s04.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p003/p003-s01.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p003/p003-s02.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p003/p003-s03.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p003/p003-s04.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p004/p004-s01.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p004/p004-s02.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p004/p004-s03.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p004/p004-s04.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p005/p005-s01.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p005/p005-s02.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p005/p005-s03.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p005/p005-s04.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p006/p006-s01.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p006/p006-s02.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p006/p006-s03.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  },
+  {
+   "path": "results/p006/p006-s04.json",
+   "valid": true,
+   "schema_version": "recognition.line_result/1.1",
+   "errors": []
+  }
+ ]
+}

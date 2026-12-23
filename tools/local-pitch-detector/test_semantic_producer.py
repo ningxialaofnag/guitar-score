@@ -2050,6 +2050,162 @@ class SemanticProducerTests(unittest.TestCase):
                 [candidate(0, 110, 40, 0)], width=W, height=H,
             )
 
+    def test_raw_frame_overshoot_recovers_only_the_missed_trailing_measure(self):
+        rows = [
+            raw("measure", 0, 20, 540, 95),
+            raw("barLine_single", 28, 20, 32, 95),
+            raw("barLine_single", 498, 20, 502, 95),
+            raw("barLine_single", 988, 20, 992, 95),
+        ]
+        recovered = producer._recover_trailing_measure_box_after_overshoot(
+            rows, [[0, 20, 540, 95]], 1000.0,
+        )
+        self.assertEqual(recovered, [500.0, 20, 990.0, 95])
+        # Existing raw frames that stop before the middle barline are owned
+        # by the older trailing-frame rule; this helper must not duplicate it.
+        short = [rows[0], rows[1], rows[2], rows[3]]
+        short[0] = raw("measure", 0, 20, 480, 95)
+        self.assertIsNone(producer._recover_trailing_measure_box_after_overshoot(
+            short, [[0, 20, 480, 95]], 1000.0,
+        ))
+        self.assertIsNone(producer._recover_trailing_measure_box_after_overshoot(
+            rows, [[0, 20, 540, 95], [700, 20, 900, 95]], 1000.0,
+        ))
+        self.assertIsNone(producer._recover_trailing_measure_box_after_overshoot(
+            rows[:3], [[0, 20, 540, 95]], 1000.0,
+        ))
+
+    def test_beamed_two_note_chord_triplets_use_three_columns_not_six_members(self):
+        def chord_triplet_case(*, omit_label: bool = False):
+            xs = [100, 150, 200, 300, 350, 400, 500, 550, 600]
+            rows = [raw("measure", 0, 20, 1000, 95)]
+            events, candidates = [], []
+            number = 0
+            for group, x in enumerate(xs):
+                for y, step, octave in ((32, "E", 6), (64, "G", 5)):
+                    number += 1
+                    item = event(f"n{number:03d}", x, y)
+                    item.update(step=step, octave=octave)
+                    events.append(item)
+                    candidates.append(candidate(number - 1, x, y, group))
+                    rows.append(raw(
+                        "note_32nd", x - 10, y - 8, x + 10, y + 8,
+                        voice_slot="1",
+                    ))
+            for beam_index, start in enumerate((80, 280, 480)):
+                rows.append(raw("beam", start, 50, start + 140, 70, conf=0.99))
+                if not (omit_label and beam_index == 1):
+                    rows.append(raw(
+                        "tupletNum", start + 65, 5, start + 75, 20, conf=0.99,
+                    ))
+            # Final ordinary quarter-note chord, outside every beam.
+            for y, step, octave in ((32, "E", 6), (64, "G", 5)):
+                number += 1
+                item = event(f"n{number:03d}", 700, y)
+                item.update(step=step, octave=octave)
+                events.append(item)
+                candidates.append(candidate(number - 1, 700, y, len(xs)))
+                rows.append(raw(
+                    "note_quarter", 690, y - 8, 710, y + 8,
+                    voice_slot="1",
+                ))
+            out = producer.project_semantics(
+                line(events), rows, candidates, width=W, height=H,
+            )
+            return out
+
+        out = chord_triplet_case()
+        measure = out["measures"][0]
+        by_id = {item["id"]: item for item in measure["events"]}
+        self.assertIn(producer.BEAMED_CHORD_TRIPLET_WARNING, measure["warnings"])
+        for number in range(1, 19):
+            item = by_id[f"n{number:03d}"]
+            self.assertEqual(item["type"], "32nd")
+            self.assertEqual(item["duration"], "1/12")
+            self.assertEqual(item["tuplet"], {"actual": 3, "normal": 2})
+            self.assertEqual(item["voice"], "1")
+        self.assertEqual(by_id["n019"]["type"], "quarter")
+        self.assertIsNone(by_id["n019"]["tuplet"])
+        self.assertEqual(by_id["n019"]["onset"], "3/4")
+        # Onsets advance per chord column, not per notehead: both members
+        # share each onset and only nine triplet columns consume time.
+        self.assertEqual(by_id["n001"]["onset"], "0")
+        self.assertEqual(by_id["n002"]["onset"], "0")
+        self.assertEqual(by_id["n017"]["onset"], "2/3")
+        self.assertEqual(by_id["n018"]["onset"], "2/3")
+
+        incomplete = chord_triplet_case(omit_label=True)
+        bad_measure = incomplete["measures"][0]
+        self.assertNotIn(producer.BEAMED_CHORD_TRIPLET_WARNING, bad_measure["warnings"])
+        self.assertTrue(all(
+            item["tuplet"] is None
+            for item in bad_measure["events"]
+        ))
+
+    def test_pixel_bow_below_chord_selects_upper_member_and_arch_selects_lower(self):
+        width, height = float(producer.DETECTOR_WIDTH), 120.0
+
+        def pixel_event(eid, x, y, step, onset):
+            item = event(eid, 0, 0)
+            item.update(
+                step=step, octave=6 if step == "E" else 5,
+                type="eighth", duration="1/2", onset=onset, voice="1",
+                bbox=[(x - 10) / width, (y - 8) / height,
+                      (x + 10) / width, (y + 8) / height],
+            )
+            return item
+
+        events = [
+            pixel_event("n001", 100, 32, "E", "0"),
+            pixel_event("n002", 200, 32, "E", "1/2"),
+            pixel_event("n003", 100, 64, "G", "0"),
+            pixel_event("n004", 200, 64, "G", "1/2"),
+        ]
+        rows = [raw("curve", 108, 44, 192, 50, conf=0.99)]
+        with tempfile.TemporaryDirectory() as tmp:
+            def run(shape: str):
+                pixels = set()
+                for x in range(108, 193):
+                    fraction = (x - 150) / 42.0
+                    offset = round(4.0 * (1.0 - fraction * fraction))
+                    # U bows down (greater y at centre); arch bows up.
+                    y = 44 + offset if shape == "U" else 49 - offset
+                    pixels.add((x, y))
+                path = Path(tmp) / f"{shape}.png"
+                path.write_bytes(gray_png(2380, 120, pixels))
+                result_events = copy.deepcopy(events)
+                result = producer._project_curves(
+                    [result_events], copy.deepcopy(rows),
+                    [[0, 20, 1000, 95]], width, height, [], image_path=path,
+                )
+                return (*result, result_events)
+
+            u_slurs, u_ties, _, u_events = run("U")
+            self.assertEqual((u_slurs, u_ties), (set(), {0}))
+            u_by_id = {item["id"]: item for item in u_events}
+            self.assertEqual(u_by_id["n001"]["tie"], {"start": True, "stop": False})
+            self.assertEqual(u_by_id["n002"]["tie"], {"start": False, "stop": True})
+            self.assertIsNone(u_by_id["n003"]["tie"])
+            self.assertIsNone(u_by_id["n004"]["tie"])
+            self.assertEqual(
+                producer._curve_bow_direction_from_pixels(
+                    Path(tmp) / "U.png", [108, 44, 192, 50], width, height,
+                ),
+                "downward",
+            )
+            arch_slurs, arch_ties, _, arch_events = run("arch")
+            self.assertEqual((arch_slurs, arch_ties), (set(), {0}))
+            arch_by_id = {item["id"]: item for item in arch_events}
+            self.assertIsNone(arch_by_id["n001"]["tie"])
+            self.assertIsNone(arch_by_id["n002"]["tie"])
+            self.assertEqual(arch_by_id["n003"]["tie"], {"start": True, "stop": False})
+            self.assertEqual(arch_by_id["n004"]["tie"], {"start": False, "stop": True})
+            self.assertEqual(
+                producer._curve_bow_direction_from_pixels(
+                    Path(tmp) / "arch.png", [108, 44, 192, 50], width, height,
+                ),
+                "upward",
+            )
 
 if __name__ == "__main__":
     unittest.main()

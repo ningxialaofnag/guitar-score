@@ -1,0 +1,412 @@
+{
+  "schema_version": "d053-chord-triplet-slice-audit/1",
+  "scope": "D-053 slice 34: p002-s04 one overshooting frame -> two measures; right measure four chord-beam triplets -> two E6/G5 ties; same complete chord-beam pattern corrects p001-s01 m4; p002-s04 m1 remains unresolved",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "dafa3953f99921523a33fec3182a95eb5c5edab6806784f8748119e7b562d02a",
+  "source_identity_after": "f6a8e7926eb09c3161e5dd6468814cd0b882ae2728753fab876e1eb27250cbdf",
+  "weights_and_params_unchanged": true,
+  "checks_total": 25,
+  "checks_passed": 25,
+  "all_checks_pass": true,
+  "checks": [
+    {
+      "name": "before_is_byte_copy_of_previous_29_real_outputs_and_new_has_29",
+      "pass": true,
+      "detail": {
+        "old": 29,
+        "new": 29
+      }
+    },
+    {
+      "name": "27_real_outputs_byte_identical_and_only_p001_s01_p002_s04_changed",
+      "pass": true,
+      "detail": {
+        "byte_identical": 27,
+        "changed": [
+          "p001/p001-s01.json",
+          "p002/p002-s04.json"
+        ]
+      }
+    },
+    {
+      "name": "29_of_29_real_outputs_pass_strict_line_result_1_1_schema",
+      "pass": true,
+      "detail": {
+        "valid": 29,
+        "total": 29
+      }
+    },
+    {
+      "name": "8_real_runs_29_systems_zero_stderr_exit_zero_identity_and_hash_bound",
+      "pass": true,
+      "detail": {
+        "runs": 8,
+        "systems": 29,
+        "source_sha256": "f6a8e7926eb09c3161e5dd6468814cd0b882ae2728753fab876e1eb27250cbdf"
+      }
+    },
+    {
+      "name": "identity_lock_and_app_host_match_new_source_and_weights_params_unchanged",
+      "pass": true,
+      "detail": {
+        "source": "f6a8e7926eb09c3161e5dd6468814cd0b882ae2728753fab876e1eb27250cbdf",
+        "weights": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+        "params": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55"
+      }
+    },
+    {
+      "name": "python_84_tests_pass_in_log",
+      "pass": true,
+      "detail": "OK"
+    },
+    {
+      "name": "app_jvm_902_cli_29_pass_and_ios_simulator_compile_succeeds",
+      "pass": true,
+      "detail": {
+        "app_files": 112,
+        "app": {
+          "tests": 902,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "cli_files": 8,
+        "cli": {
+          "tests": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "real_input_jvm_test_reads_both_new_outputs_and_keeps_p002_fail_closed",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s04_raw_and_normalized_artifacts_are_hash_bound_to_crop",
+      "pass": true,
+      "detail": {
+        "raw": "b0f9caea73b1e3a0b4fc84cb14f264571ab6c8f038696a8ff26e8928764a9f92",
+        "image": "db2f55dc82282ecdeeb1b07aaa5bd99e9312d27c3dc8aaa82ede7c8dada07657",
+        "size": [
+          2380,
+          267
+        ]
+      }
+    },
+    {
+      "name": "p002_s04_raw_has_one_overshooting_frame_and_three_barlines",
+      "pass": true,
+      "detail": {
+        "frame": [
+          -49.3,
+          132.2,
+          1313.1,
+          197.0
+        ],
+        "barlines": [
+          30.3,
+          1234.6,
+          2364.8
+        ]
+      }
+    },
+    {
+      "name": "p002_s04_new_has_two_measures_and_right_events_are_in_the_recovered_frame",
+      "pass": true,
+      "detail": {
+        "counts": [
+          49,
+          26
+        ],
+        "recovered": [
+          1234.6,
+          132.2,
+          2364.8,
+          197.0
+        ]
+      }
+    },
+    {
+      "name": "p002_s04_m2_has_four_confident_three_column_chord_beams_each_with_one_printed_3",
+      "pass": true,
+      "detail": [
+        {
+          "beam": [
+            1291.7,
+            153.7,
+            1381.9,
+            194.7
+          ],
+          "confidence": 0.986,
+          "members": 6,
+          "columns": 3,
+          "labels": 1
+        },
+        {
+          "beam": [
+            1419.9,
+            153.6,
+            1506.8,
+            193.4
+          ],
+          "confidence": 0.984,
+          "members": 6,
+          "columns": 3,
+          "labels": 1
+        },
+        {
+          "beam": [
+            1549.8,
+            152.5,
+            1641.2,
+            193.9
+          ],
+          "confidence": 0.983,
+          "members": 6,
+          "columns": 3,
+          "labels": 1
+        },
+        {
+          "beam": [
+            1682.4,
+            151.3,
+            1771.1,
+            195.1
+          ],
+          "confidence": 0.996,
+          "members": 6,
+          "columns": 3,
+          "labels": 1
+        }
+      ]
+    },
+    {
+      "name": "p002_s04_m2_24_triplet_noteheads_have_3_2_and_exact_1_12_durations",
+      "pass": true,
+      "detail": {
+        "triplets": 24
+      }
+    },
+    {
+      "name": "p002_s04_m2_final_E6_G5_quarter_chord_starts_at_one_and_completes_two_quarters",
+      "pass": true,
+      "detail": {
+        "final": [
+          [
+            "n074",
+            "1",
+            "1"
+          ],
+          [
+            "n075",
+            "1",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p002_s04_m2_has_exactly_two_complementary_ties_E6_and_G5",
+      "pass": true,
+      "detail": {
+        "tied": [
+          "n072",
+          "n073",
+          "n074",
+          "n075"
+        ],
+        "starts": 2,
+        "stops": 2
+      }
+    },
+    {
+      "name": "p002_s04_both_true_curves_bow_downward_in_normalized_ink",
+      "pass": true,
+      "detail": {
+        "top": {
+          "columns": 33,
+          "left_mean_y": 109.403,
+          "middle_mean_y": 114.136,
+          "right_mean_y": 108.182,
+          "center_minus_edges": 5.344
+        },
+        "bottom": {
+          "columns": 35,
+          "left_mean_y": 149.773,
+          "middle_mean_y": 151.409,
+          "right_mean_y": 149.808,
+          "center_minus_edges": 1.619
+        }
+      }
+    },
+    {
+      "name": "p002_s04_top_curve_uniquely_selects_notehead_bottoms_0_to_8px_above_it",
+      "pass": true,
+      "detail": {
+        "n072": 7.1,
+        "n073": -31.0,
+        "n074": 7.1,
+        "n075": -31.5
+      }
+    },
+    {
+      "name": "p002_s04_bottom_curve_uniquely_selects_notehead_bottoms_0_to_8px_above_it",
+      "pass": true,
+      "detail": {
+        "n072": 41.8,
+        "n073": 3.7,
+        "n074": 41.8,
+        "n075": 3.2
+      }
+    },
+    {
+      "name": "p002_s04_ids_pitches_bboxes_confidence_voice_and_other_events_unchanged",
+      "pass": true,
+      "detail": {
+        "duration": 24,
+        "onset": 26,
+        "tuplet": 24,
+        "tie": 4
+      }
+    },
+    {
+      "name": "p002_s04_only_two_curve_uncertainties_removed_other_uncertainties_kept",
+      "pass": true,
+      "detail": {
+        "old": 11,
+        "new": 9
+      }
+    },
+    {
+      "name": "p002_s04_left_measure_remains_explicitly_unresolved_not_claimed_usable",
+      "pass": true,
+      "detail": {
+        "left_null_onsets": 45,
+        "left_missing_duration": 5
+      }
+    },
+    {
+      "name": "p001_s01_raw_normalized_archived_and_m4_has_24_complete_3_2_sixteenth_triplets",
+      "pass": true,
+      "detail": {
+        "m4_events": 24,
+        "tuplets": 24
+      }
+    },
+    {
+      "name": "p001_s01_only_m4_rhythm_duration_tuplet_and_derived_meter_changed",
+      "pass": true,
+      "detail": {
+        "duration": 24,
+        "tuplet": 24,
+        "onset": 22
+      }
+    },
+    {
+      "name": "p001_s01_preexisting_missing_rest_and_curve_uncertainties_survive_unchanged_fields",
+      "pass": true,
+      "detail": {
+        "new_count": 11
+      }
+    },
+    {
+      "name": "p002_s04_m2_adds_chord_triplet_recovery_tie_warning_only_and_m1_unchanged",
+      "pass": true,
+      "detail": {
+        "m2_warnings": [
+          "v12_raw_field_projection",
+          "rhythm_semantics_detector_candidates",
+          "beamed_chord_triplet_durations_reconciled_from_printed_3_and_unique_three_column_beams",
+          "missing_trailing_measure_frame_recovered_after_raw_frame_overshoot",
+          "time_signature_derived_from_uniform_detected_durations_not_printed",
+          "key_signature_not_observed_in_this_crop_retained_line_default",
+          "tie_endpoints_projected_from_isolated_raw_curve_geometry"
+        ]
+      }
+    }
+  ],
+  "real_delta": {
+    "p002/p002-s04.json": {
+      "before_measures": 1,
+      "after_measures": 2,
+      "events_before": 75,
+      "events_after": 75,
+      "changed_fields": {
+        "duration": 24,
+        "onset": 26,
+        "tuplet": 24,
+        "tie": 4
+      },
+      "ties": [
+        "n072→n074 E6",
+        "n073→n075 G5"
+      ],
+      "still_unresolved": {
+        "left_null_onsets": 45,
+        "left_missing_duration_rows": 5
+      }
+    },
+    "p001/p001-s01.json": {
+      "before_time": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "after_time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "changed_fields": {
+        "duration": 24,
+        "tuplet": 24,
+        "onset": 22
+      },
+      "last_measure_24_notes": "16th triplet 1/6, 3:2, voice 1"
+    }
+  },
+  "byte_identical_prior_outputs": 27,
+  "p002_curve_geometry": {
+    "top": {
+      "columns": 33,
+      "left_mean_y": 109.403,
+      "middle_mean_y": 114.136,
+      "right_mean_y": 108.182,
+      "center_minus_edges": 5.344
+    },
+    "bottom": {
+      "columns": 35,
+      "left_mean_y": 149.773,
+      "middle_mean_y": 151.409,
+      "right_mean_y": 149.808,
+      "center_minus_edges": 1.619
+    },
+    "bottom_gaps": {
+      "top": {
+        "n072": 7.1,
+        "n073": -31.0,
+        "n074": 7.1,
+        "n075": -31.5
+      },
+      "bottom": {
+        "n072": 41.8,
+        "n073": 3.7,
+        "n074": 41.8,
+        "n075": 3.2
+      }
+    }
+  },
+  "artifact_sha256": {
+    "p002_raw": "b0f9caea73b1e3a0b4fc84cb14f264571ab6c8f038696a8ff26e8928764a9f92",
+    "p002_normalized": "db2f55dc82282ecdeeb1b07aaa5bd99e9312d27c3dc8aaa82ede7c8dada07657",
+    "p002_result": "fc2f7cddb9200c21d6bc18287252a81b97f813cdd5f98d3496cf324981a2cf09",
+    "p001_raw": "a506ad7b16257a0d798d1222760a7c83c508dc3d5908027715bc2b556e3efc44",
+    "p001_normalized": "950389994047c2fa3675d212a7a54abefc469f892664fd965997b30a72f3f5c9",
+    "p001_result": "2fc3b7b3e2714dc15b034b5846cbebe01ce0ff8388a5dff763ae7cb2e17962e0",
+    "semantic_producer": "5da2e986abf3902bd828c846691c52425be3eb0df794e99c5105e0da2c4215e8",
+    "python_test": "8713666cf22a559979e755356935d3f2f43902d92e5a2cbdb8c0b1fb1f3ca320",
+    "jvm_real_input_test": "e8cc817d666c7762ae6b0856e0d39ead554b3239444d9eafc4afae6fffb06c8b"
+  }
+}

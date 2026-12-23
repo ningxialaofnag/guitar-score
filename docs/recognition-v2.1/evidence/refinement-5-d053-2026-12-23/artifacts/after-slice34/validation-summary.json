@@ -1,0 +1,165 @@
+{
+  "recorded_at": "2026-12-23T09:30:00+08:00",
+  "scope": "D-053 slice 34: real p002-s04 one overshooting raw frame -> two measures; right measure four confident three-column chord beams with printed 3 -> 24 triplet noteheads duration 1/12 and two ties E6 n072→n074 / G5 n073→n075. Same complete chord-beam pattern corrects real p001-s01 m4 from duration 1/4 to 1/6 and meter fallback 4/4 to uniform-derived 2/4. p002-s04 m1 still unresolved. D-053 remains running, not acceptance.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "dafa3953f99921523a33fec3182a95eb5c5edab6806784f8748119e7b562d02a",
+  "source_identity_after": "f6a8e7926eb09c3161e5dd6468814cd0b882ae2728753fab876e1eb27250cbdf",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "5da2e986abf3902bd828c846691c52425be3eb0df794e99c5105e0da2c4215e8",
+    "tools/local-pitch-detector/test_semantic_producer.py": "8713666cf22a559979e755356935d3f2f43902d92e5a2cbdb8c0b1fb1f3ca320",
+    "tools/local-pitch-detector/lock.json": "a755af704a095c7c42504e4ed8f85de0cb552db1ef4f10ab82eed71473c00620",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "a163d4cac621d8a1cdf3cbce4e276766e9884df91398cd30d765bed484bbcb4d",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "e8cc817d666c7762ae6b0856e0d39ead554b3239444d9eafc4afae6fffb06c8b"
+  },
+  "python_unittest": {
+    "files": 5,
+    "tests": 84,
+    "status": "OK",
+    "log": "3de9d970708e9187a3b1112a9e0c52b30d41db93a0aee7227826f36f5e8b52c9"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 902,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "log": "adb3acb1dc7795bc7a445cc1248f9f874f8f28cd9a26da15cce4f93cc35bae4b"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "scan72-p003"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "f52d8f6f05e47d5628b1f66fa5784d2efbe8a4c227569b23ec2746ac49cfe7f3"
+  },
+  "compared_prior_real_outputs": {
+    "count": 29,
+    "byte_identical": 27,
+    "changed": 2,
+    "changed_systems": [
+      "p001/p001-s01.json",
+      "p002/p002-s04.json"
+    ],
+    "note": "Prior p001 outputs were under r5-p001; path names normalized for comparison only."
+  },
+  "p002_s04": {
+    "before_measures": 1,
+    "after_measures": 2,
+    "events": 75,
+    "measure_event_counts": [
+      49,
+      26
+    ],
+    "recovered_trailing_frame": [
+      1234.6,
+      132.2,
+      2364.8,
+      197.0
+    ],
+    "m2_triplet_noteheads": 24,
+    "m2_triplets": {
+      "actual": 3,
+      "normal": 2
+    },
+    "m2_triplet_duration": "1/12",
+    "m2_tie_pairs": [
+      "n072→n074 E6",
+      "n073→n075 G5"
+    ],
+    "changed_field_counts": {
+      "duration": 24,
+      "onset": 26,
+      "tuplet": 24,
+      "tie": 4
+    },
+    "uncertainties_before": 11,
+    "uncertainties_after": 9,
+    "still_unresolved": {
+      "m1_null_onsets": 45,
+      "m1_missing_duration_rows": 5,
+      "m1_ids": [
+        "n005",
+        "n011",
+        "n029",
+        "n035",
+        "n041"
+      ],
+      "app_fail_closed": true
+    }
+  },
+  "p001_s01": {
+    "before_time": {
+      "beats": 4,
+      "beat_type": 4
+    },
+    "after_time": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "m4_events": 24,
+    "m4_type": "16th",
+    "m4_duration": "1/6",
+    "m4_tuplets": {
+      "actual": 3,
+      "normal": 2
+    },
+    "changed_field_counts": {
+      "duration": 24,
+      "onset": 22,
+      "tuplet": 24
+    },
+    "app_recognized_notes": 62,
+    "app_measures": 4,
+    "m4_score_duration_80_count": 24,
+    "app_result": "BUILD SUCCESSFUL with real LineResult→Score regression"
+  },
+  "audit": {
+    "passed": 25,
+    "total": 25,
+    "acceptance_claimed": false,
+    "report": "4c0c9739cb5be2cabd9ab1c9b7dac094eb00e96c61dd8934cb3bd53eda1c7378"
+  },
+  "raw_evidence_sha256": {
+    "curves-context.png": "bd00032d5bb10f75e77b2ea0bafa0cae26849f4eadc1bf842124f04256505e2b",
+    "curves-detail.png": "c1d85f8d88f45149e3ad9a81c0e357d7d1a537fe2a8fbb7532c64ad01f598275",
+    "p001-s01-m4-2x.png": "fa13a9a05d2dc790147cd268b436e6dd8603a19f6b575f57965a760657c68eb6",
+    "p001-s01.normalized.png": "950389994047c2fa3675d212a7a54abefc469f892664fd965997b30a72f3f5c9",
+    "p001-s01.raw-adaptive.json": "a506ad7b16257a0d798d1222760a7c83c508dc3d5908027715bc2b556e3efc44",
+    "p002-s04.normalized.png": "db2f55dc82282ecdeeb1b07aaa5bd99e9312d27c3dc8aaa82ede7c8dada07657",
+    "p002-s04.raw-adaptive.json": "b0f9caea73b1e3a0b4fc84cb14f264571ab6c8f038696a8ff26e8928764a9f92",
+    "p002.manifest.json": "be676ab3f1cedd7b1e6af59f334e02b24e7859bda544d7c85dac0cc5398e0127"
+  }
+}

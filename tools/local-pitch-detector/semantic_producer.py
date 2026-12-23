@@ -61,6 +61,12 @@ UNBOXED_HIGH_ARC_SLUR_WARNING = (
 TRAILING_MEASURE_FRAME_RECOVERED_WARNING = (
     "missing_trailing_measure_frame_recovered_from_two_raw_barlines"
 )
+TRAILING_MEASURE_FRAME_AFTER_OVERSHOOT_WARNING = (
+    "missing_trailing_measure_frame_recovered_after_raw_frame_overshoot"
+)
+BEAMED_CHORD_TRIPLET_WARNING = (
+    "beamed_chord_triplet_durations_reconciled_from_printed_3_and_unique_three_column_beams"
+)
 _FLAG_RECONCILABLE_TYPES = {"32nd", "64th"}
 _FLAG_ANCHOR_TOLERANCE = 5.0
 _FLAG_MAX_VERTICAL_GAP = 40.0
@@ -264,6 +270,45 @@ def _recover_trailing_measure_box(
     if left - right > 20.0 or end - left < 24.0 or end > width + 4.0:
         return None
     return [left, rightmost[1], end, rightmost[3]]
+
+
+def _recover_trailing_measure_box_after_overshoot(
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    width: float,
+) -> list[float] | None:
+    """Recover a missed final measure when one raw frame overshoots the middle barline.
+
+    The real p002-s04 line has one raw measure frame for two printed measures.
+    Its frame begins before the opening barline, crosses the middle barline,
+    and stops about seventy pixels into the second measure.  Unlike the
+    trailing-frame recovery above, its right edge is therefore *after* the
+    middle barline rather than just before it.  Recover only this exact
+    single-frame geometry: three raw barlines inside the crop, one raw frame
+    covering the opening, that frame's right edge strictly after the middle
+    barline and before the remaining second-measure width, and an unclaimed
+    closing barline.  The first raw frame is retained; the returned box is
+    appended after it, so ordinary containing-measure assignment sends the
+    few right-hand events inside the overlap to the narrower recovered frame.
+    """
+    if len(measure_boxes) != 1:
+        return None
+    boundaries = _barline_boundaries(raw_rows, width)
+    if len(boundaries) != 3:
+        return None
+    opening, middle, closing = boundaries
+    frame = measure_boxes[0]
+    if not (opening < middle < closing):
+        return None
+    if closing - middle < 24.0 or closing > width + 4.0:
+        return None
+    if frame[0] > opening + 2.0 or frame[0] < opening - 120.0:
+        return None
+    if frame[2] <= middle + 4.0 or frame[2] >= closing - 24.0:
+        return None
+    if frame[2] - middle >= 0.25 * (closing - middle):
+        return None
+    return [middle, frame[1], closing, frame[3]]
 
 
 def _assign_measure(center_x: float, boxes: list[list[float]]) -> int | None:
@@ -794,6 +839,257 @@ def _assign_measure_onsets(
         _fraction_key(e.get("onset")), _y_key(e.get("bbox"), height), e.get("id", ""),
     ))
     return ordered
+
+
+def _reconcile_beamed_chord_triplets(
+    events_by_measure: list[list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]]],
+    raw_rows: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
+    width: float,
+    height: float,
+) -> set[int]:
+    """Reconcile a complete measure of repeated chord columns with printed 3 beams.
+
+    This is a deliberately narrow chord-aware form of triplet evidence.  The
+    raw detector on p002-s04 emits one beam for six noteheads laid out as
+    three two-note chord columns.  Existing triplet helpers require exactly
+    three note events per beam, so the six noteheads look like two triplets
+    and the measure remains unresolved.  Here a beam is eligible only when:
+
+    * it is a confident raw beam wholly inside the candidate measure;
+    * it spans exactly three distinct detector same-onset columns (candidate
+      groups), each column has at least two note events, and no event belongs
+      to more than one beam;
+    * every event has exactly one matching raw note row with the same concrete
+      voice, no dots/grace/tie/slur/tuplet, and all six beam members share one
+      supported raw nominal duration class;
+    * every confident printed tupletNum inside the measure belongs to exactly
+      one beam, sits horizontally inside that beam and within a bounded
+      vertical gap, with exactly one label per beam;
+    * all valid beams in the measure agree on one nominal duration class;
+    * every remaining event is part of a fully concrete chord column in the
+      same concrete voice, and the completed per-voice totals of all columns
+      agree and are positive.
+
+    Only then is each beam member projected to that nominal type with the
+    effective 3:2 duration (for example raw 32nd -> written 32nd triplet,
+    duration 1/12 quarter), and the caller recomputes onsets.  No meter is
+    assumed or rewritten here; the ordinary uniform-duration derivation can
+    use the completed totals afterwards.  No raw row, weight, threshold,
+    pitch, bbox, or existing relationship is modified.
+    """
+    out: set[int] = set()
+    raw_notes = _raw_notes(raw_rows)
+    for mi, entries in enumerate(events_by_measure):
+        if not entries or mi >= len(measure_boxes):
+            continue
+        mbox = measure_boxes[mi]
+
+        def in_measure(row: dict[str, Any]) -> list[float] | None:
+            box = _box(row.get("xyxy"))
+            if box is None:
+                return None
+            center = (box[0] + box[2]) * 0.5
+            return box if mbox[0] - 2.0 <= center <= mbox[2] + 2.0 else None
+
+        beams = [
+            (row, box) for row in raw_rows
+            if row.get("cls") == "beam" and _valid_detector_confidence(row)
+            and (box := in_measure(row)) is not None
+        ]
+        labels = [
+            (row, box) for row in raw_rows
+            if row.get("cls") == "tupletNum" and _valid_detector_confidence(row)
+            and (box := in_measure(row)) is not None
+        ]
+        # The real pattern is a non-empty fully beamed measure.  Empty/ordinary
+        # measures and partially beamed mixed passages keep their old path.
+        if not beams or not labels or len(entries) < 2 * 3 * 3 + 2:
+            continue
+
+        columns: dict[int, list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]]] = {}
+        eligible = True
+        for entry in entries:
+            candidate = entry[4]
+            group = candidate.get("group") if isinstance(candidate, dict) else None
+            if not isinstance(group, int) or isinstance(group, bool):
+                eligible = False
+                break
+            columns.setdefault(group, []).append(entry)
+        if not eligible or any(len(members) < 2 for members in columns.values()):
+            continue
+
+        beam_records: list[dict[str, Any]] = []
+        claimed_entry_ids: set[int] = set()
+        claimed_group_ids: set[int] = set()
+        nominal_types: set[str] = set()
+        for _, beam_box in beams:
+            members = [
+                entry for entry in entries
+                if beam_box[0] - _TUPLE_BEAM_X_TOLERANCE <= entry[0]
+                <= beam_box[2] + _TUPLE_BEAM_X_TOLERANCE
+            ]
+            member_groups: dict[int, list[Any]] = {}
+            for entry in members:
+                group = entry[4].get("group")
+                if not isinstance(group, int) or isinstance(group, bool):
+                    eligible = False
+                    break
+                member_groups.setdefault(group, []).append(entry)
+                if id(entry[3]) in claimed_entry_ids:
+                    eligible = False
+                    break
+                claimed_entry_ids.add(id(entry[3]))
+            if not eligible:
+                break
+            if (
+                len(member_groups) != 3
+                or any(len(group_members) < 2 for group_members in member_groups.values())
+            ):
+                eligible = False
+                break
+            if claimed_group_ids & set(member_groups):
+                eligible = False
+                break
+            claimed_group_ids.update(member_groups)
+            beam_nominal: set[str] = set()
+            for entry in members:
+                event = entry[3]
+                if (
+                    event.get("kind") != "note" or event.get("rest")
+                    or event.get("grace") or event.get("dots") != 0
+                    or event.get("tie") is not None or event.get("slur") is not None
+                    or event.get("tuplet") is not None
+                ):
+                    eligible = False
+                    break
+                voice = str(event.get("voice") or "")
+                if voice in ("", "unassigned", "unspecified"):
+                    eligible = False
+                    break
+                raw_note = _nearest_raw_note_for_entry(entry, raw_notes)
+                if raw_note is None:
+                    eligible = False
+                    break
+                raw_type, _, dots, grace = _raw_duration(raw_note)
+                if (
+                    raw_type not in _TYPE_TO_FRACTION
+                    or dots != 0 or grace
+                ):
+                    eligible = False
+                    break
+                beam_nominal.add(raw_type)
+            if not eligible or len(beam_nominal) != 1:
+                eligible = False
+                break
+            nominal_type = next(iter(beam_nominal))
+            nominal_types.add(nominal_type)
+            beam_records.append({
+                "beam": beam_box, "members": members, "groups": member_groups,
+                "nominal_type": nominal_type,
+            })
+        if not eligible or len(beam_records) != len(beams) or len(nominal_types) != 1:
+            continue
+        if len(claimed_entry_ids) != len(entries) and any(
+            not members for members in columns.values()
+        ):
+            continue
+
+        label_claims: list[list[int]] = [[] for _ in beam_records]
+        for _, label_box in labels:
+            label_x = (label_box[0] + label_box[2]) * 0.5
+            containing: list[int] = []
+            for bi, record in enumerate(beam_records):
+                beam_box = record["beam"]
+                if not (beam_box[0] <= label_x <= beam_box[2]):
+                    continue
+                if label_box[3] < beam_box[1]:
+                    vertical_gap = beam_box[1] - label_box[3]
+                elif label_box[1] > beam_box[3]:
+                    vertical_gap = label_box[1] - beam_box[3]
+                else:
+                    vertical_gap = 0.0
+                if vertical_gap > 120.0:
+                    continue
+                containing.append(bi)
+            if len(containing) != 1:
+                eligible = False
+                break
+            label_claims[containing[0]].append(id(label_box))
+        if not eligible or any(len(claims) != 1 for claims in label_claims):
+            continue
+
+        voices = {str(entry[3].get("voice") or "") for entry in entries}
+        if len(voices) != 1:
+            continue
+        voice = next(iter(voices))
+        if voice in ("", "unassigned", "unspecified"):
+            continue
+        nominal_type = next(iter(nominal_types))
+        per_note = _TYPE_TO_FRACTION[nominal_type] * Fraction(2, 3)
+        if per_note <= 0:
+            continue
+
+        # Remaining columns are outside every triplet beam.  They must already
+        # have concrete durations for every chord member and agree within the
+        # column; no missing rhythm is filled by this helper.
+        total_by_voice: dict[str, Fraction] = {}
+        for group, members in columns.items():
+            if group in claimed_group_ids:
+                continue
+            durations: set[str] = set()
+            for entry in members:
+                event = entry[3]
+                if (
+                    event.get("kind") != "note" or event.get("rest")
+                    or event.get("grace") or event.get("dots") != 0
+                    or event.get("tie") is not None or event.get("slur") is not None
+                    or event.get("tuplet") is not None
+                    or not isinstance(event.get("duration"), str)
+                    or not isinstance(event.get("type"), str)
+                ):
+                    eligible = False
+                    break
+                try:
+                    if Fraction(event["duration"]) <= 0:
+                        eligible = False
+                        break
+                except (ValueError, ZeroDivisionError):
+                    eligible = False
+                    break
+                durations.add(event["duration"])
+            if not eligible or len(durations) != 1:
+                eligible = False
+                break
+            duration_value = Fraction(next(iter(durations)))
+            for _entry in members:
+                total_by_voice[voice] = total_by_voice.get(voice, Fraction(0)) + duration_value
+                break
+        if not eligible:
+            continue
+        for record in beam_records:
+            for group in record["groups"]:
+                # One chord column advances the shared voice clock once.
+                total_by_voice[voice] = total_by_voice.get(voice, Fraction(0)) + per_note
+        if (
+            not total_by_voice
+            or len(set(total_by_voice.values())) != 1
+            or next(iter(total_by_voice.values())) <= 0
+        ):
+            continue
+
+        # Every gate passed: now mutate only the rhythmic fields owned here.
+        for record in beam_records:
+            for entry in record["members"]:
+                event = entry[3]
+                event["type"] = nominal_type
+                event["duration"] = _rational(per_note)
+                event["tuplet"] = {"actual": 3, "normal": 2}
+                event["voice"] = voice
+                event["dots"] = 0
+                event["grace"] = False
+        out.add(mi)
+    return out
 
 
 def _reconcile_triplet_measures(
@@ -1416,6 +1712,164 @@ def _curve_immediately_above_notehead(
     notehead_top = box[1] * height
     gap = notehead_top - curve[3]
     return 0.0 <= gap <= _CURVE_ENDPOINT_Y_TOLERANCE
+
+
+def _curve_immediately_below_notehead(
+    curve: list[float], event: dict[str, Any], height: float,
+) -> bool:
+    """Whether the printed arc starts just below this notehead.
+
+    In a stacked chord a curve below the upper member can still lie a few
+    pixels above the lower member.  This one-sided gap is the exact mirror of
+    ``_curve_immediately_above_notehead``: the notehead bottom must be within
+    0..8px above the curve's top edge.
+    """
+    box = _box(event.get("bbox"))
+    if box is None:
+        return False
+    notehead_bottom = box[3] * height
+    gap = curve[1] - notehead_bottom
+    return 0.0 <= gap <= _CURVE_ENDPOINT_Y_TOLERANCE
+
+
+def _curve_bow_direction_from_pixels(
+    image_path: Path | None,
+    curve: list[float],
+    width: float,
+    height: float,
+) -> str | None:
+    """Classify a raw curve's printed bow from the normalized ink only.
+
+    A tie below two notes bows downward like a shallow U (greater image-y at
+    its centre); a tie above two notes bows upward like an arch.  On the real
+    p002-s04 line the two below-note arcs have centre-minus-edge ink means of
+    +5.35px and +1.57px, while the two above-note p004-s03 arcs measure
+    -0.65px and -2.93px.  Require at least twelve ink-bearing columns and a
+    conservative 0.5px centre bias; a flat/ambiguous shape returns None so
+    the pre-existing geometric rule remains solely responsible.
+    """
+    if image_path is None:
+        return None
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            if (
+                image_width != int(round(width))
+                or image_height != int(round(height))
+            ):
+                return None
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return None
+    x0 = max(0, int(math.floor(curve[0])))
+    x1 = min(image_width - 1, int(math.ceil(curve[2])))
+    y0 = max(0, int(math.floor(curve[1])))
+    y1 = min(image_height - 1, int(math.ceil(curve[3])))
+    profile: list[float] = []
+    for x in range(x0, x1 + 1):
+        ys = [
+            y for y in range(y0, y1 + 1)
+            if pixels[y * image_width + x] < 128
+        ]
+        if ys:
+            profile.append(sum(ys) / len(ys))
+    if len(profile) < 12:
+        return None
+    third = len(profile) // 3
+    if third < 3:
+        return None
+    left = sum(profile[:third]) / third
+    middle = sum(profile[third:2 * third]) / third
+    right = sum(profile[2 * third:]) / (len(profile) - 2 * third)
+    bias = middle - (left + right) * 0.5
+    if bias >= 0.5:
+        return "downward"
+    if bias <= -0.5:
+        return "upward"
+    return None
+
+
+def _narrow_chord_pair_immediately_below_from_downward_bow(
+    curve: list[float],
+    hits: list[tuple[int, int, dict[str, Any], float, float, float]],
+    width: float,
+    height: float,
+    image_path: Path | None,
+) -> list[tuple[int, int, dict[str, Any], float, float, float]] | None:
+    """Resolve a U-shaped curve below one member in each of two chord columns.
+
+    The lower-note p004-s03 helper selects a member by "notehead top just
+    below the curve".  A below-note tie is the mirror geometry: the U-shaped
+    ink sits below its noteheads, so select the unique member per column
+    whose notehead bottom is 0..8px above the curve.  Pixel bow direction is
+    mandatory, so an arch above the lower chord member is never re-routed by
+    this branch.  Both columns must be chords, both selected members must
+    already have concrete rhythm/voice and matching written pitch, and all
+    later tie/continuity gates remain unchanged.
+    """
+    if len(hits) <= 2:
+        return None
+    if _curve_bow_direction_from_pixels(image_path, curve, width, height) != "downward":
+        return None
+    columns: list[list[Any]] = []
+    for item in sorted(hits, key=lambda candidate: (candidate[5], candidate[0], candidate[1])):
+        box = _box(item[2].get("bbox"))
+        if box is None:
+            return None
+        left, right = box[0] * width, box[2] * width
+        overlaps = [
+            index for index, column in enumerate(columns)
+            if left < column[1] and column[0] < right
+        ]
+        if len(overlaps) > 1:
+            return None
+        if overlaps:
+            column = columns[overlaps[0]]
+            column[0] = min(column[0], left)
+            column[1] = max(column[1], right)
+            column[2].append(item)
+        else:
+            columns.append([left, right, [item]])
+    if len(columns) != 2 or any(len(column[2]) < 2 for column in columns):
+        return None
+    selected = []
+    for _, _, members in columns:
+        immediate = [
+            item for item in members
+            if _curve_immediately_below_notehead(curve, item[2], height)
+        ]
+        if len(immediate) != 1:
+            return None
+        selected.append(immediate[0])
+    selected.sort(key=lambda item: (item[5], item[0], item[1]))
+    first, second = selected[0][2], selected[1][2]
+    if (
+        first.get("step") is None or first.get("octave") is None
+        or second.get("step") is None or second.get("octave") is None
+    ):
+        return None
+    if (
+        (first.get("step"), first.get("alter"), first.get("octave"))
+        != (second.get("step"), second.get("alter"), second.get("octave"))
+    ):
+        return None
+    for event in (first, second):
+        if (
+            event.get("kind") != "note"
+            or event.get("rest") or event.get("grace")
+            or not isinstance(event.get("voice"), str)
+            or event.get("voice") in ("", "unassigned", "unspecified")
+            or not isinstance(event.get("onset"), str)
+            or not isinstance(event.get("duration"), str)
+            or not isinstance(event.get("type"), str)
+            or event.get("tie") is not None or event.get("slur") is not None
+        ):
+            return None
+    if first.get("voice") != second.get("voice"):
+        return None
+    return selected
 
 
 def _narrow_chord_tie_pair_from_immediately_below_noteheads(
@@ -2188,9 +2642,13 @@ def _project_curves(
             # immediately-below-notehead same-pitch member in each of exactly
             # two printed columns may narrow that hit set; every later gate is
             # unchanged.  Non-chord and ambiguous curves retain the old reason.
-            narrowed = _narrow_chord_tie_pair_from_immediately_below_noteheads(
-                curve, hits, width, height,
+            narrowed = _narrow_chord_pair_immediately_below_from_downward_bow(
+                curve, hits, width, height, image_path,
             )
+            if narrowed is None:
+                narrowed = _narrow_chord_tie_pair_from_immediately_below_noteheads(
+                    curve, hits, width, height,
+                )
             if narrowed is not None:
                 hits = narrowed
                 chord_columns_narrowed = True
@@ -2828,6 +3286,7 @@ def project_semantics(
     measure_boxes = _measure_boxes(raw_rows)
     measure_source = "raw_measure_frames"
     recovered_trailing_measure = False
+    recovered_trailing_measure_after_overshoot = False
     if not measure_boxes:
         measure_boxes = _fallback_bucket_boxes(_barline_boundaries(raw_rows, width), width)
         measure_source = "raw_barline_buckets"
@@ -2836,6 +3295,13 @@ def project_semantics(
         if recovered_box is not None:
             measure_boxes.append(recovered_box)
             recovered_trailing_measure = True
+        else:
+            recovered_box = _recover_trailing_measure_box_after_overshoot(
+                raw_rows, measure_boxes, width,
+            )
+            if recovered_box is not None:
+                measure_boxes.append(recovered_box)
+                recovered_trailing_measure_after_overshoot = True
     if not measure_boxes:
         raise ProducerError("raw detector produced neither measure frames nor two barlines")
 
@@ -3133,6 +3599,21 @@ def project_semantics(
         ))
         measure_events.append(ordered)
 
+    # A dense measure can consist entirely of repeated multi-note chord
+    # columns joined by one beam per printed triplet.  The older helpers
+    # count six noteheads in such a beam as six temporal members and leave
+    # the whole measure unresolved.  Reconcile only fully evidenced,
+    # chord-aware beam triplets before meter derivation, then recompute the
+    # affected measure's onsets from the projected durations.
+    chord_triplet_reconciled_measures = _reconcile_beamed_chord_triplets(
+        events_by_measure, raw_rows, measure_boxes, width, height,
+    )
+    for mi in chord_triplet_reconciled_measures:
+        measure_events[mi] = _assign_measure_onsets(events_by_measure[mi], height)
+        flag_reconciled_warnings.get(mi, set()).discard(
+            DURATION_BEAM_SIXTEENTH_WARNING,
+        )
+
     observed_clef, observed_key, _ = _top_attributes(raw_rows)
     previous = inherited_attributes if isinstance(inherited_attributes, dict) else {}
     inherited_clef = False
@@ -3261,10 +3742,14 @@ def project_semantics(
                     m_warnings.append(warning)
         if mi in triplet_reconciled_measures:
             m_warnings.append(TRIPLET_RECONCILED_WARNING)
+        if mi in chord_triplet_reconciled_measures:
+            m_warnings.append(BEAMED_CHORD_TRIPLET_WARNING)
         if measure_source != "raw_measure_frames":
             m_warnings.append("measure_boxes_missing_used_raw_barline_buckets")
         if recovered_trailing_measure and mi == len(measure_boxes) - 1:
             m_warnings.append(TRAILING_MEASURE_FRAME_RECOVERED_WARNING)
+        if recovered_trailing_measure_after_overshoot and mi == len(measure_boxes) - 1:
+            m_warnings.append(TRAILING_MEASURE_FRAME_AFTER_OVERSHOOT_WARNING)
         if time_states[mi] == "derived":
             m_warnings.append(TIME_DERIVED_WARNING)
         if time_states[mi] == "inherited":
