@@ -1,0 +1,972 @@
+{
+  "schema": "d053.audit.slice51/1.0",
+  "slice": "after-slice51",
+  "expectations_total": 62,
+  "expectations_passed": 62,
+  "expectations_pass": true,
+  "acceptance_claimed": false,
+  "D053_closed": false,
+  "GA_G_B_claimed": false,
+  "product_changed": true,
+  "new_source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6",
+  "old_source_sha256": "bf60687217d6df43a6674e60059a93ac1acfe561aac9d557c4a58f57cb454953",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "old_p004_s02_sha256": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd",
+  "new_p004_s02_sha256": "a7a7631141e56e292d7ffb8e582ae47f1c8031d507563fd02c1d07ac884699a4",
+  "normalized_p004_s02_sha256": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211",
+  "changed_real_systems": [
+    "r5/p004-s02.json"
+  ],
+  "before_totals": {
+    "events": 1545,
+    "notes": 1529,
+    "rests": 16,
+    "null_type": 5,
+    "null_duration": 5,
+    "null_onset": 78,
+    "uncertainties": 123,
+    "tie_endpoints": 16,
+    "slur_endpoints": 76
+  },
+  "after_totals": {
+    "events": 1546,
+    "notes": 1530,
+    "rests": 16,
+    "null_type": 0,
+    "null_duration": 0,
+    "null_onset": 0,
+    "uncertainties": 123,
+    "tie_endpoints": 16,
+    "slur_endpoints": 76
+  },
+  "checks": [
+    {
+      "name": "same 29 real systems in before and after",
+      "pass": true,
+      "detail": {
+        "new": 29,
+        "old_present": 29
+      }
+    },
+    {
+      "name": "exactly p004-s02 changed among the 29 real systems",
+      "pass": true,
+      "detail": [
+        "r5/p004-s02.json"
+      ]
+    },
+    {
+      "name": "old p004-s02 hash matches slice50 record",
+      "pass": true,
+      "detail": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd"
+    },
+    {
+      "name": "new p004-s02 hash is the recorded new LineResult",
+      "pass": true,
+      "detail": "a7a7631141e56e292d7ffb8e582ae47f1c8031d507563fd02c1d07ac884699a4"
+    },
+    {
+      "name": "old and new p004-s02 have 2 measures",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new p004-s02 measures are [50,49] not old [49,49]",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "99 events equals old 98 plus exactly n099",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all new p004-s02 type/duration/onset are concrete",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old p004-s02 was 5 type / 5 duration / 78 onset null",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new p004-s02 types are 97 32nd + 1 quarter + 1 half",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new p004-s02 voices are 97 voice1 + 2 voice2",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "97 chord notes are 32nd 1/12 triplet 3:2",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no rests, graces, dots or relation changes in p004-s02",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "exact old-ID field delta is type6 duration97 onset92 voice5 tuplet97; pitch/bbox/confidence/relations unchanged",
+      "pass": true,
+      "detail": {
+        "step": 0,
+        "alter": 0,
+        "octave": 0,
+        "type": 6,
+        "duration": 97,
+        "onset": 92,
+        "voice": 5,
+        "dots": 0,
+        "grace": 0,
+        "tuplet": 97,
+        "bbox": 0,
+        "confidence": 0,
+        "tie": 0,
+        "slur": 0,
+        "rest": 0,
+        "notehead": 0
+      }
+    },
+    {
+      "name": "five raw-row-missing IDs are the five voice/type recovered events",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old time 4/4 fallback becomes new 2/4 derived",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new p004-s02 uncertainties are 5 missing + derived time + key fallback",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old time fallback uncertainty was explicitly present and is gone",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "3 m1 missing reasons say eight groups/one printed 3 each; 2 m2 reasons say seven top-clipped labels + half-bass context",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "both new measures carry sibling + top-clipped + derived-time warnings",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "only m2 carries the one-unlabelled-group context warning; m1 does not",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m1 only carries the shared-head second-voice-quarter warning",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old warnings had time fallback not derived",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real p004-s02 normalized crop is 2380x285",
+      "pass": true,
+      "detail": {
+        "width": 2380,
+        "height": 285,
+        "sha256": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211"
+      }
+    },
+    {
+      "name": "m1: exactly eight pixel-verified three-bar beam boxes",
+      "pass": true,
+      "detail": {
+        "count": 8,
+        "bars": [
+          [
+            [
+              60,
+              65
+            ],
+            [
+              74,
+              79
+            ],
+            [
+              89,
+              94
+            ]
+          ],
+          [
+            [
+              59,
+              66
+            ],
+            [
+              75,
+              82
+            ],
+            [
+              90,
+              96
+            ]
+          ],
+          [
+            [
+              60,
+              66
+            ],
+            [
+              75,
+              82
+            ],
+            [
+              90,
+              96
+            ]
+          ],
+          [
+            [
+              45,
+              52
+            ],
+            [
+              58,
+              66
+            ],
+            [
+              75,
+              82
+            ]
+          ],
+          [
+            [
+              38,
+              43
+            ],
+            [
+              54,
+              59
+            ],
+            [
+              67,
+              73
+            ]
+          ],
+          [
+            [
+              31,
+              37
+            ],
+            [
+              45,
+              51
+            ],
+            [
+              59,
+              66
+            ]
+          ],
+          [
+            [
+              45,
+              52
+            ],
+            [
+              58,
+              66
+            ],
+            [
+              75,
+              82
+            ]
+          ],
+          [
+            [
+              31,
+              37
+            ],
+            [
+              45,
+              52
+            ],
+            [
+              59,
+              66
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "m1: voice1 has 24 distinct onsets and every onset has at least two chord members",
+      "pass": true,
+      "detail": {
+        "onsets": 24,
+        "voice1": 49,
+        "column_sizes": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "m1: 24 distinct numeric column centres",
+      "pass": true,
+      "detail": [
+        170.7,
+        213.5,
+        257.9,
+        302.1,
+        346.8,
+        386.0,
+        435.4,
+        475.2,
+        522.2,
+        566.4,
+        608.4,
+        655.5,
+        699.9,
+        744.2,
+        783.8,
+        830.7,
+        875.2,
+        917.4,
+        963.9,
+        1008.3,
+        1047.9,
+        1095.0,
+        1139.6,
+        1181.4
+      ]
+    },
+    {
+      "name": "m1: eight beam boxes each span exactly three consecutive columns and cover all 24 once",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m1: all 8 raw labels accepted (6 high + 2 top-clipped low with ink), one per beam",
+      "pass": true,
+      "detail": {
+        "raw_labels": 8,
+        "accepted": [
+          [
+            "high",
+            66,
+            0.997
+          ],
+          [
+            "high",
+            63,
+            0.991
+          ],
+          [
+            "high",
+            68,
+            0.986
+          ],
+          [
+            "high",
+            63,
+            0.968
+          ],
+          [
+            "high",
+            42,
+            0.965
+          ],
+          [
+            "high",
+            61,
+            0.832
+          ],
+          [
+            "top_clipped_low",
+            24,
+            0.127
+          ],
+          [
+            "top_clipped_low",
+            34,
+            0.117
+          ]
+        ],
+        "claims": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "m1: voice1 clock is 24 columns x 1/12 = 2 quarters",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m2: exactly eight pixel-verified three-bar beam boxes",
+      "pass": true,
+      "detail": {
+        "count": 8,
+        "bars": [
+          [
+            [
+              37,
+              43
+            ],
+            [
+              54,
+              59
+            ],
+            [
+              67,
+              73
+            ]
+          ],
+          [
+            [
+              38,
+              43
+            ],
+            [
+              53,
+              59
+            ],
+            [
+              67,
+              73
+            ]
+          ],
+          [
+            [
+              37,
+              43
+            ],
+            [
+              54,
+              59
+            ],
+            [
+              67,
+              73
+            ]
+          ],
+          [
+            [
+              37,
+              43
+            ],
+            [
+              54,
+              59
+            ],
+            [
+              68,
+              73
+            ]
+          ],
+          [
+            [
+              39,
+              43
+            ],
+            [
+              54,
+              59
+            ],
+            [
+              68,
+              73
+            ]
+          ],
+          [
+            [
+              15,
+              21
+            ],
+            [
+              31,
+              37
+            ],
+            [
+              45,
+              52
+            ]
+          ],
+          [
+            [
+              31,
+              37
+            ],
+            [
+              45,
+              51
+            ],
+            [
+              58,
+              66
+            ]
+          ],
+          [
+            [
+              37,
+              43
+            ],
+            [
+              54,
+              59
+            ],
+            [
+              67,
+              73
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "m2: voice1 has 24 distinct onsets and every onset has at least two chord members",
+      "pass": true,
+      "detail": {
+        "onsets": 24,
+        "voice1": 48,
+        "column_sizes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "m2: 24 distinct numeric column centres",
+      "pass": true,
+      "detail": [
+        1317.0,
+        1359.3,
+        1401.3,
+        1445.7,
+        1487.3,
+        1527.0,
+        1574.1,
+        1613.5,
+        1660.4,
+        1702.2,
+        1742.0,
+        1788.4,
+        1830.6,
+        1875.1,
+        1914.6,
+        1961.4,
+        2003.1,
+        2042.4,
+        2089.7,
+        2131.6,
+        2171.2,
+        2218.1,
+        2260.0,
+        2299.6
+      ]
+    },
+    {
+      "name": "m2: eight beam boxes each span exactly three consecutive columns and cover all 24 once",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "m2: all 7 raw labels accepted (5 high + 2 top-clipped low with ink), 7 beams claimed once and one identical interior beam unlabelled",
+      "pass": true,
+      "detail": {
+        "raw_labels": 7,
+        "accepted": [
+          [
+            "high",
+            44,
+            0.975,
+            -0.6
+          ],
+          [
+            "high",
+            50,
+            0.974,
+            -0.2
+          ],
+          [
+            "high",
+            48,
+            0.966,
+            -1.5
+          ],
+          [
+            "high",
+            57,
+            0.939,
+            -1.0
+          ],
+          [
+            "high",
+            44,
+            0.908,
+            -1.1
+          ],
+          [
+            "top_clipped_low",
+            41,
+            0.285,
+            -0.8
+          ],
+          [
+            "top_clipped_low",
+            34,
+            0.104,
+            -0.4
+          ]
+        ],
+        "claims": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "m2: voice1 clock is 24 columns x 1/12 = 2 quarters",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "n099 is a voice2 quarter at onset 0 sharing n003 A3's bbox/confidence/pitch",
+      "pass": true,
+      "detail": {
+        "step": "A",
+        "alter": 0,
+        "octave": 3,
+        "type": "quarter",
+        "duration": "1",
+        "voice": "2",
+        "onset": "0",
+        "bbox": [
+          0.066807,
+          0.751579,
+          0.076092,
+          0.810877
+        ],
+        "confidence": 0.763
+      }
+    },
+    {
+      "name": "n099 shared notehead has at least 200 dark pixels in its bbox",
+      "pass": true,
+      "detail": {
+        "bbox_px": [
+          159.0,
+          214.2,
+          181.1,
+          231.1
+        ],
+        "dark_lt128": 271
+      }
+    },
+    {
+      "name": "n099 has a continuous narrow downward stem >=40px and >=10 visible blank rows below its tip",
+      "pass": true,
+      "detail": {
+        "run": [
+          160,
+          227,
+          272
+        ],
+        "length": 46,
+        "blank_rows_below_to_bottom": 12
+      }
+    },
+    {
+      "name": "n099 has an upward stem >=40px continuously connecting to a confident raw beam above",
+      "pass": true,
+      "detail": {
+        "run": [
+          180,
+          56,
+          222
+        ],
+        "length": 167,
+        "covering_beam": [
+          179.4,
+          56.6,
+          267.1,
+          96.2
+        ]
+      }
+    },
+    {
+      "name": "PDFBox 600dpi source page render is 4958x7016",
+      "pass": true,
+      "detail": {
+        "width": 4958,
+        "height": 7016
+      }
+    },
+    {
+      "name": "full 600dpi page has printed-3 ink above the old crop top (y1625-1670) but old normalized crop has zero dark<128 pixels for that group in its top 13 rows",
+      "pass": true,
+      "detail": {
+        "page_above_crop_dark_lt180": 586,
+        "old_normalized_top13_dark_lt128": 0
+      }
+    },
+    {
+      "name": "rejected experiment: widened S1 crop gave p004-s02 7 null types and p004-s03 5 null types, so it was not adopted",
+      "pass": true,
+      "detail": {
+        "p004-s02_null_types": 7,
+        "p004-s03_null_types": 5
+      }
+    },
+    {
+      "name": "all 29 real outputs have no null type/duration/onset after this slice",
+      "pass": true,
+      "detail": {
+        "events": 1546,
+        "notes": 1530,
+        "rests": 16,
+        "null_type": 0,
+        "null_duration": 0,
+        "null_onset": 0,
+        "uncertainties": 123,
+        "tie_endpoints": 16,
+        "slur_endpoints": 76
+      }
+    },
+    {
+      "name": "global totals move only 1545->1546 events, 1529->1530 notes; 16 rests, 123 uncertainties, tie16/slur76 unchanged",
+      "pass": true,
+      "detail": {
+        "before": {
+          "events": 1545,
+          "notes": 1529,
+          "rests": 16,
+          "null_type": 5,
+          "null_duration": 5,
+          "null_onset": 78,
+          "uncertainties": 123,
+          "tie_endpoints": 16,
+          "slur_endpoints": 76
+        },
+        "after": {
+          "events": 1546,
+          "notes": 1530,
+          "rests": 16,
+          "null_type": 0,
+          "null_duration": 0,
+          "null_onset": 0,
+          "uncertainties": 123,
+          "tie_endpoints": 16,
+          "slur_endpoints": 76
+        }
+      }
+    },
+    {
+      "name": "new composite source identity is bound in lock.json, worker identity file and App constant",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "weights/params/device/model identity unchanged from slice50",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050 stdout identity binds 7ed43071 / weights / params",
+      "pass": true,
+      "detail": {
+        "systems": 1,
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6"
+      }
+    },
+    {
+      "name": "p000 stdout identity binds 7ed43071 / weights / params",
+      "pass": true,
+      "detail": {
+        "systems": 4,
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6"
+      }
+    },
+    {
+      "name": "p001 stdout identity binds 7ed43071 / weights / params",
+      "pass": true,
+      "detail": {
+        "systems": 4,
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6"
+      }
+    },
+    {
+      "name": "p002 stdout identity binds 7ed43071 / weights / params",
+      "pass": true,
+      "detail": {
+        "systems": 4,
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6"
+      }
+    },
+    {
+      "name": "p003 stdout identity binds 7ed43071 / weights / params",
+      "pass": true,
+      "detail": {
+        "systems": 4,
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6"
+      }
+    },
+    {
+      "name": "p004 stdout identity binds 7ed43071 / weights / params",
+      "pass": true,
+      "detail": {
+        "systems": 4,
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6"
+      }
+    },
+    {
+      "name": "p005 stdout identity binds 7ed43071 / weights / params",
+      "pass": true,
+      "detail": {
+        "systems": 4,
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6"
+      }
+    },
+    {
+      "name": "p006 stdout identity binds 7ed43071 / weights / params",
+      "pass": true,
+      "detail": {
+        "systems": 4,
+        "source_sha256": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6"
+      }
+    },
+    {
+      "name": "all 29 real output files are hash/count bound to their authentic local-detect stdout",
+      "pass": true,
+      "detail": {
+        "bound": 29
+      }
+    },
+    {
+      "name": "all 29 real outputs independently validate against LineResult 1.1 schema",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "App JVM JUnit: 913 tests, 0 fail/error/skip, new real p004-s02 test present and passed",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "tests": 913,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "required_test_passed": true
+      }
+    },
+    {
+      "name": "CLI JUnit: 29 tests, 0 fail/error/skip",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "required_test_passed": null
+      }
+    },
+    {
+      "name": "Python product tests: 97 tests OK",
+      "pass": true,
+      "detail": [
+        "Ran 97 tests in 1.234s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "name": "Gradle log records iOS simulator compile task and BUILD SUCCESSFUL",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "audit declares no whole-D-053/G-A/G-B acceptance",
+      "pass": true,
+      "detail": {
+        "acceptance_claimed": false,
+        "full_d053_claimed": false,
+        "GA_G_B_claimed": false
+      }
+    }
+  ],
+  "limitations": [
+    "This increment covers one real p004-s02 line only; it does not close D-053.",
+    "The crop expansion experiment was rejected because detector fields regressed; S1 crop-top clipping remains open as D-107.",
+    "No independent blind rhythm/voice truth for p004-s02 was produced in this slice.",
+    "The recovered top-clipped labels are ink-backed raw tuplets plus whole-measure structure; the wholly clipped interior label is inferred from seven visible clipped labels, eight uniform pixel-verified groups and the independent half-bass clock.",
+    "G-A strictly >99% and G-B <=10.0s/page on the same final package are not claimed; iPad real-device testing is not done."
+  ]
+}

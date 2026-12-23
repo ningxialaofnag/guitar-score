@@ -1871,3 +1871,42 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只补完 p002-s03 已由独立盲读与双符干像素证明的 2 个共享低符头下声部四分；`p004-s02` 仍 5 缺 type/5 缺 duration/78 null onset，其余曲线/关系、固定独立真值完整逐字段评分、最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（p004-s02 缺字段和未证印3仍属既有 D-053/D-058）。
 
 **下一轮仍只继续 D-053**：转去真实 `p004-s02` 的 5 个缺行/39+39 个 null onset 所在小节，以原始 600dpi 原页、归一化像素、raw 与已有 fail-closed 证据核对是否仍有不靠猜测即可证实的单小节形状（例如完整拍号/印3/三连音成员与声部时钟）；若缺证仍保留，不把本轮 p002-s03 的 100/100 可见节奏/声部成绩外推为整页、整本、全字段或 D-053/G-A/G-B 验收。
+
+## 56. 第五十一段：p004-s02 顶边截断印3由整小节三梁/兄弟/时钟证据恢复，29 个真实输出字段空值归零（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：先核对 p004-s02 的 15 条低置信/截断印3与原始 600dpi 页，查明旧 S1 裁图顶边把印3切掉；确认简单扩裁会让局部检测器退化后撤回扩裁，只在语义投影用完整小节证据恢复 5 个缺行成员、1 个被误报为 64 分的和弦成员与 1 个像素双符干下声部四分。没有开始 #06；没有改 raw、模型权重、全局检测阈值、冻结契约、真值或盲读期望。**
+
+### 56.1 根因证据：原页有第 8 个印3，旧裁图没有；简单扩裁不采用
+
+- 旧 `p004-s02` 归一化图 **2380×285**（SHA-256 `fcb7c007…9211`）与 raw-adaptive 与第四十六段逐字节同。旧 S1 裁图 bbox 顶 `y=1681`（600dpi 页坐标）；本轮用 PDFBox 对同一原 PDF 第 5 页按 600dpi 重渲整页 **4958×7016**（[整页渲染](artifacts/after-slice51/raw-evidence/p004-page5.pdfbox-600dpi.png)，SHA-256 `61afb7b2…6806`；该渲染只作原始页证据，不进入产品）。原来 m2 第 6 束（0 基第 5 束）x 归一化约 1970–2052 的印3在整页 `x≈4180–4215、y≈1625–1670` 有 **586 个 `<180` 暗像素**，位于裁图顶边之上；旧归一化裁图同一束顶 13 行 `<128` 暗像素为 **0**。这把“检测器没检出印3”细分为两个原因：部分印3被裁图顶边截断（raw 低置信），第 6 束印3整字落在裁图外（raw 无行）。侧栏/文档已把该 S1 裁边缺陷登记为新的独立 **D-107**；与既有 D-058（raw 检测器印3漏/低置信）区分。
+- 先尝试最小 S1 参数改动：向上空白容差 `spacing*0.75 → spacing*1.6`、向上最大步数 `spacing*8 → spacing*12`（向下不变）。重建后的 `prepare --all-pages` 确认 **63 个系统裁图有 36 个尺寸变化**，p004-s02 从 585px 高变 669px、所有 16 个印3完整可见；但同一未变 v12 检测器在这张更高的图上变差：p004-s02 由旧 98 事件/空 type 5 变为 **97 事件/空 type 7**（81×32nd+8×64th+7 unassigned+half），p004-s03 由 55 事件全具体变为 **5 个空 type**、49 个 null onset。这是扩裁引起的回归，不能为一条线牺牲已有线，故**该扩裁未采用并已撤回，最终产品文件不包含该 S1 改动**。负结果原样保留在 [after-slice51/negative-expanded-s1](artifacts/after-slice51/negative-expanded-s1/)（该对照只对 p004 一页、用扩裁的临时构建与前语义身份 `bf6068…` 跑出；随后撤掉扩裁再改语义，最终身份见 §56.2）。
+
+### 56.2 最终窄门：完整八组三梁 + 顶边截断的 ink-backed 印3 + 独立半音符低音时钟
+
+- 不碰 S1、不改 raw。只在 `semantic_producer.py` 的既有整小节和弦三连音 helper `_reconcile_chord_triplets_with_missing_sibling_and_beam_ink` 内扩展“印3证据”的读法：
+  - 原本只信 `conf≥0.5` 的 `tupletNum` 行；现在对**低于 0.5 但框跨过裁图上缘**的行，只有在真实归一化灰度框的可见交集里仍有 **≥8 个 `<128` 暗像素**时才接受（实测 m1 两条低置信框 .127/.117 各有 24/34 暗像素，m2 两条 .285/.104 各有 41/34）。这不是全局放宽阈值：raw 行、`_valid_detector_confidence`、`conf` 字段、权重与所有全局门均未改；这是完整小节门内部的裁切字形证据。
+  - 接受后 m1 为 **8/8** 组各恰一印3（6 高置信 + 2 顶边截断）；m2 为 **7/8** 组各一印3（5 高置信 + 2 顶边截断），剩下一组没有印3行。只有当：8 个像素证实三梁框各跨恰三列并覆盖全部 24 列；被接受的 7 个印3框**全部位于顶边/跨出顶边**且 ink-backed；至少 5 条高置信 + ≥1 条截断低置信；缺印组是 0 基**内部第 5 组**（不是边界）；本小节另有独立 `half/2/voice2` 低音，而 24 列×1/12 恰等于该低音的 2 个四分音符时，才把缺印组按整小节的三连音 3:2 处理。没有用系统名或音高特判，也不据此猜拍号；拍号仍由既有“统一派生”逻辑随后给出 `2/4`（显式派生，非印刷拍号）。
+  - 为透明起见新增两条 warning：`beamed_chord_triplet_labels_recovered_from_top_clipped_ink_backed_printed_3`（两小节均有）和 `beamed_chord_triplet_measure_all_seven_visible_printed_3_labels_top_clipped_one_identical_unlabelled_three_bar_group_matched_to_independent_half_bass_clock`（仅 m2）。既有 `sem-missing-*` 五条不删，只按所在小节改 reason（m1 三条“one printed 3 each”，m2 两条“seven top-clipped … half-bass clock”）；其余未决理由保留。
+  - helper 返回 `(reconciled_measures, label_modes)`；调用方把新 warning 写入相应小节，并在同一既有循环里重算 onset。之前 `_reconcile_beamed_chord_triplets` 报出的既有 warning 仍保留（该 helper 同样并入 `chord_triplet_reconciled_measures`）。
+- 新复合源码身份 `bf606872…4953` → **`7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6`**；[lock.json](../../../../tools/local-pitch-detector/lock.json) 与 [LocalRecognitionHost.kt](../../../../ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt) 同值；权重 `0d62838e…22cd`、params `20a813f4…9b55` 未变。证据见 [lock-identity.json](artifacts/after-slice51/lock-identity.json)。
+
+### 56.3 真实 29 系统结果：仅 p004-s02 改变；全局字段空值 5/5/78 → 0/0/0
+
+- 用最终重建 CLI 对 r5 p000–p006 七页 + D-050 scan72 p003 共 **8 次 / 29 系统** `local-detect`：全部 exit 0、stderr 空；每个 stdout 的身份/权重/params、结果 SHA、事件/小节/不确定度数与落盘完全一致；严格 `line-result/1.1` schema **29/29**。日志/结果/审计见 [logs](artifacts/after-slice51/logs/)、[results](artifacts/after-slice51/results/)、[schema](artifacts/after-slice51/schema-validation.json)、[独立审计](artifacts/after-slice51/audit-p004-s02-top-clipped-triplet-slice.json)。
+- 与 slice50 的真实 29 份输出比：**28/29 逐字节不变，仅 `r5/p004-s02.json` 改变**（`7e1bef83…b4bd` → `a7a76311…99a4`）。`p004-s02` 旧 **98 事件 / 2 小节 [49,49] / 空 type5、duration5、onset78** → 新 **99 事件 / 2 小节 [50,49] / 空 0、0、0**：
+  - 旧 98 条事件 ID、顺序、音高、bbox、confidence、tie/slur、rest 全保留；**新增 `n099`**：共享 `n003` A3 的 bbox `[0.066807,0.751579,0.076092,0.810877]`、conf 0.763，`quarter / duration=1 / voice2 / onset0 / dots0 / grace=false / tuplet=null`。像素复核：该音头 bbox `<128` 暗像素 **295**；下符干在 x=160、`<210` 连续 y约227–272（46px），尖下至图底可见空白 ≥10 行；上符干 x=180/181 `<210` 连续自 confident raw beam 上端约 y56 到音头 y224（169px）。这是与 `p002-s03` 同类的上下双符干、共享低印刷符头的第二声部四分；m2 的 `n052` 仍是原 `half/2/voice2/onset0` 不变。故 `p004-s02` 最终是 **97 个 voice1 32nd/1/12/3:2 + 1 个 voice2 quarter（m1）+ 1 个 voice2 half（m2）**，两小节 voice1 各 24 列收于 2 个四分音符，m2 低音 half 也收于 2。
+  - 旧 5 个无 raw note 行的事件 `n011/n041/n047/n060/n078` 由同列 raw-backed 兄弟与三梁/兄弟/拍钟证据恢复为 `32nd/1/12/tuplet3:2/voice1/具体onset`；旧被报 `64th` 的 `n094` 也在整小节三连音上下文中按三梁证据改为 `32nd`。旧 ID 的精确字段差异：`type` 6、`duration` 97、`onset` 92、`voice` 5、`tuplet` 97；`step/alter/octave/dots/grace/rest/bbox/confidence/tie/slur` 均 0 变化。旧 98 条中没有被删除；`n099` 是唯一新增。总事件 1545→1546、音符 1529→1530、休止 16、uncertainty 123、tie 端点 16、slur 端点 76 全不变。
+  - 顶层 `time` 由旧 `4/4` fallback 改为 `2/4`，来源为显式派生 `time_signature_derived_from_uniform_detected_durations_not_printed`；**没有声称读到印刷拍号**。两小节 warning 数 5→9；`sem-time-fallback-001` → `sem-time-derived-001`；`sem-key-fallback-001` 保留。其余 28 份真实输出的字节、事件、未决完全不变，说明本窄门没有外溢到已修正的 p002-s03/p002-s04/p003-s01 等。
+
+### 56.4 验证、仍未关闭与下一轮
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品单测 | **97/97 OK**（新增 `test_top_clipped_triplet_labels_require_ink_and_whole_measure_context`：8 条顶边印3正例、缺内部第5组且 7 条全顶边截断 + 半音符低音正例；全可见缺标签、一条不完全截断、边界第0组缺、低置信框无墨四类反例均不恢复） | [python-unittest.log](artifacts/after-slice51/logs/python-unittest.log) |
+| App JVM / CLI / iOS | App JVM **913/913**（112 文件，0 失败/错误/跳过；新增真实 `realP004S02TopClippedTripletsAndSharedHeadQuarterEnterWholeLineProofreading`：99 音/2 小节 [50,49]/97×tick40+1×480+1×960；`n099` 共享 `n003` bbox/pitch/conf；两小节各 960 tick、各 2 声部）CLI **29/29**（8 文件）；iOS 模拟器目标编译 **BUILD SUCCESSFUL** | [Gradle 日志](artifacts/after-slice51/logs/gradle-app-cli-ios.log)、[validation-summary](artifacts/after-slice51/validation-summary.json) |
+| 独立审计 | **62/62 pass**；不导入生产者，stdlib 解码真实 PNG，独立复算 16 条三梁、24×2 列、印3接受规则/暗像素、缺印组 index5、m1 全8/m2 7条、两小节时值、共享音头上下符干、原页裁图上方印3、29 份差异与全局合计、schema、身份与 JUnit；`acceptance_claimed=false`、`D053_closed=false` | [审计脚本](audit_d053_p004s02_top_clipped_triplet_slice.py)、[审计报告](artifacts/after-slice51/audit-p004-s02-top-clipped-triplet-slice.json) |
+| 真实回归 | 29/29 exit0/stderr 空、身份/结果绑定、schema29/29；28/29 字节同，仅 p004-s02 变；全局 null 5/5/78→0/0/0 | [logs](artifacts/after-slice51/logs/)、[validation-summary](artifacts/after-slice51/validation-summary.json) |
+
+- **D-053 仍不能关闭**：本轮只补上 p004-s02 的缺字段/第二声部，并清掉了 29 份跟踪输出里最后 5/5/78 个 null；`p004-s02` 尚无独立节奏/声部盲读真值（四项真实线只有 p000 四系统 173 音、p002-s03 100、p003-s01 51 有固定节奏/声部真值），其余未决曲线/关系（如 p004-s02 的 key fallback、p001-s01/p001-s04/p005 边界等）、全字段独立真值和最终模拟器/iPad 整本真实入口仍未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**新登记 D-107**（S1 裁图顶边截断 `tupletNum`/印3，原页有印3但裁图外；简单扩裁会引起检测回归，未在本轮修 S1）。
+
+**下一轮仍只继续 D-053**：先为 `p004-s02` 按 p002-s03 的方法建立独立图像节奏/声部盲读真值并逐字段评分（重点核对 97×32nd 三连音与 n099 下声部 quarter、n052 half，不冒充人类签名/不裁定音高或印刷拍号）；若有缺口只登记/按证据修，不外推成整页或整本准确率；仍不开始 #06，不宣称 D-053、G-A、G-B 或 iPad 验收。

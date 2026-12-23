@@ -80,6 +80,13 @@ BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING = (
     "beamed_chord_triplets_and_missing_members_recovered_from_same_column_sibling_"
     "and_pixel_verified_three_bar_beams_with_printed_3"
 )
+BEAMED_CHORD_TRIPLET_TOP_CLIPPED_LABELS_WARNING = (
+    "beamed_chord_triplet_labels_recovered_from_top_clipped_ink_backed_printed_3"
+)
+BEAMED_CHORD_TRIPLET_ONE_UNLABELLED_UNIFORM_GROUP_WARNING = (
+    "beamed_chord_triplet_measure_all_seven_visible_printed_3_labels_top_clipped_"
+    "one_identical_unlabelled_three_bar_group_matched_to_independent_half_bass_clock"
+)
 UNMATCHED_HIGHRES_BLANK_GAP_WARNING = (
     "highres_only_blank_gap_candidate_not_asserted_as_note"
 )
@@ -2156,6 +2163,52 @@ def _pixel_verified_three_bar_beam_boxes(
     return out
 
 
+def _top_clipped_tuplet_num_has_ink(
+    row: dict[str, Any],
+    width: float,
+    height: float,
+    image_path: Path | None,
+) -> bool:
+    """Whether a low-confidence ``tupletNum`` row still has visible dark ink.
+
+    This is evidence for the complete-measure chord-triplet gate only: a
+    top crop edge can cut a printed ``3`` and lower its detector confidence
+    without removing every lower stroke.  The helper never changes the raw
+    confidence and never accepts a fully blank box.  At least eight dark
+    pixels in the visible intersection of the raw box are required.
+    """
+    if image_path is None:
+        return False
+    box = _box(row.get("xyxy"))
+    if box is None or box[1] > 0.5 or box[3] <= 0.0:
+        return False
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            if (
+                image_width != int(round(width))
+                or image_height != int(round(height))
+            ):
+                return False
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return False
+    left = max(0, int(math.floor(box[0])))
+    right = min(image_width - 1, int(math.ceil(box[2])))
+    bottom = min(image_height - 1, int(math.ceil(box[3])))
+    if right < left or bottom < 0:
+        return False
+    dark = 0
+    for y in range(0, bottom + 1):
+        base = y * image_width
+        for x in range(left, right + 1):
+            if pixels[base + x] < 128:
+                dark += 1
+    return dark >= 8
+
+
 def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
     events_by_measure: list[list[tuple[float, float, int, dict[str, Any], dict[str, Any] | None]]],
     raw_rows: list[dict[str, Any]],
@@ -2164,7 +2217,7 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
     height: float,
     image_path: Path | None,
     extra_uncertainties: list[dict[str, Any]],
-) -> set[int]:
+) -> tuple[set[int], dict[int, str]]:
     """Recover one complete eight-group chord-triplet measure conservatively.
 
     The same printed pattern appears in two observed forms: 24 repeated
@@ -2207,8 +2260,9 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
     changed.
     """
     out: set[int] = set()
+    label_modes: dict[int, str] = {}
     if image_path is None:
-        return out
+        return out, label_modes
     raw_notes = _raw_notes(raw_rows)
     for mi, entries in enumerate(events_by_measure):
         if not entries or mi >= len(measure_boxes):
@@ -2395,20 +2449,38 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
         if not eligible or claimed_groups != set(ordered_groups):
             continue
 
-        labels: list[list[float]] = []
+        # A high-confidence printed 3 is the normal evidence.  When the crop's
+        # top edge cuts the label row, the raw detector may keep only the lower
+        # strokes of a 3 at confidence below 0.5.  For this complete-measure
+        # gate only, accept such a row when it crosses the top boundary and its
+        # visible pixels still contain ink; raw rows and thresholds stay as is.
+        labels: list[tuple[dict[str, Any], list[float]]] = []
+        high_labels: list[tuple[dict[str, Any], list[float]]] = []
+        clipped_low_labels: list[tuple[dict[str, Any], list[float]]] = []
         for row in raw_rows:
-            if row.get("cls") != "tupletNum" or not _valid_detector_confidence(row):
+            if row.get("cls") != "tupletNum":
                 continue
             box = _box(row.get("xyxy"))
             if box is None:
                 continue
             center_x = (box[0] + box[2]) * 0.5
-            if measure_box[0] - 2.0 <= center_x <= measure_box[2] + 2.0:
-                labels.append(box)
-        if len(labels) != len(beam_groups):
+            if not (measure_box[0] - 2.0 <= center_x <= measure_box[2] + 2.0):
+                continue
+            if _valid_detector_confidence(row):
+                labels.append((row, box))
+                high_labels.append((row, box))
+            else:
+                confidence = _finite(row.get("conf"))
+                if (
+                    confidence is not None and 0.0 < confidence < 0.5
+                    and _top_clipped_tuplet_num_has_ink(row, width, height, image_path)
+                ):
+                    labels.append((row, box))
+                    clipped_low_labels.append((row, box))
+        if len(labels) not in (7, 8):
             continue
         label_claims = [0] * len(beam_groups)
-        for label_box in labels:
+        for _, label_box in labels:
             label_x = (label_box[0] + label_box[2]) * 0.5
             containing: list[int] = []
             for bi, (beam_box, _) in enumerate(beam_groups):
@@ -2426,7 +2498,27 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
                 eligible = False
                 break
             label_claims[containing[0]] += 1
-        if not eligible or any(count != 1 for count in label_claims):
+        if not eligible:
+            continue
+        label_mode = "standard"
+        if all(count == 1 for count in label_claims):
+            if clipped_low_labels:
+                label_mode = "top_clipped"
+        elif (
+            len(beam_groups) == 8
+            and len(high_labels) >= 5
+            and len(clipped_low_labels) >= 1
+            and sum(count == 1 for count in label_claims) == 7
+            and sum(count == 0 for count in label_claims) == 1
+            and all(box[1] <= 0.5 and box[3] > 0.0 for _, box in labels)
+            and bass_duration == Fraction(2)
+        ):
+            missing_label_index = label_claims.index(0)
+            if 0 < missing_label_index < 7:
+                label_mode = "one_unlabelled_uniform_group"
+            else:
+                continue
+        else:
             continue
 
         nominal_type = "32nd"
@@ -2453,18 +2545,29 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
             event["dots"] = 0
             event["grace"] = False
         out.add(mi)
+        label_modes[mi] = label_mode
         for uncertainty in extra_uncertainties:
             if (
                 str(uncertainty.get("id", "")).startswith("sem-missing-")
                 and uncertainty.get("event_id") in missing_ids
             ):
-                uncertainty["reason"] = (
-                    "v12 raw note row missing; same-column raw-backed chord sibling "
-                    "and eight pixel-verified three-bar beam groups with one printed "
-                    "3 each establish 32nd type, voice and 3:2 duration; raw row "
-                    "itself remains absent"
-                )
-    return out
+                if label_mode == "one_unlabelled_uniform_group":
+                    uncertainty["reason"] = (
+                        "v12 raw note row missing; same-column raw-backed chord sibling, "
+                        "eight pixel-verified three-bar beam groups, seven top-clipped "
+                        "ink-backed printed 3 labels on the other groups and the "
+                        "independent half-note bass clock make the one identical "
+                        "unlabelled interior group the unique 3:2 completion; raw row "
+                        "itself remains absent"
+                    )
+                else:
+                    uncertainty["reason"] = (
+                        "v12 raw note row missing; same-column raw-backed chord sibling "
+                        "and eight pixel-verified three-bar beam groups with one printed "
+                        "3 each establish 32nd type, voice and 3:2 duration; raw row "
+                        "itself remains absent"
+                    )
+    return out, label_modes
 
 
 def _reconcile_concurrent_voice_triplets(
@@ -5234,7 +5337,7 @@ def project_semantics(
     chord_triplet_reconciled_measures = _reconcile_beamed_chord_triplets(
         events_by_measure, raw_rows, measure_boxes, width, height,
     )
-    chord_triplet_sibling_ink_measures = (
+    chord_triplet_sibling_ink_measures, chord_triplet_label_modes = (
         _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
             events_by_measure, raw_rows, measure_boxes, width, height,
             image_path, extra_uncertainties,
@@ -5393,6 +5496,11 @@ def project_semantics(
             m_warnings.append(BEAMED_CHORD_TRIPLET_WARNING)
         if mi in chord_triplet_sibling_ink_measures:
             m_warnings.append(BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING)
+        if chord_triplet_label_modes.get(mi) == "top_clipped":
+            m_warnings.append(BEAMED_CHORD_TRIPLET_TOP_CLIPPED_LABELS_WARNING)
+        if chord_triplet_label_modes.get(mi) == "one_unlabelled_uniform_group":
+            m_warnings.append(BEAMED_CHORD_TRIPLET_TOP_CLIPPED_LABELS_WARNING)
+            m_warnings.append(BEAMED_CHORD_TRIPLET_ONE_UNLABELLED_UNIFORM_GROUP_WARNING)
         if mi in dropped_highres_blank_gap_measures:
             m_warnings.append(UNMATCHED_HIGHRES_BLANK_GAP_WARNING)
         if mi in highres_four_beam_measures:

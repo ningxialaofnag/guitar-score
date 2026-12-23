@@ -28,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private class NewRecognitionTestImageBitmap : ImageBitmap {
@@ -1692,6 +1693,109 @@ class NewRecognitionRealInputTest {
                 .filter { it.duration_tick == 40L }
                 .map { it.onset_tick }.distinct().size == 24
         })
+    }
+
+    @Test
+    fun realP004S02TopClippedTripletsAndSharedHeadQuarterEnterWholeLineProofreading() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice51/results/r5/p004-s02.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.time.beats)
+        assertEquals(4, line.time.beatType)
+        assertEquals(2, line.measures.size)
+        assertEquals(listOf(50, 49), line.measures.map { it.events.size })
+        val events = line.measures.flatMap { it.events }
+        assertEquals(99, events.size)
+        val upper = events.filter { it.voice == "1" }
+        val lower = events.filter { it.voice == "2" }
+        assertEquals(97, upper.size)
+        assertEquals(2, lower.size)
+        assertTrue(upper.all {
+            it.kind == "note" && !it.rest && it.type == "32nd" &&
+                it.duration == "1/12" && it.onset != null &&
+                it.tuplet == Tuplet(3, 2)
+        })
+        val byId = events.associateBy { it.id }
+        for (id in listOf("n011", "n041", "n047", "n060", "n078")) {
+            val recovered = byId.getValue(id)
+            assertEquals("32nd", recovered.type)
+            assertEquals("1/12", recovered.duration)
+            assertEquals("1", recovered.voice)
+            assertEquals(Tuplet(3, 2), recovered.tuplet)
+            assertTrue(recovered.onset != null)
+        }
+        val lowQuarter = byId.getValue("n099")
+        val sharedUpper = byId.getValue("n003")
+        assertEquals("quarter", lowQuarter.type)
+        assertEquals("1", lowQuarter.duration)
+        assertEquals("2", lowQuarter.voice)
+        assertEquals("0", lowQuarter.onset)
+        assertEquals(0, lowQuarter.dots)
+        assertEquals(false, lowQuarter.grace)
+        assertNull(lowQuarter.tuplet)
+        assertEquals(sharedUpper.bbox, lowQuarter.bbox)
+        assertEquals(sharedUpper.confidence, lowQuarter.confidence)
+        assertEquals(sharedUpper.step, lowQuarter.step)
+        assertEquals(sharedUpper.alter, lowQuarter.alter)
+        assertEquals(sharedUpper.octave, lowQuarter.octave)
+        val bass = byId.getValue("n052")
+        assertEquals(listOf("half", "2", "2", "0"), listOf(bass.type, bass.duration, bass.voice, bass.onset))
+        assertNull(bass.tuplet)
+        assertTrue(
+            "beamed_chord_triplets_and_missing_members_recovered_from_same_column_sibling_" +
+                "and_pixel_verified_three_bar_beams_with_printed_3" in line.measures[0].warnings,
+        )
+        assertTrue(
+            "beamed_chord_triplet_labels_recovered_from_top_clipped_ink_backed_printed_3" in
+                line.measures[0].warnings,
+        )
+        assertTrue(
+            "beamed_chord_triplet_measure_all_seven_visible_printed_3_labels_top_clipped_" +
+                "one_identical_unlabelled_three_bar_group_matched_to_independent_half_bass_clock" in
+                line.measures[1].warnings,
+        )
+        assertTrue(
+            "shared_notehead_with_pixel_verified_upward_beam_stem_and_plain_downward_stem_" +
+                "projected_as_second_voice_quarter" in line.measures[0].warnings,
+        )
+        assertTrue(line.measures.all {
+            "time_signature_derived_from_uniform_detected_durations_not_printed" in it.warnings
+        })
+        assertEquals(3, line.uncertainties.count {
+            it.id.startsWith("sem-missing-") &&
+                "one printed 3 each establish" in it.reason
+        })
+        assertEquals(2, line.uncertainties.count {
+            it.id.startsWith("sem-missing-") &&
+                "seven top-clipped ink-backed printed 3 labels" in it.reason
+        })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-time-derived-001" })
+        assertEquals(0, line.uncertainties.count { it.id == "sem-time-fallback-001" })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-key-fallback-001" })
+
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)),
+            RasterPage(
+                page_id = "p004#p1", width_px = 4885, height_px = 585,
+                dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "x".repeat(64),
+            width = 4885, height = 585,
+            title = "彝族舞曲 p004-s02 top clipped chord triplets and shared head quarter",
+        ).page
+        assertEquals(99, proof.recognized_notes.size)
+        assertEquals(2, proof.score.measures.size)
+        assertTrue(proof.score.measures.all { it.duration_ticks == 960L })
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(99, scoreEvents.size)
+        assertEquals(97, scoreEvents.count { it.duration_tick == 40L })
+        assertEquals(1, scoreEvents.count { it.duration_tick == 480L })
+        assertEquals(1, scoreEvents.count { it.duration_tick == 960L })
+        assertEquals(2, proof.score.measures[0].voices.size)
+        assertEquals(2, proof.score.measures[1].voices.size)
     }
 
     private fun parserRational(value: String): Double {

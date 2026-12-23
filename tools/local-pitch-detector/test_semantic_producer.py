@@ -2836,6 +2836,162 @@ class SemanticProducerTests(unittest.TestCase):
                 self.assertEqual(missing["voice"], "unassigned")
                 self.assertIsNone(missing["onset"])
 
+    def test_top_clipped_triplet_labels_require_ink_and_whole_measure_context(self):
+        width, height = 1000.0, 200.0
+        xs = [75 + 36 * index for index in range(24)]
+        missing_groups = {1, 4, 13, 16, 19}
+
+        def run(*, labels):
+            # labels maps beam index -> (confidence, y0, y1, draw_ink).
+            rows = [raw("measure", 0, 20, 1000, 195)]
+            events, candidates = [], []
+            number = 0
+            for group, x in enumerate(xs):
+                for member, (y, step) in enumerate(((52, "E"), (82, "G"))):
+                    number += 1
+                    item = event(f"n{number:03d}", x, y)
+                    item.update(
+                        step=step, octave=6 if step == "E" else 5,
+                        bbox=[
+                            (x - 10) / width, (y - 8) / height,
+                            (x + 10) / width, (y + 8) / height,
+                        ],
+                    )
+                    events.append(item)
+                    candidates.append(candidate(number - 1, x, y, group))
+                    if group in missing_groups and member == 1:
+                        continue
+                    rows.append(raw(
+                        "note_32nd", x - 10, y - 8, x + 10, y + 8,
+                        voice_slot="1",
+                    ))
+            number += 1
+            bass = event(f"n{number:03d}", xs[0], 158)
+            bass.update(
+                step="D", octave=4,
+                bbox=[
+                    (xs[0] - 10) / width, (158 - 8) / height,
+                    (xs[0] + 10) / width, (158 + 8) / height,
+                ],
+            )
+            events.append(bass)
+            candidates.append(candidate(number - 1, xs[0], 158, 0))
+            rows.append(raw(
+                "note_half", xs[0] - 10, 158 - 8, xs[0] + 10, 158 + 8,
+                voice_slot="2",
+            ))
+            dark: set[tuple[int, int]] = set()
+            for beam_index, group in enumerate(range(0, 24, 3)):
+                left = xs[group] - 5
+                right = xs[group + 2] + 5
+                rows.append(raw("beam", left, 14, right, 44, conf=0.20))
+                for y0, y1 in ((18, 21), (27, 30), (36, 39)):
+                    for y in range(y0, y1 + 1):
+                        for x in range(left, right + 1):
+                            dark.add((x, y))
+                if beam_index not in labels:
+                    continue
+                confidence, label_y0, label_y1, draw_ink = labels[beam_index]
+                center = (xs[group] + xs[group + 2]) / 2
+                rows.append(raw(
+                    "tupletNum", center - 6, label_y0, center + 6, label_y1,
+                    conf=confidence,
+                ))
+                if draw_ink:
+                    for y in range(max(0, int(label_y0)), min(199, int(label_y1) + 1)):
+                        for x in range(int(center) - 3, int(center) + 4):
+                            dark.add((x, y))
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "p004-s02-clipped-triplet-labels.png"
+                path.write_bytes(gray_png(int(width), int(height), dark))
+                return producer.project_semantics(
+                    line(events), rows, candidates,
+                    width=width, height=height, image_path=path,
+                )
+
+        full = {
+            index: (0.20 if index in (5, 6, 7) else 0.95, -3, 10, True)
+            for index in range(8)
+        }
+        recovered = run(labels=full)
+        measure = recovered["measures"][0]
+        self.assertIn(
+            producer.BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING,
+            measure["warnings"],
+        )
+        self.assertIn(
+            producer.BEAMED_CHORD_TRIPLET_TOP_CLIPPED_LABELS_WARNING,
+            measure["warnings"],
+        )
+        self.assertNotIn(
+            producer.BEAMED_CHORD_TRIPLET_ONE_UNLABELLED_UNIFORM_GROUP_WARNING,
+            measure["warnings"],
+        )
+        self.assertEqual(len(measure["events"]), 49)
+        self.assertEqual(
+            sum(item["type"] == "32nd" for item in measure["events"]), 48,
+        )
+        self.assertEqual(
+            recovered["uncertainties"][0]["id"], "sem-missing-001",
+        )
+
+        seven = {index: value for index, value in full.items() if index != 5}
+        recovered = run(labels=seven)
+        measure = recovered["measures"][0]
+        self.assertIn(
+            producer.BEAMED_CHORD_TRIPLET_TOP_CLIPPED_LABELS_WARNING,
+            measure["warnings"],
+        )
+        self.assertIn(
+            producer.BEAMED_CHORD_TRIPLET_ONE_UNLABELLED_UNIFORM_GROUP_WARNING,
+            measure["warnings"],
+        )
+        self.assertEqual(48, sum(item["type"] == "32nd" for item in measure["events"]))
+        self.assertTrue(all(
+            "seven top-clipped ink-backed printed 3 labels" in item["reason"]
+            for item in recovered["uncertainties"]
+            if item["id"].startswith("sem-missing-")
+        ))
+
+        # The missing-label exception is only for a top-clipped label row:
+        # fully visible high-confidence rows must still have a label per group.
+        high_visible = {
+            index: (0.95, 2, 15, True)
+            for index in range(8) if index != 5
+        }
+        # One present label is not clipped, so the all-clipped context fails.
+        partly_visible = dict(seven)
+        partly_visible[0] = (0.95, 2, 15, True)
+        # The omitted label cannot be at the boundary of the eight-group run.
+        boundary = {
+            index: (0.20 if index in (6, 7) else 0.95, -3, 10, True)
+            for index in range(1, 8)
+        }
+        # A low-confidence clipped row without visible ink is not a printed 3.
+        blank_low = dict(full)
+        blank_low[5] = (0.20, -3, 10, False)
+        blank_low[7] = (0.20, -3, 10, False)
+        for variant in (high_visible, partly_visible, boundary, blank_low):
+            rejected = run(labels=variant)
+            rejected_measure = rejected["measures"][0]
+            self.assertNotIn(
+                producer.BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING,
+                rejected_measure["warnings"],
+            )
+            self.assertNotIn(
+                producer.BEAMED_CHORD_TRIPLET_TOP_CLIPPED_LABELS_WARNING,
+                rejected_measure["warnings"],
+            )
+            for group in missing_groups:
+                missing = next(
+                    item for item in rejected_measure["events"]
+                    if item["id"] == f"n{2 * group + 2:03d}"
+                )
+                self.assertIsNone(missing["type"])
+                self.assertIsNone(missing["duration"])
+                self.assertEqual(missing["voice"], "unassigned")
+                self.assertIsNone(missing["onset"])
+
     def test_shared_bass_three_note_first_column_chord_triplets_recover(self):
         width, height = 1000.0, 200.0
         xs = [75 + 36 * index for index in range(24)]

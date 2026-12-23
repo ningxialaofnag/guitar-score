@@ -1,0 +1,143 @@
+{
+  "schema": "d053.validation-summary.slice51/1.0",
+  "slice": "after-slice51",
+  "date": "2026-12-23",
+  "status": "D-053 running (not accepted)",
+  "product_changed": true,
+  "product_files": [
+    "tools/local-pitch-detector/semantic_producer.py",
+    "tools/local-pitch-detector/test_semantic_producer.py",
+    "tools/local-pitch-detector/lock.json",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt"
+  ],
+  "source_sha256_before": "bf60687217d6df43a6674e60059a93ac1acfe561aac9d557c4a58f57cb454953",
+  "source_sha256_after": "7ed43071bfd3f24638de920af02eec04831257241789253a26798d2a2c9687e6",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "real_runs": {
+    "invocations": 8,
+    "systems": 29,
+    "all_exit_zero": true,
+    "stderr_empty": true,
+    "stdout_identity_bound": true,
+    "result_sha_bound": 29,
+    "schema_valid": 29,
+    "schema_total": 29,
+    "changed_systems": [
+      "r5/p004-s02.json"
+    ],
+    "byte_identical_others": 28
+  },
+  "audit": {
+    "total": 62,
+    "passed": 62,
+    "pass": true,
+    "acceptance_claimed": false
+  },
+  "tests": {
+    "python_product": {
+      "passed": 97,
+      "total": 97
+    },
+    "app_jvm": {
+      "passed": 913,
+      "total": 913,
+      "files": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "new_real_test": "realP004S02TopClippedTripletsAndSharedHeadQuarterEnterWholeLineProofreading"
+    },
+    "recognition_cli": {
+      "passed": 29,
+      "total": 29,
+      "files": 8
+    },
+    "ios_simulator_compile": "BUILD SUCCESSFUL"
+  },
+  "target_p004_s02": {
+    "before_events": 98,
+    "after_events": 99,
+    "before_measures": [
+      49,
+      49
+    ],
+    "after_measures": [
+      50,
+      49
+    ],
+    "before_type_duration_onset_null": [
+      5,
+      5,
+      78
+    ],
+    "after_type_duration_onset_null": [
+      0,
+      0,
+      0
+    ],
+    "new_event_id": "n099",
+    "new_event": {
+      "voice": "2",
+      "type": "quarter",
+      "duration": "1",
+      "onset": "0",
+      "shares_bbox_with": "n003"
+    },
+    "recovered_missing_row_events": [
+      "n011",
+      "n041",
+      "n047",
+      "n060",
+      "n078"
+    ],
+    "warnings_m1_count": 9,
+    "warnings_m2_count": 9,
+    "time_before": [
+      4,
+      4
+    ],
+    "time_after": [
+      2,
+      4
+    ],
+    "time_after_is_derived_not_printed": true
+  },
+  "global_before": {
+    "events": 1545,
+    "notes": 1529,
+    "rests": 16,
+    "null_type": 5,
+    "null_duration": 5,
+    "null_onset": 78,
+    "uncertainties": 123,
+    "tie_endpoints": 16,
+    "slur_endpoints": 76
+  },
+  "global_after": {
+    "events": 1546,
+    "notes": 1530,
+    "rests": 16,
+    "null_type": 0,
+    "null_duration": 0,
+    "null_onset": 0,
+    "uncertainties": 123,
+    "tie_endpoints": 16,
+    "slur_endpoints": 76
+  },
+  "limitations": [
+    "This increment covers one real p004-s02 line only; it does not close D-053.",
+    "The crop expansion experiment was rejected because detector fields regressed; S1 crop-top clipping remains open as D-107.",
+    "No independent blind rhythm/voice truth for p004-s02 was produced in this slice.",
+    "The recovered top-clipped labels are ink-backed raw tuplets plus whole-measure structure; the wholly clipped interior label is inferred from seven visible clipped labels, eight uniform pixel-verified groups and the independent half-bass clock.",
+    "G-A strictly >99% and G-B <=10.0s/page on the same final package are not claimed; iPad real-device testing is not done."
+  ],
+  "next_only": "Only continue D-053; build independent p004-s02 rhythm/voice truth or address remaining unresolved recognition gaps; do not start #06.",
+  "files": {
+    "audit": "artifacts/after-slice51/audit-p004-s02-top-clipped-triplet-slice.json",
+    "schema": "artifacts/after-slice51/schema-validation.json",
+    "results": "artifacts/after-slice51/results/",
+    "logs": "artifacts/after-slice51/logs/"
+  }
+}
