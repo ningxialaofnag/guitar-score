@@ -319,6 +319,72 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realShortHighPairSlursEnterProofreadingScore() {
+        data class Case(
+            val resultFile: String,
+            val pageId: String,
+            val heightPx: Int,
+            val title: String,
+            val eventCount: Int,
+            val slurCount: Int,
+            val startId: String,
+            val stopId: String,
+        )
+
+        for (case in listOf(
+            Case(
+                "artifacts/after-slice31/results/p003/p003-s01.json",
+                "p003#p1", 697, "彝族舞曲 p003-s01 short high first-pair slur",
+                47, 4, "n031", "n032",
+            ),
+            Case(
+                "artifacts/after-slice31/results/p004/p004-s04.json",
+                "p004#p1", 586, "彝族舞曲 p004-s04 short high first-pair slur",
+                46, 5, "n033", "n034",
+            ),
+        )) {
+            val file = File(
+                repoRoot(),
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                    case.resultFile,
+            )
+            val line = LineResultParser.parse(file.readText()) as LineResult
+            val sourceEvents = line.measures.flatMap { it.events }
+            assertEquals(case.eventCount, sourceEvents.size)
+            assertEquals(4, line.measures.size)
+            assertEquals(case.slurCount, sourceEvents.count { it.slur?.start == true })
+            assertEquals(case.slurCount, sourceEvents.count { it.slur?.stop == true })
+            assertEquals(case.slurCount * 2, sourceEvents.count { it.slur != null })
+            assertTrue(sourceEvents.all { it.tie == null })
+            val sourceById = sourceEvents.associateBy { it.id }
+            val start = sourceById.getValue(case.startId)
+            val stop = sourceById.getValue(case.stopId)
+            assertEquals("legato", start.slur?.kind)
+            assertEquals("legato", stop.slur?.kind)
+            assertEquals(true, start.slur?.start)
+            assertTrue(start.slur?.stop == false)
+            assertEquals(true, stop.slur?.stop)
+            assertTrue(stop.slur?.start == false)
+
+            val page = RasterPage(
+                page_id = case.pageId, width_px = 4885, height_px = case.heightPx,
+                dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            )
+            val proof = NewRecognitionAdapter.toProofreadingPage(
+                NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0,
+                elapsedMs = 123, rawAssetSha256 = "j".repeat(64),
+                width = 4885, height = case.heightPx, title = case.title,
+            ).page
+            assertEquals(case.eventCount, proof.recognized_notes.size)
+            assertEquals(4, proof.score.measures.size)
+            assertEquals(case.slurCount, proof.score.slurs.size)
+            assertTrue(proof.score.slurs.all { it.kind == SlurKind.LEGATO })
+            val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+            assertEquals(case.slurCount * 2, scoreEvents.count { it.slur_ids.isNotEmpty() })
+        }
+    }
+
+    @Test
     fun realChordMemberTiesEnterProofreadingScoreAsTwoDistinctPairs() {
         val file = File(
             repoRoot(),

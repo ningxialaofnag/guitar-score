@@ -1,0 +1,269 @@
+{
+  "recorded_at": "2026-12-23T08:37:04+08:00",
+  "scope": "D-053 slice 31: two real short high raw arcs attach to exactly the first two boxes of a three-column beamed group; they project only that first pair as complementary legato slurs. All other real outputs stay byte-identical. Still running, not acceptance.",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": true,
+  "source_identity_before": "22d9db5b346e19235824afa0f50ea918c0c0dd02d852695c7ef6af958629d9cc",
+  "source_identity_after": "d56f4029449da3ad2950c230ca13a2b2488cffa2c583bf6e6a50939d6bc2a1ad",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "f639079f90db2e9cc4e03ca23734f3ce4ec5e4ccfa32020d3ba7fa6f323b92af",
+    "tools/local-pitch-detector/test_semantic_producer.py": "6290a574720b2ca4a1503a1c9d923fb1cbe0bbabdc6e9532626bc1e9d95e6f99",
+    "tools/local-pitch-detector/lock.json": "0389b096424b117b7ce13271d687d37d07784692c6473d9c8f9c07d47b77b757",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "e432bb7825356f3fd48f1958cbf55e8abb8c2ccda61f33c46fb618e3dc647262",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "107197ff1db44cbd86a45baa3a795dc55a578f8815f7d0250d54ed2b67dfd567"
+  },
+  "python_unittest": {
+    "files": 5,
+    "tests": 78,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 897,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "real_local_detect_runs": {
+    "p000": 4,
+    "r5-p001": 4,
+    "p002": 4,
+    "p003": 4,
+    "p004": 4,
+    "p005": 4,
+    "d050": 1,
+    "runs": 7,
+    "systems_total": 25,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 25,
+    "total": 25,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json"
+  },
+  "compared_prior_real_outputs": {
+    "count": 25,
+    "byte_identical": 23,
+    "changed": 2,
+    "changed_systems": [
+      "p003/p003-s01.json",
+      "p004/p004-s04.json"
+    ],
+    "new_legato_slurs": [
+      {
+        "system_id": "p003-s01",
+        "measure": 3,
+        "start": "n031",
+        "stop": "n032",
+        "pitches": [
+          "D6",
+          "B5"
+        ],
+        "types": [
+          "32nd",
+          "32nd"
+        ],
+        "voice": "1"
+      },
+      {
+        "system_id": "p004-s04",
+        "measure": 3,
+        "start": "n033",
+        "stop": "n034",
+        "pitches": [
+          "A5",
+          "G5"
+        ],
+        "types": [
+          "32nd",
+          "32nd"
+        ],
+        "voice": "1"
+      }
+    ]
+  },
+  "real_output_deltas": {
+    "p003-s01": {
+      "events": 47,
+      "measures": 4,
+      "uncertainties_before": 3,
+      "uncertainties_after": 2,
+      "score_end_to_end_real_input_jvm_test": "realShortHighPairSlursEnterProofreadingScore",
+      "score_slurs": 4,
+      "score_legato_endpoint_events": 8
+    },
+    "p004-s04": {
+      "events": 46,
+      "measures": 4,
+      "uncertainties_before": 3,
+      "uncertainties_after": 2,
+      "score_end_to_end_real_input_jvm_test": "realShortHighPairSlursEnterProofreadingScore",
+      "score_slurs": 5,
+      "score_legato_endpoint_events": 10
+    }
+  },
+  "independent_audit": {
+    "checks_passed": 32,
+    "checks_total": 32,
+    "all_checks_pass": true,
+    "path": "artifacts/after-slice31/audit-two-of-three-slur-slice.json",
+    "sha256": "837277c34c7455c8470d868febba43a2e68dee549bef634235003170bfcdb75b"
+  },
+  "geometry": {
+    "p003-s01": {
+      "image": [
+        2380,
+        340
+      ],
+      "curve_xyxy": [
+        1693.1,
+        22.5,
+        1725.8,
+        30.9
+      ],
+      "curve_conf": 0.596,
+      "horizontal_columns": [
+        [
+          3,
+          "n031"
+        ],
+        [
+          3,
+          "n032"
+        ],
+        [
+          3,
+          "n033"
+        ]
+      ],
+      "vertical_hits": [],
+      "pitches": [
+        "D6",
+        "B5",
+        "A5"
+      ],
+      "onsets": [
+        "1",
+        "9/8",
+        "5/4"
+      ],
+      "centres": [
+        1684.69966,
+        1716.7999100000002,
+        1748.5003199999999
+      ],
+      "box_widths": [
+        22.800400000000078,
+        21.798420000000068,
+        23.000320000000013
+      ],
+      "curve_width": 32.700000000000045,
+      "combined_first_two_box_width": 44.598820000000146,
+      "attached_within_2px": [
+        true,
+        true,
+        false
+      ],
+      "centre_coverage_outer_three": 0.5125338828783292,
+      "centre_coverage_selected_pair": 1.0186836551117158,
+      "min_clearance_px": 55.800000000000004,
+      "spanning_beams": [
+        [
+          1694.4,
+          36.2,
+          1890.3,
+          77.9
+        ]
+      ]
+    },
+    "p004-s04": {
+      "image": [
+        2380,
+        286
+      ],
+      "curve_xyxy": [
+        1839.7,
+        42.8,
+        1868.1,
+        51.1
+      ],
+      "curve_conf": 0.167,
+      "horizontal_columns": [
+        [
+          3,
+          "n033"
+        ],
+        [
+          3,
+          "n034"
+        ],
+        [
+          3,
+          "n035"
+        ]
+      ],
+      "vertical_hits": [],
+      "pitches": [
+        "A5",
+        "G5",
+        "D5"
+      ],
+      "onsets": [
+        "11/8",
+        "3/2",
+        "13/8"
+      ],
+      "centres": [
+        1827.9994600000002,
+        1857.54954,
+        1889.9508600000001
+      ],
+      "box_widths": [
+        21.40096,
+        22.10068000000004,
+        22.50051999999991
+      ],
+      "curve_width": 28.399999999999864,
+      "combined_first_two_box_width": 43.50164000000004,
+      "attached_within_2px": [
+        true,
+        true,
+        false
+      ],
+      "centre_coverage_outer_three": 0.45842386128481194,
+      "centre_coverage_selected_pair": 0.9610803084120281,
+      "min_clearance_px": 59.40010399999999,
+      "spanning_beams": [
+        [
+          1700.4,
+          43.6,
+          1910.8,
+          96.7
+        ]
+      ]
+    }
+  },
+  "acceptance_blockers_remain": [
+    "only two short high raw arcs that attach to the first two of three horizontally admitted columns; other multi-note/chord/low/long/open/cross-system curves remain unresolved",
+    "real same-pitch tie independent blind truth still not fixed",
+    "final simulator/iPad whole-book product entry not yet accepted",
+    "G-A strict >99% and G-B <=10.0 seconds have no same-final-package measurement"
+  ],
+  "ga_gb_claimed": false,
+  "d053_status": "running"
+}

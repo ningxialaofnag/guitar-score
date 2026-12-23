@@ -1,0 +1,664 @@
+{
+  "schema_version": "d053-two-of-three-slur-audit/1",
+  "scope": "D-053 slice 31: two real short high raw arcs attach to the first two boxes of a three-column group; no acceptance claim",
+  "acceptance_claimed": false,
+  "source_identity_before": "22d9db5b346e19235824afa0f50ea918c0c0dd02d852695c7ef6af958629d9cc",
+  "source_identity_after": "d56f4029449da3ad2950c230ca13a2b2488cffa2c583bf6e6a50939d6bc2a1ad",
+  "checks_total": 32,
+  "checks_passed": 32,
+  "all_checks_pass": true,
+  "checks": [
+    {
+      "name": "25_real_line_result_files_and_prior_set_are_complete",
+      "pass": true,
+      "detail": {
+        "count": 25
+      }
+    },
+    {
+      "name": "archived_before_is_byte_identical_to_slice30_real_results",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all_seven_real_batches_exit_zero_and_have_empty_stderr",
+      "pass": true,
+      "detail": [
+        "p000 exit=0",
+        "p001 exit=0",
+        "p002 exit=0",
+        "p003 exit=0",
+        "p004 exit=0",
+        "p005 exit=0",
+        "d050 exit=0"
+      ]
+    },
+    {
+      "name": "25_real_outputs_are_bound_to_final_identity_weights_params_and_stdout_hashes",
+      "pass": true,
+      "detail": {
+        "records": 25,
+        "source_sha256": "d56f4029449da3ad2950c230ca13a2b2488cffa2c583bf6e6a50939d6bc2a1ad"
+      }
+    },
+    {
+      "name": "all_25_real_outputs_pass_strict_line_result_1_1_schema",
+      "pass": true,
+      "detail": {
+        "valid": 25,
+        "total": 25
+      }
+    },
+    {
+      "name": "23_real_outputs_are_byte_identical_and_only_p003_s01_p004_s04_changed",
+      "pass": true,
+      "detail": {
+        "byte_identical": 23,
+        "changed": [
+          "p003/p003-s01.json",
+          "p004/p004-s04.json"
+        ]
+      }
+    },
+    {
+      "name": "p003-s01_top_level_identity_counts_and_event_ids_are_preserved",
+      "pass": true,
+      "detail": {
+        "events": 47,
+        "measures": 4
+      }
+    },
+    {
+      "name": "p003-s01_only_n031_n032_slur_fields_change_no_other_field_changes",
+      "pass": true,
+      "detail": [
+        {
+          "id": "n031",
+          "before": null,
+          "after": {
+            "start": true,
+            "stop": false,
+            "kind": "legato"
+          }
+        },
+        {
+          "id": "n032",
+          "before": null,
+          "after": {
+            "start": false,
+            "stop": true,
+            "kind": "legato"
+          }
+        }
+      ]
+    },
+    {
+      "name": "p003-s01_other_measures_are_unchanged_and_m3_warning_matches_existing_set",
+      "pass": true,
+      "detail": {
+        "old_m3_warnings": [
+          "v12_raw_field_projection",
+          "rhythm_semantics_detector_candidates",
+          "time_signature_not_observed_in_this_crop_retained_line_default",
+          "key_signature_not_observed_in_this_crop_retained_line_default"
+        ],
+        "new_m3_warnings": [
+          "v12_raw_field_projection",
+          "rhythm_semantics_detector_candidates",
+          "time_signature_not_observed_in_this_crop_retained_line_default",
+          "key_signature_not_observed_in_this_crop_retained_line_default",
+          "slur_endpoints_projected_from_isolated_raw_curve_geometry"
+        ]
+      }
+    },
+    {
+      "name": "p003-s01_only_the_m3_zero_hit_uncertainty_is_removed_and_others_are_preserved",
+      "pass": true,
+      "detail": {
+        "removed": {
+          "id": "sem-curve-unresolved-001",
+          "measure": 3,
+          "event_id": null,
+          "bbox": [
+            0.711387,
+            0.066176,
+            0.725126,
+            0.090882
+          ],
+          "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+          "kind": "missing_evidence"
+        },
+        "remaining": [
+          "sem-time-fallback-001",
+          "sem-key-fallback-001"
+        ]
+      }
+    },
+    {
+      "name": "p003-s01_raw_capture_has_expected_curve_and_same_2380x340_image",
+      "pass": true,
+      "detail": {
+        "image": [
+          2380,
+          340
+        ],
+        "curve_count": 3,
+        "curve_conf": 0.596
+      }
+    },
+    {
+      "name": "p003-s01_old_sem_curve_unresolved_bbox_equals_raw_curve_normalized_box",
+      "pass": true,
+      "detail": {
+        "normalized_bbox": [
+          0.711387,
+          0.066176,
+          0.725126,
+          0.090882
+        ]
+      }
+    },
+    {
+      "name": "p003-s01_zero_vertical_hits_and_exactly_three_horizontal_columns_in_m3",
+      "pass": true,
+      "detail": {
+        "horizontal": [
+          [
+            3,
+            "n031"
+          ],
+          [
+            3,
+            "n032"
+          ],
+          [
+            3,
+            "n033"
+          ]
+        ],
+        "vertical_hits": []
+      }
+    },
+    {
+      "name": "p003-s01_three_ordered_concrete_single_voice_notes_are_not_a_same_pitch_tie",
+      "pass": true,
+      "detail": {
+        "pitches": [
+          "D6",
+          "B5",
+          "A5"
+        ],
+        "onsets": [
+          "1",
+          "9/8",
+          "5/4"
+        ]
+      }
+    },
+    {
+      "name": "p003-s01_raw_box_attaches_exactly_first_two_boxes_not_third_and_is_not_oversized",
+      "pass": true,
+      "detail": {
+        "attached_within_2px": [
+          true,
+          true,
+          false
+        ],
+        "curve_width": 32.7,
+        "first_two_box_widths": 44.59882,
+        "min_clearance_px": 55.8
+      }
+    },
+    {
+      "name": "p003-s01_one_raw_beam_spans_the_two_selected_boxes_and_extends_below_arc",
+      "pass": true,
+      "detail": {
+        "beam_rows": [
+          [
+            1694.4,
+            36.2,
+            1890.3,
+            77.9
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p003-s01_manifest_and_both_outputs_bind_the_same_real_crop_sha",
+      "pass": true,
+      "detail": {
+        "crop_sha256": "3a1edf6cbb07efb76e3d7f5dcdc6fc24dc6887bdcc08baba777f134635388089"
+      }
+    },
+    {
+      "name": "p004-s04_top_level_identity_counts_and_event_ids_are_preserved",
+      "pass": true,
+      "detail": {
+        "events": 46,
+        "measures": 4
+      }
+    },
+    {
+      "name": "p004-s04_only_n033_n034_slur_fields_change_no_other_field_changes",
+      "pass": true,
+      "detail": [
+        {
+          "id": "n033",
+          "before": null,
+          "after": {
+            "start": true,
+            "stop": false,
+            "kind": "legato"
+          }
+        },
+        {
+          "id": "n034",
+          "before": null,
+          "after": {
+            "start": false,
+            "stop": true,
+            "kind": "legato"
+          }
+        }
+      ]
+    },
+    {
+      "name": "p004-s04_other_measures_are_unchanged_and_m3_warning_matches_existing_set",
+      "pass": true,
+      "detail": {
+        "old_m3_warnings": [
+          "v12_raw_field_projection",
+          "rhythm_semantics_detector_candidates",
+          "time_signature_derived_from_uniform_detected_durations_not_printed",
+          "key_signature_not_observed_in_this_crop_retained_line_default",
+          "slur_endpoints_projected_from_isolated_raw_curve_geometry"
+        ],
+        "new_m3_warnings": [
+          "v12_raw_field_projection",
+          "rhythm_semantics_detector_candidates",
+          "time_signature_derived_from_uniform_detected_durations_not_printed",
+          "key_signature_not_observed_in_this_crop_retained_line_default",
+          "slur_endpoints_projected_from_isolated_raw_curve_geometry"
+        ]
+      }
+    },
+    {
+      "name": "p004-s04_only_the_m3_zero_hit_uncertainty_is_removed_and_others_are_preserved",
+      "pass": true,
+      "detail": {
+        "removed": {
+          "id": "sem-curve-unresolved-001",
+          "measure": 3,
+          "event_id": null,
+          "bbox": [
+            0.772983,
+            0.14965,
+            0.784916,
+            0.178671
+          ],
+          "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+          "kind": "missing_evidence"
+        },
+        "remaining": [
+          "sem-time-derived-001",
+          "sem-key-fallback-001"
+        ]
+      }
+    },
+    {
+      "name": "p004-s04_raw_capture_has_expected_curve_and_same_2380x286_image",
+      "pass": true,
+      "detail": {
+        "image": [
+          2380,
+          286
+        ],
+        "curve_count": 4,
+        "curve_conf": 0.167
+      }
+    },
+    {
+      "name": "p004-s04_old_sem_curve_unresolved_bbox_equals_raw_curve_normalized_box",
+      "pass": true,
+      "detail": {
+        "normalized_bbox": [
+          0.772983,
+          0.14965,
+          0.784916,
+          0.178671
+        ]
+      }
+    },
+    {
+      "name": "p004-s04_zero_vertical_hits_and_exactly_three_horizontal_columns_in_m3",
+      "pass": true,
+      "detail": {
+        "horizontal": [
+          [
+            3,
+            "n033"
+          ],
+          [
+            3,
+            "n034"
+          ],
+          [
+            3,
+            "n035"
+          ]
+        ],
+        "vertical_hits": []
+      }
+    },
+    {
+      "name": "p004-s04_three_ordered_concrete_single_voice_notes_are_not_a_same_pitch_tie",
+      "pass": true,
+      "detail": {
+        "pitches": [
+          "A5",
+          "G5",
+          "D5"
+        ],
+        "onsets": [
+          "11/8",
+          "3/2",
+          "13/8"
+        ]
+      }
+    },
+    {
+      "name": "p004-s04_raw_box_attaches_exactly_first_two_boxes_not_third_and_is_not_oversized",
+      "pass": true,
+      "detail": {
+        "attached_within_2px": [
+          true,
+          true,
+          false
+        ],
+        "curve_width": 28.4,
+        "first_two_box_widths": 43.50164,
+        "min_clearance_px": 59.400104
+      }
+    },
+    {
+      "name": "p004-s04_one_raw_beam_spans_the_two_selected_boxes_and_extends_below_arc",
+      "pass": true,
+      "detail": {
+        "beam_rows": [
+          [
+            1700.4,
+            43.6,
+            1910.8,
+            96.7
+          ]
+        ]
+      }
+    },
+    {
+      "name": "p004-s04_manifest_and_both_outputs_bind_the_same_real_crop_sha",
+      "pass": true,
+      "detail": {
+        "crop_sha256": "b2e3007063364efe70185085bf9eda22fdbb27664eeee2e88f7150ff59c412a7"
+      }
+    },
+    {
+      "name": "final_source_identity_is_in_worker_log_lock_and_app_and_old_summary_names_previous",
+      "pass": true,
+      "detail": {
+        "before": "22d9db5b346e19235824afa0f50ea918c0c0dd02d852695c7ef6af958629d9cc",
+        "after": "d56f4029449da3ad2950c230ca13a2b2488cffa2c583bf6e6a50939d6bc2a1ad"
+      }
+    },
+    {
+      "name": "full_python_suite_is_78_tests_ok",
+      "pass": true,
+      "detail": {
+        "tests": 78
+      }
+    },
+    {
+      "name": "final_app_jvm_897_cli_29_all_pass_and_ios_simulator_target_compiles",
+      "pass": true,
+      "detail": {
+        "app": {
+          "tests": 897,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "cli": {
+          "tests": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "name": "real_input_jvm_regression_covers_both_archived_outputs",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "real_delta": {
+    "p003-s01": {
+      "event_deltas": [
+        {
+          "id": "n031",
+          "before": null,
+          "after": {
+            "start": true,
+            "stop": false,
+            "kind": "legato"
+          }
+        },
+        {
+          "id": "n032",
+          "before": null,
+          "after": {
+            "start": false,
+            "stop": true,
+            "kind": "legato"
+          }
+        }
+      ],
+      "removed_uncertainty": {
+        "id": "sem-curve-unresolved-001",
+        "measure": 3,
+        "event_id": null,
+        "bbox": [
+          0.711387,
+          0.066176,
+          0.725126,
+          0.090882
+        ],
+        "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+        "kind": "missing_evidence"
+      },
+      "warning_added": true
+    },
+    "p004-s04": {
+      "event_deltas": [
+        {
+          "id": "n033",
+          "before": null,
+          "after": {
+            "start": true,
+            "stop": false,
+            "kind": "legato"
+          }
+        },
+        {
+          "id": "n034",
+          "before": null,
+          "after": {
+            "start": false,
+            "stop": true,
+            "kind": "legato"
+          }
+        }
+      ],
+      "removed_uncertainty": {
+        "id": "sem-curve-unresolved-001",
+        "measure": 3,
+        "event_id": null,
+        "bbox": [
+          0.772983,
+          0.14965,
+          0.784916,
+          0.178671
+        ],
+        "reason": "raw curve admits 0 vertically proximate events, not exactly two adjacent printed note columns; the raw curve is not asserted as a slur or tie",
+        "kind": "missing_evidence"
+      },
+      "warning_added": false
+    }
+  },
+  "byte_identical_prior_outputs": 23,
+  "independent_geometry": {
+    "p003-s01": {
+      "image": [
+        2380,
+        340
+      ],
+      "curve_xyxy": [
+        1693.1,
+        22.5,
+        1725.8,
+        30.9
+      ],
+      "curve_conf": 0.596,
+      "horizontal_columns": [
+        [
+          3,
+          "n031"
+        ],
+        [
+          3,
+          "n032"
+        ],
+        [
+          3,
+          "n033"
+        ]
+      ],
+      "vertical_hits": [],
+      "pitches": [
+        "D6",
+        "B5",
+        "A5"
+      ],
+      "onsets": [
+        "1",
+        "9/8",
+        "5/4"
+      ],
+      "centres": [
+        1684.69966,
+        1716.7999100000002,
+        1748.5003199999999
+      ],
+      "box_widths": [
+        22.800400000000078,
+        21.798420000000068,
+        23.000320000000013
+      ],
+      "curve_width": 32.700000000000045,
+      "combined_first_two_box_width": 44.598820000000146,
+      "attached_within_2px": [
+        true,
+        true,
+        false
+      ],
+      "centre_coverage_outer_three": 0.5125338828783292,
+      "centre_coverage_selected_pair": 1.0186836551117158,
+      "min_clearance_px": 55.800000000000004,
+      "spanning_beams": [
+        [
+          1694.4,
+          36.2,
+          1890.3,
+          77.9
+        ]
+      ]
+    },
+    "p004-s04": {
+      "image": [
+        2380,
+        286
+      ],
+      "curve_xyxy": [
+        1839.7,
+        42.8,
+        1868.1,
+        51.1
+      ],
+      "curve_conf": 0.167,
+      "horizontal_columns": [
+        [
+          3,
+          "n033"
+        ],
+        [
+          3,
+          "n034"
+        ],
+        [
+          3,
+          "n035"
+        ]
+      ],
+      "vertical_hits": [],
+      "pitches": [
+        "A5",
+        "G5",
+        "D5"
+      ],
+      "onsets": [
+        "11/8",
+        "3/2",
+        "13/8"
+      ],
+      "centres": [
+        1827.9994600000002,
+        1857.54954,
+        1889.9508600000001
+      ],
+      "box_widths": [
+        21.40096,
+        22.10068000000004,
+        22.50051999999991
+      ],
+      "curve_width": 28.399999999999864,
+      "combined_first_two_box_width": 43.50164000000004,
+      "attached_within_2px": [
+        true,
+        true,
+        false
+      ],
+      "centre_coverage_outer_three": 0.45842386128481194,
+      "centre_coverage_selected_pair": 0.9610803084120281,
+      "min_clearance_px": 59.40010399999999,
+      "spanning_beams": [
+        [
+          1700.4,
+          43.6,
+          1910.8,
+          96.7
+        ]
+      ]
+    }
+  },
+  "artifact_sha256": {
+    "p003-s01": {
+      "normalized_png": "4df665f03abd598986b1e7c3e999df5df2bd1d46029e67638a756e93e9080985",
+      "raw_adaptive": "53060cf34d8e0c9ce59e8d913c7dcc878f2b25acae3752c3ac9213578f1d42e7",
+      "result": "c006f0200c2c90d962836704e500b89ea6e369c92c89e711c07d8492d23dfa97"
+    },
+    "p004-s04": {
+      "normalized_png": "09603a39bf0d680e0457fb4d277280dfd30165f0fe1af0d78607359bbe199308",
+      "raw_adaptive": "beb3ca17c686558a869e58d2810c6affdfa0a723a03363b503386de02d91d004",
+      "result": "e17590957f666750e3700003bedaad69d8d7f23a71d6592e21aa72a99923798b"
+    }
+  }
+}

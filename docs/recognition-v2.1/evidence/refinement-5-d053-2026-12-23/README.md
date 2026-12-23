@@ -1,11 +1,11 @@
-# 精修 #05 · D-053 实施记录（首段至第三十段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第三十一段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
 > 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17，持久宿主跨页属性第十三段见 §18，孤立同音高双音弧 tie 第十四段见 §19，双符尾16分消解 m3 冲突第十五段见 §20，唯一可见连通弧解决重叠 raw curve 第十六段见 §21，曲线端点同谱带与开口弧留证第十七段见 §22，跨页开口弧成对装配与真实页面缺口第十八段见 §23，真实 p001-s01 补齐记谱字段并通过应用层 Score/跨页 A3 配对第十九段见 §24，跨页持久化第二十段见 §25，高位符梁上方曲线双端点第二十一段见 §26，raw 漏框六条高位短弧的归一化墨迹恢复第二十二段见 §27，固定独立真值的首份真实逐字段评分第二十三段见 §28**。
 >
 > 后续第二十四至二十七段见 §29–§32：`p000-s01`、`s02`、`s03`、`s04` 的独立图像盲读节奏/声部真值、真实逐字段评分与审计。截至 §32，p000 四系统 173 个有音高音符都有节奏/声部固定真值，**仍只是已裁定字段的部分评分，不是全字段准确率或验收**。
 >
-> 后续第二十八至三十段见 §33–§35：真实 `p004-s03` 和弦成员 E5 延音线，真实 `p005-s02/s03/s04` 四条相邻小节同音高持续音延音线，及真实 `p005-s04` 一条高位三连梁三音组圆滑线。累计仍关闭 23、公开队列 50，D-053 仍 running，未验收。
+> 后续第二十八至三十段见 §33–§35：真实 `p004-s03` 和弦成员 E5 延音线，真实 `p005-s02/s03/s04` 四条相邻小节同音高持续音延音线，及真实 `p005-s04` 一条高位三连梁三音组圆滑线。第三十一段见 §36：真实 `p003-s01`、`p004-s04` 两条高位短弧只附着三列中的前两框。累计仍关闭 23、公开队列 50，D-053 仍 running，未验收。
 
 ## 1. 本轮做到哪里
 
@@ -1074,3 +1074,47 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只覆盖“高位、整条 raw arc、恰跨三列、同小节同声部、raw beam 覆盖、中间写谱音高不同于两端”的一条多音圆滑线；它不是通用的三音弧规则，更不代表所有多音/和弦弧、低/长/开口弧、跨小节/跨系统关系、其它 tie/slur/tuplet 已识别。真实同音高 tie 的独立盲读真值、最终模拟器/iPad 整本入口仍未完成；累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒没有同一最终包实测，未宣称达标。未新增独立缺陷编号。
 
 **下一轮仍只继续 D-053**：继续核对真实剩余未决曲线，优先处理 `p005-s01→s02`、`p005-s03→s04`、`p000-s04→p001-s01` 这类左右开口弧的跨系统配对证据，以及 `p003-s01/p004-s04` 两个容差邻列导致的 0 命中短弧；只有原图/像素、端点和节奏证据能独立复核且不放松 fail-closed 时才补窄门，否则保留明确未决；不开始 #06。
+
+## 36. 第三十一段：真实 p003-s01 / p004-s04 高位短弧只附着三列中的前两框（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：对两条真实高位短弧补同一窄门——旧纵向带 0 命中、横向 ±12px 因第三列仅落在容差内而有 3 个候选，但 raw 弧框实际只附着前两个印刷框。没有开始 #06，没有改 raw、模型权重、检测阈值、冻结契约或期望。**
+
+### 36.1 真实 raw 与图像证据：容差第三列不是弧的附着列
+
+- `p003-s01`：归一化图 [2380×340](artifacts/after-slice31/raw-evidence/p003-s01.normalized.png)（SHA-256 `4df665f0…80985`），raw-adaptive 3 条 curve；目标 raw curve conf `.596`、`[1693.1,22.5,1725.8,30.9]`。[弧框与前两框/第三框标注 4×](artifacts/after-slice31/raw-evidence/p003-s01-two-of-three-arc-4x.png)。
+- `p004-s04`：归一化图 [2380×286](artifacts/after-slice31/raw-evidence/p004-s04.normalized.png)（SHA-256 `09603a39…199308`），raw-adaptive 4 条 curve；目标 raw curve conf `.167`、`[1839.7,42.8,1868.1,51.1]`。[弧框与前两框/第三框标注 4×](artifacts/after-slice31/raw-evidence/p004-s04-two-of-three-arc-4x.png)。
+
+| 真实系统 | 前两列（本轮投影 D6–B5 / A5–G5） | 第三列（只进入 ±12px 宽容差） | raw 弧与附着证据 |
+|---|---|---|---|
+| `p003-s01` m3 | `n031` D6 32nd/`1/8`/onset`1`，`n032` B5 32nd/`1/8`/`9/8`；同 voice1、无既有 tie/slur | `n033` A5 16th/`1/4`/`5/4`；框 x=1737.000，离 raw 弧右缘 11.2px，超出 2px 附着边距 | raw 弧框按 2px 只交 `n031`/`n032` 两框，不交 `n033`；弧宽 32.7 ≤ 前两框宽之和 44.599；弧底距三音头最小净空 55.800px；raw beam `.423 [1694.4,36.2,1890.3,77.9]` 横跨两框并延伸至弧底以下 |
+| `p004-s04` m3 | `n033` A5 32nd/`1/8`/onset`11/8`，`n034` G5 32nd/`1/8`/`3/2`；同 voice1、无既有 tie/slur | `n035` D5 16th/`1/4`/`13/8`；框 x=1878.701，离 raw 弧右缘 10.6px，超出 2px 附着边距 | raw 弧框按 2px 只交 `n033`/`n034` 两框，不交 `n035`；弧宽 28.4 ≤ 前两框宽之和 43.502；弧底距三音头最小净空 59.400px；raw beam `.877 [1700.4,43.6,1910.8,96.7]` 横跨两框并延伸至弧底以下 |
+
+- 两条 raw 弧的纵向带命中均为 **0**，±12px 横向候选均为同小节、同 voice1 的 3 个有序印刷列；两侧前两音写谱音高不同（D6–B5、A5–G5），故不是同音高 tie。第三列只在 12px 宽容差内，raw 框按 2px 附着边距不与其相交。
+- 原始 detector 行归档：[p003-s01.raw-adaptive.json](artifacts/after-slice31/raw-evidence/p003-s01.raw-adaptive.json)（SHA-256 `53060cf3…d42e7`）、[p004-s04.raw-adaptive.json](artifacts/after-slice31/raw-evidence/p004-s04.raw-adaptive.json)（SHA-256 `beb3ca17…1d004`）；[p003 manifest](artifacts/after-slice31/raw-evidence/p003.manifest.json)、[p004 manifest](artifacts/after-slice31/raw-evidence/p004.manifest.json) 与新旧输出绑定的 crop SHA-256 分别一致。两个归一化图逐字节等于此前归档版本。
+
+### 36.2 窄门实现与边界
+
+- `tools/local-pitch-detector/semantic_producer.py` 新增 `_high_first_pair_of_three_tolerance_columns_is_complete`，只在既有纵向带命中 **0** 且宽横向候选恰 **3** 时尝试。要求三列同小节、全部为普通非休止非装饰有谱音高、同具体声部、节奏字段具体且为正有理、三列 onset 严格递增、均无既有 tie/slur；raw 弧框按 `2px` 附着边距必须恰交前两框且不交第三框，前两框写谱音高不同；弧底高于三音头至少 `8px`，弧宽不超过前两框宽度之和；必须有一条 raw beam 横跨前两框并延伸至弧底以下。
+- 仅该 helper 全部通过时，才把前两框交给既有两端校验并走不同音高的 `legato` 输出；第三框不写 slur 端点。若第三框也附着、弧宽超过前两框宽度之和、缺 beam、前两音同音高、异声部或已有 tie/slur，均保持旧“0 纵向命中”未决，不把它猜成三音弧或 tie。既有 `p005-s04` 三音组宽弧仍由旧 `_high_three_column_legato_slur_is_complete` 处理，未改两列高位弧规则或其它反例；原合成 `short_arc` 负例保持未投影。
+- 未改 raw 行、音高、时值、onset、声部、bbox、confidence、拍号/调号、已有 tie/slur、模型权重或检测阈值。新增语义单测覆盖正例和“第三框也附着 / 前两音同高 / 异声部 / 缺 beam / 已有 slur / 弧宽超过两框宽之和”六类反例。源码身份 `22d9db5b346e19235824afa0f50ea918c0c0dd02d852695c7ef6af958629d9cc` → **`d56f4029449da3ad2950c230ca13a2b2488cffa2c583bf6e6a50939d6bc2a1ad`**，`lock.json` 与 App `LocalRecognitionHost.kt` 同值，权重/params 哈希未变。
+
+### 36.3 真实 before / after、应用层与回归
+
+- 新身份下重跑 7 次真实 `recognition-cli local-detect`，共 **25** 系统：全部 exit 0、stderr 空、结果 SHA 与 stdout 记录一致并绑定最终身份；**25/25** 严格 LineResult 1.1 schema 通过。原始日志/结果见 [after-slice31](artifacts/after-slice31/)。
+- 25 份旧真实输出对比 **23 份逐字节相同**，仅 `p003-s01`、`p004-s04` 改变。`p003-s01` 仍 **4 小节 / 47 事件**，只新增 `n031` start / `n032` stop 的互补 LEGATO slur，`n033.slur` 仍 null；仅 m3 追加 `slur_endpoints_projected_from_isolated_raw_curve_geometry`，`uncertainties` **3→2**，只移除 m3 的 `sem-curve-unresolved-001`（原因 `admits 0 vertically proximate events`），其余拍号/调号未决保持。
+- `p004-s04` 仍 **4 小节 / 46 事件**，只新增 `n033` start / `n034` stop 的互补 LEGATO slur，`n035.slur` 仍 null；m3 原本已有一条别的 slur 投影 warning，因此 warning 集合保持，`uncertainties` **3→2**，也只移除 m3 的零纵向命中弧。两系统其余事件 ID/顺序、音高、时值、onset、声部、bbox、confidence、tie 与其它小节逐项不变。结果 [p003-s01.json](artifacts/after-slice31/results/p003/p003-s01.json)（SHA-256 `c006f020…dfa97`）、[p004-s04.json](artifacts/after-slice31/results/p004/p004-s04.json)（SHA-256 `e1759095…23798b`），旧结果在 [before](artifacts/after-slice31/before/)。
+- 新增真实输入 App JVM 回归 `realShortHighPairSlursEnterProofreadingScore`：两份真实 LineResult 经 `NewRecognitionAdapter` 分别得到 p003-s01 **47 音/4 小节/4 条 LEGATO/8 个端点事件带 slur_ids**，p004-s04 **46 音/4 小节/5 条 LEGATO/10 个端点事件带 slur_ids**；这是真实 LineResult→MusicXML→Score 的应用层链路，不等于最终模拟器/iPad 整本入口。
+
+### 36.4 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品检测器单测 | **78/78 OK**（新增 1 条两框高位短弧单测含 6 类反例） | [python-unittest.log](artifacts/after-slice31/logs/python-unittest.log) |
+| 真实 `local-detect` | 7 次 / **25 系统**全部 exit 0、stderr 空、身份与 stdout/文件哈希绑定；严格 schema **25/25** | [logs](artifacts/after-slice31/logs/)、[results](artifacts/after-slice31/results/) |
+| 真实回归 | **23/25 份旧输出逐字节同**，仅 `p003-s01`/`p004-s04` 变；各只增一对前两列 legato slur，其它字段保持 | [验证汇总](artifacts/after-slice31/validation-summary.json) |
+| App JVM / CLI | **897/897**（112 个测试类，0 失败/错误/跳过；含新增真实输入回归）、**29/29**（8 类）；iOS 模拟器目标编译 **BUILD SUCCESSFUL** | [Gradle 日志](artifacts/after-slice31/logs/gradle-app-cli-ios.log)、[验证汇总](artifacts/after-slice31/validation-summary.json) |
+| 独立审计 | **32/32**；不导入生产者，重读 raw/归一化图头、新旧输出与日志，独立复算 0 纵向、3 横向、2px 附着、弧宽/净空/beam 与两个系统的精确 slur delta；`acceptance_claimed=false` | [审计报告](artifacts/after-slice31/audit-two-of-three-slur-slice.json) |
+
+- **D-053 仍不能关闭**：本轮只覆盖“高位、raw 弧框按 2px 只附着三列中的前两框、同小节同声部、具体节奏、raw beam 横跨、前两音异音高”的两条短弧；不是通用多音弧规则，也不代表所有多音/和弦、低/长/开口、跨小节/跨系统关系或其余 tie/slur/tuplet 已识别。真实同音高 tie 独立盲读真值、最终模拟器/iPad 整本入口仍未完成；累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒没有同一最终包实测，未宣称达标。未新增独立缺陷编号。
+
+**下一轮仍只继续 D-053**：继续核对真实剩余未决曲线，优先处理 `p005-s01→s02`、`p005-s03→s04`、`p000-s04→p001-s01` 这类左右开口长弧的跨系统配对证据，以及 `p005-s01/s03` 的 0/1 纵向命中候选；只有原图/像素、端点和节奏证据能独立复核且不放松 fail-closed 时才补窄门，否则保留明确未决；不开始 #06。

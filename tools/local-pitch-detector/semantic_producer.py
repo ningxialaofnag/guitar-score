@@ -88,6 +88,12 @@ _CURVE_ENDPOINT_Y_TOLERANCE = 8.0
 # 93.4% of the outer note-centre distance, while the observed two-note curves
 # that merely admit a third tolerance-neighbour cover only 51.3%/45.9%.
 _HIGH_THREE_NOTE_SLUR_MIN_CENTER_COVERAGE = 0.80
+# Two real short high slurs sit above the first two notes of a beamed
+# three-note group.  The third printed box enters only through the 12px
+# endpoint tolerance (it is 11.2px / 10.6px beyond the raw box), while the
+# first two boxes already touch the raw box within two detector pixels.
+# Keep that near-box attachment distinct from the wider candidate tolerance.
+_HIGH_PAIR_RAW_BOX_ATTACH_MARGIN = 2.0
 _TYPE_TO_FRACTION = {
     # LineResult rational durations use the frozen convention quarter = 1
     # (the same convention as music21 degrees and RecognitionRuleValidator).
@@ -1546,6 +1552,104 @@ def _high_three_column_legato_slur_is_complete(
     )
 
 
+def _high_first_pair_of_three_tolerance_columns_is_complete(
+    curve: list[float],
+    horizontally_admitted: list[tuple[int, int, dict[str, Any], float, float, float]],
+    raw_rows: list[dict[str, Any]],
+    width: float,
+    height: float,
+) -> list[tuple[int, int, dict[str, Any], float, float, float]] | None:
+    """Whether a high raw arc attaches to only the first two of three columns.
+
+    ``p003-s01`` m3 and ``p004-s04`` m3 each print a short high slur above
+    the first two notes of a beamed three-note group.  The isolated raw box
+    intersects only those two printed boxes; the third column is admitted
+    only by the wider horizontal endpoint tolerance.  Accept that shape only
+    when all three horizontally admitted columns are ordered ordinary pitched
+    notes in one measure/voice with concrete rhythm and no existing tie/slur,
+    the raw box intersects exactly the first two boxes with at most two pixels
+    of attachment margin, both have different written pitches, the arc is no
+    wider than the combined widths of those two printed boxes and at least
+    eight pixels above all three noteheads, and a raw beam spans both selected
+    columns while extending below the arc.  Everything else keeps the old
+    zero-hit unresolved diagnostic.
+    """
+    if len(horizontally_admitted) != 3:
+        return None
+    ordered = sorted(
+        horizontally_admitted, key=lambda item: (item[5], item[0], item[1]),
+    )
+    if not (ordered[0][5] < ordered[1][5] < ordered[2][5]):
+        return None
+    if len({item[0] for item in ordered}) != 1:
+        return None
+    events = [item[2] for item in ordered]
+    voices: set[str] = set()
+    pitches: list[tuple[Any, Any, Any]] = []
+    onsets: list[Fraction] = []
+    notehead_tops: list[float] = []
+    boxes: list[list[float]] = []
+    for event in events:
+        if (
+            event.get("kind") != "note" or event.get("rest") or event.get("grace")
+            or event.get("step") is None or event.get("octave") is None
+            or not isinstance(event.get("voice"), str)
+            or event.get("voice") in ("", "unassigned", "unspecified")
+            or event.get("tie") is not None or event.get("slur") is not None
+            or not all(
+                isinstance(event.get(field), str)
+                for field in ("onset", "duration", "type")
+            )
+        ):
+            return None
+        box = _box(event.get("bbox"))
+        if box is None:
+            return None
+        try:
+            onset = Fraction(event["onset"])
+            duration = Fraction(event["duration"])
+        except (ValueError, ZeroDivisionError):
+            return None
+        if onset < 0 or duration <= 0:
+            return None
+        voices.add(event["voice"])
+        pitches.append((event.get("step"), event.get("alter"), event.get("octave")))
+        onsets.append(onset)
+        notehead_tops.append(box[1] * height)
+        boxes.append(box)
+    if len(voices) != 1 or not (onsets[0] < onsets[1] < onsets[2]):
+        return None
+    if pitches[0] == pitches[1]:
+        return None
+    if curve[3] > min(notehead_tops) - _CURVE_ENDPOINT_Y_TOLERANCE:
+        return None
+    attached: list[bool] = []
+    for box in boxes:
+        x0, x1 = box[0] * width, box[2] * width
+        attached.append(
+            x0 <= curve[2] + _HIGH_PAIR_RAW_BOX_ATTACH_MARGIN
+            and x1 >= curve[0] - _HIGH_PAIR_RAW_BOX_ATTACH_MARGIN
+        )
+    if attached != [True, True, False]:
+        return None
+    first_box, second_box = boxes[:2]
+    combined_box_width = (
+        (first_box[2] - first_box[0]) + (second_box[2] - second_box[0])
+    ) * width
+    if curve[2] - curve[0] > combined_box_width:
+        return None
+    if not any(
+        row.get("cls") == "beam"
+        and (beam := _box(row.get("xyxy"))) is not None
+        and beam[0] <= first_box[2] * width
+        and beam[2] >= second_box[0] * width
+        and beam[3] > curve[3]
+        for row in raw_rows
+    ):
+        return None
+    return ordered[:2]
+
+
 def _unique_curve_owner_from_pixels(
     image_path: Path | None,
     raw_rows: list[dict[str, Any]],
@@ -1796,18 +1900,21 @@ def _project_curves(
         hits.sort(key=lambda item: (item[5], item[0], item[1]))
         high_three_note_slur = False
         middle_item = None
-        if (
-            not hits and len(horizontally_admitted) == 3
-            and _high_three_column_legato_slur_is_complete(
+        if not hits and len(horizontally_admitted) == 3:
+            high_two_note_pair = _high_first_pair_of_three_tolerance_columns_is_complete(
+                curve, horizontally_admitted, raw_rows, width, height,
+            )
+            if high_two_note_pair is not None:
+                hits = list(high_two_note_pair)
+            elif _high_three_column_legato_slur_is_complete(
                 curve, horizontally_admitted, raw_rows, height,
-            )
-        ):
-            ordered_hits = sorted(
-                horizontally_admitted, key=lambda item: (item[5], item[0], item[1]),
-            )
-            hits = [ordered_hits[0], ordered_hits[2]]
-            middle_item = ordered_hits[1]
-            high_three_note_slur = True
+            ):
+                ordered_hits = sorted(
+                    horizontally_admitted, key=lambda item: (item[5], item[0], item[1]),
+                )
+                hits = [ordered_hits[0], ordered_hits[2]]
+                middle_item = ordered_hits[1]
+                high_three_note_slur = True
         chord_columns_narrowed = False
         if len(hits) > 2:
             # A curve drawn just above one tied voice of a two-note chord can

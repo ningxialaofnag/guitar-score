@@ -1386,6 +1386,102 @@ class SemanticProducerTests(unittest.TestCase):
                 self.assertEqual(len(curve_notes), 1)
                 self.assertIn("admits 0 vertically proximate events", curve_notes[0]["reason"])
 
+    def test_high_short_arc_over_first_two_of_three_beamed_notes_needs_near_box_pair(self):
+        # p003-s01 m3 and p004-s04 m3 each have a short high arc touching the
+        # first two boxes of a three-note beam group; the third box is only
+        # within the broad 12px endpoint tolerance.  The narrow branch may
+        # project only that near pair.  If the raw arc actually touches the
+        # third box, is wider than the two selected boxes together, lacks a
+        # beam, or has ambiguous pitch/voice/relationship evidence, it stays
+        # unresolved.
+        def case(
+            *, third_x: float = 164.0, same_pitch: bool = False,
+            third_voice: str = "1", no_beam: bool = False,
+            existing_slur: bool = False, oversized_arc: bool = False,
+        ):
+            first = event("n001", 100, 60)
+            second = event("n002", 130, 60)
+            third = event("n003", 175.5 if oversized_arc else third_x, 60)
+            first.update(
+                step="G", octave=5, duration="1/8", type="32nd",
+                onset="1/2", voice="1",
+            )
+            second.update(
+                step="G" if same_pitch else "A", octave=5,
+                duration="1/8", type="32nd", onset="5/8", voice="1",
+            )
+            third.update(
+                step="B", octave=5, duration="1/4", type="16th",
+                onset="3/4", voice=third_voice,
+            )
+            if existing_slur:
+                second["slur"] = {"start": True, "stop": False, "kind": "legato"}
+            events = [first, second, third]
+            candidates = [
+                candidate(0, 100, 60, 0),
+                candidate(1, 130, 60, 1),
+                candidate(2, 175.5 if oversized_arc else third_x, 60, 2),
+            ]
+            rows = [
+                raw("meterSig_4_4", 10, 10, 30, 90),
+                raw("measure", 0, 20, 1000, 95),
+                raw("note_32nd", 90, 52, 110, 68, voice_slot="1"),
+                raw("note_32nd", 120, 52, 140, 68, voice_slot="1"),
+                raw(
+                    "note_16th", (175.5 if oversized_arc else third_x) - 10,
+                    52, (175.5 if oversized_arc else third_x) + 10, 68,
+                    voice_slot=third_voice,
+                ),
+            ]
+            if not no_beam:
+                rows.append(raw("beam", 94, 30, 145, 40, conf=0.999))
+            rows.append(raw(
+                "curve", 111, 10, 154 if oversized_arc else 143, 20, conf=0.596,
+            ))
+            return producer.project_semantics(
+                line(events), rows, candidates, width=W, height=H,
+            )
+
+        projected = case()
+        measure = projected["measures"][0]
+        by_id = {item["id"]: item for item in measure["events"]}
+        self.assertEqual(
+            by_id["n001"]["slur"], {"start": True, "stop": False, "kind": "legato"},
+        )
+        self.assertEqual(
+            by_id["n002"]["slur"], {"start": False, "stop": True, "kind": "legato"},
+        )
+        self.assertIsNone(by_id["n003"]["slur"])
+        self.assertTrue(all(item["tie"] is None for item in measure["events"]))
+        self.assertIn(producer.SLUR_PROJECTED_WARNING, measure["warnings"])
+        self.assertFalse(any(
+            uncertainty["id"].startswith("sem-curve-")
+            for uncertainty in projected["uncertainties"]
+        ))
+
+        for name, kwargs in {
+            "third_box_attached": {"third_x": 154.0},
+            "same_pitch_pair": {"same_pitch": True},
+            "different_voice": {"third_voice": "2"},
+            "missing_beam": {"no_beam": True},
+            "existing_slur": {"existing_slur": True},
+            "arc_wider_than_two_boxes": {"oversized_arc": True},
+        }.items():
+            with self.subTest(negative=name):
+                unresolved = case(**kwargs)
+                negative_measure = unresolved["measures"][0]
+                self.assertNotIn(producer.SLUR_PROJECTED_WARNING, negative_measure["warnings"])
+                self.assertTrue(all(
+                    item["slur"] is None or (name == "existing_slur" and item["id"] == "n002")
+                    for item in negative_measure["events"]
+                ))
+                curve_notes = [
+                    uncertainty for uncertainty in unresolved["uncertainties"]
+                    if uncertainty["id"].startswith("sem-curve-")
+                ]
+                self.assertEqual(len(curve_notes), 1)
+                self.assertIn("admits 0 vertically proximate events", curve_notes[0]["reason"])
+
     def test_overlapping_curve_fragment_resolves_only_from_unique_connected_arc_pixel_evidence(self):
         width, height = float(producer.DETECTOR_WIDTH), 120.0
 
