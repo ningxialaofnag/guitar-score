@@ -1,0 +1,7 @@
+{
+  "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+  "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+  "valid": 29,
+  "total": 29,
+  "invalid": []
+}

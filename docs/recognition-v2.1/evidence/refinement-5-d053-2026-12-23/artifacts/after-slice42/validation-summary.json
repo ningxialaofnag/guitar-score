@@ -1,0 +1,223 @@
+{
+  "recorded_at": "2026-12-23T10:57:01+08:00",
+  "scope": "D-053 slice 42: real p003-s01 n008 raw 32nd connected to exactly two thick printed bars by a light continuous stem, with one confident covering raw beam; projected as 16th/1/4. Exactly 28 other real outputs stay byte-identical. D-053 remains running and is not accepted.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "D053_status": "running_unaccepted",
+  "source_identity_before": "03c1cefba7f5b863480bd9a7ceec39b84dc53156f3b88809ed6d87b542ee37ec",
+  "source_identity_after": "32cb4dac811dc846cda3bc3da460620340411308e9c3dc727a65b4a474d2ce4d",
+  "archived_worker_identity_matches_lock": true,
+  "identity_source": "real worker composite local-detector-source/1 over seven product/detector files plus Copisteria source; handshake actual, lock.json and App constant all equal the new value",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "f7313a06bbdb6d35d306f1d31f4696b6aa9c34d6f4339a90c6f19cde80f518d8",
+    "tools/local-pitch-detector/test_semantic_producer.py": "3f81ae237766e0a206ce52f74cbb10491509bb4fdfcd0f8724422f69bda11868",
+    "tools/local-pitch-detector/lock.json": "1bdce24055aa8f2b48c99cae2c610d22b87bcb6d93bee01d7c8afdd8559959e1",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "8506a7a9e40a08ee3fe15cb5c8c07b7b528165cb8ba8a2313b17ee39c3d54b8b",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "8109a072e999f31767ece3880436d6abeb67f69e472cfcb017d03a74815cb4b9"
+  },
+  "python_unittest": {
+    "tests": 91,
+    "status": "OK",
+    "new_test": "test_light_stem_two_thick_bars_with_one_covering_raw_beam_is_16th_only",
+    "log": "logs/python-unittest.log",
+    "log_sha256": "6fcddc3ceb6138462412dba31a194561d3273e822387b7634ed3e2cd3ceee727"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 910,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test": "realP003S01LightStemTwoBarRaw32ReconcilesWholeLineToTwoFour",
+    "new_test_passed": true
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "fresh_rerun_all_tasks": true,
+    "fresh_log": "logs/cli-fresh-rerun.log",
+    "fresh_log_sha256": "35509769826f5e54e9cf0346852e6f36fbcf85cbd13020438a04f3aabab3f49b"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "task_executed_in_this_slice": true,
+    "log": "logs/gradle-app-ios.log",
+    "log_sha256": "2a7b3d3436d52a945d8d77d33316deeeaf45a878016c1b4b6361b954df134697"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "refinement-4-d050-2026-12-23/input p002"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "341d021bbe228d9518f1f5bb715bdd37f22d56c7dd1f6b8b5151269cfc8820f7"
+  },
+  "compared_prior_real_outputs": {
+    "count": 29,
+    "byte_identical": 28,
+    "changed": 1,
+    "changed_systems": [
+      "p003/p003-s01.json"
+    ]
+  },
+  "light_stem_two_bar_reconciliation": {
+    "changed_global_fields": {
+      "type": 1,
+      "duration": 1,
+      "onset": 4
+    },
+    "changed_onset_ids": [
+      "n009",
+      "n010",
+      "n011",
+      "n012"
+    ],
+    "changed_event_ids": [
+      "n008",
+      "n009",
+      "n010",
+      "n011",
+      "n012"
+    ],
+    "event_total_before": 1533,
+    "event_total_after": 1533,
+    "null_type_before": 13,
+    "null_type_after": 13,
+    "null_onset_before": 138,
+    "null_onset_after": 138,
+    "null_duration_before": 13,
+    "null_duration_after": 13,
+    "p003_s01_events": 47,
+    "p003_s01_measure_event_counts": [
+      12,
+      11,
+      12,
+      12
+    ],
+    "p003_s01_all_type_duration_onset_voice_concrete": true,
+    "targets": {
+      "n008": {
+        "raw_index": 69,
+        "raw_cls": "note_32nd",
+        "raw_conf": 0.487,
+        "stem_dir": "up",
+        "raw_box": [
+          458.7,
+          87.4,
+          480.9,
+          104.0
+        ],
+        "old_type": "32nd",
+        "old_duration": "1/8",
+        "new_type": "16th",
+        "new_duration": "1/4",
+        "onset_unchanged": "1",
+        "pixel_evidence": "continuous light stem x478/479 from y20 to head, length67 vs minimum50; all qualifying stem-free references show exactly two solid bars; ref x481 bars [21-29](9px) and[36-43](8px), top alignment1px; exactly one confident covering raw beam [478.8,17.8,705.1,65.4]; ink_lt128 in note box261",
+        "following_onsets": {
+          "n009": "5/4",
+          "n010": "3/2",
+          "n011": "13/8",
+          "n012": "7/4"
+        }
+      }
+    },
+    "raw32_up_scan_gate_hits": [
+      "n008"
+    ],
+    "residual_true_32nds": {
+      "n010": {
+        "raw_index": 50,
+        "observed_bar_counts": [
+          2,
+          3
+        ]
+      },
+      "n011": {
+        "raw_index": 24,
+        "observed_bar_counts": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "new_warning": "short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd",
+    "new_warning_measure": 1,
+    "two_bar_warning_also_present_on_m2": true,
+    "p003_s01_time_before": {
+      "beats": 4,
+      "beat_type": 4
+    },
+    "p003_s01_time_after": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "p003_s01_derived_2_4": true,
+    "measure_clock_endpoints_before": [
+      "15/8",
+      "2",
+      "2",
+      "2"
+    ],
+    "measure_clock_endpoints_after": [
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "p003_s01_derived_uncertainty": "sem-time-derived-001",
+    "p003_s01_key_fallback_preserved": true,
+    "whole_line_in_app_jvm_proofreading": {
+      "recognized_notes": 47,
+      "score_measures": 4,
+      "all_measure_duration_ticks": 960,
+      "score_event_duration_tick_counts": {
+        "120": 40,
+        "60": 6,
+        "240": 1
+      }
+    }
+  },
+  "raw_evidence": {
+    "normalized_png_sha256": "4df665f03abd598986b1e7c3e999df5df2bd1d46029e67638a756e93e9080985",
+    "raw_adaptive_sha256": "53060cf34d8e0c9ce59e8d913c7dcc878f2b25acae3752c3ac9213578f1d42e7",
+    "manifest_sha256": "631a7d20dc4e48a9ebf5fd92ec6d6d59c59a4ae388c4834681561b79b9f81c44",
+    "normalized_size": [
+      2380,
+      340
+    ]
+  },
+  "independent_audit": {
+    "passed": 120,
+    "total": 120,
+    "report": "audit-light-stem-two-bar-slice.json",
+    "report_sha256": "1dbf0971926f369af1d3c6b86890ec9b16dc686e74473a1920b9859746474640",
+    "script_sha256": "ae5444c885a0980d8cdf9342b8256cd54f944193ac8e19e1bc41242ec2b4c683",
+    "acceptance_claimed": false
+  },
+  "remaining_d053": "This slice corrects one raw-32nd/printed-two-bar light-stem note in p003-s01, makes all four measure clocks2 and derived2/4, and exercises real LineResult→App JVM proofreading as47 notes/4 measures. D-053 remains open: p002-s03 still has8 missing types/60 null onsets, p004-s02 still5 missing types/78 null onsets; shared-head second voices, other rhythm/voice/rest and curve/relationship combinations, fixed independent full-field truth scoring and final simulator/iPad full-book entry remain unfinished. Cumulative closed23, public queue50; G-A strict>99% and G-B<=10.0s have no same-final-package measurement and are not claimed."
+}

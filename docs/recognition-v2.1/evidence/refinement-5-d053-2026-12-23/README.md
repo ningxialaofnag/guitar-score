@@ -1536,3 +1536,37 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 
 - **D-053 仍不能关闭**：本轮只用印刷像素纠正p004-s01两条相邻短音符类，使整线字段具体并进入App JVM校对层；共用符头第二声部、其余休止/节奏/声部组合仍未完整，voice2末端仍只1。`p003-s01`仍不匀，`p002-s03`仍有8缺type/60 null onset、`p004-s02`仍有5缺type/78 null onset；其余曲线／关系／节奏／声部组合、固定独立真值完整逐字段评分、最终模拟器/iPad整本入口未完成。累计仍关闭 **23**、公开队列 **50**；D-053仍唯一running，不开始 #06；G-A严格>99%与G-B单页≤10.0秒仍未同包实测，未宣称达标。未新增独立缺陷编号。
 - **下一轮仍只继续 D-053**：回到仍fallback的 `p003-s01`，核查其第一小节真实末端15/8与其余三小节2的原因，优先检查raw `<na>`符干/共干符头、多声部独立时钟与真实休止/漏行；只有原图/像素与已证节奏能唯一确定时才补窄门，否则继续留证。不开始 #06。
+
+## 47. 第四十二段：p003-s01 第1小节的轻灰度上符干接恰两层厚实梁，raw32 校正为16分并清除最后一处不均匀小节时钟（2026-12-23，仍 running，未验收）
+
+**本轮仍只继续 D-053：核对 p003-s01 第一小节末端15/8、其余三小节为2的原因。没有开始 #06，没有改 raw、模型权重、检测阈值、冻结契约或真值。**
+
+### 47.1 真实 raw／像素证据与窄门边界
+
+- 真实 `r5-s1-all` `p003-s01` 归一化灰度图 **2380×340**，SHA-256 `4df665f0…0985`；raw-adaptive 73行，SHA-256 `53060cf3…42e7`，manifest SHA-256 `631a7d20…1c44`，均从既有真实适配器归档到 [after-slice42/raw-evidence](artifacts/after-slice42/raw-evidence/)。raw含47条note行（38×`note_16th`、8×`note_32nd`、1×`note_eighth`）、8条beam、4个measure框与5条单小节线；47条note与47个最终事件一一几何对应。LineResult 的 `crop_sha256` 与真实 manifest 的 p003-s01 crop 绑定一致。
+- 第一小节旧时钟实际为 **15/8**（全事件时值之和是21/8，不能当时钟）。差异集中在最后五音梁组：`n008` 为 raw `note_32nd`（conf `.487`，`stem_dir=up`，无点/倚音，bbox `[458.7,87.4,480.9,104.0]`），`n009` 为16th，`n010/n011` 为32nd，`n012` 为16th。按逐声部 `onset+duration` 的最末端计：改前前三拍为三组16分和弦，之后五音组为16th+16th+32nd+32nd+16th，首个 `n008` 被误报32nd，五音组仅合计7/8，整小节到15/8；后三小节均已经是2。
+- 独立灰度复算：`n008` 的右缘符干列 **x478/479** 在灰度≤209下从 y20 连到符头（到 y89，检查头前至 y86 长67px，至少3个符头高阈值50px）；避开符干的参考列 **x481** 从 y20 到梁底86以<128得到恰两段厚实水平梁 `[21–29](9px)`、`[36–43](8px)`，净空6px，首梁顶与连续符干顶相差1px。符头raw框内<128暗像素261。两段梁与一条连续轻灰度符干是实际印刷墨迹，不是按小节总量或音符间距猜时值。
+- **拒错边界**：同页8条raw32中，扫描所有raw32上符干及±2/±3邻近参考列（实际实现为−2/+2/−3/+3）：只有 `n008` 的全部合格参考列均为恰两梁，且右缘上方恰有一条高置信raw beam覆盖（`.935 [478.8,17.8,705.1,65.4]`）。`n010/n011` 的某些参考列分别能看到第3层梁（`n010`计数集合{2,3}、`n011`计数集合{1,2,3}），所以保持32nd；其余raw32、低音 `stem_dir=both`、raw16/64、附点/倚音均不走本门。即使原始raw32在别处只有局部参考列能数到两梁，只要有任一合格参考列见第三梁即拒绝投影；不以 `system_id` 特判。
+- `semantic_producer.py` 的 `_beam_layer_note_types` 增加该窄门：raw类型必须为`32nd`、去点且非倚音、`stem_dir == "up"`、恰一条高置信raw beam横向覆盖右缘且梁整体在符头之上，并调用既有 `_stacked_bar_up_stem_evidence(expected_bars=2, minimum_bar_height=5, minimum_stem_height_factor=3.0, reject_more_than_expected=True)` 成功；才投影为 **16th**。辅助函数仍先检查真实图尺寸与raw头框墨迹；旧 raw32 五列暗度路径、raw64三梁路径、raw32四梁路径原样保留。仅该影响触发既有warning `short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd`（m1新增；m2此前已有）。
+- 新源码身份 **`32cb4dac811dc846cda3bc3da460620340411308e9c3dc727a65b4a474d2ce4d`**（worker 对七个产品/检测源+真实 Copisteria 源计算的复合身份；握手实际、`lock.json`、App宿主常量三处同值），旧为`03c1cefb…37ec`；权重 `0d62838e…22cd`、params `20a813f4…9b55` 未变。没有把显示出的2/4写成印刷拍号：裁图拍号仍未被读到，2/4仍由“所有完整小节检测时值总量统一为2且无印刷拍号”的既有规则显式派生，调号仍为fallback。
+
+### 47.2 真实 before / after：29系统只有1份改变
+
+- 同新身份重跑8次真实 `recognition-cli local-detect`（r5 p000–p006七页 + D-050原p002输入）共 **29/29系统** exit0、stderr空；每份stdout的source/weights/params、逐系统result SHA-256、事件数、小节数、uncertainty数与落盘文件一致；严格 `line-result/1.1` schema **29/29**。日志、结果见 [after-slice42](artifacts/after-slice42/)。
+- 与第41段29份真实输出比：**28/29份逐字节相同，恰 `p003/p003-s01.json` 改变**。全体仍 **1533事件**，每系统ID集/顺序不增不删；全体仅 **1个type、1个duration、4个onset** 事件字段变化，null type13、null duration13、null onset138均不变；其余事件字段（音高、bbox、confidence、声部、tie/slur/tuplet、休止等）和全部其它系统逐字段不变。精确delta：`n008` type `32nd→16th`、duration `1/8→1/4`、onset仍`1`；后续 `n009→5/4`、`n010→3/2`、`n011→13/8`、`n012→7/4`。`n010/n011` 仍是32nd/1/8，`n012`仍是16th/1/4。
+- `p003-s01` 仍 **4小节、事件数[12,11,12,12]、47事件**，47/47事件都有具体 `type/duration/voice/onset`；四小节按 `onset+duration` 的voice1末端由 `[15/8,2,2,2] → [2,2,2,2]`。顶层time `4/4 fallback→2/4派生`；四小节warning均由`time_signature_not_observed_in_this_crop_retained_line_default`改为显式`time_signature_derived_from_uniform_detected_durations_not_printed`；m1新增两层梁warning、m2原已有；m1–m3的slur/curve warning不变。uncertainties仍2条，顺序与ID变为`sem-time-derived-001`（ambiguous，无印刷拍号时由均匀时值总量派生）与`sem-key-fallback-001`（missing_evidence，调号fallback仍在）。结果 [p003-s01.json](artifacts/after-slice42/results/p003/p003-s01.json)。
+- 真实新LineResult经 `NewRecognitionAdapter.toProofreadingPage` 进App JVM校对：**47 recognized notes／4小节**，每小节 `duration_ticks=960`，Score共47事件，40×tick120＋6×tick60＋1×tick240（合计5400 tick，包含同拍和弦时值，不是小节时钟）。这是真实LineResult→App层验证，不等于最终模拟器/iPad整本入口验收；本切片没有补造共干第二声部、休止或其它声部，也没有把这些单声部投影冒充整谱节奏/声部全对。
+
+### 47.3 验证与仍未关闭
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| Python 产品检测器单测 | **91/91 OK**（新增1条：轻灰度符干+两厚梁+恰一覆盖梁正例；一/三梁、缺覆盖梁、梁在符头下、stem_dir=both、raw16、符干过短、仅4px细线反例；四梁仍需走既有64分路径） | [python-unittest.log](artifacts/after-slice42/logs/python-unittest.log) |
+| 真实 `local-detect` | 8次 / **29系统** exit0、stderr空；新身份/权重/params、逐系统结果SHA/计数一致；严格schema **29/29** | [logs](artifacts/after-slice42/logs/)、[results](artifacts/after-slice42/results/)、[schema报告](artifacts/after-slice42/schema-validation.json) |
+| 真实前后回归 | **28/29份逐字节同**，仅p003-s01变；全体1 type+1 duration+4 onset变化，1533事件、null计数不变；p003-s01四小节末端[2,2,2,2]且top显式派生2/4、key fallback保留 | [验证汇总](artifacts/after-slice42/validation-summary.json)、[独立审计](artifacts/after-slice42/audit-light-stem-two-bar-slice.json) |
+| App JVM / CLI / 编译 | **910/910**（112文件，0失败/错误/跳过；新增`realP003S01LightStemTwoBarRaw32ReconcilesWholeLineToTwoFour`：47 recognized notes/4小节/四小节960 tick/40×120+6×60+1×240）、CLI **29/29**（8文件，`--rerun-tasks` fresh）；iOS模拟器目标编译 **BUILD SUCCESSFUL** | [Gradle日志](artifacts/after-slice42/logs/gradle-app-ios.log)、[CLI fresh log](artifacts/after-slice42/logs/cli-fresh-rerun.log)、[验证汇总](artifacts/after-slice42/validation-summary.json) |
+| 独立审计 | **120/120**；不导入生产者，标准库解码真实灰度PNG，重读raw/manifest/新旧29份/日志/JUnit，独立复算light stem连续列、所有合格参考列的2/3梁、全raw32上符干扫描、唯一覆盖梁、精确delta、时钟/派生拍号/不确定性/身份；`acceptance_claimed=false` | [审计脚本](audit_d053_light_stem_two_bar_slice.py)、[审计报告](artifacts/after-slice42/audit-light-stem-two-bar-slice.json) |
+
+- **D-053 仍不能关闭**：本段只纠正p003-s01一个有直接像素证据的raw32→16th，使该线四小节时钟统一且显式派生2/4、可进App JVM校对。`p002-s03`仍有8条缺type与60个null onset，`p004-s02`仍有5条缺type与78个null onset；p003-s01本身仍未独立盲读审定其声部/印刷拍号/全字段语义，共干符头第二声部、其余休止/节奏/声部组合、其余曲线/关系、固定独立真值完整逐字段评分与最终模拟器/iPad整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053仍唯一running，不开始 #06；G-A严格>99%与G-B单页≤10.0秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
+
+**下一轮仍只继续 D-053**：先为已全部有具体字段的 `p003-s01` 建立/核对独立图像盲读节奏与声部真值，重点检查低音与上方符组是同时发声还是共用符干声部、四小节2/4派生是否与真实谱面一致；不把字段齐全或总量相等当整线语义通过，也不借拍号总量反推时值。随后继续 `p002-s03`/`p004-s02` 缺type、null onset与剩余曲线关系；只有独立证据足以唯一确定且不放松fail-closed时才补窄门，否则继续留空。不开始 #06。

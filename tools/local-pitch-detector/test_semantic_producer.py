@@ -1781,6 +1781,61 @@ class SemanticProducerTests(unittest.TestCase):
                 mapped, _ = run(**kwargs)
                 self.assertEqual(mapped, {})
 
+    def test_light_stem_two_thick_bars_with_one_covering_raw_beam_is_16th_only(self):
+        def run(*, bars=2, covering_beam=True, beam_below=False,
+                stem_dir="up", note_cls="note_32nd", stem_short=False,
+                bar_height=9):
+            width, height = 200, 160
+            dark = set()
+            for start in [20 + 16 * index for index in range(bars)]:
+                for y in range(start, start + bar_height):
+                    for x in range(110, 181):
+                        dark.add((x, y))
+            for y in range(88, 104):
+                for x in range(100, 114):
+                    dark.add((x, y))
+            stem_top = 50 if stem_short else 20
+            gray_values = {
+                (x, y): 180
+                for y in range(stem_top, 88)
+                for x in (113, 114)
+            }
+            rows = [raw(
+                note_cls, 100, 88, 114, 104, conf=0.487,
+                stem_dir=stem_dir, dots="<na>", grace="<na>",
+                staff_position="9", voice_slot="1",
+            )]
+            if covering_beam:
+                rows.append(raw(
+                    "beam", 105, 99 if beam_below else 15, 181,
+                    119 if beam_below else 65, conf=0.935,
+                ))
+            with tempfile.TemporaryDirectory() as tmp:
+                image = Path(tmp) / "light-stem-two-bars.png"
+                image.write_bytes(gray_png(width, height, dark, gray_values))
+                return producer._beam_layer_note_types(
+                    rows, width, height, image,
+                ), rows[0]
+
+        mapped, note = run()
+        self.assertEqual(mapped, {id(note): "16th"})
+        self.assertEqual(note["cls"], "note_32nd")
+        for label, kwargs in {
+            "one_bar": {"bars": 1},
+            "three_bars": {"bars": 3},
+            "no_covering_beam": {"covering_beam": False},
+            "beam_below_note": {"beam_below": True},
+            "stem_dir_both_not_this_gate": {"stem_dir": "both"},
+            "raw16_not_this_gate": {"note_cls": "note_16th"},
+            "stem_shorter_than_three_heads": {"stem_short": True},
+            "four_px_rules_are_not_bars": {"bar_height": 4},
+        }.items():
+            with self.subTest(label=label):
+                mapped, _ = run(**kwargs)
+                self.assertEqual(mapped, {})
+        mapped, note = run(bars=4)
+        self.assertEqual(mapped, {id(note): "64th"})
+
     def test_four_visible_beam_bars_reconcile_raw_32nd_and_16th_to_64th_only(self):
         def run(*, bars=4, stem_dir="up", note_cls="note_32nd",
                 dots="<na>", grace="<na>"):

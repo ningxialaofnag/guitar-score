@@ -1438,6 +1438,69 @@ class NewRecognitionRealInputTest {
         assertEquals(1, scoreEvents.count { it.duration_tick == 480L })
     }
 
+    @Test
+    fun realP003S01LightStemTwoBarRaw32ReconcilesWholeLineToTwoFour() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice42/results/p003/p003-s01.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.time.beats)
+        assertEquals(4, line.time.beatType)
+        assertEquals(listOf(12, 11, 12, 12), line.measures.map { it.events.size })
+        val events = line.measures.flatMap { it.events }
+        assertEquals(47, events.size)
+        assertTrue(events.all {
+            it.kind == "note" && !it.rest && it.type != null &&
+                it.duration != null && it.onset != null && it.voice == "1"
+        })
+        val byId = events.associateBy { it.id }
+        assertEquals("16th", byId.getValue("n008").type)
+        assertEquals("1/4", byId.getValue("n008").duration)
+        assertEquals("1", byId.getValue("n008").onset)
+        assertEquals("5/4", byId.getValue("n009").onset)
+        assertEquals("32nd", byId.getValue("n010").type)
+        assertEquals("1/8", byId.getValue("n010").duration)
+        assertEquals("3/2", byId.getValue("n010").onset)
+        assertEquals("32nd", byId.getValue("n011").type)
+        assertEquals("13/8", byId.getValue("n011").onset)
+        assertEquals("16th", byId.getValue("n012").type)
+        assertEquals("7/4", byId.getValue("n012").onset)
+        assertEquals(40, events.count { it.type == "16th" })
+        assertEquals(6, events.count { it.type == "32nd" })
+        assertEquals(1, events.count { it.type == "eighth" })
+        assertTrue(
+            "short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd" in
+                line.measures[0].warnings,
+        )
+        assertTrue(line.measures.all {
+            "time_signature_derived_from_uniform_detected_durations_not_printed" in it.warnings
+        })
+        assertEquals(0, line.uncertainties.count { it.id == "sem-time-fallback-001" })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-time-derived-001" })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-key-fallback-001" })
+
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)),
+            RasterPage(
+                page_id = "p003#p1", width_px = 4885, height_px = 680,
+                dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "y".repeat(64),
+            width = 4885, height = 680,
+            title = "彝族舞曲 p003-s01 light stem two-bar raw32",
+        ).page
+        assertEquals(47, proof.recognized_notes.size)
+        assertEquals(4, proof.score.measures.size)
+        assertTrue(proof.score.measures.all { it.duration_ticks == 960L })
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(47, scoreEvents.size)
+        assertEquals(40, scoreEvents.count { it.duration_tick == 120L })
+        assertEquals(6, scoreEvents.count { it.duration_tick == 60L })
+        assertEquals(1, scoreEvents.count { it.duration_tick == 240L })
+    }
+
     private fun parserRational(value: String): Double {
         val parts = value.split("/")
         return if (parts.size == 1) parts[0].toDouble()

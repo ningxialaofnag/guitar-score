@@ -971,6 +971,27 @@ def _beam_layer_note_types(
         ):
             out[id(row)] = "64th"
             continue
+        if (
+            raw_type == "32nd"
+            and stem_dir == "up"
+            and sum(
+                1 for beam in beams
+                if beam[0] <= box[2] <= beam[2] and beam[3] < box[1]
+            ) == 1
+            and _stacked_bar_up_stem_evidence(
+                box, pixels, image_width, image_height,
+                expected_bars=2, minimum_bar_height=5,
+                minimum_stem_height_factor=3.0,
+                reject_more_than_expected=True,
+            ) is not None
+        ):
+            # A light, anti-aliased stem can connect two thick printed bars
+            # while every pixel in the five-column band is above the old solid
+            # ink threshold.  Require one confident covering raw beam and
+            # reject any third bar at another stem-free reference column;
+            # only then is this raw 32nd a printed 16th.
+            out[id(row)] = "16th"
+            continue
         if row.get("cls") != "note_32nd" or not _valid_detector_confidence(row):
             continue
         if raw_type != "32nd" or dots != 0 or grace:
