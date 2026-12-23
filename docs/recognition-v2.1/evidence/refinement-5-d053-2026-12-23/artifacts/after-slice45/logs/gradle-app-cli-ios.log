@@ -1,0 +1,354 @@
+> Task :tools:recognition-cli:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :tools:recognition-cli:processResources NO-SOURCE
+> Task :tools:recognition-cli:processTestResources NO-SOURCE
+> Task :core:model:kmpPartiallyResolvedDependenciesChecker
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :contracts:kmpPartiallyResolvedDependenciesChecker
+> Task :contracts:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:jvmProcessResources NO-SOURCE
+> Task :core:model:processJvmMainResources SKIPPED
+> Task :core:musicxml:kmpPartiallyResolvedDependenciesChecker
+> Task :core:layout:kmpPartiallyResolvedDependenciesChecker
+> Task :core:theory:kmpPartiallyResolvedDependenciesChecker
+> Task :contracts:jvmProcessResources NO-SOURCE
+> Task :core:semantic:kmpPartiallyResolvedDependenciesChecker
+> Task :core:theory:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :contracts:processJvmMainResources SKIPPED
+> Task :core:audio:kmpPartiallyResolvedDependenciesChecker
+> Task :core:audio:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:layout:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:semantic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:semantic:jvmProcessResources NO-SOURCE
+> Task :core:semantic:processJvmMainResources SKIPPED
+> Task :core:musicxml:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:righthand:kmpPartiallyResolvedDependenciesChecker
+> Task :core:righthand:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:recognition:kmpPartiallyResolvedDependenciesChecker
+> Task :core:recognition:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:recognition:jvmProcessResources NO-SOURCE
+> Task :core:recognition:processJvmMainResources SKIPPED
+> Task :core:musicxml:downloadKotlinNativeDistribution
+> Task :ui:checkIosSimulatorArm64MainComposeLibrariesCompatibility
+> Task :core:musicxml:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:llmomr:kmpPartiallyResolvedDependenciesChecker
+> Task :core:llmomr:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:theory:downloadKotlinNativeDistribution
+> Task :core:theory:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :ios:app:checkIosSimulatorArm64MainComposeLibrariesCompatibility
+> Task :core:semantic:downloadKotlinNativeDistribution
+> Task :core:semantic:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:theory:jvmProcessResources NO-SOURCE
+> Task :core:theory:processJvmMainResources SKIPPED
+> Task :core:layout:downloadKotlinNativeDistribution
+> Task :core:audio:downloadKotlinNativeDistribution
+> Task :core:musicxml:jvmProcessResources NO-SOURCE
+> Task :core:musicxml:processJvmMainResources SKIPPED
+> Task :core:model:downloadKotlinNativeDistribution
+> Task :contracts:downloadKotlinNativeDistribution
+> Task :core:righthand:downloadKotlinNativeDistribution
+> Task :core:recognition:downloadKotlinNativeDistribution
+> Task :core:layout:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:layout:jvmProcessResources NO-SOURCE
+> Task :core:layout:processJvmMainResources SKIPPED
+> Task :core:audio:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:llmomr:downloadKotlinNativeDistribution
+> Task :core:audio:jvmProcessResources NO-SOURCE
+> Task :core:audio:processJvmMainResources SKIPPED
+> Task :core:recognition:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:righthand:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:righthand:jvmProcessResources NO-SOURCE
+> Task :core:righthand:processJvmMainResources SKIPPED
+> Task :core:fingering:kmpPartiallyResolvedDependenciesChecker
+> Task :core:fingering:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :contracts:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:llmomr:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:llmomr:jvmProcessResources NO-SOURCE
+> Task :core:llmomr:processJvmMainResources SKIPPED
+> Task :core:fingering:downloadKotlinNativeDistribution
+> Task :core:fingering:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :core:fingering:jvmProcessResources NO-SOURCE
+> Task :core:fingering:processJvmMainResources SKIPPED
+> Task :ui:kmpPartiallyResolvedDependenciesChecker
+> Task :ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui:downloadKotlinNativeDistribution
+> Task :ui:convertXmlValueResourcesForAppleMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForAppleMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForAppleMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForAppleMain SKIPPED
+> Task :ui:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForCommonMain SKIPPED
+> Task :ui:convertXmlValueResourcesForIosMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForIosMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForIosMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForIosMain SKIPPED
+> Task :ui:convertXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForIosSimulatorArm64Main NO-SOURCE
+> Task :ui:generateResourceAccessorsForIosSimulatorArm64Main SKIPPED
+> Task :ui:convertXmlValueResourcesForNativeMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForNativeMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForNativeMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForNativeMain SKIPPED
+> Task :ui:convertXmlValueResourcesForSkikoMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForSkikoMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForSkikoMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForSkikoMain SKIPPED
+> Task :ui:generateActualResourceCollectorsForIosSimulatorArm64Main SKIPPED
+> Task :ui:generateComposeResClass SKIPPED
+> Task :ui:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :ui:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :ui:checkJvmMainComposeLibrariesCompatibility
+> Task :ui:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForJvmMain SKIPPED
+> Task :ui:generateActualResourceCollectorsForJvmMain SKIPPED
+> Task :ui:assembleJvmMainResources
+> Task :ui:jvmProcessResources
+> Task :ui:processJvmMainResources SKIPPED
+> Task :ios:app:kmpPartiallyResolvedDependenciesChecker
+> Task :ios:app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ios:app:downloadKotlinNativeDistribution
+> Task :ios:app:convertXmlValueResourcesForAppleMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForAppleMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForAppleMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForAppleMain SKIPPED
+> Task :ios:app:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForCommonMain SKIPPED
+> Task :ios:app:convertXmlValueResourcesForIosMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForIosMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForIosMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForIosMain SKIPPED
+> Task :ios:app:convertXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForIosSimulatorArm64Main NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForIosSimulatorArm64Main NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForIosSimulatorArm64Main SKIPPED
+> Task :ios:app:convertXmlValueResourcesForNativeMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForNativeMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForNativeMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForNativeMain SKIPPED
+> Task :ios:app:generateActualResourceCollectorsForIosSimulatorArm64Main SKIPPED
+> Task :ios:app:generateComposeResClass SKIPPED
+> Task :ios:app:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :ios:app:checkJvmMainComposeLibrariesCompatibility
+> Task :ios:app:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForJvmMain SKIPPED
+> Task :ios:app:generateActualResourceCollectorsForJvmMain SKIPPED
+> Task :ios:app:checkJvmTestComposeLibrariesCompatibility
+> Task :ios:app:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForCommonTest SKIPPED
+> Task :ios:app:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :ios:app:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :ios:app:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :ios:app:generateResourceAccessorsForJvmTest SKIPPED
+> Task :ios:app:assembleJvmMainResources
+> Task :ios:app:jvmProcessResources
+> Task :ios:app:processJvmMainResources SKIPPED
+> Task :ios:app:assembleJvmTestResources
+> Task :ios:app:jvmTestProcessResources
+> Task :ios:app:processJvmTestResources SKIPPED
+> Task :core:model:compileKotlinJvm
+> Task :core:model:compileKotlinIosSimulatorArm64
+> Task :core:model:compileJvmMainJava NO-SOURCE
+> Task :core:model:jvmMainClasses
+> Task :core:model:jvmJar
+> Task :core:model:exportCrossCompilationMetadataForIosSimulatorArm64ApiElements
+> Task :contracts:compileKotlinIosSimulatorArm64
+> Task :core:theory:compileKotlinIosSimulatorArm64
+> Task :contracts:compileKotlinJvm
+> Task :contracts:compileJvmMainJava NO-SOURCE
+> Task :contracts:jvmMainClasses
+> Task :contracts:jvmJar
+> Task :core:semantic:compileKotlinIosSimulatorArm64
+> Task :core:righthand:compileKotlinIosSimulatorArm64
+> Task :core:audio:compileKotlinIosSimulatorArm64
+> Task :core:theory:compileKotlinJvm
+> Task :core:theory:compileJvmMainJava NO-SOURCE
+> Task :core:theory:jvmMainClasses
+> Task :core:theory:jvmJar
+
+> Task :core:musicxml:compileKotlinIosSimulatorArm64
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/musicxml/src/commonMain/kotlin/com/guitarscore/core/musicxml/MusicXmlParser.kt:1485:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :core:layout:compileKotlinIosSimulatorArm64
+> Task :core:semantic:compileKotlinJvm
+> Task :core:semantic:compileJvmMainJava NO-SOURCE
+> Task :core:semantic:jvmMainClasses
+> Task :core:semantic:jvmJar
+> Task :core:righthand:compileKotlinJvm
+> Task :core:righthand:compileJvmMainJava NO-SOURCE
+> Task :core:righthand:jvmMainClasses
+> Task :core:righthand:jvmJar
+
+> Task :core:llmomr:compileKotlinIosSimulatorArm64
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/llmomr/src/commonMain/kotlin/com/guitarscore/core/llmomr/MusicXmlEmitter.kt:33:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DraftAttributes'.
+
+> Task :core:audio:compileKotlinJvm
+> Task :core:audio:compileJvmMainJava NO-SOURCE
+> Task :core:audio:jvmMainClasses
+> Task :core:audio:jvmJar
+> Task :core:fingering:compileKotlinIosSimulatorArm64
+
+> Task :core:musicxml:compileKotlinJvm
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/musicxml/src/commonMain/kotlin/com/guitarscore/core/musicxml/MusicXmlParser.kt:1485:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :core:musicxml:compileJvmMainJava NO-SOURCE
+> Task :core:musicxml:jvmMainClasses
+> Task :core:musicxml:jvmJar
+
+> Task :ui:compileKotlinIosSimulatorArm64
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ui/src/commonMain/kotlin/com/guitarscore/ui/edit/FingeringEditPanel.kt:248:34 Condition is always 'true'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ui/src/commonMain/kotlin/com/guitarscore/ui/render/PlatformRender.kt:15:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ui/src/skikoMain/kotlin/com/guitarscore/ui/render/PlatformRender.skiko.kt:10:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+
+> Task :core:layout:compileKotlinJvm
+> Task :core:layout:compileJvmMainJava NO-SOURCE
+> Task :core:layout:jvmMainClasses
+> Task :core:layout:jvmJar
+
+> Task :core:recognition:compileKotlinIosSimulatorArm64
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/ScoreAssemblyAudit.kt:100:76 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/pitch/PitchLineEvaluator.kt:168:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/pitch/PitchLineEvaluator.kt:180:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/pitch/PitchLineEvaluator.kt:205:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/pitch/PitchLineEvaluator.kt:206:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :core:llmomr:compileKotlinJvm
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/llmomr/src/commonMain/kotlin/com/guitarscore/core/llmomr/MusicXmlEmitter.kt:33:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DraftAttributes'.
+
+> Task :core:llmomr:compileJvmMainJava NO-SOURCE
+> Task :core:llmomr:jvmMainClasses
+> Task :core:llmomr:jvmJar
+
+> Task :ui:compileKotlinJvm
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ui/src/commonMain/kotlin/com/guitarscore/ui/edit/FingeringEditPanel.kt:248:34 Condition is always 'true'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ui/src/commonMain/kotlin/com/guitarscore/ui/render/PlatformRender.kt:15:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ui/src/skikoMain/kotlin/com/guitarscore/ui/render/PlatformRender.skiko.kt:10:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+
+> Task :ui:compileJvmMainJava NO-SOURCE
+> Task :ui:jvmMainClasses
+> Task :ui:jvmJar
+> Task :core:fingering:compileKotlinJvm
+> Task :core:fingering:compileJvmMainJava NO-SOURCE
+> Task :core:fingering:jvmMainClasses
+> Task :core:fingering:jvmJar
+
+> Task :core:recognition:compileKotlinJvm
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/assemble/ScoreAssemblyAudit.kt:100:76 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/pitch/PitchLineEvaluator.kt:168:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/pitch/PitchLineEvaluator.kt:180:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/pitch/PitchLineEvaluator.kt:205:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/core/recognition/src/commonMain/kotlin/com/guitarscore/core/recognition/pitch/PitchLineEvaluator.kt:206:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :core:recognition:compileJvmMainJava NO-SOURCE
+> Task :core:recognition:jvmMainClasses
+> Task :core:recognition:jvmJar
+
+> Task :tools:recognition-cli:compileKotlin
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/tools/recognition-cli/src/main/kotlin/com/guitarscore/tools/recognitioncli/PitchPromptDump.kt:66:13 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Clef'.
+
+> Task :tools:recognition-cli:compileJava NO-SOURCE
+> Task :tools:recognition-cli:classes UP-TO-DATE
+> Task :tools:recognition-cli:jar
+> Task :tools:recognition-cli:startScripts
+> Task :tools:recognition-cli:installDist
+> Task :tools:recognition-cli:compileTestKotlin
+> Task :tools:recognition-cli:compileTestJava NO-SOURCE
+> Task :tools:recognition-cli:testClasses UP-TO-DATE
+> Task :tools:recognition-cli:test
+
+> Task :ios:app:compileKotlinIosSimulatorArm64
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/LibraryHome.kt:1106:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/LibraryScoreInfoDialog.kt:276:17 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/SetlistsScreen.kt:826:21 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:681:25 Condition is always 'true'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:756:59 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:757:52 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:2677:87 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/LibrarySorting.ios.kt:7:21 This cast can never succeed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalInkPdfExport.ios.kt:96:49 Elvis operator (?:) always returns the left operand of non-nullable type 'PDFDocument'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalInkPdfExport.ios.kt:185:50 Elvis operator (?:) always returns the left operand of non-nullable type 'UIImage'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalLibrary.ios.kt:59:70 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalPageEditing.ios.kt:49:47 Elvis operator (?:) always returns the left operand of non-nullable type 'PDFDocument'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalPageEditing.ios.kt:82:57 Elvis operator (?:) always returns the left operand of non-nullable type 'PDFDocument'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/OriginalPageEditing.ios.kt:83:55 Elvis operator (?:) always returns the left operand of non-nullable type 'PDFDocument'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/UserLibrary.ios.kt:101:76 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/UserLibrary.ios.kt:168:74 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/annotation/AnnotationStore.ios.kt:62:69 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/annotation/OriginalInkStore.ios.kt:62:69 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/iosMain/kotlin/com/guitarscore/app/omr/Sha256.ios.kt:13:52 Redundant call of conversion method.
+
+> Task :ios:app:compileKotlinJvm
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/LibraryHome.kt:1106:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/LibraryScoreInfoDialog.kt:276:17 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/SetlistsScreen.kt:826:21 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:681:25 Condition is always 'true'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:756:59 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:757:52 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/ProofreadingDirectScreen.kt:2677:87 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmMain/kotlin/com/guitarscore/app/MetadataTranslation.jvm.kt:11:26 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+
+> Task :ios:app:compileJvmMainJava NO-SOURCE
+> Task :ios:app:jvmMainClasses
+> Task :ios:app:jvmJar
+
+> Task :ios:app:compileTestKotlinJvm
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonTest/kotlin/com/guitarscore/app/OriginalLibraryTest.kt:263:29 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonTest/kotlin/com/guitarscore/app/OriginalLibraryTest.kt:323:31 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/commonTest/kotlin/com/guitarscore/app/ScoreAnnotationPreferenceTest.kt:276:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FingeringEditRow'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/FingeringDisplayCacheTest.kt:58:78 Unnecessary safe call on a non-null receiver of type 'ByteArray'.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:212:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:240:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:283:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:354:64 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:397:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:452:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:522:70 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:605:75 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:608:75 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:680:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:739:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:816:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:852:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:886:64 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:896:91 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:897:103 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:925:91 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:926:95 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:988:91 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:989:95 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1096:11 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1149:11 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1181:11 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1248:11 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1273:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1331:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1385:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1448:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1533:60 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1620:64 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt:1630:56 No cast needed.
+w: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/ios/app/src/jvmTest/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHostClientTest.kt:197:99 No cast needed.
+
+> Task :ios:app:compileJvmTestJava NO-SOURCE
+> Task :ios:app:jvmTestClasses
+> Task :ios:app:jvmTest
+
+[Incubating] Problems report is available at: file:///Users/kevin/%E7%9C%8B%E8%B0%B1%E8%BD%AF%E4%BB%B6/guitar-score/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 35s
+96 actionable tasks: 96 executed

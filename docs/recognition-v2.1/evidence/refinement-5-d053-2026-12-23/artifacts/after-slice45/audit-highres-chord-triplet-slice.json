@@ -1,0 +1,635 @@
+{
+  "scope": "D-053 slice 45 independent audit of p002-s03 highres-only chord members, 24 columns per measure and eight pixel-verified three-bar chord triplets",
+  "new_source_sha256": "26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343",
+  "old_source_sha256": "f5482e83dd10b197e9ef9bde1650ad6245afa10bfa77a4bc4ede69c722fbdf3b",
+  "acceptance_claimed": false,
+  "passed": 69,
+  "total": 69,
+  "measure_summaries": [
+    {
+      "measure": 1,
+      "events": 49,
+      "distinct_onsets": 24,
+      "max_end": "2",
+      "first_onset_members": 3
+    },
+    {
+      "measure": 2,
+      "events": 49,
+      "distinct_onsets": 24,
+      "max_end": "2",
+      "first_onset_members": 3
+    }
+  ],
+  "highres_evidence": [
+    {
+      "candidate_index": 90,
+      "event_id": "n011",
+      "pitch": "E5",
+      "det_conf": 0.779,
+      "bbox": [
+        337.2,
+        138.1,
+        356.5,
+        154.0
+      ],
+      "group": 4,
+      "group_size": 2,
+      "source_hi": true,
+      "highres_only": true,
+      "only_S_vote": true,
+      "in_staff_none": true,
+      "no_same_center_raw_note": true,
+      "dark_pixels": 281,
+      "sibling_one_raw_backed": true,
+      "sibling_same_column_distinct_pitch_vertical_separate": true
+    },
+    {
+      "candidate_index": 108,
+      "event_id": "n029",
+      "pitch": "D5",
+      "det_conf": 0.739,
+      "bbox": [
+        734.6,
+        146.8,
+        753.6,
+        161.2
+      ],
+      "group": 13,
+      "group_size": 2,
+      "source_hi": true,
+      "highres_only": true,
+      "only_S_vote": true,
+      "in_staff_none": true,
+      "no_same_center_raw_note": true,
+      "dark_pixels": 236,
+      "sibling_one_raw_backed": true,
+      "sibling_same_column_distinct_pitch_vertical_separate": true
+    },
+    {
+      "candidate_index": 114,
+      "event_id": "n035",
+      "pitch": "D5",
+      "det_conf": 0.857,
+      "bbox": [
+        867.6,
+        146.6,
+        886.7,
+        161.3
+      ],
+      "group": 16,
+      "group_size": 2,
+      "source_hi": true,
+      "highres_only": true,
+      "only_S_vote": true,
+      "in_staff_none": true,
+      "no_same_center_raw_note": true,
+      "dark_pixels": 235,
+      "sibling_one_raw_backed": true,
+      "sibling_same_column_distinct_pitch_vertical_separate": true
+    },
+    {
+      "candidate_index": 120,
+      "event_id": "n041",
+      "pitch": "D5",
+      "det_conf": 0.824,
+      "bbox": [
+        1001.7,
+        146.7,
+        1020.7,
+        161.2
+      ],
+      "group": 19,
+      "group_size": 2,
+      "source_hi": true,
+      "highres_only": true,
+      "only_S_vote": true,
+      "in_staff_none": true,
+      "no_same_center_raw_note": true,
+      "dark_pixels": 235,
+      "sibling_one_raw_backed": true,
+      "sibling_same_column_distinct_pitch_vertical_separate": true
+    },
+    {
+      "candidate_index": 126,
+      "event_id": "n047",
+      "pitch": "D5",
+      "det_conf": 0.81,
+      "bbox": [
+        1131.7,
+        147.2,
+        1151.7,
+        160.8
+      ],
+      "group": 22,
+      "group_size": 2,
+      "source_hi": true,
+      "highres_only": true,
+      "only_S_vote": true,
+      "in_staff_none": true,
+      "no_same_center_raw_note": true,
+      "dark_pixels": 242,
+      "sibling_one_raw_backed": true,
+      "sibling_same_column_distinct_pitch_vertical_separate": true
+    },
+    {
+      "candidate_index": 157,
+      "event_id": "n078",
+      "pitch": "D5",
+      "det_conf": 0.627,
+      "bbox": [
+        1861.7,
+        146.1,
+        1882.2,
+        162.4
+      ],
+      "group": 37,
+      "group_size": 2,
+      "source_hi": true,
+      "highres_only": true,
+      "only_S_vote": true,
+      "in_staff_none": true,
+      "no_same_center_raw_note": true,
+      "dark_pixels": 242,
+      "sibling_one_raw_backed": true,
+      "sibling_same_column_distinct_pitch_vertical_separate": true
+    },
+    {
+      "candidate_index": 163,
+      "event_id": "n084",
+      "pitch": "D5",
+      "det_conf": 0.687,
+      "bbox": [
+        1993.6,
+        146.7,
+        2013.9,
+        161.7
+      ],
+      "group": 40,
+      "group_size": 2,
+      "source_hi": true,
+      "highres_only": true,
+      "only_S_vote": true,
+      "in_staff_none": true,
+      "no_same_center_raw_note": true,
+      "dark_pixels": 240,
+      "sibling_one_raw_backed": true,
+      "sibling_same_column_distinct_pitch_vertical_separate": true
+    },
+    {
+      "candidate_index": 175,
+      "event_id": "n096",
+      "pitch": "G5",
+      "det_conf": 0.733,
+      "bbox": [
+        2249.7,
+        123.8,
+        2269.9,
+        138.4
+      ],
+      "group": 46,
+      "group_size": 2,
+      "source_hi": true,
+      "highres_only": true,
+      "only_S_vote": true,
+      "in_staff_none": true,
+      "no_same_center_raw_note": true,
+      "dark_pixels": 290,
+      "sibling_one_raw_backed": true,
+      "sibling_same_column_distinct_pitch_vertical_separate": true
+    }
+  ],
+  "counts": {
+    "events": 98,
+    "measures": 2,
+    "columns_per_measure": 24,
+    "columns_total": 48,
+    "high_confidence_tuplet_labels": 16,
+    "pixel_three_bar_beams": 16,
+    "old_global": [
+      1543,
+      13,
+      13,
+      138
+    ],
+    "new_global": [
+      1543,
+      5,
+      5,
+      78
+    ],
+    "old_p002_s03": [
+      98,
+      8,
+      8,
+      60
+    ],
+    "new_p002_s03_events": 98
+  },
+  "checks": [
+    {
+      "name": "29_old_and_29_new_real_outputs_present",
+      "pass": true,
+      "detail": {
+        "old": 29,
+        "new": 29
+      }
+    },
+    {
+      "name": "28_of_29_real_outputs_byte_identical_only_p002_s03_changed",
+      "pass": true,
+      "detail": {
+        "byte_identical": 28,
+        "changed": [
+          "p002/p002-s03.json"
+        ]
+      }
+    },
+    {
+      "name": "29_of_29_real_outputs_pass_strict_line_result_1_1_schema",
+      "pass": true,
+      "detail": {
+        "valid": 29,
+        "total": 29
+      }
+    },
+    {
+      "name": "schema_sha256_is_the_reviewed_frozen_schema_digest",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "changed_system_keeps_the_same_98_event_ids_reordered_by_actual_onsets",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s03_changes_only_five_rhythmic_fields_with_exact_counts",
+      "pass": true,
+      "detail": {
+        "tuplet": 98,
+        "duration": 98,
+        "onset": 92,
+        "type": 9,
+        "voice": 8
+      }
+    },
+    {
+      "name": "p002_s03_pitch_bbox_confidence_dots_grace_and_relationships_unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s03_null_type_8_to_0_null_duration_8_to_0_null_onset_60_to_0",
+      "pass": true,
+      "detail": {
+        "old": [
+          98,
+          8,
+          8,
+          60
+        ],
+        "new": [
+          98,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "global_events_remain_1543_and_nulls_drop_by_exact_8_8_60",
+      "pass": true,
+      "detail": {
+        "old_total_type_duration_onset": [
+          1543,
+          13,
+          13,
+          138
+        ],
+        "new_total_type_duration_onset": [
+          1543,
+          5,
+          5,
+          78
+        ]
+      }
+    },
+    {
+      "name": "p004_s02_remains_the_only_system_with_null_fields",
+      "pass": true,
+      "detail": [
+        "p004/p004-s02.json"
+      ]
+    },
+    {
+      "name": "all_98_p002_s03_events_now_have_the_pixel_proven_32nd_triplet_fields",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "the_eight_missing_raw_row_events_are_exactly_the_old_null_type_ids",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old_raw_64th_n076_now_follows_the_three_bar_pixel_beam_as_32nd",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s03_measure_1_has_49_events_24_twelfth_onsets_and_ends_at_two",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s03_measure_1_keeps_chord_and_sibling_warnings_and_derives_two_four",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s03_measure_2_has_49_events_24_twelfth_onsets_and_ends_at_two",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s03_measure_2_keeps_chord_and_sibling_warnings_and_derives_two_four",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s03_top_level_time_is_explicitly_derived_2_4_not_printed_meter",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002_s03_uncertainties_keep_8_missing_rows_and_key_fallback_and_switch_time_state",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all_8_missing_raw_rows_stay_visible_with_sibling_and_pixel_beam_reason",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "eight_real_local_detect_runs_exit_0_stderr_empty_and_bind_29_systems",
+      "pass": true,
+      "detail": {
+        "bound_systems": 29
+      }
+    },
+    {
+      "name": "worker_reported_identity_lock_and_app_constant_all_equal_new_source",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "lock_weights_and_params_unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "python_unittest_ran_94_tests_and_passed",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "app_jvm_has_911_tests_in_112_files_with_zero_failures_or_skips",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "tests": 911,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      }
+    },
+    {
+      "name": "cli_has_29_tests_in_8_files_with_zero_failures_or_skips",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "tests": 29,
+        "fail": 0,
+        "error": 0,
+        "skip": 0
+      }
+    },
+    {
+      "name": "gradle_log_shows_ios_target_compiled_and_build_successful",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "frozen_p003_s01_rhythm_voice_truth_still_scores_51_of_51_without_acceptance_claim",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "real_normalized_image_is_2380_by_292_grayscale",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "raw_rows_are_183_with_91_note_rows_24_beams_16_labels_and_3_barlines",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "candidate_slice_has_98_candidates_90_base_and_8_highres_only",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "result_crop_sha256_is_bound_to_the_archived_real_manifest",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "all_98_candidates_map_one_to_one_to_the_98_accepted_events",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "highres_candidate_90_is_only_S_highres_only_no_raw_row_with_ink_and_raw_sibling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "highres_candidate_108_is_only_S_highres_only_no_raw_row_with_ink_and_raw_sibling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "highres_candidate_114_is_only_S_highres_only_no_raw_row_with_ink_and_raw_sibling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "highres_candidate_120_is_only_S_highres_only_no_raw_row_with_ink_and_raw_sibling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "highres_candidate_126_is_only_S_highres_only_no_raw_row_with_ink_and_raw_sibling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "highres_candidate_157_is_only_S_highres_only_no_raw_row_with_ink_and_raw_sibling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "highres_candidate_163_is_only_S_highres_only_no_raw_row_with_ink_and_raw_sibling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "highres_candidate_175_is_only_S_highres_only_no_raw_row_with_ink_and_raw_sibling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "the_8_highres_candidates_are_exactly_the_8_missing_row_event_ids",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "each_highres_candidate_has_group_size_2",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "the_only_raw_64th_maps_to_n076_which_the_pixel_three_bar_gate_reconciles",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "48_columns_24_per_measure_with_the_first_column_of_each_measure_having_3_members",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "16_real_raw_beam_boxes_each_show_exactly_three_separated_pixel_bars",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_has_24_ordered_columns_all_members_share_their_column_onset",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_beam_[709.3, 65.5, 795.9, 102.3]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_beam_[180.4, 46.9, 268.5, 86.1]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_beam_[309.8, 50.1, 396.3, 89.9]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_beam_[1105.2, 73.3, 1192.5, 112.6]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_beam_[578.4, 57.4, 665.3, 95.8]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_beam_[843.5, 66.1, 925.9, 102.4]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_beam_[445.3, 50.2, 533.9, 89.2]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_beam_[976.2, 74.1, 1058.5, 112.5]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_eight_pixel_three_bar_beams_cover_all_24_columns_exactly_once",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_1_has_8_high_confidence_printed_3_labels_one_for_each_beam",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_has_24_ordered_columns_all_members_share_their_column_onset",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_beam_[1967.2, 64.9, 2053.2, 101.8]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_beam_[1578.6, 50.8, 1668.5, 90.6]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_beam_[1322.7, 46.0, 1409.0, 86.5]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_beam_[2098.8, 48.9, 2178.1, 90.7]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_beam_[1453.1, 47.2, 1536.0, 86.4]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_beam_[2227.2, 46.7, 2308.2, 86.9]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_beam_[1836.0, 65.2, 1925.1, 101.0]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_beam_[1711.6, 57.8, 1796.7, 95.4]_spans_three_consecutive_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_eight_pixel_three_bar_beams_cover_all_24_columns_exactly_once",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "measure_2_has_8_high_confidence_printed_3_labels_one_for_each_beam",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "first_column_low_A3_members_are_present_in_both_measures_but_no_voice2_event_was_invented",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

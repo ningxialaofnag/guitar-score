@@ -2744,6 +2744,123 @@ class SemanticProducerTests(unittest.TestCase):
                 self.assertEqual(missing["voice"], "unassigned")
                 self.assertIsNone(missing["onset"])
 
+    def test_shared_bass_three_note_first_column_chord_triplets_recover(self):
+        width, height = 1000.0, 200.0
+        xs = [75 + 36 * index for index in range(24)]
+        missing_groups = {1, 4, 13, 16, 19}
+
+        def run(*, omit_label: bool = False, omit_bar: bool = False,
+                omit_shared_bass: bool = False, wrong_chord_type: bool = False):
+            rows = [raw("measure", 0, 20, 1000, 195)]
+            events, candidates, expected_group, missing_ids = [], [], {}, set()
+            number = 0
+            for group, x in enumerate(xs):
+                members = [(32, "E", 6), (64, "G", 5)]
+                if group == 0 and not omit_shared_bass:
+                    members.append((150, "A", 3))
+                for member, (y, step, octave) in enumerate(members):
+                    number += 1
+                    eid = f"n{number:03d}"
+                    item = event(eid, x, y)
+                    item.update(
+                        step=step, octave=octave,
+                        bbox=[
+                            (x - 10) / width, (y - 8) / height,
+                            (x + 10) / width, (y + 8) / height,
+                        ],
+                    )
+                    events.append(item)
+                    candidates.append(candidate(number - 1, x, y, group))
+                    expected_group[eid] = group
+                    drop_raw = group in missing_groups and member == 1
+                    if drop_raw:
+                        missing_ids.add(eid)
+                    else:
+                        if group == 10 and member == 0:
+                            cls = "note_16th" if wrong_chord_type else "note_64th"
+                        else:
+                            cls = "note_32nd"
+                        rows.append(raw(
+                            cls, x - 10, y - 8, x + 10, y + 8,
+                            voice_slot="1",
+                        ))
+            dark: set[tuple[int, int]] = set()
+            for beam_index, group in enumerate(range(0, 24, 3)):
+                left = xs[group] - 5
+                right = xs[group + 2] + 5
+                rows.append(raw("beam", left, 14, right, 44, conf=0.20))
+                bars = [(18, 21), (27, 30), (36, 39)]
+                if omit_bar and beam_index == 3:
+                    bars = bars[1:]
+                for y0, y1 in bars:
+                    for y in range(y0, y1 + 1):
+                        for x in range(left, right + 1):
+                            dark.add((x, y))
+                if not (omit_label and beam_index == 2):
+                    center = (xs[group] + xs[group + 2]) / 2
+                    rows.append(raw(
+                        "tupletNum", center - 6, 1, center + 6, 12, conf=0.95,
+                    ))
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "p002-s03-shared-bass-triplets.png"
+                path.write_bytes(gray_png(int(width), int(height), dark))
+                return producer.project_semantics(
+                    line(events), rows, candidates,
+                    width=width, height=height, image_path=path,
+                ), expected_group, missing_ids
+
+        recovered, expected_group, missing_ids = run()
+        measure = recovered["measures"][0]
+        self.assertIn(
+            producer.BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING,
+            measure["warnings"],
+        )
+        self.assertEqual(len(measure["events"]), 49)
+        for item in measure["events"]:
+            self.assertEqual(item["type"], "32nd")
+            self.assertEqual(item["duration"], "1/12")
+            self.assertEqual(item["tuplet"], {"actual": 3, "normal": 2})
+            self.assertEqual(item["voice"], "1")
+            expected = producer._rational(
+                producer.Fraction(expected_group[item["id"]], 12)
+            )
+            self.assertEqual(item["onset"], expected)
+        self.assertEqual(recovered["time"], {"beats": 2, "beat_type": 4})
+        missing_uncertainties = [
+            item for item in recovered["uncertainties"]
+            if str(item.get("id", "")).startswith("sem-missing-")
+        ]
+        self.assertEqual(len(missing_uncertainties), len(missing_groups))
+        self.assertEqual(
+            {item["event_id"] for item in missing_uncertainties},
+            missing_ids,
+        )
+        self.assertTrue(all(
+            "pixel-verified three-bar beam groups" in item["reason"]
+            for item in missing_uncertainties
+        ))
+
+        for variant in (
+            {"omit_label": True},
+            {"omit_bar": True},
+            {"omit_shared_bass": True},
+            {"wrong_chord_type": True},
+        ):
+            rejected, _, _ = run(**variant)
+            rejected_measure = rejected["measures"][0]
+            self.assertNotIn(
+                producer.BEAMED_CHORD_TRIPLET_SIBLING_AND_BEAM_INK_WARNING,
+                rejected_measure["warnings"],
+            )
+            self.assertFalse(any(
+                item.get("tuplet") is not None
+                for item in rejected_measure["events"]
+            ))
+            self.assertTrue(any(
+                item.get("type") is None
+                for item in rejected_measure["events"]
+            ))
+
     def test_pixel_bow_below_chord_selects_upper_member_and_arch_selects_lower(self):
         width, height = float(producer.DETECTOR_WIDTH), 120.0
 

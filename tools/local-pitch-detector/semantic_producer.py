@@ -2072,35 +2072,41 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
 ) -> set[int]:
     """Recover one complete eight-group chord-triplet measure conservatively.
 
-    p002-s04 m1 has 24 repeated two-note chord columns (48 notes) plus one
-    independent half-note bass, eight printed ``3`` labels, and eight raw
-    beam boxes.  Five lower G5 chord members have pitch candidates and
-    candidate groups but no raw note row, so the ordinary chord-triplet gate
-    cannot match every member to a raw row.  Only when all of the following
-    independent evidence agrees does this helper recover that complete
-    measure:
+    The same printed pattern appears in two observed forms: 24 repeated
+    two-note chord columns (48 notes) plus an independent half-note bass, or
+    49 chord notes where the first three-note column also carries the shared
+    low note.  In either form eight printed ``3`` labels and eight
+    pixel-verified three-bar beams cover all 24 columns.
+    One or more chord members may have pitch candidates and candidate groups
+    but no raw note row (p002-s04 has five; p002-s03/p004-s02 have 8/5 across
+    the system), so the ordinary chord-triplet gate cannot match every member
+    to a raw row.
 
-    * exactly 48 chord members in 24 same-candidate-group two-note columns,
-      all raw-backed members are the same concrete voice and raw ``32nd``
-      with no dots/grace, and exactly one separate half-note bass has a
-      concrete different voice and duration two;
-    * at least one (here five) chord member has no raw row, and every such
-      member is in a two-note column whose unique other member is raw-backed
-      with the same horizontal extent, a distinct written pitch, a
-      vertically separate notehead, and a concrete raw nominal duration and
-      voice;
+    Only when all of the following independent evidence agrees does this
+    helper recover that complete measure:
+
+    * 24 same-candidate-group chord columns with 48 or 49 members total: every
+      column has two notes, optionally only the leftmost column has a third;
+      all raw-backed members are one concrete voice and a raw ``32nd`` or
+      ``64th`` with no dots/grace (the pixel beam evidence, not the raw short
+      class, decides the nominal note value); any separate bass is one
+      concrete-voice half of duration two in a voice different from the chord;
+    * at least one chord member has no raw row, and every such member is in a
+      two-note column whose unique other member is raw-backed with the same
+      horizontal extent, a distinct written pitch, a vertically separate
+      notehead, and a concrete raw nominal duration and voice;
     * exactly eight raw beam boxes in this measure are proven by normalized
       pixels to contain three continuous horizontal bars each (the low raw
       detector confidences are never treated as a global threshold change);
-    * those eight boxes each span exactly three consecutive two-note columns,
-      cover all 24 columns once, and each has exactly one separately detected
+    * those eight boxes each span exactly three consecutive columns, cover
+      all 24 columns once, and each has exactly one separately detected
       high-confidence printed ``3`` label inside its horizontal span;
-    * the eight groups' three 32nd-triplet members total exactly the bass
-      half note's independent duration two quarters.
+    * when a separate half-note bass exists, the 24 columns' 32nd-triplet
+      duration total equals its independent duration two quarters.
 
-    Only after every check passes are the missing members and their siblings
-    assigned the verified nominal ``32nd``, 3:2 duration, tuplet and voice.
-    Original ``sem-missing-*`` uncertainties remain, with their reason
+    Only after every check passes are the missing members and all chord
+    siblings assigned the verified nominal ``32nd``, 3:2 duration, tuplet and
+    voice. Original ``sem-missing-*`` uncertainties remain, with their reason
     updated to name the sibling/beam evidence.  Raw rows, pitches, bboxes,
     confidences, existing ties/slurs, model weights and thresholds are never
     changed.
@@ -2139,16 +2145,21 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
             raw_type, raw_duration, dots, grace = _raw_duration(raw)
             voice = _voice_of(raw)
             if (
-                raw_type == "32nd" and raw_duration is not None
+                raw_type in ("32nd", "64th") and raw_duration is not None
                 and voice not in (None, "unassigned", "unspecified")
                 and dots == 0 and not grace
             ):
                 chord_backed.append((entry, raw))
             else:
                 others.append((entry, raw, raw_type, raw_duration, dots, grace, voice))
-        if not eligible or not unmatched or len(chord_backed) + len(unmatched) != 48:
-            continue
-        if len(others) != 1:
+        chord_total = len(chord_backed) + len(unmatched)
+        if (
+            not eligible or not unmatched
+            or chord_total not in (48, 49)
+            or len(others) > 1
+            or (not others and chord_total != 49)
+            or (others and chord_total != 48)
+        ):
             continue
         chord_voices = {_voice_of(raw) for _, raw in chord_backed}
         if len(chord_voices) != 1:
@@ -2157,26 +2168,28 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
         if chord_voice in (None, "unassigned", "unspecified"):
             continue
 
-        bass_entry, _, bass_type, bass_duration, bass_dots, bass_grace, bass_voice = others[0]
-        if (
-            bass_type != "half" or bass_duration != Fraction(2)
-            or bass_dots != 0 or bass_grace
-            or bass_voice in (None, "unassigned", "unspecified")
-            or bass_voice == chord_voice
-        ):
-            continue
-        bass_event = bass_entry[3]
-        if (
-            bass_event.get("kind") != "note" or bass_event.get("rest")
-            or bass_event.get("grace") or bass_event.get("dots") != 0
-            or bass_event.get("type") != "half"
-            or bass_event.get("duration") != _rational(bass_duration)
-            or str(bass_event.get("voice")) != bass_voice
-            or bass_event.get("tie") is not None
-            or bass_event.get("slur") is not None
-            or bass_event.get("tuplet") is not None
-        ):
-            continue
+        bass_duration: Fraction | None = None
+        if others:
+            bass_entry, _, bass_type, bass_duration, bass_dots, bass_grace, bass_voice = others[0]
+            if (
+                bass_type != "half" or bass_duration != Fraction(2)
+                or bass_dots != 0 or bass_grace
+                or bass_voice in (None, "unassigned", "unspecified")
+                or bass_voice == chord_voice
+            ):
+                continue
+            bass_event = bass_entry[3]
+            if (
+                bass_event.get("kind") != "note" or bass_event.get("rest")
+                or bass_event.get("grace") or bass_event.get("dots") != 0
+                or bass_event.get("type") != "half"
+                or bass_event.get("duration") != _rational(bass_duration)
+                or str(bass_event.get("voice")) != bass_voice
+                or bass_event.get("tie") is not None
+                or bass_event.get("slur") is not None
+                or bass_event.get("tuplet") is not None
+            ):
+                continue
 
         columns: dict[int, list[tuple[Any, dict[str, Any] | None]]] = {}
         for entry, raw in chord_backed:
@@ -2195,7 +2208,7 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
                 eligible = False
                 break
             columns.setdefault(group, []).append((entry, None))
-        if not eligible or len(columns) != 24 or any(len(members) != 2 for members in columns.values()):
+        if not eligible or len(columns) != 24:
             continue
 
         missing_ids: set[str] = set()
@@ -2260,6 +2273,12 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
         ordered_groups = sorted(columns, key=lambda group: (centers[group], group))
         if len({centers[group] for group in ordered_groups}) != 24:
             continue
+        column_sizes = [len(columns[group]) for group in ordered_groups]
+        if chord_total == 49:
+            if column_sizes[0] != 3 or any(size != 2 for size in column_sizes[1:]):
+                continue
+        elif any(size != 2 for size in column_sizes):
+            continue
         claimed_groups: set[int] = set()
         beam_groups: list[tuple[list[float], list[int]]] = []
         for beam_box in beams:
@@ -2317,7 +2336,9 @@ def _reconcile_chord_triplets_with_missing_sibling_and_beam_ink(
 
         nominal_type = "32nd"
         per_note = _TYPE_TO_FRACTION[nominal_type] * Fraction(2, 3)
-        if per_note <= 0 or len(columns) * per_note != bass_duration:
+        if per_note <= 0:
+            continue
+        if bass_duration is not None and len(columns) * per_note != bass_duration:
             continue
 
         for entry, _ in chord_backed:

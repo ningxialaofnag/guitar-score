@@ -1,0 +1,15 @@
+test_equivalent_fraction_spelling_is_equal (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_equivalent_fraction_spelling_is_equal) ... ok
+test_exact_51_events_in_two_voices_scores_all_fields (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_exact_51_events_in_two_voices_scores_all_fields) ... ok
+test_extra_note_in_existing_column_is_reported_not_ignored (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_extra_note_in_existing_column_is_reported_not_ignored) ... ok
+test_missing_one_chord_notehead_stays_in_51_event_denominator (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_missing_one_chord_notehead_stays_in_51_event_denominator) ... ok
+test_no_pitch_meter_or_full_accuracy_claim (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_no_pitch_meter_or_full_accuracy_claim) ... ok
+test_real_upper_only_47_missing_all_four_shared_lower_quarters (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_real_upper_only_47_missing_all_four_shared_lower_quarters) ... ok
+test_uncertainties_never_remove_truth_events_from_denominator (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_uncertainties_never_remove_truth_events_from_denominator) ... ok
+test_voice_two_at_same_bbox_is_not_confused_with_upper_voice_one (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_voice_two_at_same_bbox_is_not_confused_with_upper_voice_one) ... ok
+test_wrong_lower_duration_is_failure_even_when_type_voice_match (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_wrong_lower_duration_is_failure_even_when_type_voice_match) ... ok
+test_wrong_voice_on_lower_quarter_causes_extra_and_missing (test_score_d053_p003s01_rhythm_voice_truth.P003S01RhythmVoiceScoreTest.test_wrong_voice_on_lower_quarter_causes_extra_and_missing) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.014s
+
+OK

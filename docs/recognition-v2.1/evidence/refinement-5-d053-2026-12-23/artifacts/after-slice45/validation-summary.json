@@ -1,0 +1,205 @@
+{
+  "recorded_at": "2026-12-23T11:40:19+08:00",
+  "scope": "D-053 slice 45: complete eight-group chord triplets plus highres-only missing chord members on real p002-s03. Only p002-s03 changes; 28 other real outputs stay byte-identical. D-053 remains running and is not accepted or G-A/G-B.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "D053_status": "running_unaccepted",
+  "source_identity_before": "f5482e83dd10b197e9ef9bde1650ad6245afa10bfa77a4bc4ede69c722fbdf3b",
+  "source_identity_after": "26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343",
+  "archived_worker_identity_matches_lock": true,
+  "identity_source": "real worker --print-identity, eight exit-0 real stdout identities, lock.json and App constant agree",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "a61a458093810f05ee84cc0a8b78ed1e3d61fd71577869785e3bd196bd6cdec1",
+    "tools/local-pitch-detector/test_semantic_producer.py": "7334c18d0f1ee57fe5c1c8ee84dc31c479c52bb0d70e95768e88c1d4c701c57d",
+    "tools/local-pitch-detector/lock.json": "3d1f5b2516af6e653ac188c764e6b6157fbd238ebe2281bf8ec01da7947e1970",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "6655bdf683b28968924f3c9e24a20f51215b9f5fda86c6d6c8146c3a8437d37e",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "d3588b023ff56c76624a23fa8ce47fcc3f0f55aa1a36fb8094072d45ed0538c2"
+  },
+  "python_unittest": {
+    "command": "python -m unittest discover -v",
+    "tests": 94,
+    "status": "OK",
+    "new_tests": [
+      "test_shared_bass_three_note_first_column_chord_triplets_recover"
+    ],
+    "log": "logs/python-unittest.log",
+    "log_sha256": "c26ceed5c0622b7e056225fc6a4a7846941263e3fa6f542a2a7d1b5f01c9c19b"
+  },
+  "scorer_unit_tests": {
+    "tests": 10,
+    "status": "OK",
+    "log": "logs/scorer-unit-tests.log",
+    "log_sha256": "37b192a89b8e5d919338fc33f2541fa504653abf484622ab300c718f81d942a5"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 911,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test": "realP002S03HighresChordMembersAndEightTripletsEnterWholeLineProofreading",
+    "new_test_passed": true,
+    "log": "logs/gradle-app-cli-ios.log",
+    "log_sha256": "647590f3e39e429fbdf0ddbbca20880ebab8465af94d8848c5c0f8790df2e192"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "fresh_rerun_all_tasks": true,
+    "log": "logs/gradle-app-cli-ios.log"
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "executed_in_this_slice": true,
+    "log": "logs/gradle-app-cli-ios.log"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true,
+    "results_are_post_installDist_rebuild": true
+  },
+  "strict_line_result_schema": {
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "schema_sha256": "da81a1940e9b5a4948085c6f6e91237c0267e25cff0127f5bd6da353b1255c0e",
+    "valid": 29,
+    "total": 29,
+    "invalid": []
+  },
+  "compared_prior_real_outputs": {
+    "prior": "artifacts/after-slice44/results",
+    "count": 29,
+    "byte_identical": 28,
+    "changed": [
+      "p002/p002-s03.json"
+    ],
+    "unchanged_list_in_audit": true
+  },
+  "global_event_counts": {
+    "before": 1543,
+    "after": 1543,
+    "delta": 0
+  },
+  "global_null_counts": {
+    "before": {
+      "type": 13,
+      "duration": 13,
+      "onset": 138
+    },
+    "after": {
+      "type": 5,
+      "duration": 5,
+      "onset": 78
+    },
+    "delta": {
+      "type": -8,
+      "duration": -8,
+      "onset": -60
+    }
+  },
+  "changed_systems": {
+    "p002-s03": {
+      "result_sha256": "6cf6df3884b309d27dadaa193dca5735d820f4d5433885716ad63cb2b4c403e2",
+      "event_counts_before": [
+        49,
+        49
+      ],
+      "event_counts_after": [
+        49,
+        49
+      ],
+      "highres_only_missing_raw_rows": [
+        "n011",
+        "n029",
+        "n035",
+        "n041",
+        "n047",
+        "n078",
+        "n084",
+        "n096"
+      ],
+      "all_98_events_are": {
+        "type": "32nd",
+        "duration": "1/12",
+        "voice": "1",
+        "tuplet": {
+          "actual": 3,
+          "normal": 2
+        }
+      },
+      "old_raw_64th_corrected_by_three_bar_pixel_beam": "n076",
+      "field_changes": {
+        "type": 9,
+        "duration": 98,
+        "onset": 92,
+        "voice": 8,
+        "tuplet": 98
+      },
+      "top_time_before": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "top_time_after": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "null_p002_s03_before": {
+        "type": 8,
+        "duration": 8,
+        "onset": 60
+      },
+      "null_p002_s03_after": {
+        "type": 0,
+        "duration": 0,
+        "onset": 0
+      },
+      "columns_per_measure": 24,
+      "distinct_onsets_per_measure": 24,
+      "events_per_measure": 49,
+      "max_measure_end_quarter_units": "2"
+    }
+  },
+  "p003_s01_blind_score": {
+    "report": "field-score-p003-s01-rhythm-voice.json",
+    "report_sha256": "1f29f9f40a29c005842826a3a4e59ea78a33c3a3c1a2d5adcfbf7d7220315822",
+    "truth_note_events_total": 51,
+    "matched_expected_events": 51,
+    "missing_expected_events": 0,
+    "extra_actual_events": 0,
+    "by_voice": {
+      "1": 47,
+      "2": 4
+    },
+    "seven_fields_exact": 51,
+    "scope": "visible rhythm/voice only; pitch and printed meter not adjudicated; not full-field or G-A"
+  },
+  "independent_audit": {
+    "script": "audit_d053_highres_chord_triplet_slice.py",
+    "script_sha256": "77394759b76b129f93cc087a0dcee86c4f9a53f3392f156adff5e32a7a52e246",
+    "report": "artifacts/after-slice45/audit-highres-chord-triplet-slice.json",
+    "report_sha256": "aa2e6cb25cc59e4ac191f29a5356b98b78f2a44fbaded502cb7c9b8b351928a5",
+    "passed": 69,
+    "total": 69,
+    "acceptance_claimed": false
+  },
+  "residuals": {
+    "p004-s02": {
+      "events": 98,
+      "null_type": 5,
+      "null_duration": 5,
+      "null_onset": 78
+    },
+    "p002-s03_blind_rhythm_voice_truth": "not established; field concreteness is not accuracy",
+    "p002-s03_lower_voice2": "no separate lower-voice event added; first column of each measure contains a third low A3 note within voice1",
+    "other_D053_scope": "remaining curves/ties/slurs, complete fixed independent truth scoring, final simulator/iPad full-book entry and both hard targets remain open"
+  }
+}

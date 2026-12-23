@@ -1523,6 +1523,85 @@ class NewRecognitionRealInputTest {
         assertEquals(4, scoreEvents.count { it.duration_tick == 480L })
     }
 
+    @Test
+    fun realP002S03HighresChordMembersAndEightTripletsEnterWholeLineProofreading() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice45/results/p002/p002-s03.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.time.beats)
+        assertEquals(4, line.time.beatType)
+        assertEquals(2, line.measures.size)
+        assertEquals(listOf(49, 49), line.measures.map { it.events.size })
+        val events = line.measures.flatMap { it.events }
+        assertEquals(98, events.size)
+        assertTrue(events.all {
+            it.kind == "note" && !it.rest && it.type == "32nd" &&
+                it.duration == "1/12" && it.onset != null &&
+                it.voice == "1" && it.tuplet == Tuplet(3, 2)
+        })
+        val missingRowIds = setOf(
+            "n011", "n029", "n035", "n041", "n047", "n078", "n084", "n096",
+        )
+        for (id in missingRowIds) {
+            val event = events.single { it.id == id }
+            assertEquals("32nd", event.type)
+            assertEquals("1/12", event.duration)
+            assertEquals("1", event.voice)
+            assertEquals(Tuplet(3, 2), event.tuplet)
+            assertTrue(event.onset != null)
+        }
+        assertEquals("32nd", events.single { it.id == "n076" }.type)
+        assertEquals("1/12", events.single { it.id == "n076" }.duration)
+        line.measures.forEachIndexed { index, measure ->
+            assertEquals(24, measure.events.map { it.onset!! }.distinct().size)
+            val first = measure.events.filter { it.onset == "0" }
+            assertEquals(3, first.size)
+            assertEquals(
+                if (index == 0) setOf("n001", "n002", "n003")
+                else setOf("n050", "n051", "n052"),
+                first.map { it.id }.toSet(),
+            )
+            assertTrue(
+                "beamed_chord_triplets_and_missing_members_recovered_from_same_column_sibling_" +
+                    "and_pixel_verified_three_bar_beams_with_printed_3" in measure.warnings,
+            )
+            assertTrue(
+                "time_signature_derived_from_uniform_detected_durations_not_printed" in
+                    measure.warnings,
+            )
+        }
+        assertEquals(8, line.uncertainties.count {
+            it.id.startsWith("sem-missing-") && "pixel-verified three-bar beam groups" in it.reason
+        })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-time-derived-001" })
+        assertEquals(0, line.uncertainties.count { it.id == "sem-time-fallback-001" })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-key-fallback-001" })
+
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)),
+            RasterPage(
+                page_id = "p002#p1", width_px = 4885, height_px = 600,
+                dpi = 600, format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "z".repeat(64),
+            width = 4885, height = 600,
+            title = "彝族舞曲 p002-s03 eight chord triplets per measure",
+        ).page
+        assertEquals(98, proof.recognized_notes.size)
+        assertEquals(2, proof.score.measures.size)
+        assertTrue(proof.score.measures.all { it.duration_ticks == 960L })
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(98, scoreEvents.size)
+        assertTrue(scoreEvents.all { it.duration_tick == 40L })
+        assertTrue(proof.score.measures.all {
+            it.voices.flatMap { voice -> voice.events }.map { event -> event.onset_tick }
+                .distinct().size == 24
+        })
+    }
+
     private fun parserRational(value: String): Double {
         val parts = value.split("/")
         return if (parts.size == 1) parts[0].toDouble()
