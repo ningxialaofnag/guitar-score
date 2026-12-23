@@ -42,6 +42,9 @@ DURATION_FLAG_SIXTEENTH_WARNING = "short_note_duration_reconciled_from_isolated_
 DURATION_BEAM_SIXTEENTH_WARNING = (
     "short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd"
 )
+DURATION_BEAM_SIXTYFOURTH_WARNING = (
+    "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem"
+)
 MEASURE_DURATION_CONFLICT_WARNING = "inherited_meter_conflicts_with_complete_detected_measure_duration"
 TRIPLET_RECONCILED_WARNING = (
     "triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter"
@@ -861,7 +864,7 @@ def _beam_layer_note_types(
     height: float,
     image_path: Path | None,
 ) -> dict[int, str]:
-    """Correct a raw 32nd only when its single beam box draws two bars.
+    """Correct a short raw class only when the printed beam bars contradict it.
 
     p005-s04 m4's second upper note is raw ``note_32nd`` (conf .718) but
     sits in a high beamed group whose raw beam box contains two horizontal
@@ -877,6 +880,16 @@ def _beam_layer_note_types(
     missing image, a beam not covering the stem side, other raw classes,
     dots/grace and ambiguous beams stay untouched.  It never changes the raw
     row, confidence, image or threshold.
+
+    A separate observed shape in p003-s02 has four stacked bars above the
+    upward stem while the raw row says 32nd or 16th.  Those rows include
+    low-confidence ``stem_dir=both`` notes that also carry a shared downward
+    two-bar stem.  For this branch only, require the upward stem to touch
+    exactly four solid bars (each at least 5 px high) in a neighbouring
+    stem-free column.  The stricter 5 px bar floor ignores the 3–4 px staff
+    and ledger rules crossed by low notes; the four-bar helper's stem and
+    bar-gap guards still apply.  Only raw 32nd/16th with an upward/both stem
+    and no dots/grace is considered, and a matching row is projected as 64th.
     """
     if image_path is None:
         return {}
@@ -901,13 +914,31 @@ def _beam_layer_note_types(
     ]
     out: dict[int, str] = {}
     for row, box in _raw_notes(raw_rows):
-        if row.get("cls") != "note_32nd" or not _valid_detector_confidence(row):
-            continue
+        conf = _finite(row.get("conf"))
         raw_type, _, dots, grace = _raw_duration(row)
-        if raw_type != "32nd" or dots != 0 or grace:
+        if (
+            conf is None
+            or not (0.0 <= conf <= 1.0)
+            or raw_type not in ("32nd", "16th")
+            or dots != 0
+            or grace
+        ):
             continue
         attrs = row.get("attrs") if isinstance(row.get("attrs"), dict) else {}
         stem_dir = attrs.get("stem_dir")
+        if (
+            stem_dir in ("up", "both")
+            and _four_bar_up_stem_evidence(
+                box, pixels, image_width, image_height,
+                minimum_bar_height=5,
+            ) is not None
+        ):
+            out[id(row)] = "64th"
+            continue
+        if row.get("cls") != "note_32nd" or not _valid_detector_confidence(row):
+            continue
+        if raw_type != "32nd" or dots != 0 or grace:
+            continue
         if stem_dir == "up":
             x = int(round(box[2])) - 2
         elif stem_dir == "down":
@@ -954,6 +985,8 @@ def _four_bar_up_stem_evidence(
     pixels: bytes,
     image_width: int,
     image_height: int,
+    *,
+    minimum_bar_height: int = 3,
 ) -> tuple[int, list[tuple[int, int, int]]] | None:
     """Return an upward stem column and four stacked beam bars, if visible.
 
@@ -1010,7 +1043,7 @@ def _four_bar_up_stem_evidence(
                     start = None
             if start is not None:
                 runs.append((start, beam_last, beam_last - start + 1))
-            bars = [run for run in runs if run[2] >= 3]
+            bars = [run for run in runs if run[2] >= minimum_bar_height]
             if len(bars) != 4:
                 continue
             if any(
@@ -4195,13 +4228,16 @@ def project_semantics(
             reconciled_beam_type = beam_only_note_types.get(id(raw))
             reconciled_flag_type = flag_only_note_types.get(id(raw))
             if reconciled_beam_type is not None:
-                # Two visible beam bars contradict the raw 32nd class.  The
-                # real p005-s04 measure then reaches 2/4 without inventing
-                # spacing or changing any other field.
+                # The printed beam layers contradict the raw short-note
+                # class.  Two bars project 16th; four bars above an upward
+                # stem project 64th.  Either way the subsequent clock and
+                # meter are derived by the existing rules from real pixels.
                 raw_type = reconciled_beam_type
                 duration = _duration_for(raw_type, dots)
                 flag_reconciled_warnings.setdefault(mi, set()).add(
-                    DURATION_BEAM_SIXTEENTH_WARNING,
+                    DURATION_BEAM_SIXTYFOURTH_WARNING
+                    if raw_type == "64th"
+                    else DURATION_BEAM_SIXTEENTH_WARNING,
                 )
             elif reconciled_flag_type is not None:
                 # The raw short-note class conflicts with the same detector's
@@ -4492,6 +4528,9 @@ def project_semantics(
         flag_reconciled_warnings.get(mi, set()).discard(
             DURATION_BEAM_SIXTEENTH_WARNING,
         )
+        flag_reconciled_warnings.get(mi, set()).discard(
+            DURATION_BEAM_SIXTYFOURTH_WARNING,
+        )
 
     observed_clef, observed_key, _ = _top_attributes(raw_rows)
     previous = inherited_attributes if isinstance(inherited_attributes, dict) else {}
@@ -4604,6 +4643,9 @@ def project_semantics(
         flag_reconciled_warnings.get(mi, set()).discard(
             DURATION_BEAM_SIXTEENTH_WARNING,
         )
+        flag_reconciled_warnings.get(mi, set()).discard(
+            DURATION_BEAM_SIXTYFOURTH_WARNING,
+        )
 
     measures_out: list[dict[str, Any]] = []
     for mi, box in enumerate(measure_boxes):
@@ -4616,6 +4658,7 @@ def project_semantics(
                 DURATION_FLAG_EIGHTH_WARNING,
                 DURATION_FLAG_SIXTEENTH_WARNING,
                 DURATION_BEAM_SIXTEENTH_WARNING,
+                DURATION_BEAM_SIXTYFOURTH_WARNING,
             ):
                 if warning in flag_reconciled_warnings[mi]:
                     m_warnings.append(warning)

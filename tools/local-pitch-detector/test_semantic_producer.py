@@ -1776,6 +1776,64 @@ class SemanticProducerTests(unittest.TestCase):
                 mapped, _ = run(**kwargs)
                 self.assertEqual(mapped, {})
 
+    def test_four_visible_beam_bars_reconcile_raw_32nd_and_16th_to_64th_only(self):
+        def run(*, bars=4, stem_dir="up", note_cls="note_32nd",
+                dots="<na>", grace="<na>"):
+            width = height = 200
+            dark = set()
+            for start in [4 + 12 * index for index in range(bars)]:
+                for y in range(start, start + 5):
+                    for x in range(90, 136):
+                        dark.add((x, y))
+            # Low notes cross thin staff/ledger rules.  Their 4 px height must
+            # not be counted as a beam; only the five px printed bars qualify.
+            for start in (52, 60):
+                for y in range(start, start + 4):
+                    for x in range(80, 151):
+                        dark.add((x, y))
+            for y in range(4, 80):
+                for x in (120, 121):
+                    dark.add((x, y))
+            for y in range(80, 96):
+                for x in range(100, 120):
+                    dark.add((x, y))
+            note = raw(
+                note_cls, 100, 80, 120, 96, conf=0.47,
+                stem_dir=stem_dir, dots=dots, grace=grace,
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                image = Path(tmp) / "four-bars.png"
+                image.write_bytes(gray_png(width, height, dark))
+                return producer._beam_layer_note_types(
+                    [note], width, height, image,
+                ), note
+
+        for note_cls in ("note_32nd", "note_16th"):
+            for stem_dir in ("up", "both"):
+                with self.subTest(note_cls=note_cls, stem_dir=stem_dir):
+                    mapped, note = run(
+                        note_cls=note_cls, stem_dir=stem_dir,
+                    )
+                    self.assertEqual(mapped, {id(note): "64th"})
+        for label, kwargs in {
+            "three_bars": {"bars": 3},
+            "five_bars": {"bars": 5},
+            "down_stem": {"stem_dir": "down"},
+            "dotted": {"dots": "1"},
+            "grace": {"grace": "1"},
+            "raw_class_is_64th": {"note_cls": "note_64th"},
+        }.items():
+            with self.subTest(label=label):
+                mapped, _ = run(**kwargs)
+                self.assertEqual(mapped, {})
+        width = height = 200
+        note = raw(
+            "note_32nd", 100, 80, 120, 96, conf=0.47, stem_dir="up",
+        )
+        self.assertEqual(
+            producer._beam_layer_note_types([note], width, height, None), {},
+        )
+
     def test_highres_missing_64th_recovers_only_with_four_bars_and_two_backed_voices(self):
         def run(*, bars=4, voices=None, note_cls="note_64th", source="hi",
                 group_size=1, image=True, drop_positions=()):

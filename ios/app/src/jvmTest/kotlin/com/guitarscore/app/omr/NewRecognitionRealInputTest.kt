@@ -1321,6 +1321,60 @@ class NewRecognitionRealInputTest {
         })
     }
 
+    @Test
+    fun realP003S02FourUpwardPixelBeamsReconcileAllSixtyFourNotesToTwoFour() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice40/results/p003/p003-s02.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        assertEquals(2, line.measures.size)
+        assertEquals(listOf(32, 32), line.measures.map { it.events.size })
+        val events = line.measures.flatMap { it.events }
+        assertEquals(64, events.size)
+        assertTrue(events.all {
+            it.type == "64th" && it.duration == "1/16" &&
+                it.voice == "1" && it.onset != null
+        })
+        assertTrue(line.measures.all {
+            "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem" in it.warnings &&
+                "time_signature_derived_from_uniform_detected_durations_not_printed" in it.warnings
+        })
+        val second = line.measures[1].events.associateBy { it.id }
+        for ((id, onset) in mapOf(
+            "n033" to "0", "n045" to "3/4", "n049" to "1", "n061" to "7/4",
+        )) {
+            assertEquals("64th", second.getValue(id).type)
+            assertEquals("1/16", second.getValue(id).duration)
+            assertEquals(onset, second.getValue(id).onset)
+        }
+        assertEquals(0, line.uncertainties.count { it.id == "sem-time-fallback-001" })
+        assertEquals(1, line.uncertainties.count { it.id == "sem-time-derived-001" })
+        val missing = line.uncertainties.filter { it.id.startsWith("sem-missing-") }
+        assertEquals(setOf("n048", "n055", "n064"), missing.map { it.eventId }.toSet())
+
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)),
+            RasterPage(
+                page_id = "p003#p1", width_px = 4885, height_px = 710, dpi = 600,
+                format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+            ),
+            pageIndex = 0, elapsedMs = 123, rawAssetSha256 = "x".repeat(64),
+            width = 4885, height = 710,
+            title = "彝族舞曲 p003-s02 four upward pixel beams derive two-four",
+        ).page
+        assertEquals(64, proof.recognized_notes.size)
+        assertEquals(2, proof.score.measures.size)
+        assertTrue(proof.score.measures.all { it.duration_ticks == 960L })
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(64, scoreEvents.size)
+        assertTrue(scoreEvents.all { it.duration_tick == 30L })
+        assertTrue(proof.unparsed_symbols.any {
+            it.symbol_id == "new-p003-s02-sem-missing-001"
+        })
+    }
+
     private fun parserRational(value: String): Double {
         val parts = value.split("/")
         return if (parts.size == 1) parts[0].toDouble()

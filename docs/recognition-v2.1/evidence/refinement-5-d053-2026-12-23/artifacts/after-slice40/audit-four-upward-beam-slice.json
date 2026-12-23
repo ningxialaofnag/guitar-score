@@ -1,0 +1,7859 @@
+{
+  "scope": "D-053 slice 40: 52 raw 32nd/16th notes in four real systems have an upward stem connected to exactly four 5px+ solid beam bars; they are projected as 64th/1-16 while preserving every other event field. Three systems then total 2 quarter units in both measures and derive 2/4 with an explicit warning; p004-s01 remains uneven and keeps time fallback. Raw rows are not edited. D-053 remains running, not accepted.",
+  "expectations_pass": true,
+  "passed": 286,
+  "total": 286,
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "0096a6509bc09f26137fb14ca9e9cb0a779c7a8a86f379e72a6085ff58d70ef0",
+  "source_identity_after": "1c4beb8edee4417d1cca7a235286f8972c1fd1d0f2617d9e119a273a58905fc3",
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "bdb4fff44035f1c84bdb366e0efe937a01aa3073d7cf80756088ea8682346d0b",
+    "tools/local-pitch-detector/test_semantic_producer.py": "0f37e64d8313be8f36ddadd8d22ef4f48c1e4c1324b704cc266e55f7ebcb0a8c",
+    "tools/local-pitch-detector/lock.json": "70c24923b1dd6229ea3663829aa1d25b0ed45a8dcc9bdaba1aeca68aa45c1a15",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "7952af2f21abae04ec61a5feca8a089d6ca3a55946b5de830982c7899b762e64",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "753a8261089c7a6919beb60ae242f803e9434a78521932dd395023c91cf64d53"
+  },
+  "changed_systems": [
+    "p003/p003-s02.json",
+    "p003/p003-s03.json",
+    "p003/p003-s04.json",
+    "p004/p004-s01.json"
+  ],
+  "byte_identical_results": 25,
+  "global": {
+    "events_before": 1533,
+    "events_after": 1533,
+    "changed_fields": {
+      "duration": 52,
+      "type": 52,
+      "onset": 217
+    },
+    "null_type_before": 13,
+    "null_type_after": 13,
+    "null_onset_before": 138,
+    "null_onset_after": 138
+  },
+  "systems": {
+    "p003/p003-s02.json": {
+      "system_id": "p003-s02",
+      "changed_fields": {
+        "duration": 13,
+        "type": 13,
+        "onset": 62
+      },
+      "targets": [
+        {
+          "raw_index": 8,
+          "event_id": "n045",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.892,
+          "stem_dir": "both",
+          "raw_box": [
+            1683.0,
+            158.2,
+            1705.4,
+            173.7
+          ],
+          "raw_box_ink_lt128": 278,
+          "solution_count": 12,
+          "stem_x": 1703,
+          "reference_x": 1701,
+          "head_y": 157,
+          "top": 48,
+          "bars": [
+            [
+              50,
+              57,
+              8
+            ],
+            [
+              65,
+              72,
+              8
+            ],
+            [
+              81,
+              86,
+              6
+            ],
+            [
+              95,
+              102,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "13/16",
+          "new_onset": "3/4"
+        },
+        {
+          "raw_index": 34,
+          "event_id": "n029",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.727,
+          "stem_dir": "both",
+          "raw_box": [
+            1077.4,
+            150.8,
+            1100.4,
+            167.0
+          ],
+          "raw_box_ink_lt128": 271,
+          "solution_count": 8,
+          "stem_x": 1098,
+          "reference_x": 1096,
+          "head_y": 149,
+          "top": 16,
+          "bars": [
+            [
+              18,
+              25,
+              8
+            ],
+            [
+              34,
+              41,
+              8
+            ],
+            [
+              48,
+              55,
+              8
+            ],
+            [
+              63,
+              70,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "9/4",
+          "new_onset": "7/4"
+        },
+        {
+          "raw_index": 47,
+          "event_id": "n061",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.674,
+          "stem_dir": "both",
+          "raw_box": [
+            2206.7,
+            158.5,
+            2228.6,
+            173.6
+          ],
+          "raw_box_ink_lt128": 279,
+          "solution_count": 8,
+          "stem_x": 2226,
+          "reference_x": 2224,
+          "head_y": 157,
+          "top": 42,
+          "bars": [
+            [
+              43,
+              50,
+              8
+            ],
+            [
+              58,
+              66,
+              9
+            ],
+            [
+              72,
+              80,
+              9
+            ],
+            [
+              87,
+              94,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "2",
+          "new_onset": "7/4"
+        },
+        {
+          "raw_index": 48,
+          "event_id": "n021",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.666,
+          "stem_dir": "both",
+          "raw_box": [
+            813.5,
+            142.6,
+            836.2,
+            159.1
+          ],
+          "raw_box_ink_lt128": 339,
+          "solution_count": 12,
+          "stem_x": 834,
+          "reference_x": 832,
+          "head_y": 141,
+          "top": 24,
+          "bars": [
+            [
+              26,
+              33,
+              8
+            ],
+            [
+              40,
+              47,
+              8
+            ],
+            [
+              56,
+              63,
+              8
+            ],
+            [
+              71,
+              78,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "13/8",
+          "new_onset": "5/4"
+        },
+        {
+          "raw_index": 50,
+          "event_id": "n013",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.661,
+          "stem_dir": "both",
+          "raw_box": [
+            551.6,
+            142.3,
+            575.0,
+            158.8
+          ],
+          "raw_box_ink_lt128": 337,
+          "solution_count": 16,
+          "stem_x": 572,
+          "reference_x": 570,
+          "head_y": 141,
+          "top": 24,
+          "bars": [
+            [
+              26,
+              33,
+              8
+            ],
+            [
+              40,
+              48,
+              9
+            ],
+            [
+              55,
+              62,
+              8
+            ],
+            [
+              70,
+              78,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "7/8",
+          "new_onset": "3/4"
+        },
+        {
+          "raw_index": 53,
+          "event_id": "n025",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.597,
+          "stem_dir": "both",
+          "raw_box": [
+            947.2,
+            210.4,
+            969.5,
+            225.8
+          ],
+          "raw_box_ink_lt128": 267,
+          "solution_count": 12,
+          "stem_x": 967,
+          "reference_x": 965,
+          "head_y": 209,
+          "top": 20,
+          "bars": [
+            [
+              22,
+              29,
+              8
+            ],
+            [
+              36,
+              45,
+              10
+            ],
+            [
+              52,
+              59,
+              8
+            ],
+            [
+              67,
+              74,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "31/16",
+          "new_onset": "3/2"
+        },
+        {
+          "raw_index": 55,
+          "event_id": "n005",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.567,
+          "stem_dir": "both",
+          "raw_box": [
+            290.4,
+            142.8,
+            312.6,
+            159.4
+          ],
+          "raw_box_ink_lt128": 335,
+          "solution_count": 13,
+          "stem_x": 310,
+          "reference_x": 308,
+          "head_y": 141,
+          "top": 32,
+          "bars": [
+            [
+              34,
+              41,
+              8
+            ],
+            [
+              48,
+              56,
+              9
+            ],
+            [
+              63,
+              70,
+              8
+            ],
+            [
+              79,
+              85,
+              7
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/16",
+          "new_onset": "1/4"
+        },
+        {
+          "raw_index": 56,
+          "event_id": "n049",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.556,
+          "stem_dir": "both",
+          "raw_box": [
+            1813.9,
+            210.0,
+            1836.9,
+            225.9
+          ],
+          "raw_box_ink_lt128": 270,
+          "solution_count": 4,
+          "stem_x": 1834,
+          "reference_x": 1836,
+          "head_y": 209,
+          "top": 52,
+          "bars": [
+            [
+              55,
+              62,
+              8
+            ],
+            [
+              69,
+              78,
+              10
+            ],
+            [
+              83,
+              92,
+              10
+            ],
+            [
+              99,
+              106,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "9/8",
+          "new_onset": "1"
+        },
+        {
+          "raw_index": 58,
+          "event_id": "n053",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.502,
+          "stem_dir": "both",
+          "raw_box": [
+            1945.7,
+            158.6,
+            1967.9,
+            173.6
+          ],
+          "raw_box_ink_lt128": 280,
+          "solution_count": 12,
+          "stem_x": 1964,
+          "reference_x": 1962,
+          "head_y": 157,
+          "top": 50,
+          "bars": [
+            [
+              50,
+              58,
+              9
+            ],
+            [
+              66,
+              72,
+              7
+            ],
+            [
+              81,
+              88,
+              8
+            ],
+            [
+              95,
+              103,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "23/16",
+          "new_onset": "5/4"
+        },
+        {
+          "raw_index": 59,
+          "event_id": "n033",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.499,
+          "stem_dir": "both",
+          "raw_box": [
+            1290.3,
+            210.1,
+            1312.9,
+            226.1
+          ],
+          "raw_box_ink_lt128": 269,
+          "solution_count": 7,
+          "stem_x": 1310,
+          "reference_x": 1312,
+          "head_y": 209,
+          "top": 61,
+          "bars": [
+            [
+              62,
+              70,
+              9
+            ],
+            [
+              75,
+              84,
+              10
+            ],
+            [
+              91,
+              100,
+              10
+            ],
+            [
+              105,
+              115,
+              11
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "0",
+          "new_onset": "0"
+        },
+        {
+          "raw_index": 64,
+          "event_id": "n017",
+          "raw_cls": "note_16th",
+          "raw_confidence": 0.447,
+          "stem_dir": "both",
+          "raw_box": [
+            682.9,
+            210.2,
+            705.4,
+            225.9
+          ],
+          "raw_box_ink_lt128": 270,
+          "solution_count": 7,
+          "stem_x": 703,
+          "reference_x": 705,
+          "head_y": 209,
+          "top": 28,
+          "bars": [
+            [
+              30,
+              37,
+              8
+            ],
+            [
+              44,
+              52,
+              9
+            ],
+            [
+              59,
+              68,
+              10
+            ],
+            [
+              73,
+              82,
+              10
+            ]
+          ],
+          "old_type": "16th",
+          "old_duration": "1/4",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "19/16",
+          "new_onset": "1"
+        },
+        {
+          "raw_index": 66,
+          "event_id": "n001",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.428,
+          "stem_dir": "both",
+          "raw_box": [
+            159.4,
+            210.3,
+            181.1,
+            226.1
+          ],
+          "raw_box_ink_lt128": 264,
+          "solution_count": 4,
+          "stem_x": 180,
+          "reference_x": 182,
+          "head_y": 209,
+          "top": 36,
+          "bars": [
+            [
+              38,
+              45,
+              8
+            ],
+            [
+              52,
+              59,
+              8
+            ],
+            [
+              67,
+              74,
+              8
+            ],
+            [
+              81,
+              88,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "0",
+          "new_onset": "0"
+        },
+        {
+          "raw_index": 67,
+          "event_id": "n030",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.415,
+          "stem_dir": "up",
+          "raw_box": [
+            1111.0,
+            113.8,
+            1133.0,
+            130.4
+          ],
+          "raw_box_ink_lt128": 263,
+          "solution_count": 11,
+          "stem_x": 1130,
+          "reference_x": 1128,
+          "head_y": 112,
+          "top": 15,
+          "bars": [
+            [
+              18,
+              25,
+              8
+            ],
+            [
+              32,
+              39,
+              8
+            ],
+            [
+              46,
+              54,
+              9
+            ],
+            [
+              62,
+              69,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "19/8",
+          "new_onset": "29/16"
+        }
+      ],
+      "other_raw_short_rows_not_reconciled": [],
+      "quarter_units": {
+        "before": [
+          "21/8",
+          "37/16"
+        ],
+        "after": [
+          "2",
+          "2"
+        ]
+      },
+      "time": {
+        "before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "after": {
+          "beats": 2,
+          "beat_type": 4
+        }
+      },
+      "derived_2_4": true,
+      "uncertainty_ids": [
+        "u038",
+        "u051",
+        "sem-missing-001",
+        "sem-missing-002",
+        "sem-missing-003",
+        "sem-time-derived-001",
+        "sem-key-fallback-001"
+      ],
+      "raw_evidence": {
+        "raw_sha256": "8e46c2b225849df8ba317d64e9ad61c50c7764e7b139a11bf4edb093381fff60",
+        "normalized_png_sha256": "3185eec6e2f45e247c001d290ce0fb56dc8e4bdfef2d3e3e444f6471f4a5b89f",
+        "decoded_gray_sha256": "c4340910294373ffdab33394a98d194bd74aed5b9dc9407f31371ac01f683bf8",
+        "normalized_size": [
+          2380,
+          346
+        ]
+      }
+    },
+    "p003/p003-s03.json": {
+      "system_id": "p003-s03",
+      "changed_fields": {
+        "duration": 15,
+        "type": 15,
+        "onset": 58
+      },
+      "targets": [
+        {
+          "raw_index": 6,
+          "event_id": "n045",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.913,
+          "stem_dir": "both",
+          "raw_box": [
+            1682.7,
+            126.9,
+            1705.6,
+            143.5
+          ],
+          "raw_box_ink_lt128": 330,
+          "solution_count": 8,
+          "stem_x": 1703,
+          "reference_x": 1701,
+          "head_y": 125,
+          "top": 18,
+          "bars": [
+            [
+              18,
+              25,
+              8
+            ],
+            [
+              34,
+              41,
+              8
+            ],
+            [
+              48,
+              55,
+              8
+            ],
+            [
+              63,
+              70,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "7/8",
+          "new_onset": "3/4"
+        },
+        {
+          "raw_index": 9,
+          "event_id": "n053",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.889,
+          "stem_dir": "both",
+          "raw_box": [
+            1944.1,
+            127.2,
+            1967.5,
+            142.9
+          ],
+          "raw_box_ink_lt128": 308,
+          "solution_count": 11,
+          "stem_x": 1964,
+          "reference_x": 1962,
+          "head_y": 126,
+          "top": 24,
+          "bars": [
+            [
+              26,
+              33,
+              8
+            ],
+            [
+              40,
+              49,
+              10
+            ],
+            [
+              56,
+              64,
+              9
+            ],
+            [
+              71,
+              78,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "3/2",
+          "new_onset": "5/4"
+        },
+        {
+          "raw_index": 16,
+          "event_id": "n009",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.841,
+          "stem_dir": "both",
+          "raw_box": [
+            421.3,
+            155.4,
+            444.0,
+            172.3
+          ],
+          "raw_box_ink_lt128": 284,
+          "solution_count": 8,
+          "stem_x": 442,
+          "reference_x": 440,
+          "head_y": 154,
+          "top": 28,
+          "bars": [
+            [
+              30,
+              37,
+              8
+            ],
+            [
+              45,
+              52,
+              8
+            ],
+            [
+              59,
+              66,
+              8
+            ],
+            [
+              74,
+              82,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/8",
+          "new_onset": "1/2"
+        },
+        {
+          "raw_index": 22,
+          "event_id": "n029",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.826,
+          "stem_dir": "both",
+          "raw_box": [
+            1078.4,
+            126.8,
+            1100.6,
+            143.8
+          ],
+          "raw_box_ink_lt128": 325,
+          "solution_count": 8,
+          "stem_x": 1098,
+          "reference_x": 1096,
+          "head_y": 125,
+          "top": 22,
+          "bars": [
+            [
+              24,
+              31,
+              8
+            ],
+            [
+              38,
+              45,
+              8
+            ],
+            [
+              54,
+              60,
+              7
+            ],
+            [
+              68,
+              76,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "35/16",
+          "new_onset": "7/4"
+        },
+        {
+          "raw_index": 27,
+          "event_id": "n017",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.802,
+          "stem_dir": "both",
+          "raw_box": [
+            683.1,
+            155.5,
+            705.3,
+            172.0
+          ],
+          "raw_box_ink_lt128": 289,
+          "solution_count": 6,
+          "stem_x": 703,
+          "reference_x": 706,
+          "head_y": 154,
+          "top": 34,
+          "bars": [
+            [
+              35,
+              42,
+              8
+            ],
+            [
+              50,
+              57,
+              8
+            ],
+            [
+              65,
+              71,
+              7
+            ],
+            [
+              79,
+              86,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/4",
+          "new_onset": "1"
+        },
+        {
+          "raw_index": 28,
+          "event_id": "n049",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.799,
+          "stem_dir": "both",
+          "raw_box": [
+            1813.6,
+            134.1,
+            1836.2,
+            150.1
+          ],
+          "raw_box_ink_lt128": 261,
+          "solution_count": 4,
+          "stem_x": 1834,
+          "reference_x": 1836,
+          "head_y": 133,
+          "top": 28,
+          "bars": [
+            [
+              30,
+              37,
+              8
+            ],
+            [
+              44,
+              52,
+              9
+            ],
+            [
+              59,
+              68,
+              10
+            ],
+            [
+              74,
+              82,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "19/16",
+          "new_onset": "1"
+        },
+        {
+          "raw_index": 35,
+          "event_id": "n061",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.78,
+          "stem_dir": "both",
+          "raw_box": [
+            2206.8,
+            133.6,
+            2228.7,
+            150.0
+          ],
+          "raw_box_ink_lt128": 275,
+          "solution_count": 8,
+          "stem_x": 2226,
+          "reference_x": 2224,
+          "head_y": 132,
+          "top": 16,
+          "bars": [
+            [
+              18,
+              25,
+              8
+            ],
+            [
+              34,
+              41,
+              8
+            ],
+            [
+              48,
+              56,
+              9
+            ],
+            [
+              62,
+              70,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "17/8",
+          "new_onset": "7/4"
+        },
+        {
+          "raw_index": 36,
+          "event_id": "n001",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.78,
+          "stem_dir": "both",
+          "raw_box": [
+            159.5,
+            156.2,
+            181.2,
+            172.0
+          ],
+          "raw_box_ink_lt128": 283,
+          "solution_count": 4,
+          "stem_x": 180,
+          "reference_x": 182,
+          "head_y": 155,
+          "top": 36,
+          "bars": [
+            [
+              38,
+              45,
+              8
+            ],
+            [
+              52,
+              59,
+              8
+            ],
+            [
+              67,
+              74,
+              8
+            ],
+            [
+              81,
+              90,
+              10
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "0",
+          "new_onset": "0"
+        },
+        {
+          "raw_index": 43,
+          "event_id": "n021",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.76,
+          "stem_dir": "both",
+          "raw_box": [
+            814.0,
+            126.9,
+            836.7,
+            143.6
+          ],
+          "raw_box_ink_lt128": 318,
+          "solution_count": 10,
+          "stem_x": 834,
+          "reference_x": 832,
+          "head_y": 125,
+          "top": 30,
+          "bars": [
+            [
+              32,
+              37,
+              6
+            ],
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              61,
+              68,
+              8
+            ],
+            [
+              77,
+              82,
+              6
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "25/16",
+          "new_onset": "5/4"
+        },
+        {
+          "raw_index": 51,
+          "event_id": "n037",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.728,
+          "stem_dir": "both",
+          "raw_box": [
+            1421.5,
+            126.9,
+            1444.0,
+            143.6
+          ],
+          "raw_box_ink_lt128": 322,
+          "solution_count": 4,
+          "stem_x": 1443,
+          "reference_x": 1441,
+          "head_y": 125,
+          "top": 24,
+          "bars": [
+            [
+              26,
+              33,
+              8
+            ],
+            [
+              40,
+              49,
+              10
+            ],
+            [
+              56,
+              64,
+              9
+            ],
+            [
+              71,
+              78,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "1/4",
+          "new_onset": "1/4"
+        },
+        {
+          "raw_index": 56,
+          "event_id": "n005",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.711,
+          "stem_dir": "both",
+          "raw_box": [
+            290.7,
+            127.1,
+            312.4,
+            143.2
+          ],
+          "raw_box_ink_lt128": 300,
+          "solution_count": 13,
+          "stem_x": 310,
+          "reference_x": 308,
+          "head_y": 126,
+          "top": 32,
+          "bars": [
+            [
+              34,
+              41,
+              8
+            ],
+            [
+              48,
+              56,
+              9
+            ],
+            [
+              64,
+              71,
+              8
+            ],
+            [
+              79,
+              85,
+              7
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/16",
+          "new_onset": "1/4"
+        },
+        {
+          "raw_index": 57,
+          "event_id": "n057",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.693,
+          "stem_dir": "both",
+          "raw_box": [
+            2075.5,
+            149.3,
+            2097.6,
+            165.6
+          ],
+          "raw_box_ink_lt128": 265,
+          "solution_count": 8,
+          "stem_x": 2096,
+          "reference_x": 2094,
+          "head_y": 148,
+          "top": 22,
+          "bars": [
+            [
+              22,
+              29,
+              8
+            ],
+            [
+              38,
+              45,
+              8
+            ],
+            [
+              53,
+              59,
+              7
+            ],
+            [
+              67,
+              74,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "29/16",
+          "new_onset": "3/2"
+        },
+        {
+          "raw_index": 60,
+          "event_id": "n041",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.666,
+          "stem_dir": "both",
+          "raw_box": [
+            1552.0,
+            149.3,
+            1574.2,
+            165.9
+          ],
+          "raw_box_ink_lt128": 268,
+          "solution_count": 12,
+          "stem_x": 1572,
+          "reference_x": 1570,
+          "head_y": 148,
+          "top": 21,
+          "bars": [
+            [
+              22,
+              29,
+              8
+            ],
+            [
+              38,
+              45,
+              8
+            ],
+            [
+              53,
+              59,
+              7
+            ],
+            [
+              67,
+              74,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "9/16",
+          "new_onset": "1/2"
+        },
+        {
+          "raw_index": 68,
+          "event_id": "n025",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.596,
+          "stem_dir": "both",
+          "raw_box": [
+            947.5,
+            178.8,
+            970.0,
+            194.3
+          ],
+          "raw_box_ink_lt128": 275,
+          "solution_count": 12,
+          "stem_x": 967,
+          "reference_x": 965,
+          "head_y": 177,
+          "top": 26,
+          "bars": [
+            [
+              28,
+              35,
+              8
+            ],
+            [
+              42,
+              49,
+              8
+            ],
+            [
+              57,
+              64,
+              8
+            ],
+            [
+              72,
+              80,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "15/8",
+          "new_onset": "3/2"
+        },
+        {
+          "raw_index": 71,
+          "event_id": "n013",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.556,
+          "stem_dir": "both",
+          "raw_box": [
+            552.0,
+            111.2,
+            574.4,
+            127.5
+          ],
+          "raw_box_ink_lt128": 335,
+          "solution_count": 16,
+          "stem_x": 572,
+          "reference_x": 570,
+          "head_y": 110,
+          "top": 24,
+          "bars": [
+            [
+              26,
+              33,
+              8
+            ],
+            [
+              40,
+              48,
+              9
+            ],
+            [
+              56,
+              63,
+              8
+            ],
+            [
+              70,
+              78,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "15/16",
+          "new_onset": "3/4"
+        }
+      ],
+      "other_raw_short_rows_not_reconciled": [],
+      "quarter_units": {
+        "before": [
+          "5/2",
+          "39/16"
+        ],
+        "after": [
+          "2",
+          "2"
+        ]
+      },
+      "time": {
+        "before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "after": {
+          "beats": 2,
+          "beat_type": 4
+        }
+      },
+      "derived_2_4": true,
+      "uncertainty_ids": [
+        "sem-time-derived-001",
+        "sem-key-fallback-001"
+      ],
+      "raw_evidence": {
+        "raw_sha256": "a3527441d731ce2364458fedf850475268050c2349afb6ff413620ca60931f1b",
+        "normalized_png_sha256": "25b6591ad5ae1a460d1bb5bdb6422a269109697f79f138fa64ceb5787138bdb6",
+        "decoded_gray_sha256": "82f6150e8def9875168c860fb55e0d97b9f5ac774715e5199e8415fcdd36b32c",
+        "normalized_size": [
+          2380,
+          314
+        ]
+      }
+    },
+    "p003/p003-s04.json": {
+      "system_id": "p003-s04",
+      "changed_fields": {
+        "duration": 18,
+        "type": 18,
+        "onset": 62
+      },
+      "targets": [
+        {
+          "raw_index": 7,
+          "event_id": "n045",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.834,
+          "stem_dir": "both",
+          "raw_box": [
+            1682.7,
+            168.6,
+            1706.1,
+            185.6
+          ],
+          "raw_box_ink_lt128": 271,
+          "solution_count": 8,
+          "stem_x": 1703,
+          "reference_x": 1701,
+          "head_y": 167,
+          "top": 15,
+          "bars": [
+            [
+              17,
+              23,
+              7
+            ],
+            [
+              32,
+              39,
+              8
+            ],
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              61,
+              67,
+              7
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "15/16",
+          "new_onset": "3/4"
+        },
+        {
+          "raw_index": 12,
+          "event_id": "n053",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.8,
+          "stem_dir": "both",
+          "raw_box": [
+            1944.1,
+            117.1,
+            1967.5,
+            132.8
+          ],
+          "raw_box_ink_lt128": 308,
+          "solution_count": 12,
+          "stem_x": 1964,
+          "reference_x": 1962,
+          "head_y": 116,
+          "top": 24,
+          "bars": [
+            [
+              24,
+              31,
+              8
+            ],
+            [
+              40,
+              47,
+              8
+            ],
+            [
+              54,
+              61,
+              8
+            ],
+            [
+              68,
+              76,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "13/8",
+          "new_onset": "5/4"
+        },
+        {
+          "raw_index": 29,
+          "event_id": "n029",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.753,
+          "stem_dir": "both",
+          "raw_box": [
+            1078.0,
+            138.8,
+            1100.9,
+            155.8
+          ],
+          "raw_box_ink_lt128": 270,
+          "solution_count": 8,
+          "stem_x": 1098,
+          "reference_x": 1096,
+          "head_y": 137,
+          "top": 15,
+          "bars": [
+            [
+              16,
+              23,
+              8
+            ],
+            [
+              32,
+              39,
+              8
+            ],
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              61,
+              68,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "9/4",
+          "new_onset": "7/4"
+        },
+        {
+          "raw_index": 32,
+          "event_id": "n009",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.745,
+          "stem_dir": "both",
+          "raw_box": [
+            421.3,
+            138.3,
+            444.1,
+            156.0
+          ],
+          "raw_box_ink_lt128": 280,
+          "solution_count": 8,
+          "stem_x": 442,
+          "reference_x": 440,
+          "head_y": 137,
+          "top": 20,
+          "bars": [
+            [
+              20,
+              27,
+              8
+            ],
+            [
+              36,
+              43,
+              8
+            ],
+            [
+              50,
+              58,
+              9
+            ],
+            [
+              65,
+              72,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/8",
+          "new_onset": "1/2"
+        },
+        {
+          "raw_index": 40,
+          "event_id": "n021",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.707,
+          "stem_dir": "both",
+          "raw_box": [
+            814.0,
+            117.1,
+            837.0,
+            132.8
+          ],
+          "raw_box_ink_lt128": 296,
+          "solution_count": 12,
+          "stem_x": 834,
+          "reference_x": 832,
+          "head_y": 116,
+          "top": 24,
+          "bars": [
+            [
+              24,
+              31,
+              8
+            ],
+            [
+              40,
+              47,
+              8
+            ],
+            [
+              54,
+              61,
+              8
+            ],
+            [
+              68,
+              76,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "25/16",
+          "new_onset": "5/4"
+        },
+        {
+          "raw_index": 41,
+          "event_id": "n017",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.706,
+          "stem_dir": "both",
+          "raw_box": [
+            682.6,
+            146.7,
+            705.3,
+            163.0
+          ],
+          "raw_box_ink_lt128": 301,
+          "solution_count": 7,
+          "stem_x": 703,
+          "reference_x": 705,
+          "head_y": 145,
+          "top": 28,
+          "bars": [
+            [
+              28,
+              35,
+              8
+            ],
+            [
+              42,
+              51,
+              10
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              72,
+              80,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/4",
+          "new_onset": "1"
+        },
+        {
+          "raw_index": 42,
+          "event_id": "n033",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.702,
+          "stem_dir": "both",
+          "raw_box": [
+            1290.5,
+            146.7,
+            1312.9,
+            162.8
+          ],
+          "raw_box_ink_lt128": 300,
+          "solution_count": 7,
+          "stem_x": 1310,
+          "reference_x": 1312,
+          "head_y": 145,
+          "top": 27,
+          "bars": [
+            [
+              28,
+              36,
+              9
+            ],
+            [
+              42,
+              51,
+              10
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              72,
+              80,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "0",
+          "new_onset": "0"
+        },
+        {
+          "raw_index": 48,
+          "event_id": "n025",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.685,
+          "stem_dir": "both",
+          "raw_box": [
+            947.0,
+            169.2,
+            969.5,
+            185.0
+          ],
+          "raw_box_ink_lt128": 273,
+          "solution_count": 12,
+          "stem_x": 967,
+          "reference_x": 965,
+          "head_y": 168,
+          "top": 20,
+          "bars": [
+            [
+              20,
+              27,
+              8
+            ],
+            [
+              36,
+              43,
+              8
+            ],
+            [
+              50,
+              57,
+              8
+            ],
+            [
+              64,
+              72,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "15/8",
+          "new_onset": "3/2"
+        },
+        {
+          "raw_index": 50,
+          "event_id": "n001",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.683,
+          "stem_dir": "both",
+          "raw_box": [
+            159.2,
+            146.8,
+            181.3,
+            162.9
+          ],
+          "raw_box_ink_lt128": 303,
+          "solution_count": 4,
+          "stem_x": 180,
+          "reference_x": 182,
+          "head_y": 145,
+          "top": 27,
+          "bars": [
+            [
+              28,
+              35,
+              8
+            ],
+            [
+              42,
+              51,
+              10
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              73,
+              80,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "0",
+          "new_onset": "0"
+        },
+        {
+          "raw_index": 51,
+          "event_id": "n049",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.682,
+          "stem_dir": "both",
+          "raw_box": [
+            1813.2,
+            146.7,
+            1836.6,
+            162.8
+          ],
+          "raw_box_ink_lt128": 300,
+          "solution_count": 4,
+          "stem_x": 1834,
+          "reference_x": 1836,
+          "head_y": 145,
+          "top": 27,
+          "bars": [
+            [
+              28,
+              35,
+              8
+            ],
+            [
+              42,
+              51,
+              10
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              72,
+              80,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "21/16",
+          "new_onset": "1"
+        },
+        {
+          "raw_index": 54,
+          "event_id": "n013",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.678,
+          "stem_dir": "both",
+          "raw_box": [
+            551.9,
+            102.3,
+            574.5,
+            118.5
+          ],
+          "raw_box_ink_lt128": 308,
+          "solution_count": 16,
+          "stem_x": 572,
+          "reference_x": 570,
+          "head_y": 101,
+          "top": 15,
+          "bars": [
+            [
+              17,
+              23,
+              7
+            ],
+            [
+              32,
+              39,
+              8
+            ],
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              61,
+              68,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "15/16",
+          "new_onset": "3/4"
+        },
+        {
+          "raw_index": 55,
+          "event_id": "n005",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.676,
+          "stem_dir": "both",
+          "raw_box": [
+            290.4,
+            117.1,
+            312.3,
+            133.6
+          ],
+          "raw_box_ink_lt128": 304,
+          "solution_count": 16,
+          "stem_x": 310,
+          "reference_x": 308,
+          "head_y": 116,
+          "top": 24,
+          "bars": [
+            [
+              24,
+              32,
+              9
+            ],
+            [
+              40,
+              47,
+              8
+            ],
+            [
+              54,
+              61,
+              8
+            ],
+            [
+              68,
+              76,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/16",
+          "new_onset": "1/4"
+        },
+        {
+          "raw_index": 64,
+          "event_id": "n041",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.555,
+          "stem_dir": "both",
+          "raw_box": [
+            1552.4,
+            154.0,
+            1574.3,
+            169.9
+          ],
+          "raw_box_ink_lt128": 263,
+          "solution_count": 12,
+          "stem_x": 1572,
+          "reference_x": 1570,
+          "head_y": 153,
+          "top": 20,
+          "bars": [
+            [
+              20,
+              27,
+              8
+            ],
+            [
+              36,
+              43,
+              8
+            ],
+            [
+              50,
+              57,
+              8
+            ],
+            [
+              65,
+              72,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/8",
+          "new_onset": "1/2"
+        },
+        {
+          "raw_index": 68,
+          "event_id": "n032",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.505,
+          "stem_dir": "up",
+          "raw_box": [
+            1177.8,
+            101.8,
+            1199.6,
+            119.4
+          ],
+          "raw_box_ink_lt128": 315,
+          "solution_count": 4,
+          "stem_x": 1197,
+          "reference_x": 1195,
+          "head_y": 100,
+          "top": 13,
+          "bars": [
+            [
+              14,
+              21,
+              8
+            ],
+            [
+              28,
+              35,
+              8
+            ],
+            [
+              44,
+              51,
+              8
+            ],
+            [
+              58,
+              65,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/2",
+          "new_onset": "31/16"
+        },
+        {
+          "raw_index": 69,
+          "event_id": "n037",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.491,
+          "stem_dir": "both",
+          "raw_box": [
+            1421.3,
+            116.9,
+            1444.1,
+            133.5
+          ],
+          "raw_box_ink_lt128": 320,
+          "solution_count": 4,
+          "stem_x": 1443,
+          "reference_x": 1441,
+          "head_y": 115,
+          "top": 24,
+          "bars": [
+            [
+              24,
+              32,
+              9
+            ],
+            [
+              40,
+              47,
+              8
+            ],
+            [
+              54,
+              61,
+              8
+            ],
+            [
+              68,
+              76,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/16",
+          "new_onset": "1/4"
+        },
+        {
+          "raw_index": 72,
+          "event_id": "n061",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.463,
+          "stem_dir": "both",
+          "raw_box": [
+            2206.5,
+            168.8,
+            2228.9,
+            185.1
+          ],
+          "raw_box_ink_lt128": 274,
+          "solution_count": 8,
+          "stem_x": 2226,
+          "reference_x": 2224,
+          "head_y": 167,
+          "top": 15,
+          "bars": [
+            [
+              17,
+              23,
+              7
+            ],
+            [
+              32,
+              39,
+              8
+            ],
+            [
+              46,
+              53,
+              8
+            ],
+            [
+              61,
+              68,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "35/16",
+          "new_onset": "7/4"
+        },
+        {
+          "raw_index": 73,
+          "event_id": "n048",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.454,
+          "stem_dir": "up",
+          "raw_box": [
+            1779.9,
+            94.6,
+            1802.6,
+            110.6
+          ],
+          "raw_box_ink_lt128": 241,
+          "solution_count": 4,
+          "stem_x": 1800,
+          "reference_x": 1798,
+          "head_y": 93,
+          "top": 13,
+          "bars": [
+            [
+              14,
+              21,
+              8
+            ],
+            [
+              28,
+              37,
+              10
+            ],
+            [
+              44,
+              51,
+              8
+            ],
+            [
+              58,
+              65,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "19/16",
+          "new_onset": "15/16"
+        },
+        {
+          "raw_index": 75,
+          "event_id": "n028",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.428,
+          "stem_dir": "up",
+          "raw_box": [
+            1045.0,
+            117.3,
+            1066.3,
+            133.0
+          ],
+          "raw_box_ink_lt128": 286,
+          "solution_count": 8,
+          "stem_x": 1063,
+          "reference_x": 1061,
+          "head_y": 116,
+          "top": 17,
+          "bars": [
+            [
+              18,
+              25,
+              8
+            ],
+            [
+              32,
+              39,
+              8
+            ],
+            [
+              48,
+              55,
+              8
+            ],
+            [
+              62,
+              69,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "17/8",
+          "new_onset": "27/16"
+        }
+      ],
+      "other_raw_short_rows_not_reconciled": [],
+      "quarter_units": {
+        "before": [
+          "21/8",
+          "5/2"
+        ],
+        "after": [
+          "2",
+          "2"
+        ]
+      },
+      "time": {
+        "before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "after": {
+          "beats": 2,
+          "beat_type": 4
+        }
+      },
+      "derived_2_4": true,
+      "uncertainty_ids": [
+        "sem-time-derived-001",
+        "sem-key-fallback-001"
+      ],
+      "raw_evidence": {
+        "raw_sha256": "56a836ecdd562e56081905ca8cbb6ae843bec39bf3b94200989ff39046345339",
+        "normalized_png_sha256": "5ce36167ccb0bacafda85b37ccd464d9b973f656a91eda099c4334b6a0542ba5",
+        "decoded_gray_sha256": "6a82da485fc59107559a773e2af806c7893f0a85429a184f1f51f877dfd67a0b",
+        "normalized_size": [
+          2380,
+          299
+        ]
+      }
+    },
+    "p004/p004-s01.json": {
+      "system_id": "p004-s01",
+      "changed_fields": {
+        "duration": 6,
+        "type": 6,
+        "onset": 35
+      },
+      "targets": [
+        {
+          "raw_index": 12,
+          "event_id": "n013",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.794,
+          "stem_dir": "both",
+          "raw_box": [
+            552.1,
+            108.9,
+            574.6,
+            125.0
+          ],
+          "raw_box_ink_lt128": 322,
+          "solution_count": 16,
+          "stem_x": 572,
+          "reference_x": 570,
+          "head_y": 107,
+          "top": 16,
+          "bars": [
+            [
+              16,
+              23,
+              8
+            ],
+            [
+              32,
+              39,
+              8
+            ],
+            [
+              46,
+              54,
+              9
+            ],
+            [
+              60,
+              68,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "15/16",
+          "new_onset": "3/4"
+        },
+        {
+          "raw_index": 15,
+          "event_id": "n005",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.749,
+          "stem_dir": "both",
+          "raw_box": [
+            290.8,
+            131.4,
+            312.4,
+            146.8
+          ],
+          "raw_box_ink_lt128": 257,
+          "solution_count": 12,
+          "stem_x": 310,
+          "reference_x": 308,
+          "head_y": 130,
+          "top": 24,
+          "bars": [
+            [
+              24,
+              31,
+              8
+            ],
+            [
+              40,
+              46,
+              7
+            ],
+            [
+              54,
+              61,
+              8
+            ],
+            [
+              69,
+              76,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/16",
+          "new_onset": "1/4"
+        },
+        {
+          "raw_index": 24,
+          "event_id": "n046",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.678,
+          "stem_dir": "both",
+          "raw_box": [
+            2075.1,
+            131.1,
+            2097.2,
+            146.9
+          ],
+          "raw_box_ink_lt128": 252,
+          "solution_count": 8,
+          "stem_x": 2096,
+          "reference_x": 2094,
+          "head_y": 130,
+          "top": 34,
+          "bars": [
+            [
+              36,
+              43,
+              8
+            ],
+            [
+              50,
+              57,
+              8
+            ],
+            [
+              65,
+              72,
+              8
+            ],
+            [
+              79,
+              86,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "13/8",
+          "new_onset": "25/16"
+        },
+        {
+          "raw_index": 35,
+          "event_id": "n001",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.614,
+          "stem_dir": "both",
+          "raw_box": [
+            158.8,
+            161.0,
+            181.1,
+            176.9
+          ],
+          "raw_box_ink_lt128": 260,
+          "solution_count": 4,
+          "stem_x": 180,
+          "reference_x": 182,
+          "head_y": 160,
+          "top": 28,
+          "bars": [
+            [
+              28,
+              35,
+              8
+            ],
+            [
+              42,
+              49,
+              8
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              72,
+              80,
+              9
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "0",
+          "new_onset": "0"
+        },
+        {
+          "raw_index": 37,
+          "event_id": "n009",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.607,
+          "stem_dir": "both",
+          "raw_box": [
+            421.5,
+            109.1,
+            443.6,
+            125.4
+          ],
+          "raw_box_ink_lt128": 297,
+          "solution_count": 8,
+          "stem_x": 442,
+          "reference_x": 440,
+          "head_y": 108,
+          "top": 20,
+          "bars": [
+            [
+              20,
+              28,
+              9
+            ],
+            [
+              36,
+              42,
+              7
+            ],
+            [
+              50,
+              57,
+              8
+            ],
+            [
+              65,
+              72,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "5/8",
+          "new_onset": "1/2"
+        },
+        {
+          "raw_index": 51,
+          "event_id": "n038",
+          "raw_cls": "note_32nd",
+          "raw_confidence": 0.549,
+          "stem_dir": "both",
+          "raw_box": [
+            1813.3,
+            131.3,
+            1836.2,
+            146.9
+          ],
+          "raw_box_ink_lt128": 257,
+          "solution_count": 7,
+          "stem_x": 1834,
+          "reference_x": 1836,
+          "head_y": 130,
+          "top": 42,
+          "bars": [
+            [
+              43,
+              50,
+              8
+            ],
+            [
+              58,
+              65,
+              8
+            ],
+            [
+              72,
+              80,
+              9
+            ],
+            [
+              87,
+              94,
+              8
+            ]
+          ],
+          "old_type": "32nd",
+          "old_duration": "1/8",
+          "new_type": "64th",
+          "new_duration": "1/16",
+          "old_onset": "17/16",
+          "new_onset": "17/16"
+        }
+      ],
+      "other_raw_short_rows_not_reconciled": [
+        {
+          "raw_index": 9,
+          "event_id": "n020",
+          "cls": "note_16th",
+          "stem_dir": "up",
+          "solution_count": 0,
+          "current_type": "16th"
+        },
+        {
+          "raw_index": 10,
+          "event_id": "n021",
+          "cls": "note_16th",
+          "stem_dir": "up",
+          "solution_count": 0,
+          "current_type": "16th"
+        },
+        {
+          "raw_index": 43,
+          "event_id": "n037",
+          "cls": "note_32nd",
+          "stem_dir": "up",
+          "solution_count": 0,
+          "current_type": "32nd"
+        },
+        {
+          "raw_index": 63,
+          "event_id": "n017",
+          "cls": "note_16th",
+          "stem_dir": "up",
+          "solution_count": 0,
+          "current_type": "16th"
+        },
+        {
+          "raw_index": 64,
+          "event_id": "n019",
+          "cls": "note_32nd",
+          "stem_dir": "up",
+          "solution_count": 0,
+          "current_type": "32nd"
+        }
+      ],
+      "quarter_units": {
+        "before": [
+          "51/16",
+          "35/16"
+        ],
+        "after": [
+          "47/16",
+          "33/16"
+        ]
+      },
+      "time": {
+        "before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "after": {
+          "beats": 4,
+          "beat_type": 4
+        }
+      },
+      "derived_2_4": false,
+      "uncertainty_ids": [
+        "sem-time-fallback-001",
+        "sem-key-fallback-001"
+      ],
+      "raw_evidence": {
+        "raw_sha256": "8ab7a5a5477dc060b02f954d79ea71958253a5dbd1fa4edeb116237d351b7f79",
+        "normalized_png_sha256": "cd48d52ee19f8376dcdc6fe57cec5e69de1aa7db023b987f64cfcb5fa664f02d",
+        "decoded_gray_sha256": "7d03c5e6eda0bf2cb73c447d542b92c73123436a77fd7edfb231da0431e73971",
+        "normalized_size": [
+          2380,
+          287
+        ]
+      }
+    }
+  },
+  "tests": {
+    "python": {
+      "tests": 89,
+      "status": "OK"
+    },
+    "app_jvm": {
+      "files": 112,
+      "tests": 908,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "cli": {
+      "files": 8,
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ios_simulator_compile": "BUILD SUCCESSFUL"
+  },
+  "evidence": {
+    "schema_report_sha256": "341d021bbe228d9518f1f5bb715bdd37f22d56c7dd1f6b8b5151269cfc8820f7",
+    "python_log_sha256": "9c8e21417d127258ef5baa4cc48a231e2a073a03b5cb205d565126cad6da1f4f",
+    "gradle_log_sha256": "494b6a5f1883b290ff81a5c3ec6e3b9a89dd78fa69050af8a36a6418dc9527a9"
+  },
+  "checks": [
+    {
+      "name": "lock uses the new source identity",
+      "pass": true,
+      "detail": "1c4beb8edee4417d1cca7a235286f8972c1fd1d0f2617d9e119a273a58905fc3"
+    },
+    {
+      "name": "App host constant uses the new identity and not the prior one",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "weights and params unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "archived worker identity equals lock identity",
+      "pass": true,
+      "detail": "1c4beb8edee4417d1cca7a235286f8972c1fd1d0f2617d9e119a273a58905fc3"
+    },
+    {
+      "name": "p003-s02 normalized grayscale PNG is 2380 wide and bounds match the manifest crop",
+      "pass": true,
+      "detail": [
+        2380,
+        346,
+        [
+          4885,
+          710
+        ]
+      ]
+    },
+    {
+      "name": "p003-s02 raw and normalized bytes match the already-retained real evidence",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s03 normalized grayscale PNG is 2380 wide and bounds match the manifest crop",
+      "pass": true,
+      "detail": [
+        2380,
+        314,
+        [
+          4885,
+          644
+        ]
+      ]
+    },
+    {
+      "name": "p003-s03 raw and normalized bytes match the already-retained real evidence",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s04 normalized grayscale PNG is 2380 wide and bounds match the manifest crop",
+      "pass": true,
+      "detail": [
+        2380,
+        299,
+        [
+          4885,
+          614
+        ]
+      ]
+    },
+    {
+      "name": "p003-s04 raw and normalized bytes match the already-retained real evidence",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s01 normalized grayscale PNG is 2380 wide and bounds match the manifest crop",
+      "pass": true,
+      "detail": [
+        2380,
+        287,
+        [
+          4885,
+          590
+        ]
+      ]
+    },
+    {
+      "name": "p004-s01 raw and normalized bytes match the already-retained real evidence",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "strict LineResult 1.1 schema independently valid 29/29",
+      "pass": true,
+      "detail": {
+        "valid": 29,
+        "invalid": []
+      }
+    },
+    {
+      "name": "schema report records the same contract and totals",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "eight real runs exited zero",
+      "pass": true,
+      "detail": [
+        "d050.exit",
+        "p000.exit",
+        "p001.exit",
+        "p002.exit",
+        "p003.exit",
+        "p004.exit",
+        "p005.exit",
+        "p006.exit"
+      ]
+    },
+    {
+      "name": "eight real runs have empty stderr",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p000-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "9748e6c7d5d294b3e2386047b56ec39ad5e42f4919a26e7f0ffced8ad6ab9779",
+        "events": 30
+      }
+    },
+    {
+      "name": "p000-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "28d7ede76644093a6f4d841da79c37d327755c4a289eff34c27981e3c7381ae4",
+        "events": 34
+      }
+    },
+    {
+      "name": "p000-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "298af2666e87639ac335d2ae0e5d0fd41f69686743cfa4e01866f46bc4cd633e",
+        "events": 48
+      }
+    },
+    {
+      "name": "p000-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "05f3d5e1bd7ffd98edfe72d9561bf970c63adae583859c806a980cbc519a0ff7",
+        "events": 61
+      }
+    },
+    {
+      "name": "p001 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p001 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p001-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "2fc3b7b3e2714dc15b034b5846cbebe01ce0ff8388a5dff763ae7cb2e17962e0",
+        "events": 63
+      }
+    },
+    {
+      "name": "p001-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "f579c62eb25b9cb95cc85ec6df4a63ce6040e3756d9cefb468b0594a072fb9c6",
+        "events": 71
+      }
+    },
+    {
+      "name": "p001-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "19235ccf832fbbc8dc10804fef3405d1c71cf13570f20b9e277574952fdeba1a",
+        "events": 72
+      }
+    },
+    {
+      "name": "p001-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "00a029a8397221a95deaefcc2f1e7322e8b160d8ff9d7ec4064bff718cebd13c",
+        "events": 59
+      }
+    },
+    {
+      "name": "p002 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p002-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "c78b6ff6bc59ae3f537fa1046907e0ebc3e997b3edf643e511b132ce75f3adce",
+        "events": 45
+      }
+    },
+    {
+      "name": "p002-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "50dbb63fe0a8bcb935357b3ad5de2cd671cc446956b753cf59c619fc3b58cdba",
+        "events": 35
+      }
+    },
+    {
+      "name": "p002-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "b1c8ce7021733a42a4ae940ece95b8dc04a50452636f7e57cff7d8b1a1392583",
+        "events": 98
+      }
+    },
+    {
+      "name": "p002-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "87ea3f0e0b8111e9f6d1eb0e1f0e0bd371b1b70cc4e12b4df030988b187046f7",
+        "events": 75
+      }
+    },
+    {
+      "name": "p003 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p003-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "3c1532f67e77965f2132d80283d6e79cc9cda21a6781ebdc5d4865ced8012fd8",
+        "events": 47
+      }
+    },
+    {
+      "name": "p003-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "d8abac4c9cdcedf4db2329d90723b9380b46b4eb648b0da28f454af1dc188fe3",
+        "events": 64
+      }
+    },
+    {
+      "name": "p003-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "f597029c0d786609ebc1cab6898e0a48f80f8ca11c235e7f7c0fdd747463ea91",
+        "events": 64
+      }
+    },
+    {
+      "name": "p003-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "d3832a7b483b1e3185c2e851025e0d4d6c8546a6488bf0b1a6c2f8303308fe38",
+        "events": 64
+      }
+    },
+    {
+      "name": "p004 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p004-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "3aa214d9961181a085ac3bc453c36d52639a59ec8bfc0706d63e107040e940ea",
+        "events": 54
+      }
+    },
+    {
+      "name": "p004-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd",
+        "events": 98
+      }
+    },
+    {
+      "name": "p004-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "96b5e1af1d8d394d6e3f63dbeeef17cb5cec3f838cfd84504bcbeb9ad1acf39b",
+        "events": 55
+      }
+    },
+    {
+      "name": "p004-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "c09b360bd2f1b61bc45bb4156344f0b157402c0ade4bc53fa92abb36265efa9e",
+        "events": 46
+      }
+    },
+    {
+      "name": "p005 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p005-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "9f9abfeb13ac88b51f23f32438c1d5b254d556a41cc4d018845902913dc509ae",
+        "events": 46
+      }
+    },
+    {
+      "name": "p005-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "94a66cc7269ed6098ccd2641526c0018f9411c95129b3b0dc75fc33367cb47a9",
+        "events": 32
+      }
+    },
+    {
+      "name": "p005-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "7ffd670665bdf57993a8380b71609e0d3e2b579bbb0b5977566943aa3db0df3d",
+        "events": 35
+      }
+    },
+    {
+      "name": "p005-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "ad29690017cb59320600aacf1359cedaa492801d6c3016a4b7a0c79de5e64b3a",
+        "events": 29
+      }
+    },
+    {
+      "name": "p006 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006 stdout system count",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "p006-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "efa1742d50c56e1ac1a530b90439c9c11e15c00da34550263d2024e692f7a6b9",
+        "events": 40
+      }
+    },
+    {
+      "name": "p006-s02 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "1bcd4cf0b6a5b0c10609e6424a19062961017cad65ad2fe0ff1ef8e83f58cd69",
+        "events": 42
+      }
+    },
+    {
+      "name": "p006-s03 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "6d97271b97e5a46da28f33ce7ecc89971d9b1d7f0455a24af9430b7ad3dd3560",
+        "events": 44
+      }
+    },
+    {
+      "name": "p006-s04 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "cb09b6d674a2e4c107e3067f56e5f4f29c706850b99715104b2cfd8712796776",
+        "events": 40
+      }
+    },
+    {
+      "name": "d050 stdout identity is the new detector identity",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050 stdout system count",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "p002-s01 stdout result hash/counts match the retained file",
+      "pass": true,
+      "detail": {
+        "sha256": "5e224d63d8a25d0cfe0988d51c1c5248b1982ba877fd7bd9aa3888d451536aae",
+        "events": 42
+      }
+    },
+    {
+      "name": "real runs cover exactly 29 systems",
+      "pass": true,
+      "detail": 29
+    },
+    {
+      "name": "same 29 relative result paths before and after",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "exactly four real systems changed; the other 25 are byte-identical",
+      "pass": true,
+      "detail": {
+        "identical": 25,
+        "changed": [
+          "p003/p003-s02.json",
+          "p003/p003-s03.json",
+          "p003/p003-s04.json",
+          "p004/p004-s01.json"
+        ]
+      }
+    },
+    {
+      "name": "global 1533 events unchanged; null type 13 and null onset 138 stay unchanged",
+      "pass": true,
+      "detail": {
+        "events": 1533,
+        "null_type": [
+          13,
+          13
+        ],
+        "null_onset": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 output crop hash matches its real manifest",
+      "pass": true,
+      "detail": "009d59e38f22b3e1f89e039eb346aa9424808a3f87d2e35f347eec9d1865f673"
+    },
+    {
+      "name": "p003-s02 keeps both measures, event counts, ID set and rendered order",
+      "pass": true,
+      "detail": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "p003-s02 changes only type/duration/onset with exact counts",
+      "pass": true,
+      "detail": {
+        "duration": 13,
+        "type": 13,
+        "onset": 62
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 8 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1683.0,
+          158.2,
+          1705.4,
+          173.7
+        ],
+        "hits": [
+          "n045"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 34 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1077.4,
+          150.8,
+          1100.4,
+          167.0
+        ],
+        "hits": [
+          "n029"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 47 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          2206.7,
+          158.5,
+          2228.6,
+          173.6
+        ],
+        "hits": [
+          "n061"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 48 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          813.5,
+          142.6,
+          836.2,
+          159.1
+        ],
+        "hits": [
+          "n021"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 50 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          551.6,
+          142.3,
+          575.0,
+          158.8
+        ],
+        "hits": [
+          "n013"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 53 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          947.2,
+          210.4,
+          969.5,
+          225.8
+        ],
+        "hits": [
+          "n025"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 55 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          290.4,
+          142.8,
+          312.6,
+          159.4
+        ],
+        "hits": [
+          "n005"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 56 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1813.9,
+          210.0,
+          1836.9,
+          225.9
+        ],
+        "hits": [
+          "n049"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 58 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1945.7,
+          158.6,
+          1967.9,
+          173.6
+        ],
+        "hits": [
+          "n053"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 59 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1290.3,
+          210.1,
+          1312.9,
+          226.1
+        ],
+        "hits": [
+          "n033"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 64 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          682.9,
+          210.2,
+          705.4,
+          225.9
+        ],
+        "hits": [
+          "n017"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 66 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          159.4,
+          210.3,
+          181.1,
+          226.1
+        ],
+        "hits": [
+          "n001"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 raw short-note row 67 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1111.0,
+          113.8,
+          1133.0,
+          130.4
+        ],
+        "hits": [
+          "n030"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 exactly the expected raw short rows carry four upward pixel beams",
+      "pass": true,
+      "detail": [
+        {
+          "raw_index": 8,
+          "event_id": "n045",
+          "solutions": 12
+        },
+        {
+          "raw_index": 34,
+          "event_id": "n029",
+          "solutions": 8
+        },
+        {
+          "raw_index": 47,
+          "event_id": "n061",
+          "solutions": 8
+        },
+        {
+          "raw_index": 48,
+          "event_id": "n021",
+          "solutions": 12
+        },
+        {
+          "raw_index": 50,
+          "event_id": "n013",
+          "solutions": 16
+        },
+        {
+          "raw_index": 53,
+          "event_id": "n025",
+          "solutions": 12
+        },
+        {
+          "raw_index": 55,
+          "event_id": "n005",
+          "solutions": 13
+        },
+        {
+          "raw_index": 56,
+          "event_id": "n049",
+          "solutions": 4
+        },
+        {
+          "raw_index": 58,
+          "event_id": "n053",
+          "solutions": 12
+        },
+        {
+          "raw_index": 59,
+          "event_id": "n033",
+          "solutions": 7
+        },
+        {
+          "raw_index": 64,
+          "event_id": "n017",
+          "solutions": 7
+        },
+        {
+          "raw_index": 66,
+          "event_id": "n001",
+          "solutions": 4
+        },
+        {
+          "raw_index": 67,
+          "event_id": "n030",
+          "solutions": 11
+        }
+      ]
+    },
+    {
+      "name": "p003-s02 type-changed IDs are exactly the four-beam raw rows",
+      "pass": true,
+      "detail": {
+        "changed": [
+          "n001",
+          "n005",
+          "n013",
+          "n017",
+          "n021",
+          "n025",
+          "n029",
+          "n030",
+          "n033",
+          "n045",
+          "n049",
+          "n053",
+          "n061"
+        ],
+        "four_bar": [
+          "n001",
+          "n005",
+          "n013",
+          "n017",
+          "n021",
+          "n025",
+          "n029",
+          "n030",
+          "n033",
+          "n045",
+          "n049",
+          "n053",
+          "n061"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n045 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1703,
+        "reference_x": 1701,
+        "ink": 278,
+        "bars": [
+          [
+            50,
+            57,
+            8
+          ],
+          [
+            65,
+            72,
+            8
+          ],
+          [
+            81,
+            86,
+            6
+          ],
+          [
+            95,
+            102,
+            8
+          ]
+        ],
+        "top": 48
+      }
+    },
+    {
+      "name": "p003-s02/n045 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "13/16",
+          "3/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n029 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1098,
+        "reference_x": 1096,
+        "ink": 271,
+        "bars": [
+          [
+            18,
+            25,
+            8
+          ],
+          [
+            34,
+            41,
+            8
+          ],
+          [
+            48,
+            55,
+            8
+          ],
+          [
+            63,
+            70,
+            8
+          ]
+        ],
+        "top": 16
+      }
+    },
+    {
+      "name": "p003-s02/n029 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "9/4",
+          "7/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "B",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n061 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 2226,
+        "reference_x": 2224,
+        "ink": 279,
+        "bars": [
+          [
+            43,
+            50,
+            8
+          ],
+          [
+            58,
+            66,
+            9
+          ],
+          [
+            72,
+            80,
+            9
+          ],
+          [
+            87,
+            94,
+            8
+          ]
+        ],
+        "top": 42
+      }
+    },
+    {
+      "name": "p003-s02/n061 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "2",
+          "7/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n021 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 834,
+        "reference_x": 832,
+        "ink": 339,
+        "bars": [
+          [
+            26,
+            33,
+            8
+          ],
+          [
+            40,
+            47,
+            8
+          ],
+          [
+            56,
+            63,
+            8
+          ],
+          [
+            71,
+            78,
+            8
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s02/n021 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "13/8",
+          "5/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "C",
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n013 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 572,
+        "reference_x": 570,
+        "ink": 337,
+        "bars": [
+          [
+            26,
+            33,
+            8
+          ],
+          [
+            40,
+            48,
+            9
+          ],
+          [
+            55,
+            62,
+            8
+          ],
+          [
+            70,
+            78,
+            9
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s02/n013 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "7/8",
+          "3/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "C",
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n025 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 967,
+        "reference_x": 965,
+        "ink": 267,
+        "bars": [
+          [
+            22,
+            29,
+            8
+          ],
+          [
+            36,
+            45,
+            10
+          ],
+          [
+            52,
+            59,
+            8
+          ],
+          [
+            67,
+            74,
+            8
+          ]
+        ],
+        "top": 20
+      }
+    },
+    {
+      "name": "p003-s02/n025 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "31/16",
+          "3/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n005 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 310,
+        "reference_x": 308,
+        "ink": 335,
+        "bars": [
+          [
+            34,
+            41,
+            8
+          ],
+          [
+            48,
+            56,
+            9
+          ],
+          [
+            63,
+            70,
+            8
+          ],
+          [
+            79,
+            85,
+            7
+          ]
+        ],
+        "top": 32
+      }
+    },
+    {
+      "name": "p003-s02/n005 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/16",
+          "1/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "C",
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n049 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1834,
+        "reference_x": 1836,
+        "ink": 270,
+        "bars": [
+          [
+            55,
+            62,
+            8
+          ],
+          [
+            69,
+            78,
+            10
+          ],
+          [
+            83,
+            92,
+            10
+          ],
+          [
+            99,
+            106,
+            8
+          ]
+        ],
+        "top": 52
+      }
+    },
+    {
+      "name": "p003-s02/n049 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "9/8",
+          "1"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n053 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1964,
+        "reference_x": 1962,
+        "ink": 280,
+        "bars": [
+          [
+            50,
+            58,
+            9
+          ],
+          [
+            66,
+            72,
+            7
+          ],
+          [
+            81,
+            88,
+            8
+          ],
+          [
+            95,
+            103,
+            9
+          ]
+        ],
+        "top": 50
+      }
+    },
+    {
+      "name": "p003-s02/n053 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "23/16",
+          "5/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n033 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1310,
+        "reference_x": 1312,
+        "ink": 269,
+        "bars": [
+          [
+            62,
+            70,
+            9
+          ],
+          [
+            75,
+            84,
+            10
+          ],
+          [
+            91,
+            100,
+            10
+          ],
+          [
+            105,
+            115,
+            11
+          ]
+        ],
+        "top": 61
+      }
+    },
+    {
+      "name": "p003-s02/n033 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "0",
+          "0"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n017 raw class note_16th with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 703,
+        "reference_x": 705,
+        "ink": 270,
+        "bars": [
+          [
+            30,
+            37,
+            8
+          ],
+          [
+            44,
+            52,
+            9
+          ],
+          [
+            59,
+            68,
+            10
+          ],
+          [
+            73,
+            82,
+            10
+          ]
+        ],
+        "top": 28
+      }
+    },
+    {
+      "name": "p003-s02/n017 is raw 16th/1/4 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "16th",
+          "64th"
+        ],
+        "duration": [
+          "1/4",
+          "1/16"
+        ],
+        "onset": [
+          "19/16",
+          "1"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n001 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 180,
+        "reference_x": 182,
+        "ink": 264,
+        "bars": [
+          [
+            38,
+            45,
+            8
+          ],
+          [
+            52,
+            59,
+            8
+          ],
+          [
+            67,
+            74,
+            8
+          ],
+          [
+            81,
+            88,
+            8
+          ]
+        ],
+        "top": 36
+      }
+    },
+    {
+      "name": "p003-s02/n001 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "0",
+          "0"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s02/n030 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1130,
+        "reference_x": 1128,
+        "ink": 263,
+        "bars": [
+          [
+            18,
+            25,
+            8
+          ],
+          [
+            32,
+            39,
+            8
+          ],
+          [
+            46,
+            54,
+            9
+          ],
+          [
+            62,
+            69,
+            8
+          ]
+        ],
+        "top": 15
+      }
+    },
+    {
+      "name": "p003-s02/n030 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "19/8",
+          "29/16"
+        ],
+        "voice": "1",
+        "pitch": [
+          "G",
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 quarter-note totals [Fraction(21, 8), Fraction(37, 16)] -> [Fraction(2, 1), Fraction(2, 1)]",
+      "pass": true,
+      "detail": {
+        "before": [
+          "21/8",
+          "37/16"
+        ],
+        "after": [
+          "2",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 uniformly totals 2 and derives 2/4 without claiming a printed meter",
+      "pass": true,
+      "detail": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    {
+      "name": "p003-s02 m1 changes only the explicit four-bar/derived warnings",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem",
+          "time_signature_derived_from_uniform_detected_durations_not_printed"
+        ],
+        "removed": [
+          "time_signature_not_observed_in_this_crop_retained_line_default"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 m1 non-time attributes, texts and unknown symbols stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s02 m2 changes only the explicit four-bar/derived warnings",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem",
+          "time_signature_derived_from_uniform_detected_durations_not_printed"
+        ],
+        "removed": [
+          "time_signature_not_observed_in_this_crop_retained_line_default"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 m2 non-time attributes, texts and unknown symbols stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s02 only time-fallback uncertainty becomes time-derived; all other uncertainty records stay",
+      "pass": true,
+      "detail": {
+        "before": [
+          "u038",
+          "u051",
+          "sem-missing-001",
+          "sem-missing-002",
+          "sem-missing-003",
+          "sem-time-fallback-001",
+          "sem-key-fallback-001"
+        ],
+        "after": [
+          "u038",
+          "u051",
+          "sem-missing-001",
+          "sem-missing-002",
+          "sem-missing-003",
+          "sem-time-derived-001",
+          "sem-key-fallback-001"
+        ]
+      }
+    },
+    {
+      "name": "p003-s02 top-level keys other than measures/time/uncertainties stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s03 output crop hash matches its real manifest",
+      "pass": true,
+      "detail": "60baba8547efc02dd8b6bd2e341b4d5539075f3aeeaa211e810e53b461509383"
+    },
+    {
+      "name": "p003-s03 keeps both measures, event counts, ID set and rendered order",
+      "pass": true,
+      "detail": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "p003-s03 changes only type/duration/onset with exact counts",
+      "pass": true,
+      "detail": {
+        "duration": 15,
+        "type": 15,
+        "onset": 58
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 6 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1682.7,
+          126.9,
+          1705.6,
+          143.5
+        ],
+        "hits": [
+          "n045"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 9 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1944.1,
+          127.2,
+          1967.5,
+          142.9
+        ],
+        "hits": [
+          "n053"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 16 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          421.3,
+          155.4,
+          444.0,
+          172.3
+        ],
+        "hits": [
+          "n009"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 22 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1078.4,
+          126.8,
+          1100.6,
+          143.8
+        ],
+        "hits": [
+          "n029"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 27 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          683.1,
+          155.5,
+          705.3,
+          172.0
+        ],
+        "hits": [
+          "n017"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 28 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1813.6,
+          134.1,
+          1836.2,
+          150.1
+        ],
+        "hits": [
+          "n049"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 35 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          2206.8,
+          133.6,
+          2228.7,
+          150.0
+        ],
+        "hits": [
+          "n061"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 36 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          159.5,
+          156.2,
+          181.2,
+          172.0
+        ],
+        "hits": [
+          "n001"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 43 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          814.0,
+          126.9,
+          836.7,
+          143.6
+        ],
+        "hits": [
+          "n021"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 51 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1421.5,
+          126.9,
+          1444.0,
+          143.6
+        ],
+        "hits": [
+          "n037"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 56 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          290.7,
+          127.1,
+          312.4,
+          143.2
+        ],
+        "hits": [
+          "n005"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 57 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          2075.5,
+          149.3,
+          2097.6,
+          165.6
+        ],
+        "hits": [
+          "n057"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 60 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1552.0,
+          149.3,
+          1574.2,
+          165.9
+        ],
+        "hits": [
+          "n041"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 68 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          947.5,
+          178.8,
+          970.0,
+          194.3
+        ],
+        "hits": [
+          "n025"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 raw short-note row 71 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          552.0,
+          111.2,
+          574.4,
+          127.5
+        ],
+        "hits": [
+          "n013"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 exactly the expected raw short rows carry four upward pixel beams",
+      "pass": true,
+      "detail": [
+        {
+          "raw_index": 6,
+          "event_id": "n045",
+          "solutions": 8
+        },
+        {
+          "raw_index": 9,
+          "event_id": "n053",
+          "solutions": 11
+        },
+        {
+          "raw_index": 16,
+          "event_id": "n009",
+          "solutions": 8
+        },
+        {
+          "raw_index": 22,
+          "event_id": "n029",
+          "solutions": 8
+        },
+        {
+          "raw_index": 27,
+          "event_id": "n017",
+          "solutions": 6
+        },
+        {
+          "raw_index": 28,
+          "event_id": "n049",
+          "solutions": 4
+        },
+        {
+          "raw_index": 35,
+          "event_id": "n061",
+          "solutions": 8
+        },
+        {
+          "raw_index": 36,
+          "event_id": "n001",
+          "solutions": 4
+        },
+        {
+          "raw_index": 43,
+          "event_id": "n021",
+          "solutions": 10
+        },
+        {
+          "raw_index": 51,
+          "event_id": "n037",
+          "solutions": 4
+        },
+        {
+          "raw_index": 56,
+          "event_id": "n005",
+          "solutions": 13
+        },
+        {
+          "raw_index": 57,
+          "event_id": "n057",
+          "solutions": 8
+        },
+        {
+          "raw_index": 60,
+          "event_id": "n041",
+          "solutions": 12
+        },
+        {
+          "raw_index": 68,
+          "event_id": "n025",
+          "solutions": 12
+        },
+        {
+          "raw_index": 71,
+          "event_id": "n013",
+          "solutions": 16
+        }
+      ]
+    },
+    {
+      "name": "p003-s03 type-changed IDs are exactly the four-beam raw rows",
+      "pass": true,
+      "detail": {
+        "changed": [
+          "n001",
+          "n005",
+          "n009",
+          "n013",
+          "n017",
+          "n021",
+          "n025",
+          "n029",
+          "n037",
+          "n041",
+          "n045",
+          "n049",
+          "n053",
+          "n057",
+          "n061"
+        ],
+        "four_bar": [
+          "n001",
+          "n005",
+          "n009",
+          "n013",
+          "n017",
+          "n021",
+          "n025",
+          "n029",
+          "n037",
+          "n041",
+          "n045",
+          "n049",
+          "n053",
+          "n057",
+          "n061"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n045 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1703,
+        "reference_x": 1701,
+        "ink": 330,
+        "bars": [
+          [
+            18,
+            25,
+            8
+          ],
+          [
+            34,
+            41,
+            8
+          ],
+          [
+            48,
+            55,
+            8
+          ],
+          [
+            63,
+            70,
+            8
+          ]
+        ],
+        "top": 18
+      }
+    },
+    {
+      "name": "p003-s03/n045 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "7/8",
+          "3/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n053 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1964,
+        "reference_x": 1962,
+        "ink": 308,
+        "bars": [
+          [
+            26,
+            33,
+            8
+          ],
+          [
+            40,
+            49,
+            10
+          ],
+          [
+            56,
+            64,
+            9
+          ],
+          [
+            71,
+            78,
+            8
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s03/n053 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "3/2",
+          "5/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n009 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 442,
+        "reference_x": 440,
+        "ink": 284,
+        "bars": [
+          [
+            30,
+            37,
+            8
+          ],
+          [
+            45,
+            52,
+            8
+          ],
+          [
+            59,
+            66,
+            8
+          ],
+          [
+            74,
+            82,
+            9
+          ]
+        ],
+        "top": 28
+      }
+    },
+    {
+      "name": "p003-s03/n009 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/8",
+          "1/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "D",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n029 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1098,
+        "reference_x": 1096,
+        "ink": 325,
+        "bars": [
+          [
+            24,
+            31,
+            8
+          ],
+          [
+            38,
+            45,
+            8
+          ],
+          [
+            54,
+            60,
+            7
+          ],
+          [
+            68,
+            76,
+            9
+          ]
+        ],
+        "top": 22
+      }
+    },
+    {
+      "name": "p003-s03/n029 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "35/16",
+          "7/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n017 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 703,
+        "reference_x": 706,
+        "ink": 289,
+        "bars": [
+          [
+            35,
+            42,
+            8
+          ],
+          [
+            50,
+            57,
+            8
+          ],
+          [
+            65,
+            71,
+            7
+          ],
+          [
+            79,
+            86,
+            8
+          ]
+        ],
+        "top": 34
+      }
+    },
+    {
+      "name": "p003-s03/n017 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/4",
+          "1"
+        ],
+        "voice": "1",
+        "pitch": [
+          "D",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n049 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1834,
+        "reference_x": 1836,
+        "ink": 261,
+        "bars": [
+          [
+            30,
+            37,
+            8
+          ],
+          [
+            44,
+            52,
+            9
+          ],
+          [
+            59,
+            68,
+            10
+          ],
+          [
+            74,
+            82,
+            9
+          ]
+        ],
+        "top": 28
+      }
+    },
+    {
+      "name": "p003-s03/n049 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "19/16",
+          "1"
+        ],
+        "voice": "1",
+        "pitch": [
+          "G",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n061 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 2226,
+        "reference_x": 2224,
+        "ink": 275,
+        "bars": [
+          [
+            18,
+            25,
+            8
+          ],
+          [
+            34,
+            41,
+            8
+          ],
+          [
+            48,
+            56,
+            9
+          ],
+          [
+            62,
+            70,
+            9
+          ]
+        ],
+        "top": 16
+      }
+    },
+    {
+      "name": "p003-s03/n061 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "17/8",
+          "7/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "G",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n001 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 180,
+        "reference_x": 182,
+        "ink": 283,
+        "bars": [
+          [
+            38,
+            45,
+            8
+          ],
+          [
+            52,
+            59,
+            8
+          ],
+          [
+            67,
+            74,
+            8
+          ],
+          [
+            81,
+            90,
+            10
+          ]
+        ],
+        "top": 36
+      }
+    },
+    {
+      "name": "p003-s03/n001 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "0",
+          "0"
+        ],
+        "voice": "1",
+        "pitch": [
+          "D",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n021 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 834,
+        "reference_x": 832,
+        "ink": 318,
+        "bars": [
+          [
+            32,
+            37,
+            6
+          ],
+          [
+            46,
+            53,
+            8
+          ],
+          [
+            61,
+            68,
+            8
+          ],
+          [
+            77,
+            82,
+            6
+          ]
+        ],
+        "top": 30
+      }
+    },
+    {
+      "name": "p003-s03/n021 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "25/16",
+          "5/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n037 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1443,
+        "reference_x": 1441,
+        "ink": 322,
+        "bars": [
+          [
+            26,
+            33,
+            8
+          ],
+          [
+            40,
+            49,
+            10
+          ],
+          [
+            56,
+            64,
+            9
+          ],
+          [
+            71,
+            78,
+            8
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s03/n037 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "1/4",
+          "1/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n005 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 310,
+        "reference_x": 308,
+        "ink": 300,
+        "bars": [
+          [
+            34,
+            41,
+            8
+          ],
+          [
+            48,
+            56,
+            9
+          ],
+          [
+            64,
+            71,
+            8
+          ],
+          [
+            79,
+            85,
+            7
+          ]
+        ],
+        "top": 32
+      }
+    },
+    {
+      "name": "p003-s03/n005 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/16",
+          "1/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n057 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 2096,
+        "reference_x": 2094,
+        "ink": 265,
+        "bars": [
+          [
+            22,
+            29,
+            8
+          ],
+          [
+            38,
+            45,
+            8
+          ],
+          [
+            53,
+            59,
+            7
+          ],
+          [
+            67,
+            74,
+            8
+          ]
+        ],
+        "top": 22
+      }
+    },
+    {
+      "name": "p003-s03/n057 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "29/16",
+          "3/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "E",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n041 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1572,
+        "reference_x": 1570,
+        "ink": 268,
+        "bars": [
+          [
+            22,
+            29,
+            8
+          ],
+          [
+            38,
+            45,
+            8
+          ],
+          [
+            53,
+            59,
+            7
+          ],
+          [
+            67,
+            74,
+            8
+          ]
+        ],
+        "top": 21
+      }
+    },
+    {
+      "name": "p003-s03/n041 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "9/16",
+          "1/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "E",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n025 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 967,
+        "reference_x": 965,
+        "ink": 275,
+        "bars": [
+          [
+            28,
+            35,
+            8
+          ],
+          [
+            42,
+            49,
+            8
+          ],
+          [
+            57,
+            64,
+            8
+          ],
+          [
+            72,
+            80,
+            9
+          ]
+        ],
+        "top": 26
+      }
+    },
+    {
+      "name": "p003-s03/n025 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "15/8",
+          "3/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s03/n013 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 572,
+        "reference_x": 570,
+        "ink": 335,
+        "bars": [
+          [
+            26,
+            33,
+            8
+          ],
+          [
+            40,
+            48,
+            9
+          ],
+          [
+            56,
+            63,
+            8
+          ],
+          [
+            70,
+            78,
+            9
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s03/n013 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "15/16",
+          "3/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "C",
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 quarter-note totals [Fraction(5, 2), Fraction(39, 16)] -> [Fraction(2, 1), Fraction(2, 1)]",
+      "pass": true,
+      "detail": {
+        "before": [
+          "5/2",
+          "39/16"
+        ],
+        "after": [
+          "2",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 uniformly totals 2 and derives 2/4 without claiming a printed meter",
+      "pass": true,
+      "detail": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    {
+      "name": "p003-s03 m1 changes only the explicit four-bar/derived warnings",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem",
+          "time_signature_derived_from_uniform_detected_durations_not_printed"
+        ],
+        "removed": [
+          "time_signature_not_observed_in_this_crop_retained_line_default"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 m1 non-time attributes, texts and unknown symbols stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s03 m2 changes only the explicit four-bar/derived warnings",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem",
+          "time_signature_derived_from_uniform_detected_durations_not_printed"
+        ],
+        "removed": [
+          "time_signature_not_observed_in_this_crop_retained_line_default"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 m2 non-time attributes, texts and unknown symbols stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s03 only time-fallback uncertainty becomes time-derived; all other uncertainty records stay",
+      "pass": true,
+      "detail": {
+        "before": [
+          "sem-time-fallback-001",
+          "sem-key-fallback-001"
+        ],
+        "after": [
+          "sem-time-derived-001",
+          "sem-key-fallback-001"
+        ]
+      }
+    },
+    {
+      "name": "p003-s03 top-level keys other than measures/time/uncertainties stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s04 output crop hash matches its real manifest",
+      "pass": true,
+      "detail": "b4f1e5b8602e60831ec0992639a6ff53103509b638bdec8669fc09293975b132"
+    },
+    {
+      "name": "p003-s04 keeps both measures, event counts, ID set and rendered order",
+      "pass": true,
+      "detail": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "p003-s04 changes only type/duration/onset with exact counts",
+      "pass": true,
+      "detail": {
+        "duration": 18,
+        "type": 18,
+        "onset": 62
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 7 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1682.7,
+          168.6,
+          1706.1,
+          185.6
+        ],
+        "hits": [
+          "n045"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 12 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1944.1,
+          117.1,
+          1967.5,
+          132.8
+        ],
+        "hits": [
+          "n053"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 29 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1078.0,
+          138.8,
+          1100.9,
+          155.8
+        ],
+        "hits": [
+          "n029"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 32 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          421.3,
+          138.3,
+          444.1,
+          156.0
+        ],
+        "hits": [
+          "n009"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 40 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          814.0,
+          117.1,
+          837.0,
+          132.8
+        ],
+        "hits": [
+          "n021"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 41 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          682.6,
+          146.7,
+          705.3,
+          163.0
+        ],
+        "hits": [
+          "n017"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 42 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1290.5,
+          146.7,
+          1312.9,
+          162.8
+        ],
+        "hits": [
+          "n033"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 48 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          947.0,
+          169.2,
+          969.5,
+          185.0
+        ],
+        "hits": [
+          "n025"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 50 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          159.2,
+          146.8,
+          181.3,
+          162.9
+        ],
+        "hits": [
+          "n001"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 51 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1813.2,
+          146.7,
+          1836.6,
+          162.8
+        ],
+        "hits": [
+          "n049"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 54 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          551.9,
+          102.3,
+          574.5,
+          118.5
+        ],
+        "hits": [
+          "n013"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 55 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          290.4,
+          117.1,
+          312.3,
+          133.6
+        ],
+        "hits": [
+          "n005"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 64 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1552.4,
+          154.0,
+          1574.3,
+          169.9
+        ],
+        "hits": [
+          "n041"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 68 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1177.8,
+          101.8,
+          1199.6,
+          119.4
+        ],
+        "hits": [
+          "n032"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 69 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1421.3,
+          116.9,
+          1444.1,
+          133.5
+        ],
+        "hits": [
+          "n037"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 72 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          2206.5,
+          168.8,
+          2228.9,
+          185.1
+        ],
+        "hits": [
+          "n061"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 73 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1779.9,
+          94.6,
+          1802.6,
+          110.6
+        ],
+        "hits": [
+          "n048"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 raw short-note row 75 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1045.0,
+          117.3,
+          1066.3,
+          133.0
+        ],
+        "hits": [
+          "n028"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 exactly the expected raw short rows carry four upward pixel beams",
+      "pass": true,
+      "detail": [
+        {
+          "raw_index": 7,
+          "event_id": "n045",
+          "solutions": 8
+        },
+        {
+          "raw_index": 12,
+          "event_id": "n053",
+          "solutions": 12
+        },
+        {
+          "raw_index": 29,
+          "event_id": "n029",
+          "solutions": 8
+        },
+        {
+          "raw_index": 32,
+          "event_id": "n009",
+          "solutions": 8
+        },
+        {
+          "raw_index": 40,
+          "event_id": "n021",
+          "solutions": 12
+        },
+        {
+          "raw_index": 41,
+          "event_id": "n017",
+          "solutions": 7
+        },
+        {
+          "raw_index": 42,
+          "event_id": "n033",
+          "solutions": 7
+        },
+        {
+          "raw_index": 48,
+          "event_id": "n025",
+          "solutions": 12
+        },
+        {
+          "raw_index": 50,
+          "event_id": "n001",
+          "solutions": 4
+        },
+        {
+          "raw_index": 51,
+          "event_id": "n049",
+          "solutions": 4
+        },
+        {
+          "raw_index": 54,
+          "event_id": "n013",
+          "solutions": 16
+        },
+        {
+          "raw_index": 55,
+          "event_id": "n005",
+          "solutions": 16
+        },
+        {
+          "raw_index": 64,
+          "event_id": "n041",
+          "solutions": 12
+        },
+        {
+          "raw_index": 68,
+          "event_id": "n032",
+          "solutions": 4
+        },
+        {
+          "raw_index": 69,
+          "event_id": "n037",
+          "solutions": 4
+        },
+        {
+          "raw_index": 72,
+          "event_id": "n061",
+          "solutions": 8
+        },
+        {
+          "raw_index": 73,
+          "event_id": "n048",
+          "solutions": 4
+        },
+        {
+          "raw_index": 75,
+          "event_id": "n028",
+          "solutions": 8
+        }
+      ]
+    },
+    {
+      "name": "p003-s04 type-changed IDs are exactly the four-beam raw rows",
+      "pass": true,
+      "detail": {
+        "changed": [
+          "n001",
+          "n005",
+          "n009",
+          "n013",
+          "n017",
+          "n021",
+          "n025",
+          "n028",
+          "n029",
+          "n032",
+          "n033",
+          "n037",
+          "n041",
+          "n045",
+          "n048",
+          "n049",
+          "n053",
+          "n061"
+        ],
+        "four_bar": [
+          "n001",
+          "n005",
+          "n009",
+          "n013",
+          "n017",
+          "n021",
+          "n025",
+          "n028",
+          "n029",
+          "n032",
+          "n033",
+          "n037",
+          "n041",
+          "n045",
+          "n048",
+          "n049",
+          "n053",
+          "n061"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n045 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1703,
+        "reference_x": 1701,
+        "ink": 271,
+        "bars": [
+          [
+            17,
+            23,
+            7
+          ],
+          [
+            32,
+            39,
+            8
+          ],
+          [
+            46,
+            53,
+            8
+          ],
+          [
+            61,
+            67,
+            7
+          ]
+        ],
+        "top": 15
+      }
+    },
+    {
+      "name": "p003-s04/n045 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "15/16",
+          "3/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n053 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1964,
+        "reference_x": 1962,
+        "ink": 308,
+        "bars": [
+          [
+            24,
+            31,
+            8
+          ],
+          [
+            40,
+            47,
+            8
+          ],
+          [
+            54,
+            61,
+            8
+          ],
+          [
+            68,
+            76,
+            9
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s04/n053 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "13/8",
+          "5/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n029 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1098,
+        "reference_x": 1096,
+        "ink": 270,
+        "bars": [
+          [
+            16,
+            23,
+            8
+          ],
+          [
+            32,
+            39,
+            8
+          ],
+          [
+            46,
+            53,
+            8
+          ],
+          [
+            61,
+            68,
+            8
+          ]
+        ],
+        "top": 15
+      }
+    },
+    {
+      "name": "p003-s04/n029 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "9/4",
+          "7/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "E",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n009 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 442,
+        "reference_x": 440,
+        "ink": 280,
+        "bars": [
+          [
+            20,
+            27,
+            8
+          ],
+          [
+            36,
+            43,
+            8
+          ],
+          [
+            50,
+            58,
+            9
+          ],
+          [
+            65,
+            72,
+            8
+          ]
+        ],
+        "top": 20
+      }
+    },
+    {
+      "name": "p003-s04/n009 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/8",
+          "1/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "E",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n021 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 834,
+        "reference_x": 832,
+        "ink": 296,
+        "bars": [
+          [
+            24,
+            31,
+            8
+          ],
+          [
+            40,
+            47,
+            8
+          ],
+          [
+            54,
+            61,
+            8
+          ],
+          [
+            68,
+            76,
+            9
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s04/n021 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "25/16",
+          "5/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n017 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 703,
+        "reference_x": 705,
+        "ink": 301,
+        "bars": [
+          [
+            28,
+            35,
+            8
+          ],
+          [
+            42,
+            51,
+            10
+          ],
+          [
+            58,
+            65,
+            8
+          ],
+          [
+            72,
+            80,
+            9
+          ]
+        ],
+        "top": 28
+      }
+    },
+    {
+      "name": "p003-s04/n017 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/4",
+          "1"
+        ],
+        "voice": "1",
+        "pitch": [
+          "D",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n033 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1310,
+        "reference_x": 1312,
+        "ink": 300,
+        "bars": [
+          [
+            28,
+            36,
+            9
+          ],
+          [
+            42,
+            51,
+            10
+          ],
+          [
+            58,
+            65,
+            8
+          ],
+          [
+            72,
+            80,
+            9
+          ]
+        ],
+        "top": 27
+      }
+    },
+    {
+      "name": "p003-s04/n033 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "0",
+          "0"
+        ],
+        "voice": "1",
+        "pitch": [
+          "D",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n025 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 967,
+        "reference_x": 965,
+        "ink": 273,
+        "bars": [
+          [
+            20,
+            27,
+            8
+          ],
+          [
+            36,
+            43,
+            8
+          ],
+          [
+            50,
+            57,
+            8
+          ],
+          [
+            64,
+            72,
+            9
+          ]
+        ],
+        "top": 20
+      }
+    },
+    {
+      "name": "p003-s04/n025 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "15/8",
+          "3/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n001 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 180,
+        "reference_x": 182,
+        "ink": 303,
+        "bars": [
+          [
+            28,
+            35,
+            8
+          ],
+          [
+            42,
+            51,
+            10
+          ],
+          [
+            58,
+            65,
+            8
+          ],
+          [
+            73,
+            80,
+            8
+          ]
+        ],
+        "top": 27
+      }
+    },
+    {
+      "name": "p003-s04/n001 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "0",
+          "0"
+        ],
+        "voice": "1",
+        "pitch": [
+          "D",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n049 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1834,
+        "reference_x": 1836,
+        "ink": 300,
+        "bars": [
+          [
+            28,
+            35,
+            8
+          ],
+          [
+            42,
+            51,
+            10
+          ],
+          [
+            58,
+            65,
+            8
+          ],
+          [
+            72,
+            80,
+            9
+          ]
+        ],
+        "top": 27
+      }
+    },
+    {
+      "name": "p003-s04/n049 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "21/16",
+          "1"
+        ],
+        "voice": "1",
+        "pitch": [
+          "D",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n013 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 572,
+        "reference_x": 570,
+        "ink": 308,
+        "bars": [
+          [
+            17,
+            23,
+            7
+          ],
+          [
+            32,
+            39,
+            8
+          ],
+          [
+            46,
+            53,
+            8
+          ],
+          [
+            61,
+            68,
+            8
+          ]
+        ],
+        "top": 15
+      }
+    },
+    {
+      "name": "p003-s04/n013 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "15/16",
+          "3/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "C",
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n005 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 310,
+        "reference_x": 308,
+        "ink": 304,
+        "bars": [
+          [
+            24,
+            32,
+            9
+          ],
+          [
+            40,
+            47,
+            8
+          ],
+          [
+            54,
+            61,
+            8
+          ],
+          [
+            68,
+            76,
+            9
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s04/n005 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/16",
+          "1/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n041 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1572,
+        "reference_x": 1570,
+        "ink": 263,
+        "bars": [
+          [
+            20,
+            27,
+            8
+          ],
+          [
+            36,
+            43,
+            8
+          ],
+          [
+            50,
+            57,
+            8
+          ],
+          [
+            65,
+            72,
+            8
+          ]
+        ],
+        "top": 20
+      }
+    },
+    {
+      "name": "p003-s04/n041 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/8",
+          "1/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "C",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n032 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1197,
+        "reference_x": 1195,
+        "ink": 315,
+        "bars": [
+          [
+            14,
+            21,
+            8
+          ],
+          [
+            28,
+            35,
+            8
+          ],
+          [
+            44,
+            51,
+            8
+          ],
+          [
+            58,
+            65,
+            8
+          ]
+        ],
+        "top": 13
+      }
+    },
+    {
+      "name": "p003-s04/n032 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/2",
+          "31/16"
+        ],
+        "voice": "1",
+        "pitch": [
+          "C",
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n037 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1443,
+        "reference_x": 1441,
+        "ink": 320,
+        "bars": [
+          [
+            24,
+            32,
+            9
+          ],
+          [
+            40,
+            47,
+            8
+          ],
+          [
+            54,
+            61,
+            8
+          ],
+          [
+            68,
+            76,
+            9
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p003-s04/n037 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/16",
+          "1/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n061 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 2226,
+        "reference_x": 2224,
+        "ink": 274,
+        "bars": [
+          [
+            17,
+            23,
+            7
+          ],
+          [
+            32,
+            39,
+            8
+          ],
+          [
+            46,
+            53,
+            8
+          ],
+          [
+            61,
+            68,
+            8
+          ]
+        ],
+        "top": 15
+      }
+    },
+    {
+      "name": "p003-s04/n061 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "35/16",
+          "7/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n048 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1800,
+        "reference_x": 1798,
+        "ink": 241,
+        "bars": [
+          [
+            14,
+            21,
+            8
+          ],
+          [
+            28,
+            37,
+            10
+          ],
+          [
+            44,
+            51,
+            8
+          ],
+          [
+            58,
+            65,
+            8
+          ]
+        ],
+        "top": 13
+      }
+    },
+    {
+      "name": "p003-s04/n048 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "19/16",
+          "15/16"
+        ],
+        "voice": "1",
+        "pitch": [
+          "D",
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "name": "p003-s04/n028 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1063,
+        "reference_x": 1061,
+        "ink": 286,
+        "bars": [
+          [
+            18,
+            25,
+            8
+          ],
+          [
+            32,
+            39,
+            8
+          ],
+          [
+            48,
+            55,
+            8
+          ],
+          [
+            62,
+            69,
+            8
+          ]
+        ],
+        "top": 17
+      }
+    },
+    {
+      "name": "p003-s04/n028 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "17/8",
+          "27/16"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 quarter-note totals [Fraction(21, 8), Fraction(5, 2)] -> [Fraction(2, 1), Fraction(2, 1)]",
+      "pass": true,
+      "detail": {
+        "before": [
+          "21/8",
+          "5/2"
+        ],
+        "after": [
+          "2",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 uniformly totals 2 and derives 2/4 without claiming a printed meter",
+      "pass": true,
+      "detail": {
+        "beats": 2,
+        "beat_type": 4
+      }
+    },
+    {
+      "name": "p003-s04 m1 changes only the explicit four-bar/derived warnings",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem",
+          "time_signature_derived_from_uniform_detected_durations_not_printed"
+        ],
+        "removed": [
+          "time_signature_not_observed_in_this_crop_retained_line_default"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 m1 non-time attributes, texts and unknown symbols stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s04 m2 changes only the explicit four-bar/derived warnings",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem",
+          "time_signature_derived_from_uniform_detected_durations_not_printed"
+        ],
+        "removed": [
+          "time_signature_not_observed_in_this_crop_retained_line_default"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 m2 non-time attributes, texts and unknown symbols stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003-s04 only time-fallback uncertainty becomes time-derived; all other uncertainty records stay",
+      "pass": true,
+      "detail": {
+        "before": [
+          "sem-time-fallback-001",
+          "sem-key-fallback-001"
+        ],
+        "after": [
+          "sem-time-derived-001",
+          "sem-key-fallback-001"
+        ]
+      }
+    },
+    {
+      "name": "p003-s04 top-level keys other than measures/time/uncertainties stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s01 output crop hash matches its real manifest",
+      "pass": true,
+      "detail": "f0db354b74138e91823d22da72fc6c1a31c494a23bd1d09d9b6bcf5a15586b03"
+    },
+    {
+      "name": "p004-s01 keeps both measures, event counts, ID set and rendered order",
+      "pass": true,
+      "detail": [
+        22,
+        32
+      ]
+    },
+    {
+      "name": "p004-s01 changes only type/duration/onset with exact counts",
+      "pass": true,
+      "detail": {
+        "duration": 6,
+        "type": 6,
+        "onset": 35
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 9 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          948.5,
+          116.9,
+          969.6,
+          132.2
+        ],
+        "hits": [
+          "n020"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 10 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1079.0,
+          131.4,
+          1100.8,
+          146.7
+        ],
+        "hits": [
+          "n021"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 12 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          552.1,
+          108.9,
+          574.6,
+          125.0
+        ],
+        "hits": [
+          "n013"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 15 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          290.8,
+          131.4,
+          312.4,
+          146.8
+        ],
+        "hits": [
+          "n005"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 24 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          2075.1,
+          131.1,
+          2097.2,
+          146.9
+        ],
+        "hits": [
+          "n046"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 35 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          158.8,
+          161.0,
+          181.1,
+          176.9
+        ],
+        "hits": [
+          "n001"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 37 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          421.5,
+          109.1,
+          443.6,
+          125.4
+        ],
+        "hits": [
+          "n009"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 43 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1780.1,
+          109.3,
+          1801.9,
+          125.6
+        ],
+        "hits": [
+          "n037"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 51 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          1813.3,
+          131.3,
+          1836.2,
+          146.9
+        ],
+        "hits": [
+          "n038"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 63 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          684.0,
+          87.0,
+          705.6,
+          103.4
+        ],
+        "hits": [
+          "n017"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 raw short-note row 64 maps to one real event",
+      "pass": true,
+      "detail": {
+        "box": [
+          882.0,
+          108.9,
+          903.5,
+          125.8
+        ],
+        "hits": [
+          "n019"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 exactly the expected raw short rows carry four upward pixel beams",
+      "pass": true,
+      "detail": [
+        {
+          "raw_index": 12,
+          "event_id": "n013",
+          "solutions": 16
+        },
+        {
+          "raw_index": 15,
+          "event_id": "n005",
+          "solutions": 12
+        },
+        {
+          "raw_index": 24,
+          "event_id": "n046",
+          "solutions": 8
+        },
+        {
+          "raw_index": 35,
+          "event_id": "n001",
+          "solutions": 4
+        },
+        {
+          "raw_index": 37,
+          "event_id": "n009",
+          "solutions": 8
+        },
+        {
+          "raw_index": 51,
+          "event_id": "n038",
+          "solutions": 7
+        }
+      ]
+    },
+    {
+      "name": "p004-s01 type-changed IDs are exactly the four-beam raw rows",
+      "pass": true,
+      "detail": {
+        "changed": [
+          "n001",
+          "n005",
+          "n009",
+          "n013",
+          "n038",
+          "n046"
+        ],
+        "four_bar": [
+          "n001",
+          "n005",
+          "n009",
+          "n013",
+          "n038",
+          "n046"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01/n013 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 572,
+        "reference_x": 570,
+        "ink": 322,
+        "bars": [
+          [
+            16,
+            23,
+            8
+          ],
+          [
+            32,
+            39,
+            8
+          ],
+          [
+            46,
+            54,
+            9
+          ],
+          [
+            60,
+            68,
+            9
+          ]
+        ],
+        "top": 16
+      }
+    },
+    {
+      "name": "p004-s01/n013 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "15/16",
+          "3/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p004-s01/n005 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 310,
+        "reference_x": 308,
+        "ink": 257,
+        "bars": [
+          [
+            24,
+            31,
+            8
+          ],
+          [
+            40,
+            46,
+            7
+          ],
+          [
+            54,
+            61,
+            8
+          ],
+          [
+            69,
+            76,
+            8
+          ]
+        ],
+        "top": 24
+      }
+    },
+    {
+      "name": "p004-s01/n005 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/16",
+          "1/4"
+        ],
+        "voice": "1",
+        "pitch": [
+          "E",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p004-s01/n046 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 2096,
+        "reference_x": 2094,
+        "ink": 252,
+        "bars": [
+          [
+            36,
+            43,
+            8
+          ],
+          [
+            50,
+            57,
+            8
+          ],
+          [
+            65,
+            72,
+            8
+          ],
+          [
+            79,
+            86,
+            8
+          ]
+        ],
+        "top": 34
+      }
+    },
+    {
+      "name": "p004-s01/n046 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "13/8",
+          "25/16"
+        ],
+        "voice": "1",
+        "pitch": [
+          "E",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p004-s01/n001 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 180,
+        "reference_x": 182,
+        "ink": 260,
+        "bars": [
+          [
+            28,
+            35,
+            8
+          ],
+          [
+            42,
+            49,
+            8
+          ],
+          [
+            58,
+            65,
+            8
+          ],
+          [
+            72,
+            80,
+            9
+          ]
+        ],
+        "top": 28
+      }
+    },
+    {
+      "name": "p004-s01/n001 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "0",
+          "0"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "name": "p004-s01/n009 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 442,
+        "reference_x": 440,
+        "ink": 297,
+        "bars": [
+          [
+            20,
+            28,
+            9
+          ],
+          [
+            36,
+            42,
+            7
+          ],
+          [
+            50,
+            57,
+            8
+          ],
+          [
+            65,
+            72,
+            8
+          ]
+        ],
+        "top": 20
+      }
+    },
+    {
+      "name": "p004-s01/n009 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "5/8",
+          "1/2"
+        ],
+        "voice": "1",
+        "pitch": [
+          "A",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p004-s01/n038 raw class note_32nd with upward/both stem, no dots/grace, four valid bars",
+      "pass": true,
+      "detail": {
+        "stem_x": 1834,
+        "reference_x": 1836,
+        "ink": 257,
+        "bars": [
+          [
+            43,
+            50,
+            8
+          ],
+          [
+            58,
+            65,
+            8
+          ],
+          [
+            72,
+            80,
+            9
+          ],
+          [
+            87,
+            94,
+            8
+          ]
+        ],
+        "top": 42
+      }
+    },
+    {
+      "name": "p004-s01/n038 is raw 32nd/1/8 and becomes 64th/1/16",
+      "pass": true,
+      "detail": {
+        "type": [
+          "32nd",
+          "64th"
+        ],
+        "duration": [
+          "1/8",
+          "1/16"
+        ],
+        "onset": [
+          "17/16",
+          "17/16"
+        ],
+        "voice": "1",
+        "pitch": [
+          "E",
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 quarter-note totals [Fraction(51, 16), Fraction(35, 16)] -> [Fraction(47, 16), Fraction(33, 16)]",
+      "pass": true,
+      "detail": {
+        "before": [
+          "51/16",
+          "35/16"
+        ],
+        "after": [
+          "47/16",
+          "33/16"
+        ]
+      }
+    },
+    {
+      "name": "p004-s01 remains uneven and keeps the fallback meter and warning",
+      "pass": true,
+      "detail": {
+        "beats": 4,
+        "beat_type": 4
+      }
+    },
+    {
+      "name": "p004-s01 m1 changes only the explicit four-bar/derived warnings",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p004-s01 m1 non-time attributes, texts and unknown symbols stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s01 m2 changes only the explicit four-bar/derived warnings",
+      "pass": true,
+      "detail": {
+        "added": [
+          "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem"
+        ],
+        "removed": []
+      }
+    },
+    {
+      "name": "p004-s01 m2 non-time attributes, texts and unknown symbols stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s01 uncertainty records stay identical",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s01 top-level keys other than measures/time/uncertainties stay unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "global field deltas are 52 type, 52 duration and 217 onset changes; nothing else",
+      "pass": true,
+      "detail": {
+        "duration": 52,
+        "type": 52,
+        "onset": 217
+      }
+    },
+    {
+      "name": "App JVM 908/908 across 112 files",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "tests": 908,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "CLI 29/29 across 8 files",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "App real-input regression realP003S02FourUpwardPixelBeamsReconcileAllSixtyFourNotesToTwoFour executed without failure",
+      "pass": true,
+      "detail": {
+        "name": "realP003S02FourUpwardPixelBeamsReconcileAllSixtyFourNotesToTwoFour[jvm]",
+        "classname": "com.guitarscore.app.omr.NewRecognitionRealInputTest",
+        "time": "0.005"
+      }
+    },
+    {
+      "name": "App real-input regression realP003S02MissingHighres64thsUnblockWholeLineProofreading executed without failure",
+      "pass": true,
+      "detail": {
+        "name": "realP003S02MissingHighres64thsUnblockWholeLineProofreading[jvm]",
+        "classname": "com.guitarscore.app.omr.NewRecognitionRealInputTest",
+        "time": "0.002"
+      }
+    },
+    {
+      "name": "Python full detector suite 89 tests OK",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Gradle App/CLI/iOS simulator compile completed successfully",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "recognition-cli installDist completed successfully",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "recorded_at": "2026-12-23T10:33:22+08:00",
+  "scope": "D-053 slice 40: in four real systems, 52 raw 32nd/16th notes with an upward stem connected to exactly four thick pixel beam bars are reconciled to 64th/1-16; all other fields stay. p003-s02/s03/s04 then total 2 quarter units in both measures and explicitly derive 2/4; p004-s01 remains uneven with fallback. D-053 remains running and is not accepted.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "0096a6509bc09f26137fb14ca9e9cb0a779c7a8a86f379e72a6085ff58d70ef0",
+  "source_identity_after": "1c4beb8edee4417d1cca7a235286f8972c1fd1d0f2617d9e119a273a58905fc3",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "bdb4fff44035f1c84bdb366e0efe937a01aa3073d7cf80756088ea8682346d0b",
+    "tools/local-pitch-detector/test_semantic_producer.py": "0f37e64d8313be8f36ddadd8d22ef4f48c1e4c1324b704cc266e55f7ebcb0a8c",
+    "tools/local-pitch-detector/lock.json": "70c24923b1dd6229ea3663829aa1d25b0ed45a8dcc9bdaba1aeca68aa45c1a15",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "7952af2f21abae04ec61a5feca8a089d6ca3a55946b5de830982c7899b762e64",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "753a8261089c7a6919beb60ae242f803e9434a78521932dd395023c91cf64d53"
+  },
+  "python_unittest": {
+    "tests": 89,
+    "status": "OK",
+    "log": "9c8e21417d127258ef5baa4cc48a231e2a073a03b5cb205d565126cad6da1f4f"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 908,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_real_input_test": "realP003S02FourUpwardPixelBeamsReconcileAllSixtyFourNotesToTwoFour"
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL",
+    "task": ":ios:app:compileKotlinIosSimulatorArm64",
+    "fresh_rerun_all_tasks": true,
+    "log": "logs/ios-simulator-compile.log",
+    "log_sha256": "ffd4301d3f2ee4fa096beee2e91a4b467b23d5def6863d4ac361f377de76f3f1"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "refinement-4-d050-2026-12-23/input p002"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "341d021bbe228d9518f1f5bb715bdd37f22d56c7dd1f6b8b5151269cfc8820f7"
+  },
+  "compared_prior_real_outputs": {
+    "count": 29,
+    "byte_identical": 25,
+    "changed": 4,
+    "changed_systems": [
+      "p003/p003-s02.json",
+      "p003/p003-s03.json",
+      "p003/p003-s04.json",
+      "p004/p004-s01.json"
+    ]
+  },
+  "four_upward_beam_reconciliation": {
+    "changed_systems": 4,
+    "target_type_duration_changes": 52,
+    "onset_changes": 217,
+    "event_total_before": 1533,
+    "event_total_after": 1533,
+    "event_ids_added_or_removed": 0,
+    "changed_fields": {
+      "duration": 52,
+      "type": 52,
+      "onset": 217
+    },
+    "all_other_event_fields_unchanged": true,
+    "all_other_results_byte_identical": true,
+    "per_system": {
+      "p003/p003-s02.json": {
+        "system_id": "p003-s02",
+        "type_duration_changes": 13,
+        "onset_changes": 62,
+        "quarter_units_before": [
+          "21/8",
+          "37/16"
+        ],
+        "quarter_units_after": [
+          "2",
+          "2"
+        ],
+        "time_before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "time_after": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "derived_2_4": true,
+        "uncertainty_ids": [
+          "u038",
+          "u051",
+          "sem-missing-001",
+          "sem-missing-002",
+          "sem-missing-003",
+          "sem-time-derived-001",
+          "sem-key-fallback-001"
+        ]
+      },
+      "p003/p003-s03.json": {
+        "system_id": "p003-s03",
+        "type_duration_changes": 15,
+        "onset_changes": 58,
+        "quarter_units_before": [
+          "5/2",
+          "39/16"
+        ],
+        "quarter_units_after": [
+          "2",
+          "2"
+        ],
+        "time_before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "time_after": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "derived_2_4": true,
+        "uncertainty_ids": [
+          "sem-time-derived-001",
+          "sem-key-fallback-001"
+        ]
+      },
+      "p003/p003-s04.json": {
+        "system_id": "p003-s04",
+        "type_duration_changes": 18,
+        "onset_changes": 62,
+        "quarter_units_before": [
+          "21/8",
+          "5/2"
+        ],
+        "quarter_units_after": [
+          "2",
+          "2"
+        ],
+        "time_before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "time_after": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "derived_2_4": true,
+        "uncertainty_ids": [
+          "sem-time-derived-001",
+          "sem-key-fallback-001"
+        ]
+      },
+      "p004/p004-s01.json": {
+        "system_id": "p004-s01",
+        "type_duration_changes": 6,
+        "onset_changes": 35,
+        "quarter_units_before": [
+          "51/16",
+          "35/16"
+        ],
+        "quarter_units_after": [
+          "47/16",
+          "33/16"
+        ],
+        "time_before": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "time_after": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "derived_2_4": false,
+        "uncertainty_ids": [
+          "sem-time-fallback-001",
+          "sem-key-fallback-001"
+        ]
+      }
+    },
+    "new_warning": "short_note_duration_reconciled_from_four_pixel_beam_layers_on_up_stem",
+    "warnings_added_in_both_measures_of_all_four_systems": true,
+    "meter_derived_2_4_systems": [
+      "p003-s02",
+      "p003-s03",
+      "p003-s04"
+    ],
+    "p004_s01_remains_fallback": true,
+    "null_onsets_before": 138,
+    "null_onsets_after": 138,
+    "null_types_before": 13,
+    "null_types_after": 13
+  },
+  "independent_audit": {
+    "passed": 286,
+    "total": 286,
+    "report": "00be40d99bbce5ea84a583407f64f3e0b9b2e0625e8d1b27787a9015d758f656",
+    "script": "b434664a572b9e0b5f6de75642af499b6e65b2b69ca84f336e19057dac184a4a",
+    "acceptance_claimed": false
+  }
+}
