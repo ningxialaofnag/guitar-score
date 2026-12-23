@@ -271,6 +271,54 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realHighRawCurveOverThreeBeamedNotesEntersProofreadingAsOneOuterLegatoSlur() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice30/results/p005/p005-s04.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        val sourceEvents = line.measures.flatMap { it.events }
+        assertEquals(29, sourceEvents.size)
+        assertEquals(4, line.measures.size)
+        assertEquals(1, sourceEvents.count { it.slur?.start == true })
+        assertEquals(1, sourceEvents.count { it.slur?.stop == true })
+        assertEquals(2, sourceEvents.count { it.slur != null })
+        val sourceById = sourceEvents.associateBy { it.id }
+        val start = sourceById.getValue("n017")
+        val middle = sourceById.getValue("n018")
+        val stop = sourceById.getValue("n019")
+        assertEquals("A5", "${start.step}${start.octave}")
+        assertEquals("B5", "${middle.step}${middle.octave}")
+        assertEquals("A5", "${stop.step}${stop.octave}")
+        assertEquals("legato", start.slur?.kind)
+        assertEquals(true, start.slur?.start)
+        assertTrue(start.slur?.stop == false)
+        assertTrue(middle.slur == null)
+        assertEquals("legato", stop.slur?.kind)
+        assertEquals(true, stop.slur?.stop)
+        assertTrue(stop.slur?.start == false)
+        assertTrue(start.tie == null && middle.tie == null && stop.tie == null)
+
+        val page = RasterPage(
+            page_id = "p005#p1", width_px = 4885, height_px = 602, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0, elapsedMs = 123,
+            rawAssetSha256 = "i".repeat(64), width = 4885, height = 602,
+            title = "彝族舞曲 p005-s04 three-note high slur",
+        ).page
+        assertEquals(29, proof.recognized_notes.size)
+        assertEquals(4, proof.score.measures.size)
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(29, scoreEvents.size)
+        assertEquals(1, proof.score.slurs.size)
+        assertEquals(SlurKind.LEGATO, proof.score.slurs.single().kind)
+        assertEquals(2, scoreEvents.count { it.slur_ids.isNotEmpty() })
+    }
+
+    @Test
     fun realChordMemberTiesEnterProofreadingScoreAsTwoDistinctPairs() {
         val file = File(
             repoRoot(),

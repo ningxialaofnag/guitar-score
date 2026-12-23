@@ -1,0 +1,154 @@
+{
+  "recorded_at": "2026-12-23T08:27:14+08:00",
+  "scope": "D-053 slice 30: in real p005-s04 m3, one raw curve wholly above a three-note beamed group (A5 32nd, B5 32nd, A5 16th, one voice) projects the outer endpoints as a complementary legato slur; all other real outputs stay unchanged. Still running, not acceptance.",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": true,
+  "source_identity_before": "64bea6e1310a870792a9fbf1f95e62ba85e3e44513abd731726b10919d54b09a",
+  "source_identity_after": "22d9db5b346e19235824afa0f50ea918c0c0dd02d852695c7ef6af958629d9cc",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "8556e9f0c792e27289f8153bd7d7edab474934c8fd2dfe4fe33b667b556e8adb",
+    "tools/local-pitch-detector/test_semantic_producer.py": "e5768745d79e9564075e8393744082dcac952662f4407d92aea25729f917a919",
+    "tools/local-pitch-detector/lock.json": "8234dff6974026fca708198899dee20a46c416450d3a3e8e3387c92f2c2add0e",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "e5a191794e9009c7b9b7c69d0d374a2c294c057f56b6e28baec49c4fffdaef19",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "58c22ea0af28c9b63f0faddcc426201f878090a508ad0cb0b41788b707c5095b"
+  },
+  "python_unittest": {
+    "files": 5,
+    "tests": 77,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 896,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "real_local_detect_runs": {
+    "p000": 4,
+    "r5-p001": 4,
+    "p002": 4,
+    "p003": 4,
+    "p004": 4,
+    "p005": 4,
+    "d050": 1,
+    "runs": 7,
+    "systems_total": 25,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 25,
+    "total": 25,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json"
+  },
+  "compared_prior_real_outputs": {
+    "count": 25,
+    "byte_identical": 24,
+    "changed": 1,
+    "changed_systems": [
+      "p005/p005-s04.json"
+    ],
+    "new_legato_slurs": [
+      {
+        "system_id": "p005-s04",
+        "measure": 3,
+        "start": "n017",
+        "middle": "n018",
+        "stop": "n019",
+        "pitches": [
+          "A5",
+          "B5",
+          "A5"
+        ],
+        "types": [
+          "32nd",
+          "32nd",
+          "16th"
+        ],
+        "voice": "1"
+      }
+    ]
+  },
+  "real_p005_s04_output": {
+    "events": 29,
+    "measures": 4,
+    "uncertainties_before": 5,
+    "uncertainties_after": 4,
+    "score_end_to_end_real_input_jvm_test": "realHighRawCurveOverThreeBeamedNotesEntersProofreadingAsOneOuterLegatoSlur",
+    "score_slurs": 1,
+    "score_legato_endpoint_events": 2
+  },
+  "independent_audit": {
+    "checks_passed": 20,
+    "checks_total": 20,
+    "all_checks_pass": true,
+    "path": "artifacts/after-slice30/audit-three-note-slur-slice.json",
+    "sha256": "8573f44973cb324e2a78a3698de5bedef436fd3f0734fe9b7bb2f2f99b72a79a"
+  },
+  "geometry": {
+    "image": [
+      2380,
+      293
+    ],
+    "curve_xyxy": [
+      1305.3,
+      15.2,
+      1386.4,
+      26.1
+    ],
+    "curve_conf": 0.756,
+    "horizontal_columns": [
+      [
+        3,
+        "n017"
+      ],
+      [
+        3,
+        "n018"
+      ],
+      [
+        3,
+        "n019"
+      ]
+    ],
+    "vertical_hits": [],
+    "centres": [
+      1292.29954,
+      1334.74922,
+      1379.10052
+    ],
+    "coverage": 0.9343212484467359,
+    "min_clearance_px": 62.40006399999999,
+    "covering_beams": [
+      [
+        1131.2,
+        30.3,
+        1393.2,
+        75.6
+      ]
+    ]
+  },
+  "acceptance_blockers_remain": [
+    "only one high raw arc over exactly three beamed notes; other multi-note/chord/low/long/open curves remain unresolved",
+    "real same-pitch tie independent blind truth still not fixed",
+    "final simulator/iPad whole-book product entry not yet accepted",
+    "G-A strict >99% and G-B <=10.0 seconds have no same-final-package measurement"
+  ],
+  "ga_gb_claimed": false,
+  "d053_status": "running"
+}

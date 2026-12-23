@@ -81,6 +81,13 @@ _CURVE_ENDPOINT_X_TOLERANCE = 12.0
 # keeps observed endpoint geometry while excluding unrelated upper notes from
 # a long curve attached to a low voice.
 _CURVE_ENDPOINT_Y_TOLERANCE = 8.0
+# A raw curve above a beamed group can span three note columns.  Its printed
+# box reaches almost from the first notehead to the third; a single arc that
+# only covers two of them must not borrow an unrelated third column admitted
+# by the endpoint tolerance.  The observed three-note p005-s04 arc covers
+# 93.4% of the outer note-centre distance, while the observed two-note curves
+# that merely admit a third tolerance-neighbour cover only 51.3%/45.9%.
+_HIGH_THREE_NOTE_SLUR_MIN_CENTER_COVERAGE = 0.80
 _TYPE_TO_FRACTION = {
     # LineResult rational durations use the frozen convention quarter = 1
     # (the same convention as music21 degrees and RecognitionRuleValidator).
@@ -1455,6 +1462,90 @@ def _adjacent_measure_tie_pair_is_complete(
     return measure_end is not None and first_onset + first_duration == measure_end
 
 
+def _high_three_column_legato_slur_is_complete(
+    curve: list[float],
+    horizontally_admitted: list[tuple[int, int, dict[str, Any], float, float, float]],
+    raw_rows: list[dict[str, Any]],
+    height: float,
+) -> bool:
+    """Whether a high raw arc visibly spans exactly three ordered beamed notes.
+
+    A three-note slur must be represented by its first and last note, but the
+    ordinary two-endpoint gate intentionally refuses any intervening printed
+    column.  This helper admits the single narrow three-column shape only:
+    one measure, one concrete voice, three different left-to-right note
+    columns with concrete rational rhythm, no existing tie/slur, a raw beam
+    below the arc covering the whole group and all three note centres, an arc
+    wholly above all three noteheads, and an arc covering at least 80% of the
+    outer note-centre distance.  The middle written pitch must differ from
+    both outer pitches, proving that this cannot be a same-pitch tie.
+    Everything else keeps the old zero-hit unresolved diagnostic.
+    """
+    if len(horizontally_admitted) != 3:
+        return False
+    ordered = sorted(
+        horizontally_admitted, key=lambda item: (item[5], item[0], item[1]),
+    )
+    if not (ordered[0][5] < ordered[1][5] < ordered[2][5]):
+        return False
+    if len({item[0] for item in ordered}) != 1:
+        return False
+    events = [item[2] for item in ordered]
+    voices: set[str] = set()
+    pitches: list[tuple[Any, Any, Any]] = []
+    onsets: list[Fraction] = []
+    notehead_tops: list[float] = []
+    for event in events:
+        if (
+            event.get("kind") != "note" or event.get("rest") or event.get("grace")
+            or event.get("step") is None or event.get("octave") is None
+            or not isinstance(event.get("voice"), str)
+            or event.get("voice") in ("", "unassigned", "unspecified")
+            or event.get("tie") is not None or event.get("slur") is not None
+            or not all(
+                isinstance(event.get(field), str)
+                for field in ("onset", "duration", "type")
+            )
+        ):
+            return False
+        box = _box(event.get("bbox"))
+        if box is None:
+            return False
+        try:
+            onset = Fraction(event["onset"])
+            duration = Fraction(event["duration"])
+        except (ValueError, ZeroDivisionError):
+            return False
+        if onset < 0 or duration <= 0:
+            return False
+        voices.add(event["voice"])
+        pitches.append((event.get("step"), event.get("alter"), event.get("octave")))
+        onsets.append(onset)
+        notehead_tops.append(box[1] * height)
+    if len(voices) != 1 or not (onsets[0] < onsets[1] < onsets[2]):
+        return False
+    if pitches[1] == pitches[0] or pitches[1] == pitches[2]:
+        return False
+    if curve[3] > min(notehead_tops) - _CURVE_ENDPOINT_Y_TOLERANCE:
+        return False
+    if not any(
+        row.get("cls") == "beam"
+        and (beam := _box(row.get("xyxy"))) is not None
+        and beam[0] <= curve[0] and beam[2] >= curve[2]
+        and beam[1] > curve[3]
+        and beam[0] <= ordered[0][5] and beam[2] >= ordered[2][5]
+        for row in raw_rows
+    ):
+        return False
+    center_span = ordered[2][5] - ordered[0][5]
+    if center_span <= 0:
+        return False
+    return (
+        (curve[2] - curve[0]) / center_span
+        >= _HIGH_THREE_NOTE_SLUR_MIN_CENTER_COVERAGE
+    )
+
+
 def _unique_curve_owner_from_pixels(
     image_path: Path | None,
     raw_rows: list[dict[str, Any]],
@@ -1703,6 +1794,20 @@ def _project_curves(
         if not hits and len(horizontally_admitted) == 2:
             hits = list(horizontally_admitted)
         hits.sort(key=lambda item: (item[5], item[0], item[1]))
+        high_three_note_slur = False
+        middle_item = None
+        if (
+            not hits and len(horizontally_admitted) == 3
+            and _high_three_column_legato_slur_is_complete(
+                curve, horizontally_admitted, raw_rows, height,
+            )
+        ):
+            ordered_hits = sorted(
+                horizontally_admitted, key=lambda item: (item[5], item[0], item[1]),
+            )
+            hits = [ordered_hits[0], ordered_hits[2]]
+            middle_item = ordered_hits[1]
+            high_three_note_slur = True
         chord_columns_narrowed = False
         if len(hits) > 2:
             # A curve drawn just above one tied voice of a two-note chord can
@@ -1830,6 +1935,7 @@ def _project_curves(
                 reason = "raw curve endpoint already carries a tie"
             elif any(
                 item is not start and item is not stop
+                and not (high_three_note_slur and item is middle_item)
                 and not (
                     chord_columns_narrowed and (
                         (start[3] < item[4] and item[3] < start[4])
@@ -1845,10 +1951,13 @@ def _project_curves(
                 )
 
         if reason is None:
-            same_pitch = (
-                (se.get("step"), se.get("alter"), se.get("octave"))
-                == (te.get("step"), te.get("alter"), te.get("octave"))
-            )
+            if high_three_note_slur:
+                same_pitch = False
+            else:
+                same_pitch = (
+                    (se.get("step"), se.get("alter"), se.get("octave"))
+                    == (te.get("step"), te.get("alter"), te.get("octave"))
+                )
             if same_pitch:
                 se_duration = se.get("duration")
                 te_duration = te.get("duration")
