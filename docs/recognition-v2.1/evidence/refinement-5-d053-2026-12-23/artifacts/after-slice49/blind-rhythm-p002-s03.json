@@ -1,0 +1,125 @@
+{
+  "schema": "recognition-rhythm-voice-blind-annotation/1.1",
+  "scope": "blind_image_read_of_p002_s03_two_measures_rhythm_and_voice_layers",
+  "system_id": "p002-s03",
+  "adjudication_kind": "independent_ai_visual_reads_with_source_pixel_adjudication_not_human_signature",
+  "human_signature_claimed": false,
+  "blind_to_recognizer_output": true,
+  "source_image": "artifacts/after-slice45/raw-evidence/p002-s03.normalized.png",
+  "source_image_sha256": "2b84b92c469bf5481da87e3492addf152f34776d2915760881f5f99425a6e67f",
+  "source_image_size": [2380, 292],
+  "tiles": {
+    "artifacts/after-slice49/blind-input/blind-p002-s03-m1-left-3x.png": "7d0d5f2ffb7208af15529a8a557971b7d0019ef1a9222099b554d81bedc056fd",
+    "artifacts/after-slice49/blind-input/blind-p002-s03-m1-right-3x.png": "410a25cd79a4fee701da6128fb422b81e96588a0d1fff42e6e694e2769d7c145",
+    "artifacts/after-slice49/blind-input/blind-p002-s03-m2-left-3x.png": "be8a07f61131c9a727c8ab33448d1ecf5ff72f3cad39a53f6ef27b6a3025b931",
+    "artifacts/after-slice49/blind-input/blind-p002-s03-m2-right-3x.png": "565f683d74f4d899e38725205714c4e7859745ea9d0cc1b1cf54315337b8bcfe",
+    "artifacts/after-slice49/blind-input/blind-p002-s03-m1-beams-only-2x.png": "75704bd7eeb171ac638d1ae2f46a4aa12fb3280b75052ec4099fdde4518f8a6b",
+    "artifacts/after-slice49/blind-input/blind-p002-s03-m2-beams-only-2x.png": "95cb73c20e3fe2d653887214ff850ab2dda07a03601946694afea93910432ca5",
+    "artifacts/after-slice49/blind-input/blind-p002-s03-m1-low-closeup-3x.png": "680b3fde58e8e9c74c434a1290fa5efbdab5e0dc755c514e33e80d8800276351",
+    "artifacts/after-slice49/blind-input/blind-p002-s03-m2-low-closeup-3x.png": "fc10b046d215ffe21177281771067f90bc88f8be83efcfbe213fb6dcf3c5668d"
+  },
+  "readers": [
+    "blind-m1-a",
+    "blind-m1-b",
+    "blind-m2-a",
+    "blind-m2-b"
+  ],
+  "printed_measure_number_visible_at_line_start": "36",
+  "printed_meter_visible_in_crop": false,
+  "printed_meter": null,
+  "clef_visible_in_first_measure": "treble",
+  "measure_count": 2,
+  "measures": [
+    {
+      "ordinal": 1,
+      "readers": ["blind-m1-a", "blind-m1-b"],
+      "printed_measure_number_visible": true,
+      "printed_measure_number": "36",
+      "printed_meter_visible": false,
+      "clef_visible": true,
+      "group_count": 8,
+      "columns_per_group": 3,
+      "columns_total": 24,
+      "tuplet_digit_visible_on_every_group": true,
+      "tuplet_digit": 3,
+      "beamed_upward_stem_notehead_counts_by_column": [3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+      "beamed_upward_stem_noteheads_total": 49,
+      "all_beamed_upward_stem_noteheads_filled": true,
+      "dots_visible": false,
+      "grace_notes_visible": false,
+      "rest_symbol_visible": false,
+      "beam_count_reader_reports": {
+        "blind-m1-a": {"initial": [4, 4, 4, 4, 4, 4, 4, 4], "closeup_recheck": [4, 4, 4, 4, 4, 4, 4, 4]},
+        "blind-m1-b": {"initial": [4, 4, 4, 4, 4, 4, 4, 4], "closeup_recheck": [5, 5, 5, 5, 5, 5, 5, 5]}
+      },
+      "lower_voice": {
+        "visible_note_count": 1,
+        "aligned_onset_column_ordinal": 1,
+        "aligned_onset_upper_group_ordinal": 1,
+        "notehead_filled": true,
+        "same_printed_notehead_as_upper_voice_first_column_rank_3": true,
+        "upward_stem_connected_to_low_notehead": true,
+        "first_column_upward_beam_notehead_count_including_shared_low": 3,
+        "own_downward_stem_visible": true,
+        "flag_visible": false,
+        "beam_on_downward_stem": false,
+        "tuplet_bracket_applies_to_downward_stem": false,
+        "visible_notation": "quarter",
+        "distinct_downward_stemmed_lower_voice_event": true
+      }
+    },
+    {
+      "ordinal": 2,
+      "readers": ["blind-m2-a", "blind-m2-b"],
+      "printed_measure_number_visible": false,
+      "printed_meter_visible": false,
+      "clef_visible": false,
+      "group_count": 8,
+      "columns_per_group": 3,
+      "columns_total": 24,
+      "tuplet_digit_visible_on_every_group": true,
+      "tuplet_digit": 3,
+      "beamed_upward_stem_notehead_counts_by_column": [3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+      "beamed_upward_stem_noteheads_total": 49,
+      "all_beamed_upward_stem_noteheads_filled": true,
+      "dots_visible": false,
+      "grace_notes_visible": false,
+      "rest_symbol_visible": false,
+      "beam_count_reader_reports": {
+        "blind-m2-a": {"initial": [3, 3, 3, 3, 3, 3, 4, 4], "closeup_recheck": [3, 3, 3, 3, 3, 3, 4, 4]},
+        "blind-m2-b": {"initial": [3, 3, 3, 3, 3, 3, 3, 3], "closeup_recheck": [4, 4, 4, 4, 4, 4, 4, 4]}
+      },
+      "lower_voice": {
+        "visible_note_count": 1,
+        "aligned_onset_column_ordinal": 1,
+        "aligned_onset_upper_group_ordinal": 1,
+        "notehead_filled": true,
+        "same_printed_notehead_as_upper_voice_first_column_rank_3": true,
+        "upward_stem_connected_to_low_notehead": true,
+        "first_column_upward_beam_notehead_count_including_shared_low": 3,
+        "own_downward_stem_visible": true,
+        "flag_visible": false,
+        "beam_on_downward_stem": false,
+        "tuplet_bracket_applies_to_downward_stem": false,
+        "visible_notation": "quarter",
+        "distinct_downward_stemmed_lower_voice_event": true
+      }
+    }
+  ],
+  "beam_count_adjudication": {
+    "reason_readers_disagreed": "Independent visual counters reported 3, 4 or 5 horizontal bands per stack after enlargement. This disagreement is preserved above rather than silently overwritten.",
+    "method": "Independent stdlib/Pillow pixel measurement of the frozen normalized grayscale PNG: for each of the 16 bracket groups, count contiguous rows where at least 80% of the group-interior width is <128 while the same row outside the group is not a full-width staff line.",
+    "result_per_group_ordinal": {
+      "measure_1": [3, 3, 3, 3, 3, 3, 3, 3],
+      "measure_2": [3, 3, 3, 3, 3, 3, 3, 3]
+    },
+    "result": "All 16 groups have exactly three separate continuous dark beam bands (32nd-note triplets), and each group has a printed 3.",
+    "used_recognizer_output": false
+  },
+  "no_rests_or_space_padding_was_invented_for_lower_voice": true,
+  "uncertainties": [
+    "The crop has no printed time signature; no meter is asserted from this image.",
+    "Pitch, clef octave context, key, tie/slur, notehead shapes, bbox and confidence are not adjudicated by this rhythm/voice read.",
+    "The lower voice visibly prints one plain downward-stem quarter note per measure and no rest symbol; its visible duration total is one quarter, not padded to the upper voice's two-quarter total."
+  ]
+}

@@ -1,0 +1,759 @@
+{
+  "schema": "d053-independent-audit/1.1",
+  "slice": "after-slice49-p002-s03-blind-rhythm-voice-truth-and-current-score",
+  "source_identity": "0cc2d174cde618913122bc27d204b948caea257757a948c0cc513896b3b2ec4f",
+  "truth_file_sha256": "12b3923c123b93bb27ffaea5b4d6fb0c22048b97a541f9322e854c446606c102",
+  "blind_annotation_sha256": "c79fd747161282a82b076073642c6bd7746d37553a5491ef40f5555091ba789e",
+  "candidate_sha256": "6cf6df3884b309d27dadaa193dca5735d820f4d5433885716ad63cb2b4c403e2",
+  "report_sha256": "3f4618e0be2dc4f1f07495172c2b6ab18c6668740bfef8b7a896ac23544b582c",
+  "beam_pixel_evidence": [
+    {
+      "measure_ordinal": 1,
+      "group_ordinal": 1,
+      "x_window_from_raw_boxes_for_localization_only": [
+        180.4,
+        268.5
+      ],
+      "interior_x": [
+        190,
+        258
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          49,
+          55
+        ],
+        [
+          64,
+          71
+        ],
+        [
+          79,
+          85
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 1,
+      "group_ordinal": 2,
+      "x_window_from_raw_boxes_for_localization_only": [
+        309.8,
+        396.3
+      ],
+      "interior_x": [
+        319,
+        386
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          49,
+          56
+        ],
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 1,
+      "group_ordinal": 3,
+      "x_window_from_raw_boxes_for_localization_only": [
+        445.3,
+        533.9
+      ],
+      "interior_x": [
+        455,
+        523
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          49,
+          56
+        ],
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 1,
+      "group_ordinal": 4,
+      "x_window_from_raw_boxes_for_localization_only": [
+        578.4,
+        665.3
+      ],
+      "interior_x": [
+        588,
+        655
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          57,
+          64
+        ],
+        [
+          72,
+          79
+        ],
+        [
+          88,
+          95
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 1,
+      "group_ordinal": 5,
+      "x_window_from_raw_boxes_for_localization_only": [
+        709.3,
+        795.9
+      ],
+      "interior_x": [
+        719,
+        785
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ],
+        [
+          94,
+          101
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 1,
+      "group_ordinal": 6,
+      "x_window_from_raw_boxes_for_localization_only": [
+        843.5,
+        925.9
+      ],
+      "interior_x": [
+        853,
+        915
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ],
+        [
+          94,
+          101
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 1,
+      "group_ordinal": 7,
+      "x_window_from_raw_boxes_for_localization_only": [
+        976.2,
+        1060.0
+      ],
+      "interior_x": [
+        986,
+        1050
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          72,
+          79
+        ],
+        [
+          88,
+          95
+        ],
+        [
+          102,
+          109
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 1,
+      "group_ordinal": 8,
+      "x_window_from_raw_boxes_for_localization_only": [
+        1105.2,
+        1195.1
+      ],
+      "interior_x": [
+        1115,
+        1185
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          72,
+          79
+        ],
+        [
+          88,
+          95
+        ],
+        [
+          102,
+          109
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 2,
+      "group_ordinal": 1,
+      "x_window_from_raw_boxes_for_localization_only": [
+        1322.7,
+        1409.0
+      ],
+      "interior_x": [
+        1332,
+        1399
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          49,
+          55
+        ],
+        [
+          64,
+          69
+        ],
+        [
+          78,
+          85
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 2,
+      "group_ordinal": 2,
+      "x_window_from_raw_boxes_for_localization_only": [
+        1453.1,
+        1536.0
+      ],
+      "interior_x": [
+        1463,
+        1526
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          49,
+          56
+        ],
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 2,
+      "group_ordinal": 3,
+      "x_window_from_raw_boxes_for_localization_only": [
+        1578.6,
+        1668.5
+      ],
+      "interior_x": [
+        1588,
+        1658
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          49,
+          56
+        ],
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 2,
+      "group_ordinal": 4,
+      "x_window_from_raw_boxes_for_localization_only": [
+        1711.6,
+        1796.7
+      ],
+      "interior_x": [
+        1721,
+        1786
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          57,
+          64
+        ],
+        [
+          72,
+          79
+        ],
+        [
+          88,
+          95
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 2,
+      "group_ordinal": 5,
+      "x_window_from_raw_boxes_for_localization_only": [
+        1836.0,
+        1925.1
+      ],
+      "interior_x": [
+        1846,
+        1915
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ],
+        [
+          94,
+          101
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 2,
+      "group_ordinal": 6,
+      "x_window_from_raw_boxes_for_localization_only": [
+        1967.2,
+        2053.2
+      ],
+      "interior_x": [
+        1977,
+        2043
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ],
+        [
+          94,
+          101
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 2,
+      "group_ordinal": 7,
+      "x_window_from_raw_boxes_for_localization_only": [
+        2098.8,
+        2179.1
+      ],
+      "interior_x": [
+        2108,
+        2169
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          49,
+          56
+        ],
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    },
+    {
+      "measure_ordinal": 2,
+      "group_ordinal": 8,
+      "x_window_from_raw_boxes_for_localization_only": [
+        2227.2,
+        2308.2
+      ],
+      "interior_x": [
+        2237,
+        2298
+      ],
+      "dark_band_row_runs_lt128": [
+        [
+          49,
+          56
+        ],
+        [
+          65,
+          73
+        ],
+        [
+          80,
+          87
+        ]
+      ],
+      "band_count": 3,
+      "three_separated_continuous_bands": true
+    }
+  ],
+  "low_shared_note_pixel_evidence": [
+    {
+      "measure_ordinal": 1,
+      "candidate_id": "n003",
+      "notehead_bbox_px": [
+        158.9,
+        219.3,
+        181.3,
+        235.6
+      ],
+      "notehead_dark_pixels_lt128": 270,
+      "downward_stem_x": 160,
+      "downward_stem_run_px": [
+        232,
+        279
+      ],
+      "downward_stem_length_px": 48,
+      "downward_stem_body_max_width_px": 2,
+      "dark_pixels_below_down_stem_next18rows": 0,
+      "upward_stem_x": 181,
+      "upward_stem_run_px": [
+        46,
+        221
+      ],
+      "upward_stem_length_px": 176,
+      "first_group_beam_top_px": 46.9,
+      "same_low_oval_has_both_upward_beamed_and_plain_downward_stems": true,
+      "actual_event_fields": {
+        "type": "32nd",
+        "duration": "1/12",
+        "onset": "0",
+        "voice": "1",
+        "tuplet": {
+          "actual": 3,
+          "normal": 2
+        }
+      }
+    },
+    {
+      "measure_ordinal": 2,
+      "candidate_id": "n052",
+      "notehead_bbox_px": [
+        1302.6,
+        218.9,
+        1324.9,
+        236.0
+      ],
+      "notehead_dark_pixels_lt128": 270,
+      "downward_stem_x": 1303,
+      "downward_stem_run_px": [
+        232,
+        280
+      ],
+      "downward_stem_length_px": 49,
+      "downward_stem_body_max_width_px": 3,
+      "dark_pixels_below_down_stem_next18rows": 0,
+      "upward_stem_x": 1324,
+      "upward_stem_run_px": [
+        45,
+        220
+      ],
+      "upward_stem_length_px": 176,
+      "first_group_beam_top_px": 46.0,
+      "same_low_oval_has_both_upward_beamed_and_plain_downward_stems": true,
+      "actual_event_fields": {
+        "type": "32nd",
+        "duration": "1/12",
+        "onset": "0",
+        "voice": "1",
+        "tuplet": {
+          "actual": 3,
+          "normal": 2
+        }
+      }
+    }
+  ],
+  "independent_recount": {
+    "type_exact": 98,
+    "duration_exact": 98,
+    "dots_exact": 98,
+    "onset_exact": 98,
+    "voice_exact": 98,
+    "grace_exact": 98,
+    "tuplet_exact": 98,
+    "all_fields_exact": 98,
+    "matched": 98,
+    "missing": 2,
+    "extra": 0,
+    "missing_lower_quarter_positions": [
+      {
+        "measure_ordinal": 1,
+        "column_ordinal": 1
+      },
+      {
+        "measure_ordinal": 2,
+        "column_ordinal": 1
+      }
+    ],
+    "columns_by_measure": [
+      24,
+      24
+    ],
+    "actual_note_events_by_voice": {
+      "1": 98
+    },
+    "candidate_columns_notehead_counts_by_measure": [
+      [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    ]
+  },
+  "expectation_count": 26,
+  "expectations_pass": true,
+  "passed_count": 26,
+  "failed": [],
+  "acceptance_claimed": false,
+  "full_field_accuracy_claim": false,
+  "GA_G_B_claimed": false,
+  "product_changed": false,
+  "checks": [
+    {
+      "id": "source_normalized_image_hash",
+      "passed": true,
+      "detail": "sha256=2b84b92c469bf5481da87e3492addf152f34776d2915760881f5f99425a6e67f"
+    },
+    {
+      "id": "blind_annotation_hash",
+      "passed": true,
+      "detail": "sha256=c79fd747161282a82b076073642c6bd7746d37553a5491ef40f5555091ba789e"
+    },
+    {
+      "id": "fixed_truth_hash",
+      "passed": true,
+      "detail": "sha256=12b3923c123b93bb27ffaea5b4d6fb0c22048b97a541f9322e854c446606c102"
+    },
+    {
+      "id": "real_candidate_hash",
+      "passed": true,
+      "detail": "sha256=6cf6df3884b309d27dadaa193dca5735d820f4d5433885716ad63cb2b4c403e2"
+    },
+    {
+      "id": "saved_score_report_hash",
+      "passed": true,
+      "detail": "sha256=3f4618e0be2dc4f1f07495172c2b6ab18c6668740bfef8b7a896ac23544b582c"
+    },
+    {
+      "id": "source_image_is_real_2380x292_grayscale_pixels",
+      "passed": true,
+      "detail": "format_size=(2380, 292), gray_shape=(292, 2380), mode=L, min=0, max=255"
+    },
+    {
+      "id": "blind_provenance_binds_image_tiles_disclaims_human_and_prediction_input",
+      "passed": true,
+      "detail": "4 fresh image-only readers on 8 neutral tiles; no human signature; no printed meter; no recognizer output shown"
+    },
+    {
+      "id": "blind_records_one_visible_36_number_and_two_measures",
+      "passed": true,
+      "detail": "printed 36/treble clef only at line start; measure 2 has no reprinted clef/measure number; neither has printed meter"
+    },
+    {
+      "id": "measure_1_keeps_two_independent_reader_beam_counts",
+      "passed": true,
+      "detail": "raw reader beam-count reports preserved: {'blind-m1-a': {'initial': [4, 4, 4, 4, 4, 4, 4, 4], 'closeup_recheck': [4, 4, 4, 4, 4, 4, 4, 4]}, 'blind-m1-b': {'initial': [4, 4, 4, 4, 4, 4, 4, 4], 'closeup_recheck': [5, 5, 5, 5, 5, 5, 5, 5]}}"
+    },
+    {
+      "id": "measure_2_keeps_two_independent_reader_beam_counts",
+      "passed": true,
+      "detail": "raw reader beam-count reports preserved: {'blind-m2-a': {'initial': [3, 3, 3, 3, 3, 3, 4, 4], 'closeup_recheck': [3, 3, 3, 3, 3, 3, 4, 4]}, 'blind-m2-b': {'initial': [3, 3, 3, 3, 3, 3, 3, 3], 'closeup_recheck': [4, 4, 4, 4, 4, 4, 4, 4]}}"
+    },
+    {
+      "id": "blind_does_not_silently_erase_beam_count_disagreement",
+      "passed": true,
+      "detail": "64 enlarged-reader counts span [3, 4, 5]; truth uses the independent source-pixel adjudication below"
+    },
+    {
+      "id": "source_pixels_show_exactly_three_separated_beam_bands_in_all_16_groups",
+      "passed": true,
+      "detail": "independently counted 16 groups x 3 contiguous dark bands; raw beam boxes used only to localize x windows; no recognizer field decides the count"
+    },
+    {
+      "id": "every_group_has_printed_3_evidence_and_one_high_confidence_raw_tuplet_label",
+      "passed": true,
+      "detail": "4 blind readers saw printed 3 over all 8 groups per measure; raw-adaptive tupletNum count=16, min conf=0.721, one per group"
+    },
+    {
+      "id": "blind_readers_agree_on_49_beamed_noteheads_and_one_shared_plain_downward_quarter_per_measure",
+      "passed": true,
+      "detail": "each measure: 24 columns = first 3 beamed noteheads (incl. shared low oval) + 23 dyads = 49 beamed upper events, plus one distinct downward-stem plain quarter sharing that low oval; no printed rests/dots/grace"
+    },
+    {
+      "id": "blind_beam_adjudication_is_three_bands_per_group_not_recognizer_output",
+      "passed": true,
+      "detail": "truth adjudicated 3 beam bands from the frozen normalized image itself; no rest or space padding invented for the one-quarter lower voice"
+    },
+    {
+      "id": "truth_is_strictly_rhythm_voice_only_and_keeps_pitch_meter_open",
+      "passed": true,
+      "detail": "100 truth events = 98 beamed upper 32nd-triplet members + 2 separate downward-stem voice2 quarters sharing the low notehead; pitch/printed-meter explicitly not adjudicated"
+    },
+    {
+      "id": "truth_notes_are_exact_flattening_of_blind_columns_no_prediction_fill",
+      "passed": true,
+      "detail": "all 100 truth notes and two per-measure summaries equal independent reconstruction from the blind columns"
+    },
+    {
+      "id": "real_candidate_metadata_matches_manifest_lock_and_worker",
+      "passed": true,
+      "detail": "source_identity=0cc2d174cde618913122bc27d204b948caea257757a948c0cc513896b3b2ec4f, weights/params unchanged; real candidate bound to lock/manifest crop 23faa13c5329…"
+    },
+    {
+      "id": "real_candidate_has_98_notes_all_voice1_32nd_triplets_and_zero_voice2_or_rest",
+      "passed": true,
+      "detail": "actual note events=98, by_voice={'1': 98}, rests=0; all 98 fields concrete as 32nd 1/12 3:2 voice1"
+    },
+    {
+      "id": "two_real_low_noteheads_each_have_upward_beamed_stem_and_plain_downward_quarter_stem",
+      "passed": true,
+      "detail": "actual 2380x292 pixels: each first-column low oval has >=250 dark pixels, a >=150px upward stem joining the first beam stack, and a narrow >=40px plain downward stem with no ink below its end in 18 rows; both stems touch the same low oval"
+    },
+    {
+      "id": "independent_recount_gives_98_exact_upper_and_two_missing_downward_voice2_quarters",
+      "passed": true,
+      "detail": "bbox-x columns=[24, 24]; all seven fields exact for 98 beamed events; exactly two missing plain downward-stem voice2 quarter events at each bar's first column; no extras"
+    },
+    {
+      "id": "saved_report_equals_independent_recount_denominator_100",
+      "passed": true,
+      "detail": "report equals independent recount: 98/100=0.98 joint visible rhythm/voice exact; matched events 98/98 but two lower voice2 quarter events remain missing"
+    },
+    {
+      "id": "report_names_two_expected_downward_voice2_quarters_not_rests_or_uncertainties",
+      "passed": true,
+      "detail": "missing lower truth indices are [49,99], one per bar at column 1; expected is voice2 quarter duration=1 onset=0, never a rest"
+    },
+    {
+      "id": "same_truth_also_has_98_matching_beamed_upper_events_but_not_enough_for_acceptance",
+      "passed": true,
+      "detail": "each measure truth 50 = 49 upper + 1 lower; actual 49 upper only; missing one per measure; 98/100 overall, not 100/100"
+    },
+    {
+      "id": "report_does_not_claim_full_pitch_meter_or_G-A_G-B_acceptance",
+      "passed": true,
+      "detail": "partial visible rhythm/voice score only; no pitch truth, no printed meter claim, no G-A/G-B or acceptance claim"
+    },
+    {
+      "id": "truth_was_frozen_before_current_output_was_read_and_product_bytes_did_not_change",
+      "passed": true,
+      "detail": "blind annotation hashed before reading real output; the 98-event candidate is current unchanged product identity; no product/weights/params edits this slice"
+    }
+  ]
+}
