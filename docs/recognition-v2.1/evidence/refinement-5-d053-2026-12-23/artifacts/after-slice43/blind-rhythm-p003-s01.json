@@ -1,0 +1,116 @@
+{
+  "schema": "recognition-rhythm-voice-blind-annotation/1.0",
+  "scope": "blind_image_read_of_p003_s01_four_measures_rhythm_and_voices_only",
+  "source_image_sha256": "4df665f03abd598986b1e7c3e999df5df2bd1d46029e67638a756e93e9080985",
+  "source_image_size": [2380, 340],
+  "blind_to_recognizer_output": true,
+  "human_signature_claimed": false,
+  "readers": [
+    {
+      "name": "blind-rhythm-ab",
+      "scope": "line-relative measures 1-2",
+      "image_sha256": [
+        "c78345111efcdfb2d8443a532416e7dda70830227dbdcdea397818c3bc7f06ec",
+        "99936219c2d492a8103fcf36982a0863231d5b0e60ab2911a7bd5e68e7786921"
+      ]
+    },
+    {
+      "name": "blind-rhythm-cd",
+      "scope": "line-relative measures 3-4",
+      "image_sha256": [
+        "61ed4b3b3f447be34d4bb9f0e3a27b5f60c0c9ad791c1e195635f227f87123d9",
+        "8804d0bc11dcc2d10da196cae361137e7618dea2e1d62545f08db62a04bbc1f2"
+      ]
+    }
+  ],
+  "method": "Two fresh readers were given only prepared 2x printed-image crops and an annotation schema. They did not receive candidate ids, pitch predictions, raw detector rows or existing results. The two independent per-measure readings were transcribed here without resolving differences from predictions; each measure's first upper column starts with a shared low notehead having separate up and down stems, listed once in each voice.",
+  "printed_measure_number_visible_at_line_start": "10",
+  "printed_meter_visible_in_crop": false,
+  "adjudication_kind": "fresh_reader_visual_read_from_printed_image_only",
+  "notation_modifiers_visible": {
+    "dots": false,
+    "grace": false,
+    "tuplet_numbers": false,
+    "rest_symbols": false
+  },
+  "measures": [
+    {
+      "ordinal": 1,
+      "upper_columns": [
+        {"column": 1, "onset_quarters": "0", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 2, "onset_quarters": "1/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 3, "onset_quarters": "1/2", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 4, "onset_quarters": "3/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 5, "onset_quarters": "1", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 6, "onset_quarters": "5/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 7, "onset_quarters": "3/2", "type": "32nd", "duration_quarters": "1/8", "noteheads": 1},
+        {"column": 8, "onset_quarters": "13/8", "type": "32nd", "duration_quarters": "1/8", "noteheads": 1},
+        {"column": 9, "onset_quarters": "7/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 1}
+      ],
+      "lower_columns": [
+        {"column": 1, "onset_quarters": "0", "type": "quarter", "duration_quarters": "1", "noteheads": 1, "shares_printed_notehead_with_upper_column": 1}
+      ],
+      "upper_visible_total_quarters": "2",
+      "lower_visible_total_quarters": "1",
+      "shared_notehead_evidence": "Measure-start low black notehead has two stems: the right-hand upward stem joins the first group's two beam layers (upper 16th); the left-hand downward stem extends below the staff and ends with no flag or beam (lower quarter). Other chords share only upward stems."
+    },
+    {
+      "ordinal": 2,
+      "upper_columns": [
+        {"column": 1, "onset_quarters": "0", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 2, "onset_quarters": "1/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 3, "onset_quarters": "1/2", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 4, "onset_quarters": "3/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 5, "onset_quarters": "1", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 6, "onset_quarters": "5/4", "type": "32nd", "duration_quarters": "1/8", "noteheads": 1},
+        {"column": 7, "onset_quarters": "11/8", "type": "32nd", "duration_quarters": "1/8", "noteheads": 1},
+        {"column": 8, "onset_quarters": "3/2", "type": "eighth", "duration_quarters": "1/2", "noteheads": 1}
+      ],
+      "lower_columns": [
+        {"column": 1, "onset_quarters": "0", "type": "quarter", "duration_quarters": "1", "noteheads": 1, "shares_printed_notehead_with_upper_column": 1}
+      ],
+      "upper_visible_total_quarters": "2",
+      "lower_visible_total_quarters": "1",
+      "shared_notehead_evidence": "Measure-start low black notehead again carries a right-hand upward stem into the two-layer beam and a left-hand downward stem ending plain below the staff. Last upper note has only one beam layer reaching it (eighth). No separate lower note or rest is printed elsewhere."
+    },
+    {
+      "ordinal": 3,
+      "upper_columns": [
+        {"column": 1, "onset_quarters": "0", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 2, "onset_quarters": "1/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 3, "onset_quarters": "1/2", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 4, "onset_quarters": "3/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 5, "onset_quarters": "1", "type": "32nd", "duration_quarters": "1/8", "noteheads": 1},
+        {"column": 6, "onset_quarters": "9/8", "type": "32nd", "duration_quarters": "1/8", "noteheads": 1},
+        {"column": 7, "onset_quarters": "5/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 8, "onset_quarters": "3/2", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 9, "onset_quarters": "7/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 1}
+      ],
+      "lower_columns": [
+        {"column": 1, "onset_quarters": "0", "type": "quarter", "duration_quarters": "1", "noteheads": 1, "shares_printed_notehead_with_upper_column": 1}
+      ],
+      "upper_visible_total_quarters": "2",
+      "lower_visible_total_quarters": "1",
+      "shared_notehead_evidence": "Measure-start low black notehead has the same shared-notehead two-stem geometry: right upward stem into two continuous beams and left downward stem plain to below the staff. The first two upper notes of the right-hand group use a third short beam layer; the remaining three use two layers."
+    },
+    {
+      "ordinal": 4,
+      "upper_columns": [
+        {"column": 1, "onset_quarters": "0", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 2, "onset_quarters": "1/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 3, "onset_quarters": "1/2", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 4, "onset_quarters": "3/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 5, "onset_quarters": "1", "type": "16th", "duration_quarters": "1/4", "noteheads": 2},
+        {"column": 6, "onset_quarters": "5/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 7, "onset_quarters": "3/2", "type": "16th", "duration_quarters": "1/4", "noteheads": 1},
+        {"column": 8, "onset_quarters": "7/4", "type": "16th", "duration_quarters": "1/4", "noteheads": 1}
+      ],
+      "lower_columns": [
+        {"column": 1, "onset_quarters": "0", "type": "quarter", "duration_quarters": "1", "noteheads": 1, "shares_printed_notehead_with_upper_column": 1}
+      ],
+      "upper_visible_total_quarters": "2",
+      "lower_visible_total_quarters": "1",
+      "shared_notehead_evidence": "Measure-start low black notehead has a right upward stem entering the first two-layer beam group and a left downward stem ending below the staff without flag or beam. Every upper column is 16th by two beam layers; the lower voice prints only this shared quarter, no rest symbols."
+    }
+  ]
+}

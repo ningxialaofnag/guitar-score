@@ -1,0 +1,254 @@
+{
+  "schema": "d053-independent-audit/1.0",
+  "slice": "after-slice43-p003-s01-blind-rhythm-voice-truth",
+  "source_identity": "32cb4dac811dc846cda3bc3da460620340411308e9c3dc727a65b4a474d2ce4d",
+  "truth_file_sha256": "fc3d70d5c67e68a5c51526b9e37e271237c7934a39ef40fc0dfe84aefa4b4703",
+  "blind_annotation_sha256": "9e8daf9ce87f5a274044ab7987a07152ca62c9b89772088add1dd4639e42ea2d",
+  "candidate_sha256": "865a59a49a0042473f54c9c7d78834acffbd0d93cd9746d0c5fb9f387ab0281f",
+  "pixel_evidence": [
+    {
+      "measure_ordinal": 1,
+      "candidate_id": "n001",
+      "notehead_bbox_px": [
+        158.6,
+        213.2,
+        181.5,
+        229.1
+      ],
+      "notehead_dark_pixels_lt128": 272,
+      "downward_stem_x": 160,
+      "downward_stem_run_px": [
+        225,
+        272
+      ],
+      "downward_stem_length_px": 48,
+      "stem_body_max_width_px": 2,
+      "dark_pixels_below_stem_next18rows": 0,
+      "upper_candidate_fields": {
+        "type": "16th",
+        "duration": "1/4",
+        "onset": "0",
+        "voice": "1"
+      },
+      "means_plain_downward_joint_with_down_stem_no_flag_threshold210": true
+    },
+    {
+      "measure_ordinal": 2,
+      "candidate_id": "n013",
+      "notehead_bbox_px": [
+        837.6,
+        213.3,
+        860.7,
+        229.1
+      ],
+      "notehead_dark_pixels_lt128": 267,
+      "downward_stem_x": 840,
+      "downward_stem_run_px": [
+        225,
+        272
+      ],
+      "downward_stem_length_px": 48,
+      "stem_body_max_width_px": 5,
+      "dark_pixels_below_stem_next18rows": 0,
+      "upper_candidate_fields": {
+        "type": "16th",
+        "duration": "1/4",
+        "onset": "0",
+        "voice": "1"
+      },
+      "means_plain_downward_joint_with_down_stem_no_flag_threshold210": true
+    },
+    {
+      "measure_ordinal": 3,
+      "candidate_id": "n024",
+      "notehead_bbox_px": [
+        1417.8,
+        213.4,
+        1440.7,
+        229.2
+      ],
+      "notehead_dark_pixels_lt128": 274,
+      "downward_stem_x": 1419,
+      "downward_stem_run_px": [
+        225,
+        271
+      ],
+      "downward_stem_length_px": 47,
+      "stem_body_max_width_px": 4,
+      "dark_pixels_below_stem_next18rows": 0,
+      "upper_candidate_fields": {
+        "type": "16th",
+        "duration": "1/4",
+        "onset": "0",
+        "voice": "1"
+      },
+      "means_plain_downward_joint_with_down_stem_no_flag_threshold210": true
+    },
+    {
+      "measure_ordinal": 4,
+      "candidate_id": "n036",
+      "notehead_bbox_px": [
+        2010.7,
+        213.1,
+        2032.9,
+        228.9
+      ],
+      "notehead_dark_pixels_lt128": 272,
+      "downward_stem_x": 2012,
+      "downward_stem_run_px": [
+        225,
+        274
+      ],
+      "downward_stem_length_px": 50,
+      "stem_body_max_width_px": 3,
+      "dark_pixels_below_stem_next18rows": 0,
+      "upper_candidate_fields": {
+        "type": "16th",
+        "duration": "1/4",
+        "onset": "0",
+        "voice": "1"
+      },
+      "means_plain_downward_joint_with_down_stem_no_flag_threshold210": true
+    }
+  ],
+  "independent_recount": {
+    "type_exact": 47,
+    "duration_exact": 47,
+    "dots_exact": 47,
+    "onset_exact": 47,
+    "voice_exact": 47,
+    "grace_exact": 47,
+    "tuplet_exact": 47,
+    "all_fields_exact": 47,
+    "matched": 47,
+    "missing": 4,
+    "extra": 0,
+    "missing_lower_quarter_positions": [
+      {
+        "measure_ordinal": 1,
+        "column_ordinal": 1
+      },
+      {
+        "measure_ordinal": 2,
+        "column_ordinal": 1
+      },
+      {
+        "measure_ordinal": 3,
+        "column_ordinal": 1
+      },
+      {
+        "measure_ordinal": 4,
+        "column_ordinal": 1
+      }
+    ],
+    "columns_by_measure": [
+      9,
+      8,
+      9,
+      8
+    ],
+    "actual_note_events_by_voice": {
+      "1": 47,
+      "2": 0
+    }
+  },
+  "expectation_count": 18,
+  "expectations_pass": true,
+  "passed_count": 18,
+  "failed": [],
+  "acceptance_claimed": false,
+  "full_field_accuracy_claim": false,
+  "GA_G_B_claimed": false,
+  "checks": [
+    {
+      "id": "source_normalized_image_hash",
+      "passed": true,
+      "detail": "sha256=4df665f03abd598986b1e7c3e999df5df2bd1d46029e67638a756e93e9080985"
+    },
+    {
+      "id": "blind_annotation_hash",
+      "passed": true,
+      "detail": "sha256=9e8daf9ce87f5a274044ab7987a07152ca62c9b89772088add1dd4639e42ea2d"
+    },
+    {
+      "id": "fixed_truth_hash",
+      "passed": true,
+      "detail": "sha256=fc3d70d5c67e68a5c51526b9e37e271237c7934a39ef40fc0dfe84aefa4b4703"
+    },
+    {
+      "id": "real_candidate_hash",
+      "passed": true,
+      "detail": "sha256=865a59a49a0042473f54c9c7d78834acffbd0d93cd9746d0c5fb9f387ab0281f"
+    },
+    {
+      "id": "source_image_is_real_2380x340_grayscale_pixels",
+      "passed": true,
+      "detail": "format_size=(2380, 340), gray_shape=(340, 2380), original_mode=L, min=0, max=255"
+    },
+    {
+      "id": "blind_provenance_binds_image_and_disclaims_human_or_prediction_input",
+      "passed": true,
+      "detail": "two fresh readers on neutral 2x crops; no human signature, no printed meter in crop, modifiers explicitly absent"
+    },
+    {
+      "id": "blind_readers_cover_four_measures_with_four_distinct_image_hashes",
+      "passed": true,
+      "detail": "AB readers cover measures 1-2 and CD readers cover measures 3-4; each bar carries shared-notehead evidence"
+    },
+    {
+      "id": "blind_rhythm_arithmetic_is_self_consistent_without_padding_lower_voice",
+      "passed": true,
+      "detail": "upper noteheads per bar=[12, 11, 12, 12], lower=[1, 1, 1, 1]; upper visible totals all 2, lower visible totals all 1 quarter; no rest padding invented"
+    },
+    {
+      "id": "each_bar_explicitly_reports_shared_note_has_upper_16th_and_lower_quarter",
+      "passed": true,
+      "detail": "all four blind measure records name two stems; first-column types are upper 16th and lower quarter"
+    },
+    {
+      "id": "truth_is_strictly_rhythm_voice_only_and_keeps_pitch_meter_open",
+      "passed": true,
+      "detail": "51 visible events = 47 upper + 4 lower shared quarters; pitch/printed-meter explicitly not adjudicated"
+    },
+    {
+      "id": "truth_notes_are_exact_flattening_of_blind_columns",
+      "passed": true,
+      "detail": "truth has no derived values beyond frozen blind annotation; per-bar voice counts mirror the image columns"
+    },
+    {
+      "id": "candidate_model_metadata_equal_lock_and_worker_identity",
+      "passed": true,
+      "detail": "source_identity=32cb4dac811dc846cda3bc3da460620340411308e9c3dc727a65b4a474d2ce4d; real p003-s01 crop and model metadata match the manifest/lock/archived worker identity"
+    },
+    {
+      "id": "four_real_low_A3_noteheads_each_print_plain_downward_stem_without_flag",
+      "passed": true,
+      "detail": "actual 2380x340 grayscale pixels: each low A3 black notehead has a downward run >=40px at <210, stem body narrow and no dark ink below its end in next 18 rows; no flag/beam on that stem"
+    },
+    {
+      "id": "real_candidate_has_47_notes_all_voice1_and_zero_rests",
+      "passed": true,
+      "detail": "actual note events=47, by_voice={'1': 47, '2': 0}, rests=0"
+    },
+    {
+      "id": "independent_recount_from_real_output_gives_47_exact_upper_and_4_missing_lower",
+      "passed": true,
+      "detail": "bbox-x columns=[9, 8, 9, 8]; all seven upper fields exact for 47; exactly four missing lower quarter events at each bar first column; no extras"
+    },
+    {
+      "id": "saved_report_equals_independent_recount_denominator_51",
+      "passed": true,
+      "detail": "report counts/report hashes equal independent recount; 47/51 joint visible rhythm/voice exact = 0.921569, not ok to call 47/47 complete"
+    },
+    {
+      "id": "report_names_the_four_expected_lower_quarter_events_not_as_uncertainty_or_rest",
+      "passed": true,
+      "detail": "missing lower truth indices=[12, 24, 37, 50]; all expected quarter/duration=1/onset=0/voice2"
+    },
+    {
+      "id": "report_does_not_claim_full_pitch_meter_or_G-A_G-B_acceptance",
+      "passed": true,
+      "detail": "partial visible rhythm/voice score only; no pitch truth, no printed meter claim, no G-A/G-B or acceptance claim"
+    }
+  ]
+}

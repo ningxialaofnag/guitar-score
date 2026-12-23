@@ -1,0 +1,263 @@
+{
+  "schema": "d053-round-validation-summary/1.0",
+  "round": 43,
+  "date": "2026-12-23",
+  "plan_source": "docs/recognition-v2.1/REFINEMENT-PLAN.md public queue #05 D-053 only",
+  "task_id": "D-053",
+  "status": "running_not_accepted",
+  "product_source_changed": false,
+  "product_regression_scope": "No product source/weights/params/contract/expected output changed. This round adds a partial, blind-image rhythm/voice truth and scorer over the real slice-42 p003-s01 result; full product tests were not rerun because no product file changed.",
+  "product_identity": {
+    "protocol_version": "local-pitch-detector/1.0",
+    "model_id": "copisteria/copista-28m+v12-geometry",
+    "model_version": "v12",
+    "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+    "source_sha256": "32cb4dac811dc846cda3bc3da460620340411308e9c3dc727a65b4a474d2ce4d",
+    "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+    "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+    "device": "cpu"
+  },
+  "real_candidate": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice42/results/p003/p003-s01.json",
+    "sha256": "865a59a49a0042473f54c9c7d78834acffbd0d93cd9746d0c5fb9f387ab0281f",
+    "note": "Existing real recognition-cli local-detect output, tree unchanged; lock/worker identity rechecked in audit."
+  },
+  "source_image": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice42/raw-evidence/p003-s01.normalized.png",
+    "sha256": "4df665f03abd598986b1e7c3e999df5df2bd1d46029e67638a756e93e9080985",
+    "size": [
+      2380,
+      340
+    ]
+  },
+  "blind_annotation": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice43/blind-rhythm-p003-s01.json",
+    "sha256": "9e8daf9ce87f5a274044ab7987a07152ca62c9b89772088add1dd4639e42ea2d",
+    "readers": [
+      "blind-rhythm-ab",
+      "blind-rhythm-cd"
+    ],
+    "blind_to_recognizer_output": true,
+    "human_signature_claimed": false,
+    "method": "Two fresh subagent readers were given only neutral 2x printed-image crops; captain transcribed their per-measure readings, then froze before scoring."
+  },
+  "truth": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p003-s01-rhythm-voice.json",
+    "sha256": "fc3d70d5c67e68a5c51526b9e37e271237c7934a39ef40fc0dfe84aefa4b4703",
+    "truth_note_events_total": 51,
+    "truth_note_events_by_voice": {
+      "1": 47,
+      "2": 4
+    },
+    "scope": "visible rhythm/voice only; pitch and printed meter not adjudicated"
+  },
+  "score": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice43/field-score-p003-s01-rhythm-voice.json",
+    "sha256": "f232a7992170260a36766d2138ce0a86bfb308e5ff61a6e1cde424bcb51289b3",
+    "truth_note_events_total": 51,
+    "actual_note_events_total": 47,
+    "actual_rest_events_total": 0,
+    "matched_expected_events": 47,
+    "missing_expected_events": 4,
+    "extra_actual_events": 0,
+    "all_adjudicated_fields_exact": 47,
+    "type_exact": 47,
+    "duration_exact": 47,
+    "dots_exact": 47,
+    "onset_exact": 47,
+    "voice_exact": 47,
+    "grace_exact": 47,
+    "tuplet_exact": 47,
+    "truth_note_events_by_voice": {
+      "1": 47,
+      "2": 4
+    },
+    "matched_expected_events_by_voice": {
+      "1": 47,
+      "2": 0
+    },
+    "missing_expected_events_by_voice": {
+      "1": 0,
+      "2": 4
+    },
+    "all_adjudicated_fields_exact_rate_of_truth": 0.921569,
+    "type_rate_of_truth": 0.921569,
+    "duration_rate_of_truth": 0.921569,
+    "dots_rate_of_truth": 0.921569,
+    "onset_rate_of_truth": 0.921569,
+    "voice_rate_of_truth": 0.921569,
+    "grace_rate_of_truth": 0.921569,
+    "tuplet_rate_of_truth": 0.921569,
+    "matched_expected_all_fields_exact_rate": 1.0,
+    "candidate_uncertainties_total": 2,
+    "uncertainties_excluded_from_denominator": false,
+    "printed_meter_adjudicated": false,
+    "pitch_truth_adjudicated": false,
+    "full_field_accuracy_claim": false,
+    "acceptance_claimed": false,
+    "finding": "All 47 emitted notes match the upper-voice blind read on every adjudicated field; all four measures also visibly carry a shared-notehead lower-voice quarter at onset 0, which the current output does not emit. Thus joint visible rhythm/voice accuracy is 47/51=0.921569, not 47/47 complete."
+  },
+  "audit": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice43/audit-p003-s01-rhythm-voice-slice.json",
+    "sha256": "2eb8840a013582706a0ae2bdb79a35405b16e939555a22c8ac13c32aee11196d",
+    "expectations_pass": true,
+    "passed_count": 18,
+    "expectation_count": 18,
+    "acceptance_claimed": false,
+    "pixel_down_stem_evidence": [
+      {
+        "measure_ordinal": 1,
+        "candidate_id": "n001",
+        "notehead_bbox_px": [
+          158.6,
+          213.2,
+          181.5,
+          229.1
+        ],
+        "notehead_dark_pixels_lt128": 272,
+        "downward_stem_x": 160,
+        "downward_stem_run_px": [
+          225,
+          272
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 2,
+        "dark_pixels_below_stem_next18rows": 0,
+        "upper_candidate_fields": {
+          "type": "16th",
+          "duration": "1/4",
+          "onset": "0",
+          "voice": "1"
+        },
+        "means_plain_downward_joint_with_down_stem_no_flag_threshold210": true
+      },
+      {
+        "measure_ordinal": 2,
+        "candidate_id": "n013",
+        "notehead_bbox_px": [
+          837.6,
+          213.3,
+          860.7,
+          229.1
+        ],
+        "notehead_dark_pixels_lt128": 267,
+        "downward_stem_x": 840,
+        "downward_stem_run_px": [
+          225,
+          272
+        ],
+        "downward_stem_length_px": 48,
+        "stem_body_max_width_px": 5,
+        "dark_pixels_below_stem_next18rows": 0,
+        "upper_candidate_fields": {
+          "type": "16th",
+          "duration": "1/4",
+          "onset": "0",
+          "voice": "1"
+        },
+        "means_plain_downward_joint_with_down_stem_no_flag_threshold210": true
+      },
+      {
+        "measure_ordinal": 3,
+        "candidate_id": "n024",
+        "notehead_bbox_px": [
+          1417.8,
+          213.4,
+          1440.7,
+          229.2
+        ],
+        "notehead_dark_pixels_lt128": 274,
+        "downward_stem_x": 1419,
+        "downward_stem_run_px": [
+          225,
+          271
+        ],
+        "downward_stem_length_px": 47,
+        "stem_body_max_width_px": 4,
+        "dark_pixels_below_stem_next18rows": 0,
+        "upper_candidate_fields": {
+          "type": "16th",
+          "duration": "1/4",
+          "onset": "0",
+          "voice": "1"
+        },
+        "means_plain_downward_joint_with_down_stem_no_flag_threshold210": true
+      },
+      {
+        "measure_ordinal": 4,
+        "candidate_id": "n036",
+        "notehead_bbox_px": [
+          2010.7,
+          213.1,
+          2032.9,
+          228.9
+        ],
+        "notehead_dark_pixels_lt128": 272,
+        "downward_stem_x": 2012,
+        "downward_stem_run_px": [
+          225,
+          274
+        ],
+        "downward_stem_length_px": 50,
+        "stem_body_max_width_px": 3,
+        "dark_pixels_below_stem_next18rows": 0,
+        "upper_candidate_fields": {
+          "type": "16th",
+          "duration": "1/4",
+          "onset": "0",
+          "voice": "1"
+        },
+        "means_plain_downward_joint_with_down_stem_no_flag_threshold210": true
+      }
+    ]
+  },
+  "checks": {
+    "scorer_unit_tests": {
+      "passed": 10,
+      "total": 10,
+      "log": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice43/logs/scorer-unit-tests.log",
+      "sha256": "64c07088510d3631266c852f8f7079b562d44f5e64e569e33dc67478b9d173a2"
+    },
+    "independent_audit": {
+      "passed": 18,
+      "total": 18,
+      "log": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice43/logs/audit.stdout",
+      "sha256": "48560ef6664fa43555f40b583892b0a5573a17908778674f41cf794c38c7d362"
+    },
+    "truth_build": {
+      "log": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice43/logs/truth-build.log",
+      "sha256": "f307a527e47189df337bc674a5097798b428ef0fbfd102be4ef8122d510c5cb3"
+    },
+    "scorer_run": {
+      "stdout": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice43/logs/scorer.stdout",
+      "stderr_bytes": 0
+    }
+  },
+  "scripts": {
+    "builder": {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/build_d053_p003s01_rhythm_voice_truth.py",
+      "sha256": "f7e0d0c697e850867fc3f021d84f256bd74d123c95ab6f845f4856de76b65056"
+    },
+    "scorer": {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/score_d053_p003s01_rhythm_voice_truth.py",
+      "sha256": "3a8e16f4493118a3414aa6871b2351e516d895a4ee88edf6c408b72fa7975d5d"
+    },
+    "unit_tests": {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/test_score_d053_p003s01_rhythm_voice_truth.py",
+      "sha256": "2146a58ee648dabd104c533f0656ebd4d85b575fd5975b2d310a4829367bac42"
+    },
+    "audit": {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/audit_d053_p003s01_rhythm_voice_blind_slice.py",
+      "sha256": "4477e9f5ac33451af811f82bf47be8809b6035cdee49498fe0513cb7eee01879"
+    }
+  },
+  "limits": [
+    "Only p003-s01 visible rhythm/voice is adjudicated; no pitch, printed meter, tie/slur, key or clef truth.",
+    "Two AI readers, not human signatories; lower voice prints only a quarter and omits the rest of its duration. No rests were invented.",
+    "This single-system partial score is not full-field, whole-page, whole-book, G-A>99%, G-B<=10s or acceptance.",
+    "D-053 remains running; p002-s03 8 missing types/60 null onset and p004-s02 5 missing types/78 null onset remain; other curve/relation/voice work and final simulator/iPad remain."
+  ],
+  "acceptance_claimed": false,
+  "full_field_accuracy_claim": false,
+  "GA_G_B_claimed": false
+}
