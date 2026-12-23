@@ -1,0 +1,147 @@
+{
+  "recorded_at": "2026-12-23T11:48:11+08:00",
+  "scope": "D-053 slice 46 evidence-only audit of real p004-s02 triplet-label coverage and five highres-only chord members. No product source, lock, model, weight, threshold, contract, expectation or LineResult changed. p004-s02 remains fail-closed and D-053 remains running.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "D053_status": "running_unaccepted",
+  "product_changed": false,
+  "changed_product_files": [],
+  "source_identity_before": "26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343",
+  "source_identity_after": "26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343",
+  "archived_worker_identity_matches_after_slice45": true,
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "python_unittest": {
+    "command": "python -m unittest discover -v",
+    "tests": 94,
+    "status": "OK",
+    "log": "logs/python-unittest.log",
+    "log_sha256": "b5eaab1185612f18f607ebf5fb610edce6d18f938027593f54ac63a57fe8c6e2",
+    "fresh_rerun_in_this_slice": true
+  },
+  "independent_audit": {
+    "script": "audit_d053_p004s02_triplet_failclosed_slice.py",
+    "script_sha256": "d025c2dc736d18c88923330354f357b5b2773de63bd9bb6fc6e05a335e09e909",
+    "report": "artifacts/after-slice46/audit-p004-s02-triplet-failclosed-slice.json",
+    "report_sha256": "ec37c765a83eeab62ec8194d505ddcf6e27e7b40d848ff2eed136d0f11c228bc",
+    "expectations_total": 42,
+    "expectations_passed": 42,
+    "expectations_pass": true,
+    "acceptance_claimed": false
+  },
+  "p004_s02_unchanged_real_output": {
+    "result": "artifacts/after-slice45/results/p004/p004-s02.json",
+    "result_sha256": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd",
+    "events": 98,
+    "measures": 2,
+    "events_per_measure": [
+      49,
+      49
+    ],
+    "null_type": 5,
+    "null_duration": 5,
+    "null_onset": 78,
+    "uncertainties": 7
+  },
+  "p004_s02_triplet_evidence": {
+    "raw_evidence_sha256": {
+      "raw_sha256": "74b8b2fe17d6e346926f7ac53ef4e59586f58485b1987775b8305e263c532446",
+      "normalized_png_sha256": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211",
+      "candidates_sha256": "deaf50e34525ec7a20c7e27ea88fc8a34b4df5384061ae1db4e918f6a2d87903",
+      "manifest_sha256": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1"
+    },
+    "raw_rows": 181,
+    "raw_class_counts": {
+      "barLine_single": 3,
+      "beam": 29,
+      "clef_G2": 1,
+      "grpSym_bracket": 1,
+      "measure": 2,
+      "note_32nd": 91,
+      "note_64th": 1,
+      "note_half": 1,
+      "spanEnd_tl": 15,
+      "spanEnd_tr": 15,
+      "tupletNum": 15,
+      "tuplet_3": 7
+    },
+    "candidate_count": 98,
+    "candidate_sources": {
+      "base": 93,
+      "hi": 5
+    },
+    "highres_only_event_ids": [
+      "n011",
+      "n041",
+      "n047",
+      "n060",
+      "n078"
+    ],
+    "pixel_verified_three_bar_beams": [
+      8,
+      8
+    ],
+    "columns_per_measure": [
+      24,
+      24
+    ],
+    "columns_covered_once": [
+      24,
+      24
+    ],
+    "raw_tuplet_num_total": 15,
+    "valid_label_counts_ge_0_5": [
+      6,
+      5
+    ],
+    "weak_label_counts_lt_0_5": [
+      2,
+      2
+    ],
+    "weak_label_confidences": [
+      0.127,
+      0.117,
+      0.285,
+      0.104
+    ],
+    "weak_label_boxes_clipped_at_top": true,
+    "measure_2_unlabelled_beam_group_index_1_based": 6,
+    "measure_2_unlabelled_beam_box": [
+      1970.7,
+      15.0,
+      2052.3,
+      55.4
+    ],
+    "measure_2_unlabelled_beam_dark_px_above_lt_128": 0,
+    "measure_1_valid_beam_groups": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "measure_2_valid_beam_groups": [
+      0,
+      1,
+      2,
+      4,
+      7
+    ]
+  },
+  "conclusion": "The eight pixel-verified three-bar beam groups exist in both measures, but p004-s02 does not have eight independently usable printed-3 labels per measure: m1 has 6 clean and 2 top-clipped low-confidence rows, while m2 has 5 clean, 2 top-clipped low-confidence rows, and no visible label at all above beam group 6 (x=1970.7..2052.3).  Therefore the existing complete-measure triplet gate cannot be applied; no label or confidence threshold was relaxed.",
+  "residuals": {
+    "D053_open": true,
+    "closed_items": "23",
+    "public_queue_remaining": "50",
+    "global_null_type_duration_onset": [
+      5,
+      5,
+      78
+    ],
+    "p004_s02": "still five null type/duration and 78 null onset; highres-only members have real ink and same-column raw-backed siblings, but neither measure has eight independently usable printed-3 labels",
+    "existing_D058": "raw tupletNum can miss/low-confidence/partial-clip printed 3 glyphs; this slice observed 15 rows for 16 expected groups (one beam group has no visible label above it)",
+    "next": "continue D-053 only; no #06"
+  }
+}

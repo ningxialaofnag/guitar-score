@@ -1683,3 +1683,42 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本段只覆盖 p002-s03 这一真实“八组三连音 + 同列高分辨率缺 raw 行和弦成员”窄类；它只是字段具体、三梁与印3证据真实、可进 App 校对，不是独立盲读的节奏/声部准确率，也不裁定 pitch/印刷拍号/全字段。`p004-s02` 仍有 5 条缺 type/duration、78 条 null onset（其 m1/m2 高置信 raw `tupletNum` 仅 6/5 个，8 组标签并未全部满足当前门），其余 p002-s03 的低音独立声部、曲线/关系、固定独立真值完整评分与最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（属于 D-053 既有的三连音/缺 raw 和弦成员缺口）。
 
 **下一轮仍只继续 D-053**：只核对 `p004-s02` 的 5 个 highres-only 缺行和弦成员、8 组三连音和它每小节现有 6/5 个高置信 `tupletNum` / 其余低置信印3候选；先在真实归一化像素上确认每个印3与三梁是否足以形成完整 8 组一束一标签证据，只有整小节每项都能独立证实才复用当前窄门，否则保持 fail-closed，不放宽标签门、不把 p004-s02 的缺行/空 onset伪报修复。D-053 验收、双硬指标、iPad 真机均未完成。
+
+
+## 51. 第四十六段：p004-s02 真实印3证据不完整，三连音门保持 fail-closed（2026-12-23，仍 running，未验收）
+
+**本轮仍只继续 D-053：只核对 `p004-s02` 的 5 个 highres-only 缺行和弦成员、8 组三连音和它每小节现有 6/5 个高置信 `tupletNum` / 其余低置信印3候选。没有开始 #06；没有改产品源码、raw、模型权重、检测阈值、冻结契约、期望或既有真值。**
+
+### 51.1 真实 raw、候选列与缺失成员
+
+- 用真实 S1 适配器在原始《彝族舞曲》PDF 第 5 页重跑（`--pages 5`，落盘 `p004-s01..s04`），把真实 `p004-s02` 的归一化灰度图、raw-adaptive 与单页候选切片归档到 [after-slice46/raw-evidence](artifacts/after-slice46/raw-evidence/)。真实 manifest 的 `crop_sha256=652747c0…c16b` 与 `after-slice45` 的当前真实 LineResult 相同；原始 4885×585 裁图的归一化图是 **2380×285**（SHA `fcb7c007…9211`），raw-adaptive 181 行 SHA `74b8b2fe…2446`，候选切片 SHA `deaf50e3…7903`。
+- raw 181 行 = **91×`note_32nd` + 1×`note_64th` + 1×`note_half` + 29×`beam` + 15×`tupletNum` + 7×`tuplet_3` + 15×`spanEnd_tl` + 15×`spanEnd_tr` + 3×`barLine_single` + 2×`measure` + 1×`clef_G2` + 1×`grpSym_bracket`**。3 条小节线中心恰为 **29.85 / 1247.10 / 2364.90**；两个 raw `measure` 框都跨过中线，既有 `_reclip_overlapping_measure_boxes_to_barlines` 的横向裁正后为 `[29.85,132.5,1247.1,193.9]` 与 `[1247.1,133.8,2364.9,191.7]`（框的 y 范围保留不变）。
+- 候选共 **98 = 93 base + 5 hi**，其中 `hi/highres_only` 恰为 index **63/93/99/112/130**（E5/G5/G5/A5/A5）。5 个候选都仅 S 票、`in_staff=null`、`group_size=2`，框内按 floor/ceil 包含边界计 `<128` 暗像素为 **295/300/301/227/234**，不是空墨幽灵。它们按归一化 bbox 与当前真实输出一一对应到 `n011/n041/n047/n060/n078`；每个候选在其候选列都恰有一个 raw-backed `base` 兄弟（index 62/92/98/111/129，A5/C6/E6/D6/D6），x 重叠率为 **1.0/0.995/1.0/1.0/1.0**，纵向净空 5.5/5.9/20.3/6.9/6.7px，写谱音高不同。
+- 48 个候选列分成每小节 **24 列**；每小节第 1 列为 3 音、其余 23 列各 2 音，故候选事件为 m1 **49**（49 个和弦成员）、m2 **49**（48 个和弦成员 + 1 个独立 `half` 低音 D4）。这与 `p002-s03/p002-s04` 已实现的两种完整八组三连音形状一致，但还必须取得完整印3证据。
+
+### 51.2 三梁像素成立，但印3不成立
+
+- 独立像素扫描（不导入生产者）从原始 `beam` 行和归一化灰度 `128` 阈值重算：**m1、m2 各恰 8 条框证明含 3 条连续水平实梁**（每条梁高 3–12px、间隔 ≥3px、连续暗段 ≥85% 框宽）。16 条框按 ±16px 分别只命中 3 个连续候选列，且每小节 8 条框恰不重不漏覆盖全部 24 列。三梁条件确实成立，问题只在印3。
+- raw 只有 **15 条 `tupletNum`**，不是八组×2 小节所需的 16 条。按当前产品门 `FLAG_EVIDENCE_CONFIDENCE_MIN=0.5`：
+  - **m1**：共 8 条 `tupletNum`，但恰有 **6 条** ≥0.5（.968/.832/.986/.991/.965/.997），另 **2 条** 极低置信（.127/.117）且标签框在归一化图顶边被截断（框 y 起点分别为 −0.3、−0.0，实际可见暗行仅 7 行/7 行，不能证明完整印3）。高置信行只覆盖 8 束中的 **6 束**（0/1/2/3/4/6），第 5、7 束只由被截断的低置信行“对应”。
+  - **m2**：共 7 条 `tupletNum`，只有 **5 条** ≥0.5（.939/.908/.975/.974/.966），另 2 条低置信（.285/.104）同样顶边截断（可见暗行 14/8 行）；高置信行只覆盖 **5 束**（0/1/2/4/7）。更关键的是 **第 6 束** `[1970.7,15.0,2052.3,55.4]` 同时没有任何 `tupletNum` 行中心落入其横向范围，且真实灰度在该框上方 `x=1970..2052, y=0..14` 的 `<128` 暗像素数为 **0**——这一束在输入裁图里完全看不到印3，无法独立证实为三连音。
+- 因此两小节都过不了既有“每小节恰 8 条高置信印3、每束恰一标签”的完整窄门：m1 为 6/8，m2 为 5/8（即使把低置信行计入也只有 m1 8 行且 2 行截断、m2 7 行）。本轮**没有**把低置信 `tupletNum` 直接当真，**没有**按组数/拍号猜三连音，**没有**放宽 0.5 阈值或改成按 system_id 特判；因此没有可安全复用的新窄门。该现象是既有 **D-058**（raw `tupletNum` 会漏/误/低置信）的真实样本实证，不另立新编号；字段缺口仍归 D-053。
+
+### 51.3 本轮是证据确认，不改产品也不冒充验收
+
+- `p004-s02` 真实 LineResult 未改变（`after-slice45/results/p004/p004-s02.json`，SHA `7e1bef83…b4bd`）：仍 **98 事件 / 2 小节 [49,49]**，每小节 49 事件；`type/duration/onset` 仍为空 **5/5/78**（5 个 highres-only 事件恰为 `n011/n041/n047/n060/n078`，均为 `unassigned`/无时值/无 onset），7 条 uncertainty 原样（5 条 `sem-missing`、key/time fallback 各 1），顶层 4/4 fallback。未完成的 78 个 null onset 是 m1/m2 各 39，不得把无事件缺失当已解决。
+- 产品源码/锁/权重/params 未变；venv 下 `worker.py --print-identity` 仍为源码身份 **`26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343`**、权重 `0d62838e…22cd`、params `20a813f4…9b55`，与 `after-slice45/lock-identity.json` 逐字节相同。因无产品字节变化，本轮没有重跑整本 App/CLI/schema/29 系统 local-detect（旧的 29/29 schema 仍属同一未变产品身份，不是本轮新跑），只重跑 **Python 产品单测 94/94 OK** 与本轮独立证据审计 **42/42 pass**，不冒充产品全量回归或 G-A/G-B。
+- [独立审计报告](artifacts/after-slice46/audit-p004-s02-triplet-failclosed-slice.json) `expectations_pass=true`、**`acceptance_claimed=false`**、`product_changed=false`。审计不导入生产者，独立解码 2380×285 灰度 PNG，重算 16 条三梁、24×2 列覆盖、15 条 `tupletNum`、四个顶边截断低置信框、第 6 束上方 0 暗像素、5 个 highres_only 候选/事件映射/暗墨/同列兄弟，以及既有 5/5/78 空字段；脚本：[audit_d053_p004s02_triplet_failclosed_slice.py](audit_d053_p004s02_triplet_failclosed_slice.py)。逐束标签对照图见 [p004-s02.triplet-label-contact-sheet-v2.png](artifacts/after-slice46/raw-evidence/p004-s02.triplet-label-contact-sheet-v2.png)。
+
+### 51.4 验证汇总、仍不能关闭与下一轮
+
+| 验证 | 结果 | 证据 |
+|---|---|---|
+| 真实 raw/候选/归一化图归档 | 181 行、98=93+5 hi、2380×285、manifest/结果 crop SHA 相同 | [raw-evidence](artifacts/after-slice46/raw-evidence/)、[验证汇总](artifacts/after-slice46/validation-summary.json) |
+| 独立三梁/列/印3/高分辨率成员复算 | **42/42 pass**；m1 6/8 高置信、m2 5/8；m2 第 6 束无任何印3证据；5 个 highres 成员均真实有墨且同列有兄弟但不满足完整标签门 | [审计报告](artifacts/after-slice46/audit-p004-s02-triplet-failclosed-slice.json) |
+| Python 产品单测 | **94/94 OK**（同一未变源码，fresh rerun） | [python-unittest.log](artifacts/after-slice46/logs/python-unittest.log) |
+| 产品变更 | **无**；源码身份/权重/params 与 slice45 逐字节同；无新结果、无新身份、无 schema/App/CLI 本轮新跑 | [lock-identity.json](artifacts/after-slice46/lock-identity.json)、[validation-summary.json](artifacts/after-slice46/validation-summary.json) |
+
+- **D-053 仍不能关闭**：本轮只确认了 p004-s02 的完整八组三梁 + 5 个真实缺行成员 + 15/16 印3（且其中 2 行/小节被截断）这一证据缺口；没有修复 bbox 外（或裁图顶边被切）的印3缺失，也没有把低置信三连音标记当真。p004-s02 仍 5 个缺 `type/duration`、78 个 null onset；p002-s03 还没有独立节奏/声部盲读真值、低音 voice2 未另造；其余曲线/关系、固定独立真值完整逐字段评分、最终模拟器/iPad 整本入口未完成。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。**未新增独立缺陷编号**（该印3漏检/低置信属于既有 D-058，字段缺口仍属于 D-053）。
+
+**下一轮仍只继续 D-053**：不硬猜 p004-s02 的缺失印3，转去核对另一个仍透明未决的真实曲线簇 `p001-s04` 的 3 条重叠 raw curve（`sem-curve-ambiguous-001`）的实际墨迹归属与端点；只在归一化真实像素、弧墨迹和端点/声部/节奏都能独立证实且保持 fail-closed 时才补窄门，否则继续留证。p004-s02 保留为“三梁与缺行成员证据在、印3证据不足”的未决；不开始 #06、不宣称 D-053 验收或双硬指标达标。

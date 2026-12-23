@@ -1,0 +1,1885 @@
+{
+  "schema": "d053.p004s02.triplet.failclosed.audit/1.0",
+  "slice": "after-slice46",
+  "scope": "Evidence-only check of real p004-s02 triplet labels and highres chord members. No product file changed; no new narrow gate added; D-053 remains running and is not accepted.",
+  "acceptance_claimed": false,
+  "product_changed": false,
+  "D053_status": "running_unaccepted",
+  "source_identity": "26464a0913ddff8accbb1e23003a4b381844e59c293b256133dd052141150343",
+  "result_sha256": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd",
+  "raw_evidence": {
+    "raw_sha256": "74b8b2fe17d6e346926f7ac53ef4e59586f58485b1987775b8305e263c532446",
+    "normalized_png_sha256": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211",
+    "candidates_sha256": "deaf50e34525ec7a20c7e27ea88fc8a34b4df5384061ae1db4e918f6a2d87903",
+    "manifest_sha256": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1"
+  },
+  "raw_class_counts": {
+    "barLine_single": 3,
+    "beam": 29,
+    "clef_G2": 1,
+    "grpSym_bracket": 1,
+    "measure": 2,
+    "note_32nd": 91,
+    "note_64th": 1,
+    "note_half": 1,
+    "spanEnd_tl": 15,
+    "spanEnd_tr": 15,
+    "tupletNum": 15,
+    "tuplet_3": 7
+  },
+  "barline_centres": [
+    29.849999999999998,
+    1247.1,
+    2364.9
+  ],
+  "measure_boxes_after_reclip": [
+    [
+      29.849999999999998,
+      132.5,
+      1247.1,
+      193.9
+    ],
+    [
+      1247.1,
+      133.8,
+      2364.9,
+      191.7
+    ]
+  ],
+  "pixel_verified_beams": [
+    [
+      [
+        179.4,
+        56.6,
+        267.1,
+        96.2
+      ],
+      [
+        309.5,
+        57.8,
+        399.5,
+        95.9
+      ],
+      [
+        442.8,
+        60.4,
+        535.9,
+        99.2
+      ],
+      [
+        576.1,
+        44.4,
+        664.7,
+        84.0
+      ],
+      [
+        709.4,
+        38.5,
+        792.4,
+        77.6
+      ],
+      [
+        841.7,
+        30.6,
+        925.4,
+        67.7
+      ],
+      [
+        974.6,
+        44.0,
+        1058.5,
+        84.1
+      ],
+      [
+        1106.6,
+        30.0,
+        1188.3,
+        68.5
+      ]
+    ],
+    [
+      [
+        1323.6,
+        37.0,
+        1411.9,
+        77.7
+      ],
+      [
+        1455.4,
+        38.8,
+        1536.7,
+        77.6
+      ],
+      [
+        1583.3,
+        37.7,
+        1669.9,
+        78.4
+      ],
+      [
+        1711.1,
+        37.2,
+        1799.4,
+        77.2
+      ],
+      [
+        1837.9,
+        39.5,
+        1926.7,
+        76.5
+      ],
+      [
+        1970.7,
+        15.0,
+        2052.3,
+        55.4
+      ],
+      [
+        2100.9,
+        29.4,
+        2179.7,
+        67.7
+      ],
+      [
+        2224.7,
+        36.5,
+        2308.1,
+        78.4
+      ]
+    ]
+  ],
+  "candidate_column_sizes": {
+    "measure_1": [
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "measure_2": [
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "beam_group_columns": [
+    [
+      {
+        "box": [
+          179.4,
+          56.6,
+          267.1,
+          96.2
+        ],
+        "columns": [
+          0,
+          1,
+          2
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          309.5,
+          57.8,
+          399.5,
+          95.9
+        ],
+        "columns": [
+          3,
+          4,
+          5
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          442.8,
+          60.4,
+          535.9,
+          99.2
+        ],
+        "columns": [
+          6,
+          7,
+          8
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          576.1,
+          44.4,
+          664.7,
+          84.0
+        ],
+        "columns": [
+          9,
+          10,
+          11
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          709.4,
+          38.5,
+          792.4,
+          77.6
+        ],
+        "columns": [
+          12,
+          13,
+          14
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          841.7,
+          30.6,
+          925.4,
+          67.7
+        ],
+        "columns": [
+          15,
+          16,
+          17
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          974.6,
+          44.0,
+          1058.5,
+          84.1
+        ],
+        "columns": [
+          18,
+          19,
+          20
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          1106.6,
+          30.0,
+          1188.3,
+          68.5
+        ],
+        "columns": [
+          21,
+          22,
+          23
+        ],
+        "consecutive_three": true
+      }
+    ],
+    [
+      {
+        "box": [
+          1323.6,
+          37.0,
+          1411.9,
+          77.7
+        ],
+        "columns": [
+          24,
+          25,
+          26
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          1455.4,
+          38.8,
+          1536.7,
+          77.6
+        ],
+        "columns": [
+          27,
+          28,
+          29
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          1583.3,
+          37.7,
+          1669.9,
+          78.4
+        ],
+        "columns": [
+          30,
+          31,
+          32
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          1711.1,
+          37.2,
+          1799.4,
+          77.2
+        ],
+        "columns": [
+          33,
+          34,
+          35
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          1837.9,
+          39.5,
+          1926.7,
+          76.5
+        ],
+        "columns": [
+          36,
+          37,
+          38
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          1970.7,
+          15.0,
+          2052.3,
+          55.4
+        ],
+        "columns": [
+          39,
+          40,
+          41
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          2100.9,
+          29.4,
+          2179.7,
+          67.7
+        ],
+        "columns": [
+          42,
+          43,
+          44
+        ],
+        "consecutive_three": true
+      },
+      {
+        "box": [
+          2224.7,
+          36.5,
+          2308.1,
+          78.4
+        ],
+        "columns": [
+          45,
+          46,
+          47
+        ],
+        "consecutive_three": true
+      }
+    ]
+  ],
+  "label_counts": [
+    {
+      "all_labels": 8,
+      "valid_ge_0_5": 6,
+      "weak_lt_0_5": 2,
+      "confidences": [
+        0.997,
+        0.991,
+        0.986,
+        0.968,
+        0.965,
+        0.832,
+        0.127,
+        0.117
+      ]
+    },
+    {
+      "all_labels": 7,
+      "valid_ge_0_5": 5,
+      "weak_lt_0_5": 2,
+      "confidences": [
+        0.975,
+        0.974,
+        0.966,
+        0.939,
+        0.908,
+        0.285,
+        0.104
+      ]
+    }
+  ],
+  "label_groups": [
+    {
+      "assigned_beam_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "valid_beam_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "weak_beam_groups": [
+        5,
+        7
+      ],
+      "uncovered_beam_groups": [],
+      "uncovered_by_valid_only": [
+        5,
+        7
+      ]
+    },
+    {
+      "assigned_beam_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "valid_beam_groups": [
+        0,
+        1,
+        2,
+        4,
+        7
+      ],
+      "weak_beam_groups": [
+        3,
+        6
+      ],
+      "uncovered_beam_groups": [
+        5
+      ],
+      "uncovered_by_valid_only": [
+        3,
+        5,
+        6
+      ]
+    }
+  ],
+  "weak_label_geometry": [
+    {
+      "conf": 0.285,
+      "xyxy": [
+        1749.7,
+        -0.8,
+        1765.6,
+        14.7
+      ],
+      "clipped_at_top": true
+    },
+    {
+      "conf": 0.127,
+      "xyxy": [
+        878.0,
+        -0.3,
+        894.3,
+        8.0
+      ],
+      "clipped_at_top": true
+    },
+    {
+      "conf": 0.117,
+      "xyxy": [
+        1143.6,
+        -0.0,
+        1159.2,
+        7.5
+      ],
+      "clipped_at_top": true
+    },
+    {
+      "conf": 0.104,
+      "xyxy": [
+        2134.0,
+        -0.4,
+        2150.9,
+        7.9
+      ],
+      "clipped_at_top": true
+    }
+  ],
+  "weak_label_ink": [
+    {
+      "first": 0,
+      "last": 13,
+      "row_count": 14,
+      "clipped_box_top": -0.8,
+      "clipped_box_bottom": 14.7
+    },
+    {
+      "first": 0,
+      "last": 6,
+      "row_count": 7,
+      "clipped_box_top": -0.3,
+      "clipped_box_bottom": 8.0
+    },
+    {
+      "first": 0,
+      "last": 6,
+      "row_count": 7,
+      "clipped_box_top": -0.0,
+      "clipped_box_bottom": 7.5
+    },
+    {
+      "first": 0,
+      "last": 7,
+      "row_count": 8,
+      "clipped_box_top": -0.4,
+      "clipped_box_bottom": 7.9
+    }
+  ],
+  "missing_label_beam": {
+    "measure": 2,
+    "beam_group_index_1_based": 6,
+    "box": [
+      1970.7,
+      15.0,
+      2052.3,
+      55.4
+    ],
+    "dark_px_above_lt_128": 0
+  },
+  "highres_candidates": [
+    {
+      "index": 63,
+      "pitch": "E5",
+      "bbox": [
+        337.5,
+        132.7,
+        356.6,
+        148.1
+      ],
+      "group": 4,
+      "dark_px_lt_128": 295
+    },
+    {
+      "index": 93,
+      "pitch": "G5",
+      "bbox": [
+        998.1,
+        117.9,
+        1018.0,
+        133.9
+      ],
+      "group": 19,
+      "dark_px_lt_128": 300
+    },
+    {
+      "index": 99,
+      "pitch": "G5",
+      "bbox": [
+        1128.5,
+        118.1,
+        1150.3,
+        133.5
+      ],
+      "group": 22,
+      "dark_px_lt_128": 301
+    },
+    {
+      "index": 112,
+      "pitch": "A5",
+      "bbox": [
+        1478.7,
+        111.6,
+        1496.6,
+        126.9
+      ],
+      "group": 28,
+      "dark_px_lt_128": 227
+    },
+    {
+      "index": 130,
+      "pitch": "A5",
+      "bbox": [
+        1865.3,
+        111.5,
+        1884.9,
+        127.5
+      ],
+      "group": 37,
+      "dark_px_lt_128": 234
+    }
+  ],
+  "highres_event_mapping": [
+    {
+      "candidate": 63,
+      "pitch": "E5",
+      "bbox": [
+        0.141807,
+        0.465614,
+        0.149832,
+        0.519649
+      ],
+      "event_ids": [
+        "n011"
+      ]
+    },
+    {
+      "candidate": 93,
+      "pitch": "G5",
+      "bbox": [
+        0.41937,
+        0.413684,
+        0.427731,
+        0.469825
+      ],
+      "event_ids": [
+        "n041"
+      ]
+    },
+    {
+      "candidate": 99,
+      "pitch": "G5",
+      "bbox": [
+        0.47416,
+        0.414386,
+        0.483319,
+        0.468421
+      ],
+      "event_ids": [
+        "n047"
+      ]
+    },
+    {
+      "candidate": 112,
+      "pitch": "A5",
+      "bbox": [
+        0.621303,
+        0.391579,
+        0.628824,
+        0.445263
+      ],
+      "event_ids": [
+        "n060"
+      ]
+    },
+    {
+      "candidate": 130,
+      "pitch": "A5",
+      "bbox": [
+        0.783739,
+        0.391228,
+        0.791975,
+        0.447368
+      ],
+      "event_ids": [
+        "n078"
+      ]
+    }
+  ],
+  "highres_siblings": [
+    {
+      "highres_index": 63,
+      "highres_pitch": "E5",
+      "column": 4,
+      "sibling_index": 62,
+      "sibling_pitch": "A5",
+      "sibling_source": "base",
+      "overlap_ratio": 1.0,
+      "vertical_gap_px": 5.5
+    },
+    {
+      "highres_index": 93,
+      "highres_pitch": "G5",
+      "column": 19,
+      "sibling_index": 92,
+      "sibling_pitch": "C6",
+      "sibling_source": "base",
+      "overlap_ratio": 0.994975,
+      "vertical_gap_px": 5.9
+    },
+    {
+      "highres_index": 99,
+      "highres_pitch": "G5",
+      "column": 22,
+      "sibling_index": 98,
+      "sibling_pitch": "E6",
+      "sibling_source": "base",
+      "overlap_ratio": 1.0,
+      "vertical_gap_px": 20.3
+    },
+    {
+      "highres_index": 112,
+      "highres_pitch": "A5",
+      "column": 28,
+      "sibling_index": 111,
+      "sibling_pitch": "D6",
+      "sibling_source": "base",
+      "overlap_ratio": 1.0,
+      "vertical_gap_px": 6.9
+    },
+    {
+      "highres_index": 130,
+      "highres_pitch": "A5",
+      "column": 37,
+      "sibling_index": 129,
+      "sibling_pitch": "D6",
+      "sibling_source": "base",
+      "overlap_ratio": 1.0,
+      "vertical_gap_px": 6.7
+    }
+  ],
+  "current_result": {
+    "events": 98,
+    "measures": 2,
+    "events_per_measure": [
+      49,
+      49
+    ],
+    "null_type": 5,
+    "null_duration": 5,
+    "null_onset": 78,
+    "uncertainties": 7,
+    "time_fallback": {
+      "beats": 4,
+      "beat_type": 4
+    }
+  },
+  "conclusion": "The eight pixel-verified three-bar beam groups exist in both measures, but p004-s02 does not have eight independently usable printed-3 labels per measure: m1 has 6 clean and 2 top-clipped low-confidence rows, while m2 has 5 clean, 2 top-clipped low-confidence rows, and no visible label at all above beam group 6 (x=1970.7..2052.3).  Therefore the existing complete-measure triplet gate cannot be applied; no label or confidence threshold was relaxed.",
+  "expectations_total": 42,
+  "expectations_passed": 42,
+  "expectations_pass": true,
+  "checks": [
+    {
+      "name": "real_raw_png_candidates_and_manifest_are_archived",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "archived_real_raw_sha256",
+      "pass": true,
+      "detail": "74b8b2fe17d6e346926f7ac53ef4e59586f58485b1987775b8305e263c532446"
+    },
+    {
+      "name": "archived_real_normalized_png_sha256",
+      "pass": true,
+      "detail": "fcb7c00763c2d604fadf6088ce051ae7f5cdccc0f29846907bcc8f25e91a9211"
+    },
+    {
+      "name": "archived_real_candidate_slice_sha256",
+      "pass": true,
+      "detail": "deaf50e34525ec7a20c7e27ea88fc8a34b4df5384061ae1db4e918f6a2d87903"
+    },
+    {
+      "name": "archived_real_result_sha256",
+      "pass": true,
+      "detail": "7e1bef83a852420f65c366462310cc7a41d475160462593079db6f6202d7b4bd"
+    },
+    {
+      "name": "expected_product_source_identity_is_rechecked",
+      "pass": true,
+      "detail": "the unchanged slice-45 identity was re-read from worker --print-identity and is recorded in validation-summary.json"
+    },
+    {
+      "name": "real_normalized_image_is_2380_by_285_grayscale",
+      "pass": true,
+      "detail": {
+        "width": 2380,
+        "height": 285
+      }
+    },
+    {
+      "name": "manifest_crop_sha_matches_the_real_result",
+      "pass": true,
+      "detail": {
+        "manifest": "652747c0e36e832498f672b6eebc4887ed6c422ac4b97d0188c34defe101c16b",
+        "result": "652747c0e36e832498f672b6eebc4887ed6c422ac4b97d0188c34defe101c16b",
+        "candidates": "652747c0e36e832498f672b6eebc4887ed6c422ac4b97d0188c34defe101c16b"
+      }
+    },
+    {
+      "name": "raw_has_181_rows_in_the_expected_classes",
+      "pass": true,
+      "detail": {
+        "barLine_single": 3,
+        "beam": 29,
+        "clef_G2": 1,
+        "grpSym_bracket": 1,
+        "measure": 2,
+        "note_32nd": 91,
+        "note_64th": 1,
+        "note_half": 1,
+        "spanEnd_tl": 15,
+        "spanEnd_tr": 15,
+        "tupletNum": 15,
+        "tuplet_3": 7
+      }
+    },
+    {
+      "name": "three_printed_barline_centres_are_exactly_29.85_1247.10_2364.90",
+      "pass": true,
+      "detail": [
+        29.849999999999998,
+        1247.1,
+        2364.9
+      ]
+    },
+    {
+      "name": "two_raw_measure_frames_both_cross_the_middle_barline",
+      "pass": true,
+      "detail": {
+        "raw": [
+          [
+            -136.7,
+            132.5,
+            1389.3,
+            193.9
+          ],
+          [
+            958.4,
+            133.8,
+            2461.1,
+            191.7
+          ]
+        ],
+        "bar_centres": [
+          29.849999999999998,
+          1247.1,
+          2364.9
+        ]
+      }
+    },
+    {
+      "name": "printed_barline_reclip_yields_the_two_expected_measure_extents",
+      "pass": true,
+      "detail": [
+        [
+          29.849999999999998,
+          132.5,
+          1247.1,
+          193.9
+        ],
+        [
+          1247.1,
+          133.8,
+          2364.9,
+          191.7
+        ]
+      ]
+    },
+    {
+      "name": "each_measure_has_exactly_eight_pixel_verified_three_bar_beams",
+      "pass": true,
+      "detail": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "independent_pixel_scan_recovers_the_16_expected_three_bar_boxes",
+      "pass": true,
+      "detail": [
+        [
+          [
+            179.4,
+            56.6,
+            267.1,
+            96.2
+          ],
+          [
+            309.5,
+            57.8,
+            399.5,
+            95.9
+          ],
+          [
+            442.8,
+            60.4,
+            535.9,
+            99.2
+          ],
+          [
+            576.1,
+            44.4,
+            664.7,
+            84.0
+          ],
+          [
+            709.4,
+            38.5,
+            792.4,
+            77.6
+          ],
+          [
+            841.7,
+            30.6,
+            925.4,
+            67.7
+          ],
+          [
+            974.6,
+            44.0,
+            1058.5,
+            84.1
+          ],
+          [
+            1106.6,
+            30.0,
+            1188.3,
+            68.5
+          ]
+        ],
+        [
+          [
+            1323.6,
+            37.0,
+            1411.9,
+            77.7
+          ],
+          [
+            1455.4,
+            38.8,
+            1536.7,
+            77.6
+          ],
+          [
+            1583.3,
+            37.7,
+            1669.9,
+            78.4
+          ],
+          [
+            1711.1,
+            37.2,
+            1799.4,
+            77.2
+          ],
+          [
+            1837.9,
+            39.5,
+            1926.7,
+            76.5
+          ],
+          [
+            1970.7,
+            15.0,
+            2052.3,
+            55.4
+          ],
+          [
+            2100.9,
+            29.4,
+            2179.7,
+            67.7
+          ],
+          [
+            2224.7,
+            36.5,
+            2308.1,
+            78.4
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "candidate_slice_has_98_candidates_93_base_and_5_hi",
+      "pass": true,
+      "detail": {
+        "count": 98,
+        "sources": {
+          "base": 93,
+          "hi": 5
+        }
+      }
+    },
+    {
+      "name": "exactly_five_highres_only_candidates_are_the_expected_five",
+      "pass": true,
+      "detail": [
+        {
+          "index": 63,
+          "pitch": "E5",
+          "bbox": [
+            337.5,
+            132.7,
+            356.6,
+            148.1
+          ],
+          "group": 4
+        },
+        {
+          "index": 93,
+          "pitch": "G5",
+          "bbox": [
+            998.1,
+            117.9,
+            1018.0,
+            133.9
+          ],
+          "group": 19
+        },
+        {
+          "index": 99,
+          "pitch": "G5",
+          "bbox": [
+            1128.5,
+            118.1,
+            1150.3,
+            133.5
+          ],
+          "group": 22
+        },
+        {
+          "index": 112,
+          "pitch": "A5",
+          "bbox": [
+            1478.7,
+            111.6,
+            1496.6,
+            126.9
+          ],
+          "group": 28
+        },
+        {
+          "index": 130,
+          "pitch": "A5",
+          "bbox": [
+            1865.3,
+            111.5,
+            1884.9,
+            127.5
+          ],
+          "group": 37
+        }
+      ]
+    },
+    {
+      "name": "all_five_highres_only_candidates_are_hi_only_S_in_staff_null_group_size_2",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "five_highres_only_candidates_occupy_five_distinct_columns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "five_highres_only_candidates_map_one_to_one_to_five_output_events",
+      "pass": true,
+      "detail": [
+        {
+          "candidate": 63,
+          "pitch": "E5",
+          "bbox": [
+            0.141807,
+            0.465614,
+            0.149832,
+            0.519649
+          ],
+          "event_ids": [
+            "n011"
+          ]
+        },
+        {
+          "candidate": 93,
+          "pitch": "G5",
+          "bbox": [
+            0.41937,
+            0.413684,
+            0.427731,
+            0.469825
+          ],
+          "event_ids": [
+            "n041"
+          ]
+        },
+        {
+          "candidate": 99,
+          "pitch": "G5",
+          "bbox": [
+            0.47416,
+            0.414386,
+            0.483319,
+            0.468421
+          ],
+          "event_ids": [
+            "n047"
+          ]
+        },
+        {
+          "candidate": 112,
+          "pitch": "A5",
+          "bbox": [
+            0.621303,
+            0.391579,
+            0.628824,
+            0.445263
+          ],
+          "event_ids": [
+            "n060"
+          ]
+        },
+        {
+          "candidate": 130,
+          "pitch": "A5",
+          "bbox": [
+            0.783739,
+            0.391228,
+            0.791975,
+            0.447368
+          ],
+          "event_ids": [
+            "n078"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mapped_events_are_exactly_n011_n041_n047_n060_n078",
+      "pass": true,
+      "detail": [
+        "n011",
+        "n041",
+        "n047",
+        "n060",
+        "n078"
+      ]
+    },
+    {
+      "name": "current_real_result_still_has_the_five_known_null_field_events",
+      "pass": true,
+      "detail": {
+        "events": 98,
+        "measure_events": [
+          49,
+          49
+        ],
+        "null_type": 5,
+        "null_duration": 5,
+        "null_onset": 78
+      }
+    },
+    {
+      "name": "null_type_duration_and_onset_counts_are_still_5_5_78",
+      "pass": true,
+      "detail": {
+        "null_type": 5,
+        "null_duration": 5,
+        "null_onset": 78
+      }
+    },
+    {
+      "name": "the_five_untyped_unvoiced_events_are_exactly_the_mapped_highres_events",
+      "pass": true,
+      "detail": [
+        {
+          "id": "n011",
+          "type": null,
+          "duration": null,
+          "onset": null,
+          "voice": "unassigned"
+        },
+        {
+          "id": "n041",
+          "type": null,
+          "duration": null,
+          "onset": null,
+          "voice": "unassigned"
+        },
+        {
+          "id": "n047",
+          "type": null,
+          "duration": null,
+          "onset": null,
+          "voice": "unassigned"
+        },
+        {
+          "id": "n060",
+          "type": null,
+          "duration": null,
+          "onset": null,
+          "voice": "unassigned"
+        },
+        {
+          "id": "n078",
+          "type": null,
+          "duration": null,
+          "onset": null,
+          "voice": "unassigned"
+        }
+      ]
+    },
+    {
+      "name": "current_real_result_is_unaccepted_and_keeps_seven_uncertainties",
+      "pass": true,
+      "detail": {
+        "uncertainties": 7,
+        "time": {
+          "beats": 4,
+          "beat_type": 4
+        }
+      }
+    },
+    {
+      "name": "48_candidate_columns_split_24_per_measure_first_column_three_notes_rest_two",
+      "pass": true,
+      "detail": {
+        "measure_1_sizes": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "measure_2_sizes": [
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "name": "16_pixel_verified_beams_each_cover_three_consecutive_columns_without_overlap",
+      "pass": true,
+      "detail": [
+        [
+          {
+            "box": [
+              179.4,
+              56.6,
+              267.1,
+              96.2
+            ],
+            "columns": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "box": [
+              309.5,
+              57.8,
+              399.5,
+              95.9
+            ],
+            "columns": [
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "box": [
+              442.8,
+              60.4,
+              535.9,
+              99.2
+            ],
+            "columns": [
+              6,
+              7,
+              8
+            ]
+          },
+          {
+            "box": [
+              576.1,
+              44.4,
+              664.7,
+              84.0
+            ],
+            "columns": [
+              9,
+              10,
+              11
+            ]
+          },
+          {
+            "box": [
+              709.4,
+              38.5,
+              792.4,
+              77.6
+            ],
+            "columns": [
+              12,
+              13,
+              14
+            ]
+          },
+          {
+            "box": [
+              841.7,
+              30.6,
+              925.4,
+              67.7
+            ],
+            "columns": [
+              15,
+              16,
+              17
+            ]
+          },
+          {
+            "box": [
+              974.6,
+              44.0,
+              1058.5,
+              84.1
+            ],
+            "columns": [
+              18,
+              19,
+              20
+            ]
+          },
+          {
+            "box": [
+              1106.6,
+              30.0,
+              1188.3,
+              68.5
+            ],
+            "columns": [
+              21,
+              22,
+              23
+            ]
+          }
+        ],
+        [
+          {
+            "box": [
+              1323.6,
+              37.0,
+              1411.9,
+              77.7
+            ],
+            "columns": [
+              24,
+              25,
+              26
+            ]
+          },
+          {
+            "box": [
+              1455.4,
+              38.8,
+              1536.7,
+              77.6
+            ],
+            "columns": [
+              27,
+              28,
+              29
+            ]
+          },
+          {
+            "box": [
+              1583.3,
+              37.7,
+              1669.9,
+              78.4
+            ],
+            "columns": [
+              30,
+              31,
+              32
+            ]
+          },
+          {
+            "box": [
+              1711.1,
+              37.2,
+              1799.4,
+              77.2
+            ],
+            "columns": [
+              33,
+              34,
+              35
+            ]
+          },
+          {
+            "box": [
+              1837.9,
+              39.5,
+              1926.7,
+              76.5
+            ],
+            "columns": [
+              36,
+              37,
+              38
+            ]
+          },
+          {
+            "box": [
+              1970.7,
+              15.0,
+              2052.3,
+              55.4
+            ],
+            "columns": [
+              39,
+              40,
+              41
+            ]
+          },
+          {
+            "box": [
+              2100.9,
+              29.4,
+              2179.7,
+              67.7
+            ],
+            "columns": [
+              42,
+              43,
+              44
+            ]
+          },
+          {
+            "box": [
+              2224.7,
+              36.5,
+              2308.1,
+              78.4
+            ],
+            "columns": [
+              45,
+              46,
+              47
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "both_measures_cover_every_one_of_their_24_columns_once",
+      "pass": true,
+      "detail": {
+        "measure_1": 24,
+        "measure_2": 24
+      }
+    },
+    {
+      "name": "raw_has_only_15_tupletNum_rows_not_the_required_16",
+      "pass": true,
+      "detail": 15
+    },
+    {
+      "name": "measure_1_has_8_raw_labels_but_only_6_at_or_above_the_0_5_detector_gate",
+      "pass": true,
+      "detail": {
+        "all_labels": 8,
+        "valid_ge_0_5": 6,
+        "weak_lt_0_5": 2,
+        "confidences": [
+          0.997,
+          0.991,
+          0.986,
+          0.968,
+          0.965,
+          0.832,
+          0.127,
+          0.117
+        ]
+      }
+    },
+    {
+      "name": "measure_2_has_only_7_raw_labels_and_only_5_at_or_above_0_5",
+      "pass": true,
+      "detail": {
+        "all_labels": 7,
+        "valid_ge_0_5": 5,
+        "weak_lt_0_5": 2,
+        "confidences": [
+          0.975,
+          0.974,
+          0.966,
+          0.939,
+          0.908,
+          0.285,
+          0.104
+        ]
+      }
+    },
+    {
+      "name": "all_four_weak_tupletNum_rows_are_clipped_at_the_crop_top",
+      "pass": true,
+      "detail": [
+        {
+          "conf": 0.285,
+          "xyxy": [
+            1749.7,
+            -0.8,
+            1765.6,
+            14.7
+          ],
+          "clipped_at_top": true
+        },
+        {
+          "conf": 0.127,
+          "xyxy": [
+            878.0,
+            -0.3,
+            894.3,
+            8.0
+          ],
+          "clipped_at_top": true
+        },
+        {
+          "conf": 0.117,
+          "xyxy": [
+            1143.6,
+            -0.0,
+            1159.2,
+            7.5
+          ],
+          "clipped_at_top": true
+        },
+        {
+          "conf": 0.104,
+          "xyxy": [
+            2134.0,
+            -0.4,
+            2150.9,
+            7.9
+          ],
+          "clipped_at_top": true
+        }
+      ]
+    },
+    {
+      "name": "four_low_confidence_label_boxes_have_only_0_to_14_visible_ink_rows",
+      "pass": true,
+      "detail": [
+        {
+          "first": 0,
+          "last": 13,
+          "row_count": 14,
+          "clipped_box_top": -0.8,
+          "clipped_box_bottom": 14.7
+        },
+        {
+          "first": 0,
+          "last": 6,
+          "row_count": 7,
+          "clipped_box_top": -0.3,
+          "clipped_box_bottom": 8.0
+        },
+        {
+          "first": 0,
+          "last": 6,
+          "row_count": 7,
+          "clipped_box_top": -0.0,
+          "clipped_box_bottom": 7.5
+        },
+        {
+          "first": 0,
+          "last": 7,
+          "row_count": 8,
+          "clipped_box_top": -0.4,
+          "clipped_box_bottom": 7.9
+        }
+      ]
+    },
+    {
+      "name": "measure_1_valid_labels_cover_only_6_of_8_beam_groups",
+      "pass": true,
+      "detail": {
+        "assigned_beam_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "valid_beam_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "weak_beam_groups": [
+          5,
+          7
+        ],
+        "uncovered_beam_groups": [],
+        "uncovered_by_valid_only": [
+          5,
+          7
+        ]
+      }
+    },
+    {
+      "name": "measure_2_valid_labels_cover_only_5_of_8_and_the_weak_rows_do_not_fill_all",
+      "pass": true,
+      "detail": {
+        "assigned_beam_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        "valid_beam_groups": [
+          0,
+          1,
+          2,
+          4,
+          7
+        ],
+        "weak_beam_groups": [
+          3,
+          6
+        ],
+        "uncovered_beam_groups": [
+          5
+        ],
+        "uncovered_by_valid_only": [
+          3,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "name": "no_tupletNum_row_centres_in_the_unlabelled_measure_2_beam_span",
+      "pass": true,
+      "detail": [
+        1970.7,
+        15.0,
+        2052.3,
+        55.4
+      ]
+    },
+    {
+      "name": "unlabelled_measure_2_beam_has_zero_dark_pixels_above_it_at_crop_top",
+      "pass": true,
+      "detail": {
+        "beam": [
+          1970.7,
+          15.0,
+          2052.3,
+          55.4
+        ],
+        "scan_region_y": [
+          0,
+          14
+        ],
+        "scan_region_x": [
+          1970,
+          2053
+        ],
+        "dark_lt_128": 0
+      }
+    },
+    {
+      "name": "both_measures_fail_the_existing_eight_valid_printed_3_gate",
+      "pass": true,
+      "detail": {
+        "measure_1_valid": 6,
+        "measure_2_valid": 5,
+        "missing_measure_2_beam_group_index_1_based": 6
+      }
+    },
+    {
+      "name": "five_highres_only_candidates_contain_real_dark_notehead_ink",
+      "pass": true,
+      "detail": {
+        "63": 295,
+        "93": 300,
+        "99": 301,
+        "112": 227,
+        "130": 234
+      }
+    },
+    {
+      "name": "each_highres_only_member_has_exactly_one_raw_backed_same_column_sibling",
+      "pass": true,
+      "detail": [
+        {
+          "highres_index": 63,
+          "highres_pitch": "E5",
+          "column": 4,
+          "sibling_index": 62,
+          "sibling_pitch": "A5",
+          "sibling_source": "base",
+          "overlap_ratio": 1.0,
+          "vertical_gap_px": 5.5
+        },
+        {
+          "highres_index": 93,
+          "highres_pitch": "G5",
+          "column": 19,
+          "sibling_index": 92,
+          "sibling_pitch": "C6",
+          "sibling_source": "base",
+          "overlap_ratio": 0.994975,
+          "vertical_gap_px": 5.9
+        },
+        {
+          "highres_index": 99,
+          "highres_pitch": "G5",
+          "column": 22,
+          "sibling_index": 98,
+          "sibling_pitch": "E6",
+          "sibling_source": "base",
+          "overlap_ratio": 1.0,
+          "vertical_gap_px": 20.3
+        },
+        {
+          "highres_index": 112,
+          "highres_pitch": "A5",
+          "column": 28,
+          "sibling_index": 111,
+          "sibling_pitch": "D6",
+          "sibling_source": "base",
+          "overlap_ratio": 1.0,
+          "vertical_gap_px": 6.9
+        },
+        {
+          "highres_index": 130,
+          "highres_pitch": "A5",
+          "column": 37,
+          "sibling_index": 129,
+          "sibling_pitch": "D6",
+          "sibling_source": "base",
+          "overlap_ratio": 1.0,
+          "vertical_gap_px": 6.7
+        }
+      ]
+    },
+    {
+      "name": "total_tupletNum_count_is_15_clean_and_weak_combined",
+      "pass": true,
+      "detail": {
+        "clean_ge_0_5": 11,
+        "weak_lt_0_5": 4,
+        "total": 15
+      }
+    },
+    {
+      "name": "existing_measure_gate_would_require_8_clean_labels_for_each_measure",
+      "pass": true,
+      "detail": "complete eight-label evidence is absent on both measures; no product gate was changed and p004-s02 remains fail-closed"
+    },
+    {
+      "name": "product_source_file_was_not_modified_in_this_evidence_only_slice",
+      "pass": true,
+      "detail": {
+        "semantic_producer_present": true,
+        "confidence_floor_still_0_5": true
+      }
+    }
+  ]
+}
