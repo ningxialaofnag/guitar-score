@@ -1,0 +1,951 @@
+{
+  "scope": "D-053 slice 33 independent read-only audit: two pixel-verified beam bars fix p005-s04 n026 and the same pattern in p002/p004; p005-s04 last A5 becomes a named outgoing evidence half, p006-s01 first A5 is its named incoming half across a page turn, app writes one tie only under narrow opposite-side unique-boundary rule. Not D-053 acceptance.",
+  "acceptance_claimed": false,
+  "checks_total": 117,
+  "checks_passed": 117,
+  "expectations_pass": true,
+  "checks": [
+    {
+      "name": "twenty-five prior real outputs are present in before",
+      "pass": true,
+      "detail": 25
+    },
+    {
+      "name": "twenty-nine final real outputs are present",
+      "pass": true,
+      "detail": 29
+    },
+    {
+      "name": "the four new page-six systems are the only new paths",
+      "pass": true,
+      "detail": [
+        "p006/p006-s01.json",
+        "p006/p006-s02.json",
+        "p006/p006-s03.json",
+        "p006/p006-s04.json"
+      ]
+    },
+    {
+      "name": "twenty-two of the prior twenty-five outputs stay byte-identical",
+      "pass": true,
+      "detail": 22
+    },
+    {
+      "name": "exactly three prior outputs change",
+      "pass": true,
+      "detail": [
+        "p002/p002-s01.json",
+        "p004/p004-s04.json",
+        "p005/p005-s04.json"
+      ]
+    },
+    {
+      "name": "every final result declares LineResult 1.1",
+      "pass": true,
+      "detail": 29
+    },
+    {
+      "name": "p006/p006-s02.json is structurally unchanged from its pre-slice real output",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s03.json is structurally unchanged from its pre-slice real output",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s04.json is structurally unchanged from its pre-slice real output",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005-s04 normalized image is 2380x293",
+      "pass": true,
+      "detail": [
+        2380,
+        293
+      ]
+    },
+    {
+      "name": "p005-s04 keeps 29 events, 4 measures and 4 uncertainties",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005-s04 only changes type/duration/onset of n026..n029",
+      "pass": true,
+      "detail": [
+        [
+          "n026",
+          [
+            "duration",
+            "type"
+          ]
+        ],
+        [
+          "n027",
+          [
+            "onset"
+          ]
+        ],
+        [
+          "n028",
+          [
+            "onset"
+          ]
+        ],
+        [
+          "n029",
+          [
+            "onset"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "p005-s04 corrected upper voice is contiguous through the last A5",
+      "pass": true,
+      "detail": {
+        "n026": [
+          "16th",
+          "1/4",
+          "1/2"
+        ],
+        "n027": [
+          "16th",
+          "1/4",
+          "3/4"
+        ],
+        "n028": [
+          "eighth",
+          "1/2",
+          "1"
+        ],
+        "n029": [
+          "eighth",
+          "1/2",
+          "3/2"
+        ]
+      }
+    },
+    {
+      "name": "p005-s04 last A5 now ends exactly at 2 quarter-note clocks",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005-s04 pitch/voice/bbox/confidence/tie/slur are unchanged for every event",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005-s04 warning says two pixel beam layers reconciled raw 32nd",
+      "pass": true,
+      "detail": [
+        "v12_raw_field_projection",
+        "rhythm_semantics_detector_candidates",
+        "short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd",
+        "time_signature_derived_from_uniform_detected_durations_not_printed",
+        "key_signature_not_observed_in_this_crop_retained_line_default"
+      ]
+    },
+    {
+      "name": "p005-s04 open high arc is still unresolved, not asserted as tie/slur",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005-s04/n026: stem-side grayscale scan has exactly two beam bars",
+      "pass": true,
+      "detail": {
+        "raw_class": "note_32nd",
+        "raw_conf": 0.718,
+        "x": 2019,
+        "beam_xyxy": [
+          1884.3,
+          50.0,
+          2079.0,
+          77.8
+        ],
+        "runs": [
+          8,
+          7
+        ]
+      }
+    },
+    {
+      "name": "p005-s04/n026: raw row is note_32nd",
+      "pass": true,
+      "detail": {
+        "raw_class": "note_32nd",
+        "raw_conf": 0.718,
+        "x": 2019,
+        "beam_xyxy": [
+          1884.3,
+          50.0,
+          2079.0,
+          77.8
+        ],
+        "runs": [
+          8,
+          7
+        ]
+      }
+    },
+    {
+      "name": "p002-s01/n019: stem-side grayscale scan has exactly two beam bars",
+      "pass": true,
+      "detail": {
+        "raw_class": "note_32nd",
+        "raw_conf": 0.543,
+        "x": 998,
+        "beam_xyxy": [
+          933.9,
+          45.9,
+          1117.8,
+          103.8
+        ],
+        "runs": [
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "name": "p002-s01/n019: raw row is note_32nd",
+      "pass": true,
+      "detail": {
+        "raw_class": "note_32nd",
+        "raw_conf": 0.543,
+        "x": 998,
+        "beam_xyxy": [
+          933.9,
+          45.9,
+          1117.8,
+          103.8
+        ],
+        "runs": [
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "name": "p002-s01/n041: stem-side grayscale scan has exactly two beam bars",
+      "pass": true,
+      "detail": {
+        "raw_class": "note_32nd",
+        "raw_conf": 0.539,
+        "x": 2074,
+        "beam_xyxy": [
+          2073.4,
+          22.0,
+          2289.1,
+          70.8
+        ],
+        "runs": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "p002-s01/n041: raw row is note_32nd",
+      "pass": true,
+      "detail": {
+        "raw_class": "note_32nd",
+        "raw_conf": 0.539,
+        "x": 2074,
+        "beam_xyxy": [
+          2073.4,
+          22.0,
+          2289.1,
+          70.8
+        ],
+        "runs": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "name": "p004-s04/n008: stem-side grayscale scan has exactly two beam bars",
+      "pass": true,
+      "detail": {
+        "raw_class": "note_32nd",
+        "raw_conf": 0.671,
+        "x": 492,
+        "beam_xyxy": [
+          489.1,
+          18.3,
+          729.1,
+          65.8
+        ],
+        "runs": [
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "name": "p004-s04/n008: raw row is note_32nd",
+      "pass": true,
+      "detail": {
+        "raw_class": "note_32nd",
+        "raw_conf": 0.671,
+        "x": 492,
+        "beam_xyxy": [
+          489.1,
+          18.3,
+          729.1,
+          65.8
+        ],
+        "runs": [
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "name": "p002-s01 remains 45 events and 4 measures",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002-s01 changes only n019/n041 rhythm and following onsets",
+      "pass": true,
+      "detail": [
+        [
+          "n019",
+          [
+            "duration",
+            "type"
+          ]
+        ],
+        [
+          "n020",
+          [
+            "onset"
+          ]
+        ],
+        [
+          "n021",
+          [
+            "onset"
+          ]
+        ],
+        [
+          "n022",
+          [
+            "onset"
+          ]
+        ],
+        [
+          "n041",
+          [
+            "duration",
+            "type"
+          ]
+        ],
+        [
+          "n042",
+          [
+            "onset"
+          ]
+        ],
+        [
+          "n043",
+          [
+            "onset"
+          ]
+        ],
+        [
+          "n044",
+          [
+            "onset"
+          ]
+        ],
+        [
+          "n045",
+          [
+            "onset"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "p002-s01 n019 and n041 become 16th/1/4",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002-s01 n020/n042 starts move to 3/2 and 5/4",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002-s01 pitch/voice/tie/slur unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s04 remains 46 events and 4 measures",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s04 changes only n008..n012 rhythm/onsets",
+      "pass": true,
+      "detail": [
+        "n008",
+        "n009",
+        "n010",
+        "n011",
+        "n012"
+      ]
+    },
+    {
+      "name": "p004-s04 n008 becomes 16th/1/4 with following onsets shifted",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s04 no longer asserts derived 15/32; meter is fallback 4/4",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004-s04 pitch/voice/tie/slur unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006-s01 has 40 events, 4 measures, 4 uncertainties",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006-s01 n001 is A5 quarter voice 2 at onset 0, not yet tied",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006-s01 named incoming high notehead-above curve names n001",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006 normalized image is 2380x291",
+      "pass": true,
+      "detail": [
+        2380,
+        291
+      ]
+    },
+    {
+      "name": "p006 incoming curve is immediately above n001 and enters from left",
+      "pass": true,
+      "detail": {
+        "curve": [
+          104.8,
+          95.4,
+          168.7,
+          104.8
+        ],
+        "note_top": 107.599869,
+        "gap": 2.799869000000001
+      }
+    },
+    {
+      "name": "p005 outgoing A5 and p006 incoming A5 are the same written pitch",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "cross-page source voice tokens differ (1 vs 2)",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "lock source identity is the measured new identity",
+      "pass": true,
+      "detail": "dafa3953f99921523a33fec3182a95eb5c5edab6806784f8748119e7b562d02a"
+    },
+    {
+      "name": "weights and params identities are byte-identical to the prior slice",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000 stdout binds new identity, weights/params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s01 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s01 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s02 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s02 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s03 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s03 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s04 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p000/p000-s04 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001 stdout binds new identity, weights/params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001/p001-s01 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001/p001-s01 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001/p001-s02 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001/p001-s02 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001/p001-s03 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001/p001-s03 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001/p001-s04 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "r5-p001/p001-s04 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002 stdout binds new identity, weights/params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s01 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s01 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s02 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s02 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s03 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s03 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s04 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p002/p002-s04 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003 stdout binds new identity, weights/params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s01 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s01 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s02 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s02 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s03 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s03 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s04 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p003/p003-s04 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004 stdout binds new identity, weights/params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s01 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s01 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s02 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s02 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s03 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s03 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s04 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p004/p004-s04 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005 stdout binds new identity, weights/params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s01 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s01 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s02 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s02 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s03 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s03 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s04 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p005/p005-s04 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006 stdout binds new identity, weights/params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s01 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s01 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s02 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s02 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s03 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s03 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s04 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "p006/p006-s04 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050 stdout binds new identity, weights/params",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050/p002-s01 stdout SHA matches file",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "d050/p002-s01 stderr file is empty",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "App JVM suite is 112 files / 901 tests / 0 failures/errors/skipped",
+      "pass": true,
+      "detail": {
+        "files": 112,
+        "tests": 901,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "CLI suite is 8 files / 29 tests / 0 failures/errors/skipped",
+      "pass": true,
+      "detail": {
+        "files": 8,
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "Python detector suite reports 81 tests OK",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "iOS simulator target compile is BUILD SUCCESSFUL",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new common opposite-side resolver test passed",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new real p005-to-p006 Tie regression passed",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "earlier same-page boundary regression still passed",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "changed_prior_outputs": [
+    "p002/p002-s01.json",
+    "p004/p004-s04.json",
+    "p005/p005-s04.json"
+  ],
+  "unchanged_prior_outputs": [
+    "d050/p002-s01.json",
+    "p000/p000-s01.json",
+    "p000/p000-s02.json",
+    "p000/p000-s03.json",
+    "p000/p000-s04.json",
+    "p002/p002-s02.json",
+    "p002/p002-s03.json",
+    "p002/p002-s04.json",
+    "p003/p003-s01.json",
+    "p003/p003-s02.json",
+    "p003/p003-s03.json",
+    "p003/p003-s04.json",
+    "p004/p004-s01.json",
+    "p004/p004-s02.json",
+    "p004/p004-s03.json",
+    "p005/p005-s01.json",
+    "p005/p005-s02.json",
+    "p005/p005-s03.json",
+    "r5-p001/p001-s01.json",
+    "r5-p001/p001-s02.json",
+    "r5-p001/p001-s03.json",
+    "r5-p001/p001-s04.json"
+  ],
+  "beam_runs": {
+    "p005-s04/n026": {
+      "raw_class": "note_32nd",
+      "raw_conf": 0.718,
+      "x": 2019,
+      "beam_xyxy": [
+        1884.3,
+        50.0,
+        2079.0,
+        77.8
+      ],
+      "runs": [
+        8,
+        7
+      ]
+    },
+    "p002-s01/n019": {
+      "raw_class": "note_32nd",
+      "raw_conf": 0.543,
+      "x": 998,
+      "beam_xyxy": [
+        933.9,
+        45.9,
+        1117.8,
+        103.8
+      ],
+      "runs": [
+        6,
+        8
+      ]
+    },
+    "p002-s01/n041": {
+      "raw_class": "note_32nd",
+      "raw_conf": 0.539,
+      "x": 2074,
+      "beam_xyxy": [
+        2073.4,
+        22.0,
+        2289.1,
+        70.8
+      ],
+      "runs": [
+        8,
+        8
+      ]
+    },
+    "p004-s04/n008": {
+      "raw_class": "note_32nd",
+      "raw_conf": 0.671,
+      "x": 492,
+      "beam_xyxy": [
+        489.1,
+        18.3,
+        729.1,
+        65.8
+      ],
+      "runs": [
+        8,
+        9
+      ]
+    }
+  },
+  "new_identity": "dafa3953f99921523a33fec3182a95eb5c5edab6806784f8748119e7b562d02a",
+  "prior_identity": "e7c9eb6047d399cd7b025eb08b2ecfed5dd9d935194fe720f56d6253c69759da"
+}

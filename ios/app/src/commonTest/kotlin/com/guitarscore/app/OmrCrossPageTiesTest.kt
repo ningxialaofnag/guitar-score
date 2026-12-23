@@ -169,6 +169,59 @@ class OmrCrossPageTiesTest {
     }
 
     @Test
+    fun oppositeNoteheadSidesAllowCrossPageTieAcrossLocalVoiceTokenFlip() {
+        // p005-s04 ends with A5 stem-up and its arc below the notehead; the
+        // next page starts with the same A5 stem-down/grouped with A3 and
+        // its arc above the notehead.  Detector-local voice tokens are 1 vs
+        // 2 there.  Only the matching opposite-side pair may write one tie;
+        // missing or same-side arc metadata keeps the old same-voice guard.
+        val left = parseTiePage("A")
+        val right = parseTiePage("A")
+        val leftNote = left.measures.single().voices.single().events.single().note_id
+        val rightNote = right.measures.single().voices.single().events.single().note_id
+        val leftBelow = BoundaryCurveHint(
+            BoundaryCurveDirection.OUTGOING_TO_RIGHT, leftNote, "1",
+            BoundaryCurveNoteheadSide.BELOW,
+        )
+        val rightAbove = BoundaryCurveHint(
+            BoundaryCurveDirection.INCOMING_FROM_LEFT, rightNote, "2",
+            BoundaryCurveNoteheadSide.ABOVE,
+        )
+        val resolved = OmrCrossPageTieResolver.resolve(
+            listOf(left, right), mapOf(0 to listOf(leftBelow), 1 to listOf(rightAbove)),
+        )
+        val leftTie = resolved[0].measures.single().voices.single().events.single().tie
+        val rightTie = resolved[1].measures.single().voices.single().events.single().tie
+        assertEquals(true, leftTie?.is_tie_start)
+        assertEquals(false, leftTie?.is_tie_stop)
+        assertEquals(false, rightTie?.is_tie_start)
+        assertEquals(true, rightTie?.is_tie_stop)
+        assertEquals("xpage-tie-1-2", leftTie?.tie_group_id)
+        assertEquals(leftTie?.tie_group_id, rightTie?.tie_group_id)
+
+        for (hints in listOf(
+            mapOf(0 to listOf(BoundaryCurveHint(
+                BoundaryCurveDirection.OUTGOING_TO_RIGHT, leftNote, "1",
+            )), 1 to listOf(rightAbove)),
+            mapOf(0 to listOf(leftBelow), 1 to listOf(BoundaryCurveHint(
+                BoundaryCurveDirection.INCOMING_FROM_LEFT, rightNote, "2",
+            ))),
+            mapOf(0 to listOf(BoundaryCurveHint(
+                BoundaryCurveDirection.OUTGOING_TO_RIGHT, leftNote, "1",
+                BoundaryCurveNoteheadSide.ABOVE,
+            )), 1 to listOf(rightAbove)),
+            mapOf(0 to listOf(leftBelow), 1 to listOf(BoundaryCurveHint(
+                BoundaryCurveDirection.INCOMING_FROM_LEFT, rightNote, "2",
+                BoundaryCurveNoteheadSide.BELOW,
+            ))),
+        )) {
+            val unchanged = OmrCrossPageTieResolver.resolve(listOf(left, right), hints)
+            assertTrue(unchanged[0].measures.single().voices.single().events.single().tie == null)
+            assertTrue(unchanged[1].measures.single().voices.single().events.single().tie == null)
+        }
+    }
+
+    @Test
     fun adjacentSystemsOnOnePagePairOnceOnlyWithUniqueReversedBoundaryEvidence() {
         val page = parseTwoSystemTiePage()
         val leftNote = page.measures[0].voices.single().events.single()

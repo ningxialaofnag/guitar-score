@@ -198,6 +198,7 @@ internal object NewRecognitionAdapter {
             val noteId = noteIdBySource[pending.lineIndex to pending.eventId] ?: return@mapNotNull null
             SystemBoundaryCurveHint(
                 pending.lineIndex, pending.direction, noteId, pending.sourceVoice,
+                pending.noteheadSide,
             )
         }
         val resolvedScore = OmrCrossPageTieResolver.resolveWithinPage(
@@ -215,7 +216,9 @@ internal object NewRecognitionAdapter {
                         hint.lineIndex == draft.lines.lastIndex)
             }
             .map { hint ->
-                BoundaryCurveHint(hint.direction, hint.noteId, hint.sourceVoice)
+                BoundaryCurveHint(
+                    hint.direction, hint.noteId, hint.sourceVoice, hint.noteheadSide,
+                )
             }
 
         val models = draft.lines.map { line ->

@@ -16,6 +16,12 @@ enum class BoundaryCurveDirection {
     OUTGOING_TO_RIGHT,
 }
 
+/** 原始弧框相对所附着符头的位置；仅用于核实跨页时弧是否确实换了印刷侧。 */
+enum class BoundaryCurveNoteheadSide {
+    ABOVE,
+    BELOW,
+}
+
 /**
  * 单页开口弧的端点。[noteId] 是适配后的页内 Score note_id（原 LineResult 的事件 id
  * 在各系统内会重名，不能直接当全局身份）；[sourceVoice] 保留检测器给出的声部 token，
@@ -25,6 +31,7 @@ data class BoundaryCurveHint(
     val direction: BoundaryCurveDirection,
     val noteId: String,
     val sourceVoice: String,
+    val noteheadSide: BoundaryCurveNoteheadSide? = null,
 )
 
 internal data class BoundaryCurveCandidate(
@@ -32,6 +39,7 @@ internal data class BoundaryCurveCandidate(
     val eventId: String,
     val direction: BoundaryCurveDirection,
     val sourceVoice: String,
+    val noteheadSide: BoundaryCurveNoteheadSide? = null,
 )
 
 /**
@@ -43,6 +51,7 @@ internal data class SystemBoundaryCurveHint(
     val direction: BoundaryCurveDirection,
     val noteId: String,
     val sourceVoice: String,
+    val noteheadSide: BoundaryCurveNoteheadSide? = null,
 )
 
 /**
@@ -89,7 +98,14 @@ internal object OmrCrossPageTieResolver {
                 if (event.step == null || event.octave == null) continue
                 val voice = event.voice.trim()
                 if (voice.isEmpty() || voice == "unspecified" || voice == "unassigned") continue
-                result += BoundaryCurveCandidate(lineIndex, eventId, direction, voice)
+                val side = when {
+                    "immediately below this notehead" in uncertainty.reason ->
+                        BoundaryCurveNoteheadSide.BELOW
+                    "immediately above this notehead" in uncertainty.reason ->
+                        BoundaryCurveNoteheadSide.ABOVE
+                    else -> null
+                }
+                result += BoundaryCurveCandidate(lineIndex, eventId, direction, voice, side)
             }
         }
         return result
@@ -108,7 +124,10 @@ internal object OmrCrossPageTieResolver {
             if (outgoing.size != 1 || incoming.size != 1) continue
             val leftHint = outgoing.single()
             val rightHint = incoming.single()
-            if (leftHint.sourceVoice != rightHint.sourceVoice) continue
+            val sameDetectorVoice = leftHint.sourceVoice == rightHint.sourceVoice
+            val oppositePrintedSides = leftHint.noteheadSide == BoundaryCurveNoteheadSide.BELOW &&
+                rightHint.noteheadSide == BoundaryCurveNoteheadSide.ABOVE
+            if (!sameDetectorVoice && !oppositePrintedSides) continue
             val leftMeasure = leftPage.measures.lastOrNull() ?: continue
             val rightMeasure = rightPage.measures.firstOrNull() ?: continue
             val leftEvent = leftMeasure.voices.flatMap { it.events }

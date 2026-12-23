@@ -1,0 +1,173 @@
+{
+  "recorded_at": "2026-12-23T09:06:42+08:00",
+  "scope": "D-053 slice 33: pixel-verified two beam bars reclassify raw note_32nd to 16th for p005-s04 n026 (also the same evidence pattern at p002-s01 n019/n041 and p004-s04 n008); p005-s04 last A5 becomes a named outgoing boundary hint and p006-s01 first A5 is its named incoming hint. The app permits one cross-page tie across differing detector-local voice tokens only when unique notes share written pitch/clock and the two arcs sit immediately on opposite notehead sides. D-053 remains running, not acceptance.",
+  "acceptance_claimed": false,
+  "GA_G_B_claimed": false,
+  "source_identity_before": "e7c9eb6047d399cd7b025eb08b2ecfed5dd9d935194fe720f56d6253c69759da",
+  "source_identity_after": "dafa3953f99921523a33fec3182a95eb5c5edab6806784f8748119e7b562d02a",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "29f11ca4f7e26e9186ac488e94848d57e0d0f81bdfa95e18d125cec8be571ce3",
+    "tools/local-pitch-detector/test_semantic_producer.py": "2c27f684e2dde3af5ded205c1e60ba1a3fac79b790a7b6d3862a8e8c741c40a1",
+    "tools/local-pitch-detector/lock.json": "5351621d41c247bac510c60b93b6a281edaa89b783eb62184a3c99a39de125db",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "da54c11095399bc95f50593f823ef0a4b400f157d3d9e2943ba87d9c9d9ebb3d",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrCrossPageTies.kt": "f4159084d09b858a044e5dee856b0b01a2e6021c4bad24660d78c1e09c098a5f",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/NewRecognitionAdapter.kt": "f3b00c7594f4d0648389d67850aafb951652ea7c5df8562ef4ed30efb106a0b4",
+    "ios/app/src/commonTest/kotlin/com/guitarscore/app/OmrCrossPageTiesTest.kt": "262fdde2842105d706368ef84f4993c142cc41f27c86e6b4239f9695e61a012a",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "c1a331b1e34625210832f4423d6b1a834ef86e71cb072f1f443e98fc36ffacc7"
+  },
+  "python_unittest": {
+    "files": 5,
+    "tests": 81,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 901,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "real_local_detect_runs": {
+    "runs": 8,
+    "systems_total": 29,
+    "r5_pages": [
+      "p000",
+      "p001",
+      "p002",
+      "p003",
+      "p004",
+      "p005",
+      "p006"
+    ],
+    "d050_pages": [
+      "scan72-p003"
+    ],
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 29,
+    "total": 29,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json",
+    "report": "artifacts/after-slice33/schema-validation.json",
+    "report_sha256": "ac79b203cdfe76dd99ad9be6d31b25caaee870c54e6dd5cde445a68a6d76378a"
+  },
+  "compared_prior_real_outputs": {
+    "count": 25,
+    "byte_identical": 22,
+    "changed": 3,
+    "new_page_six_systems": 4,
+    "changed_systems": [
+      "p002/p002-s01.json",
+      "p004/p004-s04.json",
+      "p005/p005-s04.json"
+    ]
+  },
+  "rhythm_reconciliation": {
+    "p005-s04": {
+      "raw_32nd_event": "n026",
+      "changed_fields": "n026 type 32nd→16th, duration 1/8→1/4; n027/n028/n029 onset shift to 3/4,1,3/2; final A5 ends at clock 2",
+      "events": 29,
+      "measures": 4,
+      "pitch_voice_tie_slur_unchanged": true
+    },
+    "p002-s01": {
+      "raw_32nd_events": [
+        "n019",
+        "n041"
+      ],
+      "events": 45,
+      "measures": 4,
+      "change": "both become 16th/1/4; following onsets shift; pitch/voice/tie/slur unchanged"
+    },
+    "p004-s04": {
+      "raw_32nd_event": "n008",
+      "events": 46,
+      "measures": 4,
+      "change": "becomes 16th/1/4; following onsets shift; prior derived 15/32 no longer asserted, conservative fallback 4/4 and sem-time-fallback-001 remain; pitch/voice/tie/slur unchanged"
+    },
+    "pixel_proof": "Four corrections each raw note_32nd at stem-adjacent column has exactly two separated horizontal beam bars in archived normalized grayscale PNG; one-bar/three-bar/no-stem/other-class synthetic negatives unchanged."
+  },
+  "high_boundary_pair": {
+    "outgoing": {
+      "system": "p005-s04",
+      "event": "n029",
+      "pitch": "A5",
+      "voice": "1",
+      "type": "eighth",
+      "duration": "1/2",
+      "onset": "3/2",
+      "notehead_side": "BELOW",
+      "uncertainty": "sem-curve-unresolved-002"
+    },
+    "incoming": {
+      "system": "p006-s01",
+      "event": "n001",
+      "pitch": "A5",
+      "voice": "2",
+      "type": "quarter",
+      "duration": "1",
+      "onset": "0",
+      "notehead_side": "ABOVE",
+      "uncertainty": "sem-curve-unresolved-001"
+    },
+    "app_rule": "cross-page unique hints, same written pitch/MIDI, left reaches its measure clock, right onset 0, no existing tie/slur; differing detector-local voice tokens allowed only for BELOW→ABOVE opposite notehead sides",
+    "group": "xpage-tie-1-2"
+  },
+  "app_cross_page_regression": {
+    "test": "realP005S04HighA5OutgoingPairsWithP006S01IncomingAcrossPageBoundary",
+    "synthetic_unit_test": "oppositeNoteheadSidesAllowCrossPageTieAcrossLocalVoiceTokenFlip",
+    "left_page_hints": 1,
+    "right_page_hints": 1,
+    "left_events": 142,
+    "left_measures": 18,
+    "right_events": 166,
+    "right_measures": 16,
+    "new_tie": "A5 p005-s04/n029 → A5 p006-s01/n001 group xpage-tie-1-2",
+    "merged_validation": "no TIE ERROR",
+    "existing_tests_still_pass": true
+  },
+  "independent_audit": {
+    "checks_passed": 117,
+    "checks_total": 117,
+    "all_checks_pass": true,
+    "path": "artifacts/after-slice33/audit-high-cross-page-tie-slice.json",
+    "sha256": "00797acdf65610e9e8832228229775c6d749d92e5558f4458b90ebfb57abea0f",
+    "second_run_byte_identical": true
+  },
+  "evidence_hashes": {
+    "raw-evidence/p002-s01.normalized.png": "3d7dac847b571cd130fe584e0993ca0f80e06926e766cca453550607789ffaf9",
+    "raw-evidence/p002-s01.raw-adaptive.json": "f3c49eb78f668bdd8f5cef772b53794eae1ad6db7effd4b305b71ad75148e6d5",
+    "raw-evidence/p002.manifest.json": "be676ab3f1cedd7b1e6af59f334e02b24e7859bda544d7c85dac0cc5398e0127",
+    "raw-evidence/p004-s04.normalized.png": "09603a39bf0d680e0457fb4d277280dfd30165f0fe1af0d78607359bbe199308",
+    "raw-evidence/p004-s04.raw-adaptive.json": "beb3ca17c686558a869e58d2810c6affdfa0a723a03363b503386de02d91d004",
+    "raw-evidence/p004.manifest.json": "bb0157be84a1d77618b87207ef6420c0a8e3ea9f5ff969bc52135ce80a72dcf1",
+    "raw-evidence/p005-s04-m4-original-hd.png": "a678b28aee9fd72835ce8b2a74998e3d6bed4b95af24b3ff3d0ed7917bd78417",
+    "raw-evidence/p005-s04.normalized.png": "94c1d11ab43187701e7b2d9126b4a7530beb3c20630469120635d95b6abfe4f4",
+    "raw-evidence/p005-s04.raw-adaptive.json": "8d3c94f3ad138f2210b7e12f0c3c6fdb952529ab5e64067a6f203f6469539c82",
+    "raw-evidence/p005.manifest.json": "575d1855f93cfb31d8cb6bcff5d30d55a3e56672fd6078729e515cb8e6c40840",
+    "raw-evidence/p006-s01-incoming-high-arc-4x.png": "915cb66814585bca3647424d8010b397ea20b2bafe52177c14f94e3e389de6fc",
+    "raw-evidence/p006-s01.normalized.png": "5ad4f0aeecb48cc9b4523f8f04b6b167375fecc6d4ee2df5703ca050c82ad425",
+    "raw-evidence/p006-s01.raw-adaptive.json": "7b7fe69401a30c0f8a00f276a550f6135be5e1cfe83cbf0c7aca3c744575a339",
+    "raw-evidence/p006.manifest.json": "8efda07680ba659fc19f2313a7cc50f4f59c194ce4e944d06244ba96e9a92725"
+  },
+  "remaining_not_closed": [
+    "D-053 still running: only three extra same-pattern notes plus two A5 boundary halves in this slice; not all curves/tie/slur/tuplet/rhythm/dots/voice or fixed independent field score complete",
+    "p006 incoming quarter tied to preceding p005-s04 eighth durations differ; app writes relation without altering durations",
+    "D-053 acceptance, full-book simulator/iPad entry, GA strict >99%, GB <=10.0 s in same final package not claimed"
+  ]
+}

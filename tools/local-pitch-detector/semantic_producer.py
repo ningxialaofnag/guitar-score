@@ -39,6 +39,9 @@ KEY_INHERITED_WARNING = "key_signature_inherited_from_previous_detected_system"
 CLEF_INHERITED_WARNING = "clef_inherited_from_previous_detected_system"
 DURATION_FLAG_EIGHTH_WARNING = "short_note_duration_reconciled_from_isolated_single_flag_raw_evidence"
 DURATION_FLAG_SIXTEENTH_WARNING = "short_note_duration_reconciled_from_isolated_double_flag_raw_evidence"
+DURATION_BEAM_SIXTEENTH_WARNING = (
+    "short_note_duration_reconciled_from_two_pixel_beam_layers_not_raw_32nd"
+)
 MEASURE_DURATION_CONFLICT_WARNING = "inherited_meter_conflicts_with_complete_detected_measure_duration"
 TRIPLET_RECONCILED_WARNING = (
     "triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter"
@@ -601,6 +604,95 @@ def _flag_only_note_types(raw_rows: list[dict[str, Any]]) -> dict[int, str]:
             out[note_id] = "eighth"
         elif _DOUBLE_FLAG_HEIGHT_RATIO[0] <= ratio <= _DOUBLE_FLAG_HEIGHT_RATIO[1]:
             out[note_id] = "16th"
+    return out
+
+
+def _beam_layer_note_types(
+    raw_rows: list[dict[str, Any]],
+    width: float,
+    height: float,
+    image_path: Path | None,
+) -> dict[int, str]:
+    """Correct a raw 32nd only when its single beam box draws two bars.
+
+    p005-s04 m4's second upper note is raw ``note_32nd`` (conf .718) but
+    sits in a high beamed group whose raw beam box contains two horizontal
+    bars, not three.  The next note is already raw 16th in that same beam.
+    Projecting the raw class as 32nd leaves that voice 1/8 short of the
+    completed 2/4 measure.  This helper checks the actual normalized pixels
+    at the note's centre: only a confident raw 32nd, no dots/grace, covered
+    by exactly one confident raw beam wholly above its notehead, and whose
+    beam-height pixel column has exactly two separated horizontal dark runs,
+    is projected as 16th.  One/three bars, missing image, a beam not covering
+    the note centre, other raw classes, dots/grace and ambiguous beams stay
+    untouched.  It never changes the raw row, confidence, image or threshold.
+    """
+    if image_path is None:
+        return {}
+    try:
+        from PIL import Image
+        with Image.open(image_path) as opened:
+            gray = opened.convert("L")
+            image_width, image_height = gray.size
+            if (
+                image_width != int(round(width))
+                or image_height != int(round(height))
+            ):
+                return {}
+            pixels = gray.tobytes()
+    except (ImportError, OSError, ValueError):
+        return {}
+
+    beams = [
+        box for row in raw_rows
+        if row.get("cls") == "beam" and _valid_detector_confidence(row)
+        and (box := _box(row.get("xyxy"))) is not None
+    ]
+    out: dict[int, str] = {}
+    for row, box in _raw_notes(raw_rows):
+        if row.get("cls") != "note_32nd" or not _valid_detector_confidence(row):
+            continue
+        raw_type, _, dots, grace = _raw_duration(row)
+        if raw_type != "32nd" or dots != 0 or grace:
+            continue
+        attrs = row.get("attrs") if isinstance(row.get("attrs"), dict) else {}
+        stem_dir = attrs.get("stem_dir")
+        if stem_dir == "up":
+            x = int(round(box[2])) - 2
+        elif stem_dir == "down":
+            x = int(round(box[0])) + 2
+        else:
+            continue
+        covering = [
+            beam for beam in beams
+            if beam[0] <= x <= beam[2] and beam[3] < box[1]
+        ]
+        if len(covering) != 1:
+            continue
+        beam = covering[0]
+        if x < 2 or x >= image_width - 2:
+            continue
+        top = max(0, int(math.floor(beam[1])) - 1)
+        bottom = min(image_height, int(math.ceil(beam[3])) + 1)
+        dark_rows = []
+        for y in range(top, bottom):
+            dark = sum(
+                1 for xx in range(x - 2, x + 3)
+                if pixels[y * image_width + xx] < 128
+            )
+            dark_rows.append(dark >= 3)
+        runs: list[int] = []
+        current = 0
+        for is_dark in dark_rows:
+            if is_dark:
+                current += 1
+            elif current:
+                runs.append(current)
+                current = 0
+        if current:
+            runs.append(current)
+        if len(runs) == 2 and all(length >= 2 for length in runs):
+            out[id(row)] = "16th"
     return out
 
 
@@ -1494,6 +1586,81 @@ def _below_staff_outgoing_single_note_candidate(
     return item
 
 
+def _immediately_below_notehead_outgoing_single_note_candidate(
+    curve: list[float],
+    flat: list[tuple[int, int, dict[str, Any], float, float, float]],
+    measure_events: list[list[dict[str, Any]]],
+    measure_boxes: list[list[float]],
+    width: float,
+    height: float,
+) -> tuple[int, int, dict[str, Any], float, float, float] | None:
+    """Recover one high note immediately before a right-leaving curve.
+
+    p005-s04 ends with one A5 whose raw curve begins 2.2px to the right of
+    the notehead box and is printed immediately below that notehead, leaving
+    the last measure at the system boundary.  A later page shows the entering
+    half above the same A5.  This helper exposes only the outgoing endpoint
+    evidence: the curve must sit wholly 0..8px below the one vertically
+    admitted notehead, start within the small post-head boundary margin,
+    end within the ordinary endpoint tolerance of the last measure's right
+    edge, and the single note must fill the completed measure clock.  It
+    never asserts a tie or borrows a note from another voice/column.
+    """
+    if not measure_events or len(measure_events) != len(measure_boxes):
+        return None
+    mi = len(measure_events) - 1
+    mbox = measure_boxes[mi]
+    lo = curve[0] - _CURVE_ENDPOINT_X_TOLERANCE
+    hi = curve[2] + _CURVE_ENDPOINT_X_TOLERANCE
+    items = [
+        item for item in flat
+        if item[0] == mi and item[3] < hi and item[4] > lo
+        and _curve_vertically_admits_event(curve, item[2], height)
+    ]
+    if len(items) != 1:
+        return None
+    item = items[0]
+    event = item[2]
+    box = _box(event.get("bbox"))
+    if box is None:
+        return None
+    notehead_bottom = box[3] * height
+    gap_below_head = curve[1] - notehead_bottom
+    if gap_below_head < 0.0 or gap_below_head > _CURVE_ENDPOINT_Y_TOLERANCE:
+        return None
+    if (
+        event.get("kind") != "note" or event.get("rest") or event.get("grace")
+        or event.get("step") is None or event.get("octave") is None
+        or event.get("tie") is not None or event.get("slur") is not None
+        or not isinstance(event.get("voice"), str)
+        or event.get("voice") in ("", "unassigned", "unspecified")
+        or not all(
+            isinstance(event.get(field), str)
+            for field in ("onset", "duration", "type")
+        )
+    ):
+        return None
+    try:
+        onset = Fraction(event["onset"])
+        duration = Fraction(event["duration"])
+    except (ValueError, ZeroDivisionError):
+        return None
+    if onset < 0 or duration <= 0:
+        return None
+    measure_end = _complete_measure_end(measure_events[mi])
+    if measure_end is None or onset + duration != measure_end:
+        return None
+    gap_after_head = curve[0] - box[2] * width
+    if (
+        gap_after_head < -_OUTGOING_CURVE_AFTER_HEAD_OVERLAP
+        or gap_after_head > _OUTGOING_CURVE_BOUNDARY_TOLERANCE
+    ):
+        return None
+    if curve[2] < mbox[2] - _CURVE_ENDPOINT_X_TOLERANCE:
+        return None
+    return item
+
+
 def _adjacent_measure_tie_pair_is_complete(
     start: tuple[int, int, dict[str, Any], float, float, float],
     stop: tuple[int, int, dict[str, Any], float, float, float],
@@ -1995,10 +2162,18 @@ def _project_curves(
                 middle_item = ordered_hits[1]
                 high_three_note_slur = True
         outgoing_recovery = None
+        below_notehead_outgoing = False
         if len(hits) <= 1:
             outgoing_recovery = _below_staff_outgoing_single_note_candidate(
                 curve, flat, measure_events, measure_boxes, width, height,
             )
+            if outgoing_recovery is None:
+                outgoing_recovery = (
+                    _immediately_below_notehead_outgoing_single_note_candidate(
+                        curve, flat, measure_events, measure_boxes, width, height,
+                    )
+                )
+                below_notehead_outgoing = outgoing_recovery is not None
             if not hits and outgoing_recovery is not None:
                 hits = [outgoing_recovery]
         narrow_outgoing = (
@@ -2069,13 +2244,23 @@ def _project_curves(
                         ):
                             unresolved_measure = mi + 1
                             unresolved_event_id = single.get("id")
-                            reason = (
-                                "raw curve vertically attaches to one pitched note "
-                                f"{unresolved_event_id} that reaches the end of the last "
-                                "measure and leaves the system at the right boundary; "
-                                "its continuation is outside this crop, so this "
-                                "open-ended curve remains unprojected"
-                            )
+                            if below_notehead_outgoing:
+                                reason = (
+                                    "raw curve sits immediately below this notehead and "
+                                    "vertically attaches to one pitched note "
+                                    f"{unresolved_event_id} that reaches the end of the last "
+                                    "measure and leaves the system at the right boundary; "
+                                    "its continuation is outside this crop, so this "
+                                    "open-ended curve remains unprojected"
+                                )
+                            else:
+                                reason = (
+                                    "raw curve vertically attaches to one pitched note "
+                                    f"{unresolved_event_id} that reaches the end of the last "
+                                    "measure and leaves the system at the right boundary; "
+                                    "its continuation is outside this crop, so this "
+                                    "open-ended curve remains unprojected"
+                                )
                     elif (
                         mi == 0
                         and curve[0] < x0 and curve[2] <= x1 + _CURVE_ENDPOINT_X_TOLERANCE
@@ -2086,8 +2271,15 @@ def _project_curves(
                         if single_onset_value == 0:
                             unresolved_measure = mi + 1
                             unresolved_event_id = single.get("id")
+                            octave = single.get("octave")
+                            side = (
+                                "immediately above this notehead and "
+                                if _curve_immediately_above_notehead(curve, single, height)
+                                and isinstance(octave, int) and octave >= 5
+                                else ""
+                            )
                             reason = (
-                                "raw curve enters the first measure from the left and "
+                                f"raw curve {side}enters the first measure from the left and "
                                 f"vertically attaches to one pitched note {unresolved_event_id} "
                                 "at onset 0; its preceding note/relationship is outside "
                                 "this crop, so this open-ended curve remains unprojected"
@@ -2582,6 +2774,7 @@ def project_semantics(
 
     raw_notes = _raw_notes(raw_rows)
     flag_only_note_types = _flag_only_note_types(raw_rows)
+    beam_only_note_types = _beam_layer_note_types(raw_rows, width, height, image_path)
     used: set[int] = set()
     active_events: list[dict[str, Any]] = []
     active_candidates: list[dict[str, Any]] = []
@@ -2685,8 +2878,18 @@ def project_semantics(
         grace = False
         if raw is not None:
             raw_type, duration, dots, grace = _raw_duration(raw)
+            reconciled_beam_type = beam_only_note_types.get(id(raw))
             reconciled_flag_type = flag_only_note_types.get(id(raw))
-            if reconciled_flag_type is not None:
+            if reconciled_beam_type is not None:
+                # Two visible beam bars contradict the raw 32nd class.  The
+                # real p005-s04 measure then reaches 2/4 without inventing
+                # spacing or changing any other field.
+                raw_type = reconciled_beam_type
+                duration = _duration_for(raw_type, dots)
+                flag_reconciled_warnings.setdefault(mi, set()).add(
+                    DURATION_BEAM_SIXTEENTH_WARNING,
+                )
+            elif reconciled_flag_type is not None:
                 # The raw short-note class conflicts with the same detector's
                 # isolated flag evidence and no beam candidate spans this note.
                 raw_type = reconciled_flag_type
@@ -3036,6 +3239,11 @@ def project_semantics(
     )
     for mi in triplet_reconciled_measures:
         measure_events[mi] = _assign_measure_onsets(events_by_measure[mi], height)
+        # Triplet arithmetic owns the final per-note short value in these
+        # measures; do not claim the two-bar projection also decided it.
+        flag_reconciled_warnings.get(mi, set()).discard(
+            DURATION_BEAM_SIXTEENTH_WARNING,
+        )
 
     measures_out: list[dict[str, Any]] = []
     for mi, box in enumerate(measure_boxes):
@@ -3047,6 +3255,7 @@ def project_semantics(
             for warning in (
                 DURATION_FLAG_EIGHTH_WARNING,
                 DURATION_FLAG_SIXTEENTH_WARNING,
+                DURATION_BEAM_SIXTEENTH_WARNING,
             ):
                 if warning in flag_reconciled_warnings[mi]:
                     m_warnings.append(warning)

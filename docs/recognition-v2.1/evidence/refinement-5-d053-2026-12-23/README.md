@@ -1160,3 +1160,24 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只覆盖“同页相邻系统、符头下方、整条低音弧位于小节框下方、右缘≤4px、最后小节恰一个完整收满的同音高音符、且下一系统已有唯一反向开口端点”的两条 A3 tie；不是通用跨系统/跨页弧规则，也不代表多音/和弦弧、高位开口、其它低/长/跨小节弧或其余 tie/slur/tuplet 已识别。`p005-s04` 高位末弧、`p002-s04` 多纵命中/缺 onset、`p001-s03/s04` onset 顺序未决等仍在；固定独立真值逐字段评分、最终模拟器/iPad 整本入口仍未做。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
 
 **下一轮仍只继续 D-053**：先核对 `p005-s04` 高位 A5 右开口弧与真实下一篇 `p006` 的入左证据，以及 `p002-s04` 的 4 个纵向命中/缺 onset 真曲线；只有原图/像素、端点和节奏证据能独立复核且不放松 fail-closed 时才补窄门，否则保留明确未决；随后继续其余 tie/slur/tuplet、固定独立真值逐字段评分与最终模拟器/iPad 整本入口。不开始 #06。
+
+## 38. 第三十三段：p005→p006 跨页高位 A5 延音配对与双梁像素节奏校正（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：核对并接通真实 `p005-s04 → p006-s01` 的 A5 右开口/左入弧；没有开始 #06，没有改 raw、模型权重、检测置信度、冻结契约或独立真值。**
+
+### 38.1 真实证据、根因与窄门
+
+- 真实 `r5-s1-all` 的下一页 `p006` 四个系统由不传 truth 的真实 v13 适配器得到 raw，均归一化 2380px、存于 [raw-evidence](artifacts/after-slice33/raw-evidence/)；`p006-s01` 为 2380×291，SHA-256 `5ad4f0ae…425`、raw `7b7fe694…339`。同源 `p005-s04` 为 293px 高，raw `8d3c94f3…539c82`。
+- `p005-s04` m4 最后高音 A5 `n029` 的 raw curve `[2246.0,114.2,2362.6,128.5]` `.998` **在符头下方 3.0px**，从符头盒右缘后 2.2px 起笔并向右离系统。真正的下一页 `p006-s01` m1 首个 A5 `n001`（quarter，voice2，onset0）的 raw curve `[104.8,95.4,168.7,104.8]` `.992` **在符头正上方 2.8px**，从左进入并止于该单列。两端书写音高均为 A5/MIDI81，均无既有 tie/slur。原图/放大及 raw/归一化图均在上述 raw-evidence。
+- **先发现并修正的节奏根因（同一 D-053）**：`p005-s04` m4 原把 `n026` 报 `32nd/1/8`，使该声部合计 15/8 少于 2/4。核真实归一化灰度图，在 n026 stem 侧列恰有 **两条**分离的水平符梁（不是三条）；所以它是 `16th/1/4`，随后 `n027/n028/n029` onset 依次为 `3/4,1,3/2`，末 A5 真正收于时钟 2。新增 `_beam_layer_note_types` 仅对可验证的 raw `note_32nd`（无点/倚音、恰一高置信 beam 全在符头之上、stem 侧 5 列中≥3 暗像素恰有 2 个连续段）投影 `16th`，不改 raw、阈值或置信度。同一像素证据还纠正 `p002-s01` `n019/n041`（原 raw .543/.539）及 `p004-s04` `n008`（原 raw .671）；`p004-s04` 不再声称由有误时值推导的 15/32，明示退回 `4/4` fallback 与 `sem-time-fallback-001`，不声称真实拍号。`p000-s03` 的同类短音最终由既有三连音算术拥有，故不重复加梁修正 warning。
+- Python 新增 `_immediately_below_notehead_outgoing_single_note_candidate`：仅最后小节、横纵恰一命中、普通有音高且具体 voice/type/onset/duration、无既有 tie/slur、曲线全在符头下方 0–8px、符头后 0–4px 起笔、距最后小节右缘≤12px、`onset+duration==完整小节末端` 时，把 `n029` 写为**右开口边界 hint**（`sem-curve-unresolved-002` event_id null→n029），仍不写 tie/slur。高音入左单端点 reason 明示 `immediately above this notehead`，App 据此记录 `BoundaryCurveNoteheadSide.ABOVE/BELOW`。
+- App 新增该内部侧别枚举并通过 `SystemBoundaryCurveHint/BoundaryCurveHint` 传播；`OmrCrossPageTieResolver.resolve` 原同检测器 voice 门保留，**只在**左 hint= BELOW、右 hint= ABOVE、相邻页各恰一反向开口、同书写音高/MIDI、左端收于小节时钟且右端 onset0、无既有 tie/slur 时，允许跨页检测器局部 voice token 翻转（真实 p005 `n029` voice1 stem-up → p006 `n001` voice2 stem-down 的同一 A5），写一条互补 `xpage-tie-1-2`，不改任何音符/时值/onset/voice/bbox/confidence。页内同系统 resolver 仍严格同 voice，未放宽。
+
+### 38.2 实测、回归与仍未关闭
+
+- 最终源码身份 `e7c9eb60…59da`→**`dafa3953f99921523a33fec3182a95eb5c5edab6806784f8748119e7b562d02a`**，`lock.json` 与 App 常量同值；权重 `0d62838e…22cd`、params `20a813f4…9b55` 未变。8 次真实 `local-detect`（r5 p000–p006 七页 + D-050 scan72 p003）**29/29 系统** exit0、stderr 空、stdout 身份/每系统结果 SHA 与文件核对全绑定；严格 `line-result/1.1` schema **29/29**。
+- 与上一段 25 份旧输出比：**22 份逐字节相同**，仅 `p002-s01`、`p004-s04`、`p005-s04` 变。`p005-s04` 仍 29 事件/4 小节/4 uncertainty；仅 `n026` type/duration 与 `n027–n029` onset 变化，全部音高/声部/bbox/confidence/tie/slur 与旧相同；`n029` 只成为未决出左 hint。`p002-s01` 仍45事件/4小节，仅 n019/n041 及其后 onset；`p004-s04` 仍46事件/4小节，仅 n008 及后 onset、拍号显式退回 fallback；其余输出（含新增 p006 的另三系统）未改。新增 p006 的四个真实 LineResult：40/42/44/40 事件、16 小节、152 音符。
+- App JVM 新增公共单测 `oppositeNoteheadSidesAllowCrossPageTieAcrossLocalVoiceTokenFlip`（反例含缺/同侧）与真实两页回归 `realP005S04HighA5OutgoingPairsWithP006S01IncomingAcrossPageBoundary`：p005 页 1 个 outgoing hint、p006 页 1 个 incoming hint；合本前 `n029→n001` 仅写一对 A5 tie、组 `xpage-tie-1-2`，p005 的 7 个 tie_start 与全部其它关系保留，合本后无 TIE ERROR。旧同页两条 A3 边界回归仍通过。Python **81/81**、App JVM **901/901**（112 文件，0失败/错误/跳过）、CLI **29/29**（8 文件）、`:ios:app:compileKotlinIosSimulatorArm64` **BUILD SUCCESSFUL**；[独立审计 **117/117**](artifacts/after-slice33/audit-high-cross-page-tie-slice.json) 不导入生产者，重读新旧结果/raw/灰度图逐列复算四条双梁、精确 delta、身份与测试日志，第二次异路径输出逐字节相同，`acceptance_claimed=false`。见 [验证汇总](artifacts/after-slice33/validation-summary.json)、[独立审计脚本](audit_d053_high_cross_page_tie_slice.py)、[原图局部](artifacts/after-slice33/raw-evidence/p005-s04-m4-original-hd.png)。
+- **D-053 仍不能关闭**：本轮只接通这一条跨页 A5、只纠正同一像素模式的四个32分音符；仍缺独立固定真值的完整逐字段评分、p002-s04 多命中/缺 onset、其余多音/和弦/低/长/开口/跨小节/跨页曲线与其余 tie/slur/tuplet/附点/节奏/声部组合、最终模拟器/iPad 整本入口。累计仍关闭 **23**、公开队列 **50**，D-053 仍唯一 running，不开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立缺陷编号。
+
+**下一轮仍只继续 D-053**：取 `p002-s04` 的真实 raw/归一化图核对两个未决（`sem-curve-unresolved-001` 端点缺 onset、`-002` 4 个纵向命中）；同时复核 `p004-s04` 拍号退回 fallback 后的真实拍号证据是否可独立恢复；只有原始像素、端点和节奏证据能独立复核且不放松 fail-closed 时才补窄门，否则保留明确未决。不开始 #06。

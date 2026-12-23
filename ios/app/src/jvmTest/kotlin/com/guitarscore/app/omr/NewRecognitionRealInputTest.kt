@@ -5,7 +5,9 @@ import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import com.guitarscore.app.recognition.v21.V21NewRecognitionEngine
 import com.guitarscore.app.BoundaryCurveDirection
+import com.guitarscore.app.BoundaryCurveNoteheadSide
 import com.guitarscore.app.OmrCrossPageTieResolver
+import com.guitarscore.app.OmrBookMerger
 import com.guitarscore.app.UserLibrary
 import com.guitarscore.app.UserScoreStore
 import com.guitarscore.app.rebuildRecognitionBookInLibrary
@@ -464,6 +466,82 @@ class NewRecognitionRealInputTest {
                 it.severity == IssueSeverity.ERROR && "TIE" in it.code
             },
             "两条真实同页跨系统延音线不应产生 TIE 校验错误",
+        )
+    }
+
+    @Test
+    fun realP005S04HighA5OutgoingPairsWithP006S01IncomingAcrossPageBoundary() {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice33/results",
+        )
+        val leftLines = listOf("p005-s01", "p005-s02", "p005-s03", "p005-s04").map {
+            LineResultParser.parse(File(dir, "p005/$it.json").readText()) as LineResult
+        }
+        val rightLines = listOf("p006-s01", "p006-s02", "p006-s03", "p006-s04").map {
+            LineResultParser.parse(File(dir, "p006/$it.json").readText()) as LineResult
+        }
+        val leftCandidates = OmrCrossPageTieResolver.collectCandidates(leftLines)
+        assertEquals(5, leftCandidates.size)
+        val highOutgoing = leftCandidates.last()
+        assertEquals(3, highOutgoing.lineIndex)
+        assertEquals(BoundaryCurveDirection.OUTGOING_TO_RIGHT, highOutgoing.direction)
+        assertEquals("n029", highOutgoing.eventId)
+        assertEquals("1", highOutgoing.sourceVoice)
+        assertEquals(BoundaryCurveNoteheadSide.BELOW, highOutgoing.noteheadSide)
+        val rightCandidates = OmrCrossPageTieResolver.collectCandidates(rightLines)
+        assertEquals(1, rightCandidates.size)
+        assertEquals(0, rightCandidates.single().lineIndex)
+        assertEquals(BoundaryCurveDirection.INCOMING_FROM_LEFT, rightCandidates.single().direction)
+        assertEquals("n001", rightCandidates.single().eventId)
+        assertEquals("2", rightCandidates.single().sourceVoice)
+        assertEquals(BoundaryCurveNoteheadSide.ABOVE, rightCandidates.single().noteheadSide)
+
+        fun page(lines: List<LineResult>, id: String) = RasterPage(
+            page_id = id, width_px = 4885, height_px = 7016, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val left = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(leftLines), page(leftLines, "p005#p1"), pageIndex = 5,
+            elapsedMs = 123, rawAssetSha256 = "l".repeat(64), width = 4885, height = 7016,
+            title = "彝族舞曲 p005 to p006 boundary",
+        )
+        val right = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(rightLines), page(rightLines, "p006#p1"), pageIndex = 6,
+            elapsedMs = 123, rawAssetSha256 = "r".repeat(64), width = 4885, height = 7016,
+            title = "彝族舞曲 p006 after p005 boundary",
+        )
+        assertEquals(1, left.boundaryCurveHints.size)
+        assertEquals(BoundaryCurveDirection.OUTGOING_TO_RIGHT, left.boundaryCurveHints.single().direction)
+        assertEquals(BoundaryCurveNoteheadSide.BELOW, left.boundaryCurveHints.single().noteheadSide)
+        assertEquals(1, right.boundaryCurveHints.size)
+        assertEquals(BoundaryCurveDirection.INCOMING_FROM_LEFT, right.boundaryCurveHints.single().direction)
+        assertEquals(BoundaryCurveNoteheadSide.ABOVE, right.boundaryCurveHints.single().noteheadSide)
+
+        val resolved = OmrCrossPageTieResolver.resolve(
+            listOf(left.page.score, right.page.score),
+            mapOf(0 to left.boundaryCurveHints, 1 to right.boundaryCurveHints),
+        )
+        val leftEvents = resolved[0].measures.last().voices.flatMap { it.events }
+        val rightEvents = resolved[1].measures.first().voices.flatMap { it.events }
+        val start = leftEvents.single { it.tie?.is_tie_start == true && it.note_id == left.boundaryCurveHints.single().noteId }
+        val stop = rightEvents.single { it.tie?.is_tie_stop == true && it.note_id == right.boundaryCurveHints.single().noteId }
+        assertEquals("xpage-tie-1-2", start.tie?.tie_group_id)
+        assertEquals(start.tie?.tie_group_id, stop.tie?.tie_group_id)
+        assertEquals(PitchStep.A, start.step)
+        assertEquals(5, start.octave)
+        assertEquals(PitchStep.A, stop.step)
+        assertEquals(5, stop.octave)
+        assertTrue(start.slur_ids.isEmpty() && stop.slur_ids.isEmpty())
+        assertEquals(7, resolved[0].measures.flatMap { it.voices }.flatMap { it.events }
+            .count { it.tie?.is_tie_start == true })
+        val merged = OmrBookMerger.merge("d053-p005-p006", resolved)!!
+        assertTrue(
+            proofreadingIssues(merged).none {
+                it.severity == IssueSeverity.ERROR && "TIE" in it.code
+            },
+            "跨页配对后整本 Score 不应有 TIE 校验错误",
         )
     }
 

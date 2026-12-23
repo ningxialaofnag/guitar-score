@@ -1743,6 +1743,96 @@ class SemanticProducerTests(unittest.TestCase):
                 else:
                     self.assertIsNone(low["tie"])
 
+    def test_two_visible_beam_bars_reconcile_raw_32nd_to_16th_only(self):
+        def run(*, bars=2, stem_dir="up", note_cls="note_32nd"):
+            width = height = 200
+            dark = set()
+            starts = [62, 78, 94][:bars]
+            for start in starts:
+                for y in range(start, start + 6):
+                    for x in range(105, 180):
+                        dark.add((x, y))
+            attrs = {"stem_dir": stem_dir, "staff_position": "6", "voice_slot": "1"}
+            note = raw(note_cls, 100, 120, 120, 136, conf=0.718, **attrs)
+            beam = raw("beam", 105, 60, 180, 118, conf=0.99)
+            with tempfile.TemporaryDirectory() as tmp:
+                image = Path(tmp) / "two-bars.png"
+                image.write_bytes(gray_png(width, height, dark))
+                return producer._beam_layer_note_types([note, beam], width, height, image), note
+
+        mapped, note = run()
+        self.assertEqual(mapped, {id(note): "16th"})
+        for label, kwargs in {
+            "one_bar": {"bars": 1},
+            "three_bars": {"bars": 3},
+            "no_stem_direction": {"stem_dir": "<na>"},
+            "raw_class_is_not_32nd": {"note_cls": "note_16th"},
+        }.items():
+            with self.subTest(label=label):
+                mapped, _ = run(**kwargs)
+                self.assertEqual(mapped, {})
+
+    def test_immediately_below_notehead_outgoing_curve_names_only_a_high_boundary_note(self):
+        # p005-s04 ends with an A5 whose curve begins 2.2px after the printed
+        # box, lies immediately below that notehead, and leaves the last
+        # measure at the right boundary.  The helper may name only that one
+        # outgoing endpoint; it must never write a one-sided tie or slur.
+        def case(
+            *, curve_x0: float = 912.2, curve_y0: float = 51.0,
+            curve_x1: float = 992.0, onset: str = "11/8",
+            high_tie=None,
+        ):
+            previous = event("n028", 760, 40)
+            previous.update(
+                step="A", alter=0, octave=5, duration="1/2", type="eighth",
+                onset="7/8", voice="1",
+            )
+            high = event("n029", 900, 40)
+            high.update(
+                step="A", alter=0, octave=5, duration="1/2", type="eighth",
+                onset=onset, voice="1", tie=high_tie,
+            )
+            last_measure = [previous, high]
+            measures = [[], last_measure]
+            boxes = [[0, 20, 500, 78], [500, 20, 1000, 78]]
+            curve = raw("curve", curve_x0, curve_y0, curve_x1, curve_y0 + 9.0)
+            uncertainties = []
+            slurs, ties, pixel_resolved = producer._project_curves(
+                measures, [curve], boxes, W, H, uncertainties,
+            )
+            return high, (slurs, ties, pixel_resolved), uncertainties
+
+        high, result, uncertainties = case()
+        self.assertEqual(result, (set(), set(), set()))
+        self.assertEqual(len(uncertainties), 1)
+        self.assertEqual(uncertainties[0]["event_id"], "n029")
+        self.assertEqual(uncertainties[0]["measure"], 2)
+        self.assertIn("immediately below this notehead", uncertainties[0]["reason"])
+        self.assertIn("leaves the system at the right boundary", uncertainties[0]["reason"])
+        self.assertIn("open-ended curve remains unprojected", uncertainties[0]["reason"])
+        self.assertIsNone(high["tie"])
+        self.assertIsNone(high["slur"])
+
+        for label, kwargs in {
+            "curve_not_below_notehead": {"curve_y0": 45.0},
+            "curve_starts_after_small_post_head_margin": {"curve_x0": 925.0},
+            "curve_does_not_approach_right_boundary": {"curve_x1": 980.0},
+            "note_does_not_reach_completed_measure_end": {"onset": "5/8"},
+            "existing_tie": {"high_tie": {"start": True, "stop": False}},
+        }.items():
+            with self.subTest(label=label):
+                high, result, uncertainties = case(**kwargs)
+                self.assertEqual(result, (set(), set(), set()))
+                self.assertFalse(any(
+                    "immediately below this notehead" in item["reason"]
+                    for item in uncertainties
+                ))
+                self.assertIsNone(high["slur"])
+                if "high_tie" in kwargs:
+                    self.assertEqual(high["tie"], kwargs["high_tie"])
+                else:
+                    self.assertIsNone(high["tie"])
+
     def test_cross_barline_same_pitch_curve_requires_a_complete_adjacent_tie_clock(self):
         def case(
             *,
