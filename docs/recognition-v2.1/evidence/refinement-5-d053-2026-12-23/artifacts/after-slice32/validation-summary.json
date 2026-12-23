@@ -1,0 +1,289 @@
+{
+  "recorded_at": "2026-12-23T08:47:59+08:00",
+  "scope": "D-053 slice 32: two real low-voice outgoing arcs at the right edge of p005-s01/p005-s03 are now named as single-note boundary evidence; the app pairs each with the matching incoming A3 in the next system on the same page (p005-s01→s02 and p005-s03→s04) under the existing same-pitch/voice/clock/no-existing-relation gates. 23 of 25 real outputs stay byte-identical; D-053 remains running, not acceptance.",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": true,
+  "source_identity_before": "d56f4029449da3ad2950c230ca13a2b2488cffa2c583bf6e6a50939d6bc2a1ad",
+  "source_identity_after": "e7c9eb6047d399cd7b025eb08b2ecfed5dd9d935194fe720f56d6253c69759da",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "df3ff398c77740518a00267022a61b29fb3734c5f2bcb4838929d4b18cd671a1",
+    "tools/local-pitch-detector/test_semantic_producer.py": "6682d0319c923fbdb9876db58316aab0b146d93389cd3b3f35292c32fd91d375",
+    "tools/local-pitch-detector/lock.json": "3e08bbb2dd5d291e0fa97ae6c340bc87fe712a8be109efb58451ffaaf48dc45e",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "209287a099ff5a7cba7d0e0466a61d9e8ee41f35e41bb393da8737cd2459638f",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/OmrCrossPageTies.kt": "2fc399d52a554b3f26249adc7bf1346dea4552be196c4494a0b8adea266597aa",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/NewRecognitionAdapter.kt": "caac9e437af43a546e880728dfdc546f08906afa65023a1260e8c9032b0b02c6",
+    "ios/app/src/commonTest/kotlin/com/guitarscore/app/OmrCrossPageTiesTest.kt": "5acce07353037d26f833811b26987dc1da347129462858ef7dde0332f7bf4f39",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "3b1751379faf267b0de1f4ac61d6f54144e71df2598c5d4b11c973c9aad75422"
+  },
+  "python_unittest": {
+    "files": 5,
+    "tests": 79,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 899,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "real_local_detect_runs": {
+    "p000": 4,
+    "r5-p001": 4,
+    "p002": 4,
+    "p003": 4,
+    "p004": 4,
+    "p005": 4,
+    "d050": 1,
+    "runs": 7,
+    "systems_total": 25,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 25,
+    "total": 25,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json"
+  },
+  "compared_prior_real_outputs": {
+    "count": 25,
+    "byte_identical": 23,
+    "changed": 2,
+    "changed_systems": [
+      "p005/p005-s01.json",
+      "p005/p005-s03.json"
+    ],
+    "new_outgoing_boundary_hints": [
+      {
+        "system_id": "p005-s01",
+        "measure": 4,
+        "event": "n042",
+        "pitch": "A3",
+        "voice": "2",
+        "onset": "0",
+        "duration": "2",
+        "type": "half",
+        "raw_curve_conf": 0.98
+      },
+      {
+        "system_id": "p005-s03",
+        "measure": 5,
+        "event": "n031",
+        "pitch": "A3",
+        "voice": "2",
+        "onset": "0",
+        "duration": "2",
+        "type": "half",
+        "raw_curve_conf": 0.974
+      }
+    ],
+    "unchanged_incoming_counterparts": [
+      {
+        "system_id": "p005-s02",
+        "measure": 1,
+        "event": "n002",
+        "pitch": "A3",
+        "voice": "2"
+      },
+      {
+        "system_id": "p005-s04",
+        "measure": 1,
+        "event": "n002",
+        "pitch": "A3",
+        "voice": "2"
+      }
+    ]
+  },
+  "real_output_deltas": {
+    "p005-s01": {
+      "events": 46,
+      "measures": 4,
+      "uncertainties_before": 3,
+      "uncertainties_after": 3,
+      "curve_uncertainty_event_id_before": null,
+      "curve_uncertainty_event_id_after": "n042",
+      "note": "only the existing missing-evidence uncertainty changed its named event/reason; non-curve uncertainties preserved"
+    },
+    "p005-s03": {
+      "events": 35,
+      "measures": 5,
+      "uncertainties_before": 4,
+      "uncertainties_after": 4,
+      "curve_uncertainty_event_id_before": null,
+      "curve_uncertainty_event_id_after": "n031",
+      "note": "only the existing missing-evidence uncertainty changed its named event/reason; non-curve uncertainties preserved"
+    }
+  },
+  "same_page_app_replay": {
+    "test": "realP005FourSystemsPairTwoSamePageBoundaryTiesWithoutLeakingInnerHints",
+    "synthetic_unit_test": "adjacentSystemsOnOnePagePairOnceOnlyWithUniqueReversedBoundaryEvidence",
+    "line_results": [
+      "p005-s01",
+      "p005-s02",
+      "p005-s03",
+      "p005-s04"
+    ],
+    "score_events": 142,
+    "score_measures": 18,
+    "score_slurs": 4,
+    "tie_starts": 6,
+    "tie_stops": 6,
+    "new_same_page_ties": [
+      {
+        "group": "xsys-tie-1-2",
+        "from": "p005-s01/n042",
+        "to": "p005-s02/n002",
+        "pitch": "A3",
+        "voice": "2"
+      },
+      {
+        "group": "xsys-tie-3-4",
+        "from": "p005-s03/n031",
+        "to": "p005-s04/n002",
+        "pitch": "A3",
+        "voice": "2"
+      }
+    ],
+    "remaining_ties": "four pre-existing same-system tie pairs in the same four LineResults remain",
+    "hints_returned_for_page_boundary": 0
+  },
+  "independent_audit": {
+    "checks_passed": 40,
+    "checks_total": 40,
+    "all_checks_pass": true,
+    "path": "artifacts/after-slice32/audit-system-boundary-tie-slice.json",
+    "sha256": "64b89809df8bd1a56e45e25558b9bf798a5be7e52194eb90f72b885a6189d4b1"
+  },
+  "geometry": {
+    "p005-s01": {
+      "image": [
+        2380,
+        340
+      ],
+      "curve_xyxy": [
+        2010.1,
+        228.7,
+        2362.7,
+        245.2
+      ],
+      "curve_conf": 0.98,
+      "last_measure_box": [
+        1918.2,
+        133.4,
+        2364.5,
+        190.4
+      ],
+      "vertical_hits_in_last_measure": [
+        "n042"
+      ],
+      "note_box_px": [
+        1988.39956,
+        213.49993999999998,
+        2009.90048,
+        229.79988
+      ],
+      "curve_start_minus_note_box_right_px": 0.19952,
+      "measure_end": "2",
+      "note_end": "2"
+    },
+    "p005-s03": {
+      "image": [
+        2380,
+        267
+      ],
+      "curve_xyxy": [
+        1977.6,
+        205.3,
+        2359.6,
+        226.8
+      ],
+      "curve_conf": 0.974,
+      "last_measure_box": [
+        1901.2,
+        112.7,
+        2356.6,
+        171.4
+      ],
+      "vertical_hits_in_last_measure": [
+        "n031"
+      ],
+      "note_box_px": [
+        1943.2009799999998,
+        194.40003000000002,
+        1965.19932,
+        210.29988
+      ],
+      "curve_start_minus_note_box_right_px": 12.40068,
+      "measure_end": "2",
+      "note_end": "2"
+    },
+    "incoming": {
+      "p005-s02": {
+        "image": [
+          2380,
+          251
+        ],
+        "curve_xyxy": [
+          100.9,
+          163.2,
+          170.1,
+          174.3
+        ],
+        "curve_conf": 0.99,
+        "vertical_hits_in_first_measure": [
+          "n002"
+        ],
+        "pitch": [
+          "A",
+          0,
+          3
+        ],
+        "voice": "2",
+        "onset": "0",
+        "duration": "2"
+      },
+      "p005-s04": {
+        "image": [
+          2380,
+          293
+        ],
+        "curve_xyxy": [
+          100.6,
+          186.2,
+          171.0,
+          196.2
+        ],
+        "curve_conf": 0.989,
+        "vertical_hits_in_first_measure": [
+          "n002"
+        ],
+        "pitch": [
+          "A",
+          0,
+          3
+        ],
+        "voice": "2",
+        "onset": "0",
+        "duration": "2"
+      }
+    }
+  },
+  "evidence_hashes": {
+    "p005.manifest.json": "575d1855f93cfb31d8cb6bcff5d30d55a3e56672fd6078729e515cb8e6c40840",
+    "p005-cross-system-boundary-arcs-3x.png": "a65a043c762e3c090f41b02811161bf9fe6f92cafd55c44e7de65f3142b8a486"
+  }
+}

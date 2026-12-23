@@ -1663,6 +1663,86 @@ class SemanticProducerTests(unittest.TestCase):
             self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
             self.assertFalse(any(u["id"].startswith("sem-pixel-arc-") for u in out["uncertainties"]))
 
+    def test_below_staff_outgoing_curve_names_only_a_complete_single_last_note(self):
+        # p005-s01/s03 both print a long low-voice arc below the final measure
+        # and leaving to the right; the following system starts with its A3
+        # continuation.  Only the boundary half is visible here.  A raw box
+        # that begins 0.2px after the note box, or 12.4px after it (0.4px
+        # beyond the generic endpoint tolerance), may name that one outgoing
+        # endpoint, but never write a one-sided tie or slur.
+        def case(
+            *, curve_x0: float = 702.4, curve_y0: float = 88.0,
+            curve_x1: float = 1000.0, low_duration: str = "2",
+            low_tie=None, second_vertical: bool = False,
+        ):
+            low = event("n001", 680, 80)
+            low.update(
+                step="A", octave=3, duration=low_duration, type="half",
+                onset="0", voice="2", tie=low_tie,
+            )
+            last_measure = [low]
+            if low_duration == "1":
+                filler = event("n002", 800, 40)
+                filler.update(
+                    step="E", octave=5, duration="1", type="quarter",
+                    onset="1", voice="1",
+                )
+                last_measure.append(filler)
+            if second_vertical:
+                other = event("n003", 830, 82)
+                other.update(
+                    step="A", octave=3, duration="1", type="quarter",
+                    onset="1/2", voice="3",
+                )
+                last_measure.append(other)
+            measures = [[], last_measure]
+            boxes = [[0, 20, 500, 78], [500, 20, 1000, 78]]
+            curve = raw("curve", curve_x0, curve_y0, curve_x1, curve_y0 + 9.0)
+            uncertainties = []
+            slurs, ties, pixel_resolved = producer._project_curves(
+                measures, [curve], boxes, W, H, uncertainties,
+            )
+            return low, (slurs, ties, pixel_resolved), uncertainties
+
+        for label, x0 in {"overlaps_right_edge": 690.2, "starts_beyond_tolerance": 702.4}.items():
+            with self.subTest(label=label):
+                low, result, uncertainties = case(curve_x0=x0)
+                self.assertEqual(result, (set(), set(), set()))
+                self.assertEqual(len(uncertainties), 1)
+                self.assertEqual(uncertainties[0]["event_id"], "n001")
+                self.assertEqual(uncertainties[0]["measure"], 2)
+                self.assertIn("leaves the system at the right boundary", uncertainties[0]["reason"])
+                self.assertIsNone(low["tie"])
+                self.assertIsNone(low["slur"])
+
+        for label, kwargs in {
+            "curve_does_not_reach_right_boundary": {"curve_x1": 995.9},
+            "curve_is_not_below_measure_frame": {"curve_y0": 70.0},
+            "note_does_not_fill_completed_measure_clock": {"low_duration": "1"},
+            "ambiguous_second_vertical_note": {"second_vertical": True},
+            "existing_tie": {"low_tie": {"start": True, "stop": False}},
+        }.items():
+            with self.subTest(label=label):
+                if label == "note_does_not_fill_completed_measure_clock":
+                    # A same-system upper-voice note fills the clock, while
+                    # the one below-staff note reaches only half of it.
+                    low, result, uncertainties = case(low_duration="1")
+                    low["duration"] = "1"
+                    self.assertEqual(result, (set(), set(), set()))
+                    self.assertEqual(uncertainties[0]["event_id"], None)
+                else:
+                    low, result, uncertainties = case(**kwargs)
+                    self.assertEqual(result, (set(), set(), set()))
+                self.assertFalse(any(
+                    "leaves the system at the right boundary" in item["reason"]
+                    for item in uncertainties
+                ))
+                self.assertEqual(low["slur"], None)
+                if "low_tie" in kwargs:
+                    self.assertEqual(low["tie"], kwargs["low_tie"])
+                else:
+                    self.assertIsNone(low["tie"])
+
     def test_cross_barline_same_pitch_curve_requires_a_complete_adjacent_tie_clock(self):
         def case(
             *,

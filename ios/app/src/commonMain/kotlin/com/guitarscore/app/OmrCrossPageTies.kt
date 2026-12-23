@@ -35,6 +35,17 @@ internal data class BoundaryCurveCandidate(
 )
 
 /**
+ * D-053：同一页内相邻两行（系统）之间的开口弧候选。适配层只在本页合并后的
+ * Score 内使用；它带检测器原始行序和声部 token，不能混入跨页 hints。
+ */
+internal data class SystemBoundaryCurveHint(
+    val lineIndex: Int,
+    val direction: BoundaryCurveDirection,
+    val noteId: String,
+    val sourceVoice: String,
+)
+
+/**
  * D-053 第十八段：只在同一本、物理相邻的两页都有唯一反向开口弧证据时补成一条延音线。
  *
  * 不猜关系：两端必须是相邻页上的真实音符、同书写音高、同检测器声部、同一 onset 0 /
@@ -44,6 +55,7 @@ internal data class BoundaryCurveCandidate(
  */
 internal object OmrCrossPageTieResolver {
     const val TIE_GROUP_PREFIX = "xpage-tie-"
+    const val SYSTEM_TIE_GROUP_PREFIX = "xsys-tie-"
 
     /**
      * D-053：语义生产者只在最终身份下给出两种“开口弧”原因。这里只提取其已命名的
@@ -117,6 +129,62 @@ internal object OmrCrossPageTieResolver {
             } ?: continue
             out[leftIndex] = newLeft
             out[leftIndex + 1] = newRight
+        }
+        return out
+    }
+
+    /**
+     * D-053 第三十二段：把同一页相邻两系统之间的单个开口弧配对。每页合并后的
+     * Score 按原顺序包含所有系统的小节；只接受给定行界上各恰好一个反向 hint，
+     * 且两端是各自系统边界上的真实音符、同书写音高/声部/时钟、无既有延音线或
+     * 连音线。其它情况原样返回，不修改音符、时值、onset、bbox 或显示小节序号。
+     */
+    fun resolveWithinPage(
+        page: Score,
+        lineMeasureCounts: List<Int>,
+        hints: List<SystemBoundaryCurveHint>,
+    ): Score {
+        if (lineMeasureCounts.size < 2 || hints.isEmpty()) return page
+        if (lineMeasureCounts.any { it <= 0 } ||
+            lineMeasureCounts.sum() != page.measures.size
+        ) return page
+        var out = page
+        var firstMeasure = 0
+        for (lineIndex in 0 until lineMeasureCounts.lastIndex) {
+            val leftMeasureIndex = firstMeasure + lineMeasureCounts[lineIndex] - 1
+            val rightMeasureIndex = leftMeasureIndex + 1
+            firstMeasure += lineMeasureCounts[lineIndex]
+            val outgoing = hints.filter {
+                it.lineIndex == lineIndex &&
+                    it.direction == BoundaryCurveDirection.OUTGOING_TO_RIGHT
+            }
+            val incoming = hints.filter {
+                it.lineIndex == lineIndex + 1 &&
+                    it.direction == BoundaryCurveDirection.INCOMING_FROM_LEFT
+            }
+            if (outgoing.size != 1 || incoming.size != 1) continue
+            val leftHint = outgoing.single()
+            val rightHint = incoming.single()
+            if (leftHint.sourceVoice != rightHint.sourceVoice) continue
+            val leftMeasure = out.measures[leftMeasureIndex]
+            val rightMeasure = out.measures[rightMeasureIndex]
+            val leftEvent = leftMeasure.voices.flatMap { it.events }
+                .firstOrNull { it.note_id == leftHint.noteId } ?: continue
+            val rightEvent = rightMeasure.voices.flatMap { it.events }
+                .firstOrNull { it.note_id == rightHint.noteId } ?: continue
+            if (!sameWrittenPitch(leftEvent, rightEvent)) continue
+            if (!isOutgoingBoundary(leftEvent, leftMeasure)) continue
+            if (!isIncomingBoundary(rightEvent)) continue
+            if (leftEvent.tie != null || rightEvent.tie != null) continue
+            if (leftEvent.slur_ids.isNotEmpty() || rightEvent.slur_ids.isNotEmpty()) continue
+            val group = SYSTEM_TIE_GROUP_PREFIX + "${lineIndex + 1}-${lineIndex + 2}"
+            val newLeft = replaceEvent(out, leftHint.noteId) {
+                it.copy(tie = TieState(is_tie_start = true, is_tie_stop = false, tie_group_id = group))
+            } ?: continue
+            val newRight = replaceEvent(newLeft, rightHint.noteId) {
+                it.copy(tie = TieState(is_tie_start = false, is_tie_stop = true, tie_group_id = group))
+            } ?: continue
+            out = newRight
         }
         return out
     }

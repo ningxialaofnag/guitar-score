@@ -81,6 +81,16 @@ _CURVE_ENDPOINT_X_TOLERANCE = 12.0
 # keeps observed endpoint geometry while excluding unrelated upper notes from
 # a long curve attached to a low voice.
 _CURVE_ENDPOINT_Y_TOLERANCE = 8.0
+# Real low-voice ties can leave the last system below the staff.  The raw
+# box sometimes ends 1.8px before the printed measure frame, and on p005-s03
+# starts 12.4px to the right of the note's detected box (0.4px past the
+# generic 12px horizontal tolerance), so that curve otherwise has no
+# candidate at all.  Only a single below-staff last-measure note that fills
+# the completed measure clock may use this small boundary margin to expose
+# an outgoing-curve hint.  It still does not assert a tie by itself.
+_OUTGOING_CURVE_BOUNDARY_TOLERANCE = 4.0
+_OUTGOING_CURVE_AFTER_HEAD_MAX_GAP = _CURVE_ENDPOINT_X_TOLERANCE + 2.0
+_OUTGOING_CURVE_AFTER_HEAD_OVERLAP = 2.0
 # A raw curve above a beamed group can span three note columns.  Its printed
 # box reaches almost from the first notehead to the third; a single arc that
 # only covers two of them must not borrow an unrelated third column admitted
@@ -1415,6 +1425,75 @@ def _complete_measure_end(events: list[dict[str, Any]]) -> Fraction | None:
     return max(ends) if ends else None
 
 
+def _below_staff_outgoing_single_note_candidate(
+    curve: list[float],
+    flat: list[tuple[int, int, dict[str, Any], float, float, float]],
+    measure_events: list[list[dict[str, Any]]],
+    measure_boxes: list[list[float]],
+    width: float,
+    height: float,
+) -> tuple[int, int, dict[str, Any], float, float, float] | None:
+    """Recover one low-voice note immediately before a right-leaving curve.
+
+    This is only boundary evidence, not a slur/tie assertion.  Require the
+    raw curve to sit wholly below the last measure frame, reach that frame's
+    right edge within the measured paint margin, and have exactly one
+    vertically admitted event in the last measure.  That event must be an
+    ordinary pitched note with concrete voice/rhythm/no existing tie or
+    slur, must fill the completed clock of that measure, and the curve's
+    left edge must begin at or just to the right of its detected box.
+    Everything else keeps the pre-existing zero/one-hit unresolved reason.
+    """
+    if not measure_events or len(measure_events) != len(measure_boxes):
+        return None
+    mi = len(measure_events) - 1
+    mbox = measure_boxes[mi]
+    if curve[1] <= mbox[3]:
+        return None
+    if curve[2] < mbox[2] - _OUTGOING_CURVE_BOUNDARY_TOLERANCE:
+        return None
+    items = [
+        item for item in flat
+        if item[0] == mi and _curve_vertically_admits_event(curve, item[2], height)
+    ]
+    if len(items) != 1:
+        return None
+    item = items[0]
+    event = item[2]
+    box = _box(event.get("bbox"))
+    if box is None:
+        return None
+    if (
+        event.get("kind") != "note" or event.get("rest") or event.get("grace")
+        or event.get("step") is None or event.get("octave") is None
+        or event.get("tie") is not None or event.get("slur") is not None
+        or not isinstance(event.get("voice"), str)
+        or event.get("voice") in ("", "unassigned", "unspecified")
+        or not all(
+            isinstance(event.get(field), str)
+            for field in ("onset", "duration", "type")
+        )
+    ):
+        return None
+    try:
+        onset = Fraction(event["onset"])
+        duration = Fraction(event["duration"])
+    except (ValueError, ZeroDivisionError):
+        return None
+    if onset < 0 or duration <= 0:
+        return None
+    measure_end = _complete_measure_end(measure_events[mi])
+    if measure_end is None or onset + duration != measure_end:
+        return None
+    gap_after_head = curve[0] - box[2] * width
+    if (
+        gap_after_head < -_OUTGOING_CURVE_AFTER_HEAD_OVERLAP
+        or gap_after_head > _OUTGOING_CURVE_AFTER_HEAD_MAX_GAP
+    ):
+        return None
+    return item
+
+
 def _adjacent_measure_tie_pair_is_complete(
     start: tuple[int, int, dict[str, Any], float, float, float],
     stop: tuple[int, int, dict[str, Any], float, float, float],
@@ -1915,6 +1994,18 @@ def _project_curves(
                 hits = [ordered_hits[0], ordered_hits[2]]
                 middle_item = ordered_hits[1]
                 high_three_note_slur = True
+        outgoing_recovery = None
+        if len(hits) <= 1:
+            outgoing_recovery = _below_staff_outgoing_single_note_candidate(
+                curve, flat, measure_events, measure_boxes, width, height,
+            )
+            if not hits and outgoing_recovery is not None:
+                hits = [outgoing_recovery]
+        narrow_outgoing = (
+            outgoing_recovery is not None
+            and len(hits) == 1
+            and hits[0] is outgoing_recovery
+        )
         chord_columns_narrowed = False
         if len(hits) > 2:
             # A curve drawn just above one tied voice of a two-note chord can
@@ -1970,7 +2061,7 @@ def _project_curves(
                         mi == len(measure_events) - 1
                         and curve[2] >= measure_boxes[mi][2]
                         and curve[0] < x1 and curve[2] > x1
-                    ):
+                    ) or narrow_outgoing:
                         measure_end = _complete_measure_end(measure_events[mi])
                         if (
                             measure_end is not None

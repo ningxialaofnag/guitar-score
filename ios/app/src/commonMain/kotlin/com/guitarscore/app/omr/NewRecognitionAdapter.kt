@@ -1,8 +1,10 @@
 package com.guitarscore.app.omr
 
 import com.guitarscore.contract.BoundingBox
+import com.guitarscore.app.BoundaryCurveDirection
 import com.guitarscore.app.BoundaryCurveHint
 import com.guitarscore.app.OmrCrossPageTieResolver
+import com.guitarscore.app.SystemBoundaryCurveHint
 import com.guitarscore.contract.CONTRACT_VERSION
 import com.guitarscore.contract.NoteProvenance
 import com.guitarscore.contract.OmrPageResult
@@ -192,10 +194,29 @@ internal object NewRecognitionAdapter {
             .associate { (source, parsedEvent) ->
                 (source.lineIndex to source.event.id) to parsedEvent.note_id
             }
-        val boundaryCurveHints = pendingBoundaryHints.mapNotNull { pending ->
+        val systemHints = pendingBoundaryHints.mapNotNull { pending ->
             val noteId = noteIdBySource[pending.lineIndex to pending.eventId] ?: return@mapNotNull null
-            BoundaryCurveHint(pending.direction, noteId, pending.sourceVoice)
+            SystemBoundaryCurveHint(
+                pending.lineIndex, pending.direction, noteId, pending.sourceVoice,
+            )
         }
+        val resolvedScore = OmrCrossPageTieResolver.resolveWithinPage(
+            score,
+            draft.lines.map { it.measures.size },
+            systemHints,
+        )
+        // 跨页 resolver 只能看到页面首/末行的边界证据；页内相邻系统的 hint
+        // 已在上面的 Score 中成对写回，不能再次当作整页边界使用。
+        val boundaryCurveHints = systemHints
+            .filter { hint ->
+                (hint.direction == BoundaryCurveDirection.INCOMING_FROM_LEFT &&
+                    hint.lineIndex == 0) ||
+                    (hint.direction == BoundaryCurveDirection.OUTGOING_TO_RIGHT &&
+                        hint.lineIndex == draft.lines.lastIndex)
+            }
+            .map { hint ->
+                BoundaryCurveHint(hint.direction, hint.noteId, hint.sourceVoice)
+            }
 
         val models = draft.lines.map { line ->
             listOfNotNull(line.modelId, line.modelVersion).joinToString("/")
@@ -215,7 +236,7 @@ internal object NewRecognitionAdapter {
         val result = OmrPageResult(
             version = CONTRACT_VERSION,
             page_index = pageIndex,
-            score = score,
+            score = resolvedScore,
             recognized_notes = recognized,
             unparsed_symbols = unparsed,
             quality = PageQuality(confidence, emptyList()),

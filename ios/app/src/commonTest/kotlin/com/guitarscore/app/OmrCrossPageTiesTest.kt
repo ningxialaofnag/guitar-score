@@ -56,6 +56,25 @@ private fun parseTwoHalfPage(): com.guitarscore.contract.Score {
     return MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
 }
 
+private fun parseTwoSystemTiePage(secondStep: String = "A"): com.guitarscore.contract.Score {
+    val xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <score-partwise version="4.0">
+          <part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list>
+          <part id="P1">
+            <measure number="1">
+              <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+              <note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+            </measure>
+            <measure number="2">
+              <note><pitch><step>$secondStep</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note>
+            </measure>
+          </part>
+        </score-partwise>
+    """.trimIndent()
+    return MusicXmlScoreParser().parse(xml.encodeToByteArray(), ScoreFormat.MUSICXML)
+}
+
 class OmrCrossPageTiesTest {
     @Test
     fun adjacentPagesPairOnceAndCompletedTieSurvivesCacheRebuildWithoutHints() {
@@ -147,5 +166,58 @@ class OmrCrossPageTiesTest {
         )
         assertSame(resolved[0], shortLeft)
         assertTrue(resolved[1].measures.single().voices.single().events.single().tie == null)
+    }
+
+    @Test
+    fun adjacentSystemsOnOnePagePairOnceOnlyWithUniqueReversedBoundaryEvidence() {
+        val page = parseTwoSystemTiePage()
+        val leftNote = page.measures[0].voices.single().events.single()
+        val rightNote = page.measures[1].voices.single().events.single()
+        fun outgoing(voice: String = "1") = SystemBoundaryCurveHint(
+            0, BoundaryCurveDirection.OUTGOING_TO_RIGHT, leftNote.note_id, voice,
+        )
+        fun incoming(voice: String = "1") = SystemBoundaryCurveHint(
+            1, BoundaryCurveDirection.INCOMING_FROM_LEFT, rightNote.note_id, voice,
+        )
+        val resolved = OmrCrossPageTieResolver.resolveWithinPage(
+            page, listOf(1, 1), listOf(outgoing(), incoming()),
+        )
+        val events = resolved.measures.flatMap { it.voices }.flatMap { it.events }
+        val starts = events.filter { it.tie?.is_tie_start == true }
+        val stops = events.filter { it.tie?.is_tie_stop == true }
+        assertEquals(1, starts.size)
+        assertEquals(1, stops.size)
+        assertEquals("xsys-tie-1-2", starts.single().tie?.tie_group_id)
+        assertEquals(starts.single().tie?.tie_group_id, stops.single().tie?.tie_group_id)
+        assertEquals(leftNote.note_id, starts.single().note_id)
+        assertEquals(rightNote.note_id, stops.single().note_id)
+        assertTrue(events.none { it.slur_ids.isNotEmpty() })
+
+        val wrongPitch = parseTwoSystemTiePage(secondStep = "B")
+        val wrongLeft = wrongPitch.measures[0].voices.single().events.single()
+        val wrongRight = wrongPitch.measures[1].voices.single().events.single()
+        val wrongHint = listOf(
+            SystemBoundaryCurveHint(
+                0, BoundaryCurveDirection.OUTGOING_TO_RIGHT, wrongLeft.note_id, "1",
+            ),
+            SystemBoundaryCurveHint(
+                1, BoundaryCurveDirection.INCOMING_FROM_LEFT, wrongRight.note_id, "1",
+            ),
+        )
+        assertSame(wrongPitch, OmrCrossPageTieResolver.resolveWithinPage(
+            wrongPitch, listOf(1, 1), wrongHint,
+        ))
+        for (hints in listOf(
+            listOf(outgoing(), incoming("2")),
+            listOf(outgoing(), outgoing(), incoming()),
+            listOf(outgoing(), incoming(), incoming()),
+        )) {
+            assertSame(page, OmrCrossPageTieResolver.resolveWithinPage(
+                page, listOf(1, 1), hints,
+            ))
+        }
+        assertSame(page, OmrCrossPageTieResolver.resolveWithinPage(
+            page, listOf(1, 2), listOf(outgoing(), incoming()),
+        ))
     }
 }

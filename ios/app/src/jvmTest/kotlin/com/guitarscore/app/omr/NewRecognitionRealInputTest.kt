@@ -385,6 +385,89 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realP005FourSystemsPairTwoSamePageBoundaryTiesWithoutLeakingInnerHints() {
+        val dir = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice32/results/p005",
+        )
+        val lines = listOf("p005-s01", "p005-s02", "p005-s03", "p005-s04").map {
+            LineResultParser.parse(File(dir, "$it.json").readText()) as LineResult
+        }
+        assertEquals(listOf(46, 32, 35, 29), lines.map { line -> line.measures.sumOf { it.events.size } })
+        val candidates = OmrCrossPageTieResolver.collectCandidates(lines)
+        assertEquals(4, candidates.size)
+        assertEquals(
+            listOf(
+                Triple(0, BoundaryCurveDirection.OUTGOING_TO_RIGHT, "n042"),
+                Triple(1, BoundaryCurveDirection.INCOMING_FROM_LEFT, "n002"),
+                Triple(2, BoundaryCurveDirection.OUTGOING_TO_RIGHT, "n031"),
+                Triple(3, BoundaryCurveDirection.INCOMING_FROM_LEFT, "n002"),
+            ),
+            candidates.map { Triple(it.lineIndex, it.direction, it.eventId) },
+        )
+        assertTrue(candidates.all { it.sourceVoice == "2" })
+        assertEquals(
+            listOf(3, 0, 0, 1),
+            lines.map { line ->
+                line.measures.flatMap { it.events }.count { it.slur?.start == true }
+            },
+        )
+
+        val page = RasterPage(
+            page_id = "p005#p1", width_px = 4885, height_px = 7016, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(lines), page, pageIndex = 0, elapsedMs = 123,
+            rawAssetSha256 = "k".repeat(64), width = 4885, height = 7016,
+            title = "彝族舞曲 p005 eight cross-system boundary arcs",
+        )
+        assertTrue(
+            proof.boundaryCurveHints.isEmpty(),
+            "页内中间系统的边界 hint 不能留给仅处理物理页边界的跨页 resolver",
+        )
+        val result = proof.page
+        assertEquals(142, result.recognized_notes.size)
+        assertEquals(18, result.score.measures.size)
+        assertEquals(4, result.score.slurs.size)
+        val events = result.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(142, events.size)
+        val starts = events.filter { it.tie?.is_tie_start == true }
+        val stops = events.filter { it.tie?.is_tie_stop == true }
+        assertEquals(6, starts.size)
+        assertEquals(6, stops.size)
+        for (group in listOf("xsys-tie-1-2", "xsys-tie-3-4")) {
+            val start = starts.single { it.tie?.tie_group_id == group }
+            val stop = stops.single { it.tie?.tie_group_id == group }
+            assertEquals(PitchStep.A, start.step)
+            assertEquals(PitchStep.A, stop.step)
+            assertEquals(3, start.octave)
+            assertEquals(3, stop.octave)
+            assertEquals(start.tie?.tie_group_id, stop.tie?.tie_group_id)
+            assertTrue(start.slur_ids.isEmpty() && stop.slur_ids.isEmpty())
+        }
+        assertEquals(
+            setOf(3, 13),
+            starts.filter { it.tie?.tie_group_id?.startsWith("xsys-tie-") == true }
+                .map { start -> result.score.measures.indexOfFirst { m -> m.voices.any { v -> v.events.any { it.note_id == start.note_id } } } }
+                .toSet(),
+        )
+        assertEquals(
+            setOf(4, 14),
+            stops.filter { it.tie?.tie_group_id?.startsWith("xsys-tie-") == true }
+                .map { stop -> result.score.measures.indexOfFirst { m -> m.voices.any { v -> v.events.any { it.note_id == stop.note_id } } } }
+                .toSet(),
+        )
+        assertTrue(
+            proofreadingIssues(result.score).none {
+                it.severity == IssueSeverity.ERROR && "TIE" in it.code
+            },
+            "两条真实同页跨系统延音线不应产生 TIE 校验错误",
+        )
+    }
+
+    @Test
     fun realChordMemberTiesEnterProofreadingScoreAsTwoDistinctPairs() {
         val file = File(
             repoRoot(),
