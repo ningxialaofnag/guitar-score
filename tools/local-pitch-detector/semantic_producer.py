@@ -1402,6 +1402,59 @@ def _complete_measure_end(events: list[dict[str, Any]]) -> Fraction | None:
     return max(ends) if ends else None
 
 
+def _adjacent_measure_tie_pair_is_complete(
+    start: tuple[int, int, dict[str, Any], float, float, float],
+    stop: tuple[int, int, dict[str, Any], float, float, float],
+    measure_events: list[list[dict[str, Any]]],
+) -> bool:
+    """Whether two vertically admitted endpoints form one cross-barline tie.
+
+    A curve below the low voice can connect two same-pitch half notes on
+    opposite sides of a barline.  The pitch/voice/duration checks are also
+    repeated by the normal tie branch; this helper establishes only the
+    additional barline evidence: adjacent measures, the first note reaches
+    the completed end of its measure, and the second starts at that next
+    measure's onset zero.  Anything longer, non-contiguous or ambiguous stays
+    unprojected under the pre-existing cross-measure diagnostic.
+    """
+    first_measure, _, first, *_ = start
+    second_measure, _, second, *_ = stop
+    if second_measure != first_measure + 1:
+        return False
+    if not (0 <= first_measure < second_measure < len(measure_events)):
+        return False
+    for event in (first, second):
+        if (
+            event.get("kind") != "note" or event.get("rest") or event.get("grace")
+            or event.get("step") is None or event.get("octave") is None
+            or not isinstance(event.get("voice"), str)
+            or event.get("voice") in ("", "unassigned", "unspecified")
+            or event.get("tie") is not None or event.get("slur") is not None
+            or not all(
+                isinstance(event.get(field), str)
+                for field in ("onset", "duration", "type")
+            )
+        ):
+            return False
+    if (
+        (first.get("step"), first.get("alter"), first.get("octave"))
+        != (second.get("step"), second.get("alter"), second.get("octave"))
+        or first.get("voice") != second.get("voice")
+    ):
+        return False
+    try:
+        first_onset = Fraction(first["onset"])
+        first_duration = Fraction(first["duration"])
+        next_onset = Fraction(second["onset"])
+        second_duration = Fraction(second["duration"])
+    except (ValueError, ZeroDivisionError):
+        return False
+    if first_onset < 0 or first_duration <= 0 or second_duration <= 0 or next_onset != 0:
+        return False
+    measure_end = _complete_measure_end(measure_events[first_measure])
+    return measure_end is not None and first_onset + first_duration == measure_end
+
+
 def _unique_curve_owner_from_pixels(
     image_path: Path | None,
     raw_rows: list[dict[str, Any]],
@@ -1744,8 +1797,12 @@ def _project_curves(
         else:
             start, stop = hits
             se, te = start[2], stop[2]
+            cross_measure_tie = _adjacent_measure_tie_pair_is_complete(
+                start, stop, measure_events,
+            )
             if start[0] != stop[0]:
-                reason = "raw curve spans more than one measure"
+                if not cross_measure_tie:
+                    reason = "raw curve spans more than one measure"
             elif (
                 se.get("kind") != "note" or te.get("kind") != "note"
                 or se.get("rest") or te.get("rest")
@@ -1818,7 +1875,10 @@ def _project_curves(
                     else:
                         if (
                             first_duration <= 0 or stop_duration <= 0
-                            or Fraction(se["onset"]) + first_duration != next_onset
+                            or (
+                                not cross_measure_tie
+                                and Fraction(se["onset"]) + first_duration != next_onset
+                            )
                         ):
                             reason = (
                                 "same-pitch raw curve endpoints are not "
@@ -1842,7 +1902,7 @@ def _project_curves(
         if same_pitch:
             se["tie"] = {"start": True, "stop": False}
             te["tie"] = {"start": False, "stop": True}
-            affected_ties.add(start[0])
+            affected_ties.update((start[0], stop[0]))
         else:
             se["slur"] = {"start": True, "stop": False, "kind": "legato"}
             te["slur"] = {"start": False, "stop": True, "kind": "legato"}

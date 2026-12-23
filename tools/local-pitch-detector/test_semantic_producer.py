@@ -1481,6 +1481,87 @@ class SemanticProducerTests(unittest.TestCase):
             self.assertTrue(all(e["slur"] is None for e in out["measures"][0]["events"]))
             self.assertFalse(any(u["id"].startswith("sem-pixel-arc-") for u in out["uncertainties"]))
 
+    def test_cross_barline_same_pitch_curve_requires_a_complete_adjacent_tie_clock(self):
+        def case(
+            *,
+            second_step="A",
+            first_duration="2",
+            second_onset="0",
+            second_voice="2",
+            first_tie=None,
+            nonadjacent=False,
+        ):
+            first = event("n001", 100, 70)
+            first.update(
+                step="A", octave=3, duration=first_duration, type="half",
+                onset="0", voice="2", tie=first_tie,
+            )
+            measure_one = [first]
+            if first_duration != "2":
+                # Keep the first measure's completed end at two quarters,
+                # while the candidate low note itself no longer reaches it.
+                filler = event("n002", 250, 40)
+                filler.update(
+                    step="E", octave=5, duration="1/2", type="eighth",
+                    onset="3/2", voice="1",
+                )
+                measure_one.append(filler)
+            stop = event("n003", 650, 70)
+            stop.update(
+                step=second_step, octave=3, duration="2", type="half",
+                onset=second_onset, voice=second_voice,
+            )
+            measures = [measure_one, [stop]]
+            boxes = [[0, 20, 500, 95], [500, 20, 1000, 95]]
+            if nonadjacent:
+                empty = event("n004", 850, 40)
+                empty.update(
+                    step="E", octave=5, duration="1/2", type="eighth",
+                    onset="0", voice="1",
+                )
+                measures.insert(1, [empty])
+                boxes = [[0, 20, 330, 95], [330, 20, 660, 95], [660, 20, 1000, 95]]
+                # Keep both admitted endpoints in first and last measures.
+                first["bbox"] = [(100 - 10) / W, (70 - 8) / H, (100 + 10) / W, (70 + 8) / H]
+                stop["bbox"] = [(850 - 10) / W, (70 - 8) / H, (850 + 10) / W, (70 + 8) / H]
+            uncertainties = []
+            slurs, ties, pixel_resolved = producer._project_curves(
+                measures,
+                [raw("curve", 110, 78, 855 if nonadjacent else 645, 84, conf=0.94)],
+                boxes, W, H, uncertainties,
+            )
+            return measures, (slurs, ties, pixel_resolved), uncertainties
+
+        measures, (slurs, ties, pixel_resolved), uncertainties = case()
+        self.assertEqual((slurs, ties, pixel_resolved), (set(), {0, 1}, set()))
+        first, second = measures[0][0], measures[1][0]
+        self.assertEqual(first["tie"], {"start": True, "stop": False})
+        self.assertEqual(second["tie"], {"start": False, "stop": True})
+        self.assertIsNone(first["slur"])
+        self.assertIsNone(second["slur"])
+        self.assertEqual(uncertainties, [])
+
+        for label, kwargs in {
+            "different_pitch": {"second_step": "B"},
+            "first_not_at_measure_end": {"first_duration": "1"},
+            "second_not_at_next_onset_zero": {"second_onset": "1/2"},
+            "different_voice": {"second_voice": "1"},
+            "existing_tie": {"first_tie": {"start": True, "stop": False}},
+            "not_adjacent": {"nonadjacent": True},
+        }.items():
+            with self.subTest(label=label):
+                measures, (slurs, ties, pixel_resolved), uncertainties = case(**kwargs)
+                self.assertEqual((slurs, ties, pixel_resolved), (set(), set(), set()))
+                for measure in measures:
+                    for item in measure:
+                        self.assertIsNone(item["slur"])
+                        if item is measures[0][0] and kwargs.get("first_tie") is not None:
+                            self.assertEqual(item["tie"], kwargs["first_tie"])
+                        else:
+                            self.assertIsNone(item["tie"])
+                self.assertEqual(len(uncertainties), 1)
+                self.assertIn("spans more than one measure", uncertainties[0]["reason"])
+
     def test_same_pitch_curve_rejects_missing_or_noncontiguous_voice_clock(self):
         first = event("n001", 100, 40)
         second = event("n002", 150, 40)

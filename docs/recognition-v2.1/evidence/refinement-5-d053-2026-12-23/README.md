@@ -1,9 +1,11 @@
-# 精修 #05 · D-053 实施记录（首段至第二十七段；尚未验收，running）
+# 精修 #05 · D-053 实施记录（首段至第二十九段；尚未验收，running）
 
 > 计划出处：[识别精修计划](../../REFINEMENT-PLAN.md) §1 第 4 步 + [公开队列](../../REFINEMENT-REGISTRY.md) §2 第 5 条。
 > 范围：只推进当前条 **D-053**，未开始 #06 D-026。本记录是**进行中证据**，不是关闭回执；D-053 仍为 `running`。§1–§6 为首段历史记录；**2026-12-23 休止符第二段见 §7，跨系统属性继承第三段见 §8，小节内换拍第四段见 §9，孤立单符尾时值证据第五段见 §10，继承拍号与完整小节时值冲突留证第六段见 §11，小节内按声部独立 onset 时钟第七段见 §12，休止符小节框纵向归属第八段见 §13，完整三连音时值/连音/声部投影第九段见 §14，并行声部八分三连音投影第十段见 §15，孤立双音曲线到圆滑线投影第十一段见 §16，首页面空调号像素证据与同页继承第十二段见 §17，持久宿主跨页属性第十三段见 §18，孤立同音高双音弧 tie 第十四段见 §19，双符尾16分消解 m3 冲突第十五段见 §20，唯一可见连通弧解决重叠 raw curve 第十六段见 §21，曲线端点同谱带与开口弧留证第十七段见 §22，跨页开口弧成对装配与真实页面缺口第十八段见 §23，真实 p001-s01 补齐记谱字段并通过应用层 Score/跨页 A3 配对第十九段见 §24，跨页持久化第二十段见 §25，高位符梁上方曲线双端点第二十一段见 §26，raw 漏框六条高位短弧的归一化墨迹恢复第二十二段见 §27，固定独立真值的首份真实逐字段评分第二十三段见 §28**。
 >
 > 后续第二十四至二十七段见 §29–§32：`p000-s01`、`s02`、`s03`、`s04` 的独立图像盲读节奏/声部真值、真实逐字段评分与审计。截至 §32，p000 四系统 173 个有音高音符都有节奏/声部固定真值，**仍只是已裁定字段的部分评分，不是全字段准确率或验收**。
+>
+> 后续第二十八至二十九段见 §33–§34：真实 `p004-s03` 和弦成员 E5 延音线，及真实 `p005-s02/s03/s04` 四条相邻小节同音高持续音延音线。累计仍关闭 23、公开队列 50，D-053 仍 running，未验收。
 
 ## 1. 本轮做到哪里
 
@@ -987,3 +989,43 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 - **D-053 仍不能关闭**：本轮只补一种“曲线位于两列和弦同一成员符头正上方、0–8px 紧邻且同写谱音高”的 tie 窄门，不代表所有多音/和弦弧或全部 tie/slur 已识别。低/长/开口弧、跨小节/跨系统其他关系、其余 tie/slur/tuplet 组合、真实同音高 tie 独立盲读真值，以及最终模拟器/iPad 整本入口仍未完成。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立产品缺陷编号。
 
 **下一轮仍只继续 D-053**：继续核对 `r5-s1-all` 真实剩余未决曲线（例如 `p004-s03` 同类多音/和弦弧、低/长/开口及跨小节/跨系统候选），仅对可独立像素/原图复核且能保持 fail-closed 的一类补窄门；不开始 #06。
+
+## 34. 第二十九段：真实 p005-s02/s03/s04 四条相邻小节同音高持续音跨小节延音线（2026-12-23，仍 running，未验收）
+
+**本轮只继续 D-053：对真实 `p005-s02/s03/s04` 中“符头下方弧线跨小节、纵向带恰接两个同音高持续音”的一类跨小节 tie 补窄门；没有开始 #06，没有改模型权重、检测阈值、冻结契约或期望。**
+
+### 34.1 真实 raw 与图像证据：四条弧、八个端点在相邻小节
+
+- 真实 S1 p005 四系统的原始 detector `raw-adaptive` 由真实适配器重跑并归档在 [raw-evidence](artifacts/after-slice29/raw-evidence/)；源 manifest 为同一 `r5-s1-all`，归一化图宽度均为 2380，`p005-s02/03/04` 高度分别为 251/267/293。三份 `raw-adaptive` 各含 3/2/4 条 `curve`，其中四条跨小节弧的 raw 框与置信度为：
+
+| 系统 | 原始 `curve xyxy` | conf | 旧纵向带恰中的两端（同小节序） | 声部/写谱音高/两端时值 | 小节 |
+|---|---:|---:|---|---|---|
+| p005-s02 | `[553.5,192.5,1060.3,207.5]` | .924 | `n009`(m2)→`n015`(m3) | voice2 / A3 / half `2`，onset 0 | m2→m3 |
+| p005-s02 | `[1413.4,191.7,1920.5,207.9]` | .940 | `n022`(m4)→`n028`(m5) | voice2 / A3 / half `2`，onset 0 | m4→m5 |
+| p005-s03 | `[1026.2,207.0,1482.9,224.7]` | .959 | `n017`(m3)→`n023`(m4) | voice2 / A3 / half `2`，onset 0 | m3→m4 |
+| p005-s04 | `[574.6,235.9,1136.0,249.5]` | .849 | `n008`(m2)→`n016`(m3) | voice2 / E3 / half `2`，onset 0 | m2→m3 |
+
+- 四条弧都是符头下方、跨小节线的持续音连接：两端写谱音高相同、同一具体声部，起点为二分音符且 `onset+duration=0+2` 恰等于其完整小节时钟末尾 2；终点为下一相邻小节 onset 0 的二分音符。图像上弧从起始符头下缘延续到下一小节同高符头下缘，无附着第三符头。归一化图局部 3× 证据：[s02 m2→m3](artifacts/after-slice29/raw-evidence/p005-s02-m2-m3-tie-3x.png)、[s02 m4→m5](artifacts/after-slice29/raw-evidence/p005-s02-m4-m5-tie-3x.png)、[s03 m3→m4](artifacts/after-slice29/raw-evidence/p005-s03-m3-m4-tie-3x.png)、[s04 m2→m3](artifacts/after-slice29/raw-evidence/p005-s04-m2-m3-tie-3x.png)。
+- 旧 `_project_curves` 的纵向带仍恰中这 2 个事件，但在 `start[0] != stop[0]` 时一律记 `raw curve spans more than one measure` 并拒绝。三份旧输出中共有 **4 条**这条跨度原因（p005-s02 两条、p005-s03 一条、p005-s04 一条）；其余“左侧开口、右侧开口、0/1/多纵向命中、重叠候选、端点无 onset”等旧未决仍保持。
+
+### 34.2 窄门实现与边界
+
+- `tools/local-pitch-detector/semantic_producer.py` 新增 `_adjacent_measure_tie_pair_is_complete(start, stop, measure_events)`，只在既有纵向带恰中两个事件时调用。通过必须同时满足：① `stop` 的 0-based 小节索引恰为 `start+1`，两者都处于有效小节；② 两端都是普通、非休止、非装饰、有写谱 `step/octave` 的有音高音符，同具体 `voice`，同写谱音高（含 `alter`），且两端均无既有 `tie/slur`；③ 两端都有具体 `onset/duration/type` 字符串并可解析有理数，两个 duration 都为正；④ 前音 `onset≥0`，后音 `onset=0`；⑤ 前音 `onset+duration` 严格等于该小节的 `_complete_measure_end`（全部非 grace 事件的完整时钟末端）。不满足任一条就保持旧的跨小节未决原因。
+- 只有该 helper 全部通过时，才跳过原“跨小节一律拒绝”的原因，并跳过只适用于同一小节内从前音连续到后音的 `onset+duration==next onset` 判断；后续仍走同音高 tie 分支（前音 `tie start`、后音 `tie stop`，不写 slur）。既有同小节、多音/和弦、高弧、重叠 owner 等路径不变。本 helper 不凭空造 raw curve，不改 raw 行、音高、时值、onset、声部、bbox、confidence、slur、拍号/调号、模型权重、检测阈值或契约。
+- `affected_ties` 对一条 tie 同时记起始/终止小节，因此 `tie_endpoints_projected_from_isolated_raw_curve_geometry` warning 在两端所在的两个小节都出现；旧同小节 tie 结果不受影响（同一索引集合）。
+
+### 34.3 真实 before / after、应用层与回归
+
+- 新源码身份 `64bea6e1310a870792a9fbf1f95e62ba85e3e44513abd731726b10919d54b09a` 下重跑 7 次真实 `recognition-cli local-detect`，共 **25** 系统：全部 exit 0、stderr 空、结果绑定新身份，**25/25** 严格 LineResult 1.1 schema 通过。25 份旧真实输出 **22 份逐字节相同**；仅 `p005-s02`、`p005-s03`、`p005-s04` 三份改变。
+- `p005-s02` 仍 5 小节/32 事件，新增两对互补 tie：`n009→n015`（A3, m2→m3）与 `n022→n028`（A3, m4→m5）。`p005-s03` 仍 5 小节/35 事件，新增 `n017→n023`（A3, m3→m4）。`p005-s04` 仍 4 小节/29 事件，新增 `n008→n016`（E3, m2→m3）。三份事件 ID/顺序、音高、时值、onset、声部、bbox、confidence、slur 与其它小节属性全不变。
+- warning 仅在受影响的 `p005-s02` m2–m5、`p005-s03` m3–m4、`p005-s04` m2–m3 各追加 `tie_endpoints_projected_from_isolated_raw_curve_geometry`；没有 warning 被删除。uncertainties 从 `5→3`（s02，移除两条跨度原因）、`5→4`（s03，移除一条跨度原因；剩余的曲线未决诊断因顺序编号从 `002→001`）、`6→5`（s04，移除一条跨度原因；后续未决诊断顺序编号 `003→002`、`004→003`）；除编号顺序外，其余 uncertainty 内容保持，未把任何其他未决吞掉。
+- 新真实结果：[p005-s02.json](artifacts/after-slice29/results/p005/p005-s02.json)（SHA-256 `94a66cc7…47a9`，旧 `46d15d64…71bd`）、[p005-s03.json](artifacts/after-slice29/results/p005/p005-s03.json)（`816ee031…f70c`，旧 `39167e1c…1521`）、[p005-s04.json](artifacts/after-slice29/results/p005/p005-s04.json)（`2f76cb17…29a6`，旧 `fbfad13f…93f1`）。
+- 新增真实输入 App JVM 回归 `realCrossBarlineTiesEnterProofreadingScoreAsAdjacentMeasurePairs`：真实 `p005-s02` 经 `NewRecognitionAdapter` 得 32 个 `recognized_notes`、5 小节、32 个 Score 事件；恰两对 tie start/stop，`tie_group_id` 两组不同，起音记在 `measure_index` 1、3，止音在 2、4，均为 A3、同组 MIDI 相同，无 TIE ERROR。它验证真实 LineResult→MusicXML→Score 的应用层链路，不等于最终模拟器/iPad 整本入口。
+- 测试：Python **76/76 OK**（5 个文件，新增 1 条相邻小节 tie 正例及不同音高/前音未到小节末/后音非零 onset/跨声部/既有 tie/非相邻反例）、App JVM **895/895**（112 个文件，新增 1 条真实输入回归）、CLI **29/29**、`:ios:app:compileKotlinIosSimulatorArm64` 成功；见 [after-slice29](artifacts/after-slice29/)、[验证汇总](artifacts/after-slice29/validation-summary.json)、[Python 日志](artifacts/after-slice29/logs/python-unittest.log)、[Gradle 日志](artifacts/after-slice29/logs/gradle-app-cli-ios.log)。
+- 独立审计 [audit-cross-bar-tie-slice.json](artifacts/after-slice29/audit-cross-bar-tie-slice.json) 不导入生产者，重读旧/新真实输出、三份 raw、归一化灰度图与测试报告，独立复算四条曲线的纵向命中/相邻小节/同音高同声部/完整小节时钟/仅 tie 字段 delta/warning 两端/uncertainty 多重集与 SHA：**15/15**；`acceptance_claimed=false`。源码身份 `1ba37ded…7388e7`→`64bea6e1…b09a`，`lock.json` 与 App `LocalRecognitionHost.kt` 同值，权重/params 哈希未变。
+
+### 34.4 仍未关闭
+
+- **D-053 仍不能关闭**：本轮只覆盖“符头下方、纵向带恰中两个事件、同小节两侧均为相邻小节、同写谱音高、前音恰到小节末、后音 onset0 的持续音 tie”窄类。其余多音/和弦弧、低/长/跨多小节/跨系统弧、其余 tie/slur/tuplet 组合、真实同音高 tie 的独立盲读真值，以及最终模拟器/iPad 整本入口仍未完成；`p005-s04` 右侧仍有一条开口弧，`p005-s02/s03` 的 0/1 命中与多列候选等旧未决也在。余下的公开曲线未决原因与数量见独立审计。累计仍关闭 **23**、公开队列 **50**；D-053 仍唯一 running，不能开始 #06；G-A 严格 >99% 与 G-B 单页 ≤10.0 秒仍无同一最终包实测，未宣称达标。未新增独立产品缺陷编号。
+
+**下一轮仍只继续 D-053**：优先核对剩余“0 纵向命中但横向候选恰两列”和“1 纵向命中”的真实弧（如 p002-s04/p003-s01/p004-s04/p005-s01/p005-s03 等），只有原图/像素与端点证据能独立复核且不放松 fail-closed 时才补窄门；不开始 #06。

@@ -1,0 +1,32 @@
+{
+ "1": [
+  {
+   "sys": 1,
+   "top": 0,
+   "bottom": 340,
+   "staff_top": 132.276,
+   "staff_bottom": 191.228
+  },
+  {
+   "sys": 2,
+   "top": 0,
+   "bottom": 251,
+   "staff_top": 94.762,
+   "staff_bottom": 152.739
+  },
+  {
+   "sys": 3,
+   "top": 0,
+   "bottom": 267,
+   "staff_top": 111.814,
+   "staff_bottom": 171.74
+  },
+  {
+   "sys": 4,
+   "top": 0,
+   "bottom": 293,
+   "staff_top": 116.199,
+   "staff_bottom": 177.099
+  }
+ ]
+}

@@ -330,6 +330,83 @@ class NewRecognitionRealInputTest {
     }
 
     @Test
+    fun realCrossBarlineTiesEnterProofreadingScoreAsAdjacentMeasurePairs() {
+        val file = File(
+            repoRoot(),
+            "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/" +
+                "artifacts/after-slice29/results/p005/p005-s02.json",
+        )
+        val line = LineResultParser.parse(file.readText()) as LineResult
+        val sourceEvents = line.measures.flatMap { it.events }
+        assertEquals(32, sourceEvents.size)
+        assertEquals(5, line.measures.size)
+        assertEquals(2, sourceEvents.count { it.tie?.start == true })
+        assertEquals(2, sourceEvents.count { it.tie?.stop == true })
+        assertEquals(4, sourceEvents.count { it.tie != null })
+        val sourceById = sourceEvents.associateBy { it.id }
+        for ((startId, stopId) in listOf(
+            "n009" to "n015",
+            "n022" to "n028",
+        )) {
+            val start = sourceById.getValue(startId)
+            val stop = sourceById.getValue(stopId)
+            assertEquals("A", start.step)
+            assertEquals(3, start.octave)
+            assertEquals(3, stop.octave)
+            assertEquals("half", start.type)
+            assertEquals("half", stop.type)
+            assertEquals("0", start.onset)
+            assertEquals("0", stop.onset)
+            assertEquals("2", start.duration)
+            assertEquals("2", stop.duration)
+            assertEquals("2", start.voice)
+            assertEquals("2", stop.voice)
+            assertEquals(true, start.tie?.start)
+            assertTrue(start.tie?.stop == false)
+            assertEquals(true, stop.tie?.stop)
+            assertTrue(stop.tie?.start == false)
+        }
+
+        val page = RasterPage(
+            page_id = "p005#p1", width_px = 4885, height_px = 515, dpi = 600,
+            format = ImageFormat.PNG, bytes = byteArrayOf(1, 2, 3),
+        )
+        val proof = NewRecognitionAdapter.toProofreadingPage(
+            NewRecognitionPageDraft(listOf(line)), page, pageIndex = 0, elapsedMs = 123,
+            rawAssetSha256 = "h".repeat(64), width = 4885, height = 515,
+            title = "彝族舞曲 p005-s02 cross-barline ties",
+        ).page
+        assertEquals(32, proof.recognized_notes.size)
+        assertEquals(5, proof.score.measures.size)
+        val scoreEvents = proof.score.measures.flatMap { it.voices }.flatMap { it.events }
+        assertEquals(32, scoreEvents.size)
+        val starts = scoreEvents.filter { it.tie?.is_tie_start == true }
+        val stops = scoreEvents.filter { it.tie?.is_tie_stop == true }
+        assertEquals(2, starts.size)
+        assertEquals(2, stops.size)
+        assertEquals(setOf(1, 3), starts.map { it.measure_index }.toSet())
+        assertEquals(setOf(2, 4), stops.map { it.measure_index }.toSet())
+        assertEquals(setOf(PitchStep.A), starts.map { it.step }.toSet())
+        assertEquals(setOf(PitchStep.A), stops.map { it.step }.toSet())
+        val groupIds = starts.mapNotNull { it.tie?.tie_group_id }
+        assertEquals(2, groupIds.toSet().size)
+        assertEquals(groupIds.toSet(), stops.mapNotNull { it.tie?.tie_group_id }.toSet())
+        for (start in starts) {
+            val group = start.tie?.tie_group_id
+            assertTrue(group?.isNotBlank() == true)
+            val stop = stops.single { it.tie?.tie_group_id == group }
+            assertEquals(start.measure_index + 1, stop.measure_index)
+            assertEquals(start.pitch_midi, stop.pitch_midi)
+        }
+        assertTrue(
+            proofreadingIssues(proof.score).none {
+                it.severity == IssueSeverity.ERROR && "TIE" in it.code
+            },
+            "跨小节延音线不应产生 TIE 校验错误",
+        )
+    }
+
+    @Test
     fun realDoubleFlagSixteenthsCompleteInheritedTwoFourMeasureInScore() {
         val file = File(
             repoRoot(),

@@ -1,0 +1,292 @@
+{
+  "recorded_at": "2026-12-23T08:14:44+08:00",
+  "scope": "D-053 slice 29: in real p005-s02/s03/s04, project four same-pitch half-note ties across adjacent barlines from isolated raw curves when the first note reaches its completed measure end and the second starts at the next measure onset zero; preserve all other real outputs. Still running, not acceptance.",
+  "acceptance_claimed": false,
+  "python_semantic_source_changed": true,
+  "source_identity_before": "1ba37dedea6660cf58f52b7d3185491d67597581c2e9429dba4a5875bd7388e7",
+  "source_identity_after": "64bea6e1310a870792a9fbf1f95e62ba85e3e44513abd731726b10919d54b09a",
+  "weights_and_params_unchanged": true,
+  "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+  "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+  "changed_source_files": {
+    "tools/local-pitch-detector/semantic_producer.py": "76fd39bc47d96ed291e3b8891ec372d747952d52648697b7655af513a79f5c2c",
+    "tools/local-pitch-detector/test_semantic_producer.py": "16244a9d503b267f571b8ee73b28dfa9387d638de38f9f035c5cd82d579c1ea9",
+    "tools/local-pitch-detector/lock.json": "9485320d41e01ea2ba89752ed461b93d5ec55901420529e9bbeb61fcde742867",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/recognition/v21/LocalRecognitionHost.kt": "6be943d5ff5a9df00f03f23f84f9119f0543b7a52ec34c75b457c09270abcc64",
+    "ios/app/src/jvmTest/kotlin/com/guitarscore/app/omr/NewRecognitionRealInputTest.kt": "f4908052bd0e554e91efee9729f9105590dfb42ca4ab4d09067cd5ddcaedb849"
+  },
+  "python_unittest": {
+    "files": 5,
+    "tests": 76,
+    "status": "OK"
+  },
+  "app_jvmTest": {
+    "files": 112,
+    "tests": 895,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "recognition_cli_test": {
+    "files": 8,
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ios_simulator_compile": {
+    "status": "BUILD SUCCESSFUL"
+  },
+  "real_local_detect_runs": {
+    "p000": 4,
+    "r5-p001": 4,
+    "p002": 4,
+    "p003": 4,
+    "p004": 4,
+    "p005": 4,
+    "d050": 1,
+    "runs": 7,
+    "systems_total": 25,
+    "exit_zero": true,
+    "stderr_empty": true,
+    "all_bound_to_new_identity": true
+  },
+  "strict_line_result_schema": {
+    "valid": 25,
+    "total": 25,
+    "schema": "contracts/recognition/schema/line-result-1.1.schema.json"
+  },
+  "compared_prior_real_outputs": {
+    "count": 25,
+    "byte_identical": 22,
+    "changed": 3,
+    "changed_systems": [
+      "p005/p005-s02.json",
+      "p005/p005-s03.json",
+      "p005/p005-s04.json"
+    ],
+    "new_tie_pairs": [
+      {
+        "system_id": "p005-s02",
+        "start": "n009",
+        "stop": "n015",
+        "step": "A",
+        "octave": 3,
+        "start_measure": 2,
+        "stop_measure": 3
+      },
+      {
+        "system_id": "p005-s02",
+        "start": "n022",
+        "stop": "n028",
+        "step": "A",
+        "octave": 3,
+        "start_measure": 4,
+        "stop_measure": 5
+      },
+      {
+        "system_id": "p005-s03",
+        "start": "n017",
+        "stop": "n023",
+        "step": "A",
+        "octave": 3,
+        "start_measure": 3,
+        "stop_measure": 4
+      },
+      {
+        "system_id": "p005-s04",
+        "start": "n008",
+        "stop": "n016",
+        "step": "E",
+        "octave": 3,
+        "start_measure": 2,
+        "stop_measure": 3
+      }
+    ],
+    "only_four_adjacent_measure_same_pitch_tie_pairs_added": true,
+    "all_other_fields_identical": true
+  },
+  "raw_evidence": {
+    "p005-s02": {
+      "raw_file": "8f16ce111ee82f00476e45af143b6985dd46a7651c286933ddf588bfa8e58db7",
+      "normalized_png": "2ede98cd0b51a4fd980eecb10e4dd6a59407f45875fa61081760878cc22a4f1d",
+      "width": 2380,
+      "height": 251,
+      "raw_curve_count": 3,
+      "dark_pixels_lt180_in_target_boxes": [
+        2087,
+        2118
+      ]
+    },
+    "p005-s03": {
+      "raw_file": "22353713c9dcb29b1a963fb437bbd97cbd0e1cea8ed6c0f23ce7357274798bb9",
+      "normalized_png": "95308fed825ceec48c3df0761984c62db772b98b174ecce3ebade5955709fb2c",
+      "width": 2380,
+      "height": 267,
+      "raw_curve_count": 2,
+      "dark_pixels_lt180_in_target_boxes": [
+        2082
+      ]
+    },
+    "p005-s04": {
+      "raw_file": "8d3c94f3ad138f2210b7e12f0c3c6fdb952529ab5e64067a6f203f6469539c82",
+      "normalized_png": "94c1d11ab43187701e7b2d9126b4a7530beb3c20630469120635d95b6abfe4f4",
+      "width": 2380,
+      "height": 293,
+      "raw_curve_count": 4,
+      "dark_pixels_lt180_in_target_boxes": [
+        1781
+      ]
+    }
+  },
+  "geometry": {
+    "p005-s02": [
+      {
+        "curve_xyxy": [
+          553.5,
+          192.5,
+          1060.3,
+          207.5
+        ],
+        "confidence": 0.924,
+        "horizontal_candidate_count": 10,
+        "vertical_admitted_ids": [
+          "n009",
+          "n015"
+        ],
+        "start_measure": 2,
+        "stop_measure": 3,
+        "start_pitch": "A3",
+        "stop_pitch": "A3",
+        "start_onset_duration": [
+          "0",
+          "2"
+        ],
+        "start_completed_measure_end": "2",
+        "stop_onset": "0",
+        "same_voice": "2",
+        "raw_curve_count_in_system": 3
+      },
+      {
+        "curve_xyxy": [
+          1413.4,
+          191.7,
+          1920.5,
+          207.9
+        ],
+        "confidence": 0.94,
+        "horizontal_candidate_count": 8,
+        "vertical_admitted_ids": [
+          "n022",
+          "n028"
+        ],
+        "start_measure": 4,
+        "stop_measure": 5,
+        "start_pitch": "A3",
+        "stop_pitch": "A3",
+        "start_onset_duration": [
+          "0",
+          "2"
+        ],
+        "start_completed_measure_end": "2",
+        "stop_onset": "0",
+        "same_voice": "2",
+        "raw_curve_count_in_system": 3
+      }
+    ],
+    "p005-s03": [
+      {
+        "curve_xyxy": [
+          1026.2,
+          207.0,
+          1482.9,
+          224.7
+        ],
+        "confidence": 0.959,
+        "horizontal_candidate_count": 8,
+        "vertical_admitted_ids": [
+          "n017",
+          "n023"
+        ],
+        "start_measure": 3,
+        "stop_measure": 4,
+        "start_pitch": "A3",
+        "stop_pitch": "A3",
+        "start_onset_duration": [
+          "0",
+          "2"
+        ],
+        "start_completed_measure_end": "2",
+        "stop_onset": "0",
+        "same_voice": "2",
+        "raw_curve_count_in_system": 2
+      }
+    ],
+    "p005-s04": [
+      {
+        "curve_xyxy": [
+          574.6,
+          235.9,
+          1136.0,
+          249.5
+        ],
+        "confidence": 0.849,
+        "horizontal_candidate_count": 11,
+        "vertical_admitted_ids": [
+          "n008",
+          "n016"
+        ],
+        "start_measure": 2,
+        "stop_measure": 3,
+        "start_pitch": "E3",
+        "stop_pitch": "E3",
+        "start_onset_duration": [
+          "0",
+          "2"
+        ],
+        "start_completed_measure_end": "2",
+        "stop_onset": "0",
+        "same_voice": "2",
+        "raw_curve_count_in_system": 4
+      }
+    ]
+  },
+  "expected_warning_measures_1_based": {
+    "p005-s02": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "p005-s03": [
+      3,
+      4
+    ],
+    "p005-s04": [
+      2,
+      3
+    ]
+  },
+  "removed_uncertainty_reasons": {
+    "p005-s02": [
+      "raw curve spans more than one measure; the raw curve is not asserted as a slur or tie",
+      "raw curve spans more than one measure; the raw curve is not asserted as a slur or tie"
+    ],
+    "p005-s03": [
+      "raw curve spans more than one measure; the raw curve is not asserted as a slur or tie"
+    ],
+    "p005-s04": [
+      "raw curve spans more than one measure; the raw curve is not asserted as a slur or tie"
+    ]
+  },
+  "independent_audit": {
+    "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice29/audit-cross-bar-tie-slice.json",
+    "expectations_pass": true,
+    "expectation_count": 15,
+    "sha256": "4352f053ee16b4cb3bb46c159677d1630072e985da0dd6691eea6db1c8a0ddc1"
+  },
+  "evidence_paths": [
+    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice29/",
+    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/audit_d053_cross_bar_tie_slice.py"
+  ]
+}
