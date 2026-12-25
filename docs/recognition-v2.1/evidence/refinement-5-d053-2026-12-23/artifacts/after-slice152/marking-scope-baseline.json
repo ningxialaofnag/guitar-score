@@ -1,0 +1,284 @@
+{
+  "schema": "d053.marking-scope-baseline/1.0",
+  "scope": "R204 final capture: 63 systems / 15 pages; LineResult 1.1 and 16 saved MusicXML files",
+  "source": {
+    "pdf_path": "/Users/kevin/Downloads/古典吉他谱全集/彝族舞曲（杨雪霏版）.pdf",
+    "pdf_sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1",
+    "pdf_pages": 15,
+    "source_sha256_on_responses": "eeee3227df3d4657a234dba3543f7ad65754048a7b59d73f3e79ad5fba263d67"
+  },
+  "line_result": {
+    "systems": 63,
+    "events": 3356,
+    "texts": 0,
+    "unknown_symbols": 0,
+    "observations": {
+      "accidental": 12
+    },
+    "barline_end": {
+      "unknown": 66,
+      "single": 125,
+      "double": 13,
+      "final": 6
+    },
+    "uncertainties": {
+      "missing_evidence": 246,
+      "ambiguous": 78
+    },
+    "nonnull_finger_left": 0,
+    "nonnull_finger_right": 0,
+    "nonnull_tech": 0,
+    "tie_start_events": 11,
+    "slur_start_events": 56,
+    "dot_events": 25,
+    "grace_events": 35,
+    "tuplet_events": {
+      "3:2": 903,
+      "9:8": 63,
+      "6:4": 36
+    },
+    "types": {
+      "32nd": 1049,
+      "eighth": 610,
+      "16th": 1040,
+      "half": 51,
+      "quarter": 142,
+      "64th": 464
+    },
+    "per_page": {
+      "1": {
+        "systems": 4,
+        "events": 173,
+        "dots": 0,
+        "graces": 0,
+        "tie_starts": 0,
+        "slur_starts": 11,
+        "tuplet_events": 39,
+        "fields": []
+      },
+      "2": {
+        "systems": 4,
+        "events": 268,
+        "dots": 1,
+        "graces": 14,
+        "tie_starts": 0,
+        "slur_starts": 2,
+        "tuplet_events": 42,
+        "fields": []
+      },
+      "3": {
+        "systems": 4,
+        "events": 263,
+        "dots": 0,
+        "graces": 0,
+        "tie_starts": 2,
+        "slur_starts": 7,
+        "tuplet_events": 170,
+        "fields": []
+      },
+      "4": {
+        "systems": 4,
+        "events": 291,
+        "dots": 0,
+        "graces": 0,
+        "tie_starts": 0,
+        "slur_starts": 4,
+        "tuplet_events": 0,
+        "fields": []
+      },
+      "5": {
+        "systems": 4,
+        "events": 265,
+        "dots": 0,
+        "graces": 0,
+        "tie_starts": 2,
+        "slur_starts": 7,
+        "tuplet_events": 145,
+        "fields": []
+      },
+      "6": {
+        "systems": 4,
+        "events": 147,
+        "dots": 0,
+        "graces": 0,
+        "tie_starts": 4,
+        "slur_starts": 3,
+        "tuplet_events": 0,
+        "fields": []
+      },
+      "7": {
+        "systems": 4,
+        "events": 166,
+        "dots": 8,
+        "graces": 0,
+        "tie_starts": 1,
+        "slur_starts": 0,
+        "tuplet_events": 0,
+        "fields": []
+      },
+      "8": {
+        "systems": 4,
+        "events": 148,
+        "dots": 7,
+        "graces": 0,
+        "tie_starts": 0,
+        "slur_starts": 0,
+        "tuplet_events": 0,
+        "fields": []
+      },
+      "9": {
+        "systems": 4,
+        "events": 160,
+        "dots": 0,
+        "graces": 0,
+        "tie_starts": 0,
+        "slur_starts": 0,
+        "tuplet_events": 0,
+        "fields": []
+      },
+      "10": {
+        "systems": 4,
+        "events": 165,
+        "dots": 2,
+        "graces": 0,
+        "tie_starts": 0,
+        "slur_starts": 0,
+        "tuplet_events": 0,
+        "fields": []
+      },
+      "11": {
+        "systems": 5,
+        "events": 143,
+        "dots": 7,
+        "graces": 0,
+        "tie_starts": 0,
+        "slur_starts": 7,
+        "tuplet_events": 3,
+        "fields": []
+      },
+      "12": {
+        "systems": 5,
+        "events": 236,
+        "dots": 0,
+        "graces": 3,
+        "tie_starts": 0,
+        "slur_starts": 3,
+        "tuplet_events": 69,
+        "fields": []
+      },
+      "13": {
+        "systems": 4,
+        "events": 347,
+        "dots": 0,
+        "graces": 3,
+        "tie_starts": 1,
+        "slur_starts": 0,
+        "tuplet_events": 324,
+        "fields": []
+      },
+      "14": {
+        "systems": 5,
+        "events": 399,
+        "dots": 0,
+        "graces": 15,
+        "tie_starts": 1,
+        "slur_starts": 0,
+        "tuplet_events": 210,
+        "fields": []
+      },
+      "15": {
+        "systems": 4,
+        "events": 185,
+        "dots": 0,
+        "graces": 0,
+        "tie_starts": 0,
+        "slur_starts": 12,
+        "tuplet_events": 0,
+        "fields": []
+      }
+    }
+  },
+  "saved_musicxml": {
+    "files": 16,
+    "tags": {
+      "score-partwise": 16,
+      "movement-title": 16,
+      "identification": 16,
+      "miscellaneous": 16,
+      "miscellaneous-field": 32,
+      "part-list": 16,
+      "score-part": 16,
+      "part-name": 16,
+      "part": 16,
+      "measure": 420,
+      "attributes": 34,
+      "divisions": 16,
+      "key": 34,
+      "fifths": 34,
+      "mode": 34,
+      "time": 34,
+      "beats": 34,
+      "beat-type": 34,
+      "clef": 34,
+      "sign": 34,
+      "line": 34,
+      "note": 6712,
+      "pitch": 6604,
+      "step": 6604,
+      "octave": 6604,
+      "duration": 7324,
+      "voice": 6712,
+      "type": 6712,
+      "notations": 224,
+      "slur": 224,
+      "time-modification": 2004,
+      "actual-notes": 2004,
+      "normal-notes": 2004,
+      "backup": 680,
+      "rest": 108,
+      "dot": 50,
+      "print": 14,
+      "grace": 70,
+      "alter": 72,
+      "accidental": 28,
+      "chord": 1860,
+      "forward": 2,
+      "tie": 52
+    },
+    "required_scope_tags": [
+      "rehearsal",
+      "direction",
+      "words",
+      "sound",
+      "dynamics",
+      "wedge",
+      "technical",
+      "fingering",
+      "pluck",
+      "arpeggiate",
+      "ornaments",
+      "fermata",
+      "repeat",
+      "segno",
+      "coda"
+    ],
+    "missing_scope_tags": {
+      "rehearsal": 0,
+      "direction": 0,
+      "words": 0,
+      "sound": 0,
+      "dynamics": 0,
+      "wedge": 0,
+      "technical": 0,
+      "fingering": 0,
+      "pluck": 0,
+      "arpeggiate": 0,
+      "ornaments": 0,
+      "fermata": 0,
+      "repeat": 0,
+      "segno": 0,
+      "coda": 0
+    }
+  },
+  "note": "Zero/missing means absent from the frozen R204 output, not absent from the printed score. The existing 12-field event comparison is not the expanded marking acceptance."
+}

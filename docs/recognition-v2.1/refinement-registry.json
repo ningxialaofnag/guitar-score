@@ -711,16 +711,16 @@
       "title": "五线谱识别 v2.1 · 局部检测结果与 S5 装配输入存在缺失（无真实小节/节奏、ID仅系统内唯一、无 RecognitionEvidence、ScoreAssembler未实现）",
       "phenomenon": "只读清点 103 份唯一严格 LineResult/4448 事件/167 uncertainties：每份仅一个 `number=0` 合成小节，`barline_end` 全 unknown、measure attributes 全 null；4448/4448 `duration/type/onset/tie/slur/tuplet=null`、voice unspecified、staff=1、无休止/装饰/附点；无 texts/unknownSymbols。冻结 `Score` 必填 tick 小节的 start/duration 和事件 onset/duration/note_id/pitch 等，现有输入不能合法产出 Score/MusicXML。原始 `n001` 每系统重启：v13 3159事件仅102个原始唯一ID（按系统命名空间才全唯一，按页+原始ID仍941）；S5需稳定全局 note_id 并重写引用。`AcceptedPage` 必填 RecognitionEvidence，但证据树0份 `recognition.evidence/1.0`，有 manifest 的17页无造假可构造 AcceptedPage=0；v18审计JSON/UNCERTAIN桩不是契约证据。生产源码 ScoreAssembler 仅接口、0实现（V21-501待开）。manifest按数据集合命名空间为17页/69声明系统/68结果，16页与manifest齐（Scan p003只1系统不代表整页），Leyenda缺s01；v12 35无 manifest。",
       "evidence": "[v19 S5接入评审](recognition-v2.1/evidence/route-detector-2026-12-22-v19-s5-access-review/README.md)；[机器审计](recognition-v2.1/evidence/route-detector-2026-12-22-v19-s5-access-review/s5-access-audit.json)；[审计脚本](recognition-v2.1/evidence/route-detector-2026-12-22-v19-s5-access-review/audit_s5_access.py)",
-      "ledger_status": "已登记（未修；不改冻结 Score/接口/契约/产品代码；未造 Score/MusicXML/证据）",
+      "ledger_status": "running未验收（第一百五十三段）：用户明确G-A五线谱准确率含全部印刷符号/标记；旧12字段3356/3356全等不是整谱准确率，R204缺整类标记；G-B/真iPad未达或未测",
       "class": "queue",
       "priority": "P0",
       "owner": "识别输出 / 完整记谱字段",
-      "impact": "当前本地适配器只产音高与变音观测，时值/拍号/小节/声部/连音等大量为空或合成占位；不能把它当完整 Score 来宣称整谱 >99%。",
-      "acceptance": "最终真实入口产出的 Score/MusicXML 含真实可核对的时值、小节归属、声部、拍号/调号和约定记谱语义；严禁合成默认值或把占位当已识别；通过严格 schema 与同一固定真值逐字段评分。",
+      "impact": "当前本地适配器只产音高与变音观测，时值/拍号/小节/声部/连音等大量为空或合成占位；即使12个事件字段全等，LineResult texts/unknown_symbols=0、finger_left/finger_right/tech全0，保存MusicXML缺整类标记，也不能把旧3356/3356当完整五线谱准确率或宣称G-A。",
+      "acceptance": "最终真实入口产出的 Score/MusicXML 含真实可核对的时值、小节归属、声部、拍号/调号及其变更、连音线/延音线/连音数字，并含全部印刷标记：段落/排练、圈字母数字、文字、速度、力度/发夹、左右手指法、吉他技法、重音/演奏法、反复/跳房子/跳转等；按要求逐实例以对/漏/多/错配计入，未印须证明非漏读。严禁合成默认值或把占位当已识别；通过严格 schema 与同一固定真值逐项评分；G-B 仍须同版本≤10.0s/页。",
       "disposition": "进入公开修复队列，按验收通过才关闭",
       "queue_position": 5,
       "repair_status": "running",
-      "repair_note": "精修 #05 D-053 进行中（2026-12-23，第三十三段：真实 `p005-s04→p006-s01` 高位 A5 跨页延音成对，并以像素证实的双梁节奏校正；已实施，未验收）。真实灰度图在 p005-s04 `n026` 的 stem 侧列恰有两条水平符梁（原 raw 报 32nd）；新增 `_beam_layer_note_types` 仅在无点/倚音、恰一高置信 beam 全在符头之上且 stem 侧5列中≥3暗像素的连续暗段=2时投影16th。n026→16th/1/4，n027–n029 onset→3/4、1、3/2，末 A5 收于2；同模式也纠正 p002-s01 n019/n041、p004-s04 n008；p004-s04 不再声称由错误时值推导的15/32，明示退回4/4 fallback。新增 `_immediately_below_notehead_outgoing_single_note_candidate` 只把 p005-s04 n029（A5，符头下3px、符头后2.2px、离开右边界且收于2）写为 outgoing hint，不写 tie/slur；真实 p006-s01 首 A5 n001 的 incoming 曲线在其符头上方2.8px。App 增内部 `BoundaryCurveNoteheadSide.ABOVE/BELOW`；跨页 resolver 保留原同 voice 门，只在唯一反向页边界、BELOW→ABOVE、同音高/MIDI、左小节末/右 onset0、无既有关系时允许局部 voice token 1→2 翻转，写一对 `xpage-tie-1-2`；同页 resolver 仍严格。最终身份 `e7c9eb60…59da`→`dafa3953…d02a`，锁/App同值、权重/params不变。8次真实 local-detect（r5 p000–p006 + D-050）29/29系统 exit0/stderr空/身份与文件SHA绑定，严格 schema29/29；旧25份22份逐字节同，仅 p002-s01、p004-s04、p005-s04 变，新增 p006 四系统40/42/44/40事件。新增 App common 单测与真实两页 JVM 回归通过；Python81/81、App JVM901/901、CLI29/29、iOS 模拟器目标编译通过；独立审计117/117、acceptance_claimed=false。D-053仍未关闭：只这一条跨页A5与同模式四音；其余多音/和弦/低/长/开口/跨小节/跨页弧、其余 tie/slur/tuplet/附点/节奏/声部、独立固定真值完整评分与最终模拟器/iPad整本入口未完成；累计关闭23、公开队列50，D-053唯一running，G-A严格>99%与G-B单页≤10.0秒未同包达标。 证据 recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §38、after-slice33/validation-summary.json、after-slice33/audit-high-cross-page-tie-slice.json。"
+      "repair_note": "截至精修 #05 第一百五十三段（2026-12-25，进行中）：用户明确五线谱准确率含全部印刷符号/标记，六线谱仅自动派生对应验收；旧12字段3356/3356不是整谱准确率。只读审计16/16（after-slice152）确认R204 63系统/3356事件：LineResult texts=0、unknown_symbols=0、observations仅12个accidental，finger_left/finger_right/tech均0；已有tie11对、slur56对、dot25/grace35事件、tuplet 3:2 903/6:4 36/9:8 63事件但未全有独立标记真值；16份保存MusicXML缺direction/words/sound/rehearsal/dynamics/wedge/technical/fingering/pluck/arpeggiate/ornaments/fermata/repeat/segno/coda全部节点。原PDF首遍清点见after-slice152/source-marking-inventory-15p.json（单读非双盲）：9个【一】–【九】段落标记、速度/中文表情、f/mf、发夹、右手指法p/i/m/a、左手指法1/4、let ring/P.M.、i>重音等。下轮先为15页建立逐实例完整标记真值（独立双读+仲裁、含定位/跨度），再按类补识别→传输→Score/保存→显示缺口。D-053仍唯一running未验收、公开队列50、不开始#06；此前真iPad第7页唯一≤10s、8–12>10s、13 fail-closed、14仅HTTP/15未测，D-110未修，真iPad不在手边。"
     },
     {
       "id": "D-054",
@@ -1566,7 +1566,7 @@
   "initial_first_queue_item": "D-098",
   "progress": {
     "refinement": "#05",
-    "updated": "2026-12-23",
+    "updated": "2026-12-25",
     "completed": [
       "D-098",
       "D-100",
@@ -1577,7 +1577,7 @@
     "current_status": "running",
     "remaining_queue": 50,
     "evidence": "recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md",
-    "g_a": "not_met",
-    "g_b": "not_met"
+    "g_a": "not_met_prior_12_fields_100pct_is_not_full_marking_accuracy_R204_missing_marking_classes_per_mark_truth_pending",
+    "g_b": "not_met_R204_had_co_resident_R203;clean_R205_4_pages_over_10s_max11.684s;R206_lowpoll_3_pages_over_10s_max11.283s;real_ipad_blocked_locked_and_D110_loopback"
   }
 }

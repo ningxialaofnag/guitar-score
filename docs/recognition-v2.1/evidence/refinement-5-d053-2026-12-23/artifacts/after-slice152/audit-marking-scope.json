@@ -1,0 +1,151 @@
+{
+  "schema": "d053.marking-scope-audit/1.0",
+  "checks_total": 16,
+  "checks_passed": 16,
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "source_pdf_sha256",
+      "ok": true,
+      "detail": {
+        "path": "/Users/kevin/Downloads/古典吉他谱全集/彝族舞曲（杨雪霏版）.pdf",
+        "sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1"
+      }
+    },
+    {
+      "name": "r204_response_count_63",
+      "ok": true,
+      "detail": 63
+    },
+    {
+      "name": "event_count_3356",
+      "ok": true,
+      "detail": 3356
+    },
+    {
+      "name": "unique_system_count_63",
+      "ok": true,
+      "detail": {
+        "count": 63,
+        "unique": 63
+      }
+    },
+    {
+      "name": "page_system_layout",
+      "ok": true,
+      "detail": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        4,
+        5,
+        4
+      ]
+    },
+    {
+      "name": "response_line_result_sha256_all_valid",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "response_source_identity",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "r204_musicxml_16_files",
+      "ok": true,
+      "detail": 16
+    },
+    {
+      "name": "all_scope_fields_absent_from_saved_score",
+      "ok": true,
+      "detail": {
+        "rehearsal": 0,
+        "direction": 0,
+        "words": 0,
+        "sound": 0,
+        "dynamics": 0,
+        "wedge": 0,
+        "technical": 0,
+        "fingering": 0,
+        "pluck": 0,
+        "arpeggiate": 0,
+        "ornaments": 0,
+        "fermata": 0,
+        "repeat": 0,
+        "segno": 0,
+        "coda": 0
+      }
+    },
+    {
+      "name": "line_result_texts_zero",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "line_result_unknown_symbols_zero",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "line_result_finger_and_tech_fields_zero",
+      "ok": true,
+      "detail": {
+        "finger_left": 0,
+        "finger_right": 0,
+        "tech": 0
+      }
+    },
+    {
+      "name": "line_result_only_12_accidental_observations",
+      "ok": true,
+      "detail": {
+        "accidental": 12
+      }
+    },
+    {
+      "name": "visual_inventory_covers_all_15_pages",
+      "ok": true,
+      "detail": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "name": "visual_inventory_is_explicitly_first_pass",
+      "ok": true,
+      "detail": {
+        "independent_double_blind": false,
+        "is_full_ground_truth": false
+      }
+    },
+    {
+      "name": "baseline_says_not_full_acceptance",
+      "ok": true,
+      "detail": true
+    }
+  ]
+}

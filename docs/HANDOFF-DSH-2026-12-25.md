@@ -1,7 +1,13 @@
 # 新会话接手说明（2026-12-25）
 
-> **最新状态更新：2026-12-25 21:05 +0800（11:27停机后已做离线归档；用户确认家里没有iPad，只继续非真机工作）。**
+> **最新状态更新：2026-12-25 21:30 +0800（11:27停机后已做离线归档；用户确认家里没有iPad，只继续非真机工作；晚间盘点了 G-A 的全部符号口径）。**
 > 本文件是跨电脑接手的首选入口。接手后先读本文件，再按 `AGENTS.md`、`docs/process.md`、`docs/recognition-v2.1/REFINEMENT-PLAN.md`、`docs/feature-closure.md` 与 `docs/sidebar-progress.json` 核对；本文件下方保留 04:08 的旧交接与 DSH 稳定性备注，旧进度已过期。
+
+## 21:30 用户最新追加（覆盖下方旧优先级）
+
+- **五线谱准确率包含全部印刷标记**：段落/排练标记、圈字母或数字、速度/节拍器、力度、渐强渐弱、左右手指法、P.M./let ring 等技法、重音/演奏法、反复/跳房子/跳转、连音线/延音线/连音数字等，凡谱上印着的都按“对/漏/多/错配”计入。六线谱只作为自动派生结果核对五线谱对应，不能代替五线谱准确率。
+- 已做只读基线（`docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice152/`，审计16/16）：R204 的 63 系统/3356 事件的 `LineResult.texts=0`、`unknown_symbols=0`、`observations` 只有12个 accidental，`finger_left/finger_right/tech` 全为0；保存的16份 MusicXML 没有 direction/words/sound/dynamics/wedge/rehearsal/technical/fingering/repeat/segno/coda 等任何节点。此前的“3356/3356全12字段”只覆盖12个事件字段，**不能签认 G-A**。原谱首遍清点见同目录 `source-marking-inventory-15p.json`（首遍单读，不是双盲真值）。
+- **下一轮**：先完成15页逐实例完整标记真值（独立双读+仲裁、含原文与定位/跨度），再按标记类修通用识别→传输→Score/保存/显示缺口；已有 tie/slur/tuplet 也要补独立标记真值。D-053 仍唯一 running、未验收，公开队列50，不开始 #06。速度/真 iPad 问题未消失；无设备继续非真机工作。
 
 ## 最新状态（11:27，覆盖下方旧进度）
 
