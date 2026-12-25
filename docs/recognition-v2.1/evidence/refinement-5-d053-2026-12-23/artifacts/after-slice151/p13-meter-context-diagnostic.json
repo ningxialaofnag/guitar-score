@@ -1,0 +1,742 @@
+{
+  "schema": "d053.slice151.p13-meter-context-diagnostic/1.0",
+  "inputs": {
+    "actual_response": "artifacts/after-slice151/app-request-capture-ipad-p8-15/023-p012-s01.response.raw.json",
+    "simulator_r204_response": "artifacts/after-slice145/app-request-capture-r204/051-p012-s01.response.raw.json",
+    "actual_manifest": "artifacts/after-slice151/app-request-capture-ipad-p8-15/023-p012-s01.manifest.json",
+    "simulator_manifest": "artifacts/after-slice145/app-request-capture-r204/051-p012-s01.manifest.json"
+  },
+  "actual_time_trace": [
+    {
+      "system_id": "p007-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p007-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p007-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p007-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p008-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p008-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p008-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p008-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p009-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p009-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p009-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p009-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p010-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p010-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p010-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p010-s04",
+      "time": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-fallback-001"
+      ]
+    },
+    {
+      "system_id": "p010-s05",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p011-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p011-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p011-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p011-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p011-s05",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p012-s01",
+      "time": {
+        "beats": 4,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-fallback-001"
+      ]
+    },
+    {
+      "system_id": "p012-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p012-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p012-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p013-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p013-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p013-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    },
+    {
+      "system_id": "p013-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-derived-001"
+      ]
+    }
+  ],
+  "simulator_r204_time_trace": [
+    {
+      "system_id": "p007-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p007-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p007-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p007-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p008-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p008-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p008-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p008-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p009-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p009-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p009-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p009-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p010-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p010-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p010-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p010-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p010-s05",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p011-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p011-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p011-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p011-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p011-s05",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p012-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p012-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p012-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p012-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p013-s01",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p013-s02",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p013-s03",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p013-s04",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    },
+    {
+      "system_id": "p013-s05",
+      "time": {
+        "beats": 2,
+        "beat_type": 4
+      },
+      "time_uncertainties": [
+        "sem-time-inherited-001"
+      ]
+    }
+  ],
+  "actual_p012s01": {
+    "time": {
+      "beats": 4,
+      "beat_type": 4
+    },
+    "measures": 4,
+    "events": 41,
+    "missing_fields": {
+      "duration": [
+        "n012",
+        "n015"
+      ],
+      "onset": [
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016"
+      ],
+      "type": [
+        "n012",
+        "n015"
+      ],
+      "voice": [
+        "n012",
+        "n015"
+      ]
+    },
+    "time_uncertainties": [
+      "sem-time-fallback-001"
+    ]
+  },
+  "simulator_p012s01": {
+    "time": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "measures": 4,
+    "events": 41,
+    "missing_fields": {
+      "duration": [],
+      "onset": [],
+      "type": [],
+      "voice": []
+    },
+    "time_uncertainties": [
+      "sem-time-inherited-001"
+    ]
+  },
+  "image_identity": {
+    "same_crop_size_px": true,
+    "same_geometry": true,
+    "actual_source_file_hash": "be0c3f908d9542a22a2fc4c76a47dbd13deb36309f6a8c37195dd8e248f899e1",
+    "simulator_source_file_hash": "3bd1894db4d2cbf97afa532271afc133da513865cf63b03260251e3f2b206bc0",
+    "actual_crop_sha256": "e1fd0494267730766d9376251d9cd50884654adf37274a4bfaeb97760fc4e65c",
+    "simulator_crop_sha256": "5df56c9809476fa28b61c272ee95e41bc9368ef43f53adefab3cc770dac1efb1"
+  },
+  "source_code_facts": [
+    "tools/local-pitch-detector/worker.py:476-506 carries only resolved attributes from the immediately previous physical system in the same worker process.",
+    "tools/local-pitch-detector/semantic_producer.py:13962-13999 resolved_attribute_carry omits time when the last system's meter is only duration-derived.",
+    "tools/local-pitch-detector/semantic_producer.py:13561-13569 uses inherited_attributes time only when present; otherwise it may fall back to a line default.",
+    "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/NewRecognitionAdapter.kt:145-161 rejects events with null duration/onset/type/voice (D-053 fail-closed)."
+  ],
+  "interpretation": {
+    "status": "evidence_backed_hypothesis_not_controlled_causation",
+    "finding": "The actual iPad host started at page8 and every captured system up to p011-s05 had duration-derived (not observed/inherited) 2/4, so resolved_attribute_carry dropped it before p012-s01. p012-s01 therefore fell back to 4/4, did not recover n012/n015 triplet rhythm/voice, and the App refused the incomplete result. The simulator's same page started with inherited 2/4 and finished all 41 events without missing rhythm fields.",
+    "not_proven": "No controlled replay of the actual p012-s01 crop under an injected inherited 2/4 was run; image hashes also differ between actual iPad and simulator, so a crop-only contribution is not excluded. Do not describe this as conclusively isolated or fixed."
+  },
+  "checks_total": 11,
+  "checks_passed": 11,
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "actual_p011s05_time",
+      "pass": true
+    },
+    {
+      "name": "actual_p011s05_derived_warning",
+      "pass": true
+    },
+    {
+      "name": "sim_p011s05_inherited_warning",
+      "pass": true
+    },
+    {
+      "name": "actual_p012s01_fallback_warning",
+      "pass": true
+    },
+    {
+      "name": "sim_p012s01_inherited_2_4",
+      "pass": true
+    },
+    {
+      "name": "same_41_event_ids",
+      "pass": true
+    },
+    {
+      "name": "same_event_pitches",
+      "pass": true
+    },
+    {
+      "name": "actual_has_missing_rhythm",
+      "pass": true
+    },
+    {
+      "name": "sim_rhythm_complete",
+      "pass": true
+    },
+    {
+      "name": "same_crop_size_and_geometry",
+      "pass": true
+    },
+    {
+      "name": "different_source_and_crop_hashes",
+      "pass": true
+    }
+  ],
+  "product_changed": false,
+  "acceptance_claimed": false
+}

@@ -1,0 +1,387 @@
+{
+  "schema": "d053.slice151.real-ipad-p8-14/1.0",
+  "generated_at": "2026-12-25T21:04:28+08:00",
+  "time_window_recorded": "2026-12-25 11:18–11:27 Asia/Shanghai",
+  "source": {
+    "r208_summary": "artifacts/after-slice150/real-ipad-r208-summary.json",
+    "r208_summary_sha256": "222f45a73c370686b2b1e07c1f3d3ba7b430e079ab8a736934686fcb0f4baa5d",
+    "capture_dir": "artifacts/after-slice151/app-request-capture-ipad-p8-15",
+    "proxy_timings": "artifacts/after-slice151/logs/proxy-ipad-timings-p8-15.jsonl",
+    "host_identity": "artifacts/after-slice151/logs/host-identity-ipad-p8.json"
+  },
+  "device": {
+    "name": "看谱PAD",
+    "udid": "00008103-001C38AA2223001E",
+    "model": "iPad Pro (12.9-inch) (5th generation) (iPad13,8)",
+    "physical": true,
+    "unlocked_when_tested": true
+  },
+  "app_device_binary_sha256": "89a43ef2b23410ceffdd1623015cf32c0775d1eb08d32fd7c022f05b10ed4ef3",
+  "host": {
+    "protocol_version": "local-pitch-detector/1.0",
+    "model_id": "copisteria/copista-28m+v12-geometry",
+    "model_version": "v12",
+    "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+    "source_sha256": "eeee3227df3d4657a234dba3543f7ad65754048a7b59d73f3e79ad5fba263d67",
+    "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+    "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+    "device": "cpu"
+  },
+  "capture": {
+    "requests": 30,
+    "http_200": 30,
+    "all_source_sha256": "eeee3227df3d4657a234dba3543f7ad65754048a7b59d73f3e79ad5fba263d67",
+    "sequences": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "response_envelope_identity_equal": true
+  },
+  "pages": [
+    {
+      "ui_page": 8,
+      "page_id": "p007",
+      "state": "proofreading_ready_observed",
+      "systems": [
+        "p007-s01",
+        "p007-s02",
+        "p007-s03",
+        "p007-s04"
+      ],
+      "events": 148,
+      "http_200": 4,
+      "first_received_epoch": 1798168722.4661171,
+      "last_response_epoch": 1798168733.993183,
+      "first_to_last_response_s": 11.5271,
+      "upstream_sum_s": 10.8487,
+      "all_rhythm_fields_complete": true,
+      "frame_scan": {
+        "video": "p8-run.mp4",
+        "analysis": "retained frames; bracket = last previous state to first new state",
+        "frames": [
+          "frames-p8/f1.55.png",
+          "frames-p8/f1.60.png",
+          "frames-p8/f13.50.png",
+          "frames-p8/f13.55.png"
+        ],
+        "touch_frame_interval_s": [
+          1.55,
+          1.6
+        ],
+        "first_proofreading_ready_frame_interval_s": [
+          13.5,
+          13.55
+        ]
+      },
+      "touch_to_proofreading_interval_s": [
+        11.9,
+        12.0
+      ],
+      "within_10s": false,
+      "above_10s_proven": true
+    },
+    {
+      "ui_page": 9,
+      "page_id": "p008",
+      "state": "proofreading_ready_observed",
+      "systems": [
+        "p008-s01",
+        "p008-s02",
+        "p008-s03",
+        "p008-s04"
+      ],
+      "events": 160,
+      "http_200": 4,
+      "first_received_epoch": 1798168832.274267,
+      "last_response_epoch": 1798168843.2886899,
+      "first_to_last_response_s": 11.0144,
+      "upstream_sum_s": 10.4981,
+      "all_rhythm_fields_complete": true,
+      "frame_scan": {
+        "video": "p9-run.mp4",
+        "analysis": "retained frames; bracket = last previous state to first new state",
+        "frames": [
+          "frames-p9/f1.45.png",
+          "frames-p9/f1.50.png",
+          "frames-p9/f13.05.png",
+          "frames-p9/f13.10.png"
+        ],
+        "touch_frame_interval_s": [
+          1.45,
+          1.5
+        ],
+        "first_proofreading_ready_frame_interval_s": [
+          13.05,
+          13.1
+        ]
+      },
+      "touch_to_proofreading_interval_s": [
+        11.55,
+        11.65
+      ],
+      "within_10s": false,
+      "above_10s_proven": true
+    },
+    {
+      "ui_page": 10,
+      "page_id": "p009",
+      "state": "proofreading_ready_observed",
+      "systems": [
+        "p009-s01",
+        "p009-s02",
+        "p009-s03",
+        "p009-s04"
+      ],
+      "events": 165,
+      "http_200": 4,
+      "first_received_epoch": 1798168888.965852,
+      "last_response_epoch": 1798168899.1905222,
+      "first_to_last_response_s": 10.2247,
+      "upstream_sum_s": 9.4655,
+      "all_rhythm_fields_complete": true,
+      "frame_scan": {
+        "video": "p10-run.mp4",
+        "analysis": "retained frames; bracket = last previous state to first new state",
+        "frames": [
+          "frames-p10/f1.60.png",
+          "frames-p10/f1.65.png",
+          "frames-p10/f12.25.png",
+          "frames-p10/f12.30.png"
+        ],
+        "touch_frame_interval_s": [
+          1.6,
+          1.65
+        ],
+        "first_proofreading_ready_frame_interval_s": [
+          12.25,
+          12.3
+        ]
+      },
+      "touch_to_proofreading_interval_s": [
+        10.6,
+        10.7
+      ],
+      "within_10s": false,
+      "above_10s_proven": true
+    },
+    {
+      "ui_page": 11,
+      "page_id": "p010",
+      "state": "proofreading_ready_observed",
+      "systems": [
+        "p010-s01",
+        "p010-s02",
+        "p010-s03",
+        "p010-s04",
+        "p010-s05"
+      ],
+      "events": 143,
+      "http_200": 5,
+      "first_received_epoch": 1798168946.7378829,
+      "last_response_epoch": 1798168956.759006,
+      "first_to_last_response_s": 10.0211,
+      "upstream_sum_s": 9.2844,
+      "all_rhythm_fields_complete": true,
+      "frame_scan": {
+        "video": "p11-run.mp4",
+        "analysis": "retained frames; bracket = last previous state to first new state",
+        "frames": [
+          "frames-p11/f1.65.png",
+          "frames-p11/f1.66.png",
+          "frames-p11/f12.15.png",
+          "frames-p11/f12.16.png"
+        ],
+        "touch_frame_interval_s": [
+          1.65,
+          1.66
+        ],
+        "first_proofreading_ready_frame_interval_s": [
+          12.15,
+          12.16
+        ]
+      },
+      "touch_to_proofreading_interval_s": [
+        10.49,
+        10.51
+      ],
+      "within_10s": false,
+      "above_10s_proven": true
+    },
+    {
+      "ui_page": 12,
+      "page_id": "p011",
+      "state": "proofreading_ready_observed",
+      "systems": [
+        "p011-s01",
+        "p011-s02",
+        "p011-s03",
+        "p011-s04",
+        "p011-s05"
+      ],
+      "events": 236,
+      "http_200": 5,
+      "first_received_epoch": 1798169028.110265,
+      "last_response_epoch": 1798169044.50302,
+      "first_to_last_response_s": 16.3928,
+      "upstream_sum_s": 15.71,
+      "all_rhythm_fields_complete": true,
+      "frame_scan": {
+        "video": "p12-run.mp4",
+        "analysis": "retained frames; bracket = last previous state to first new state",
+        "frames": [
+          "frames-p12/f1.70.png",
+          "frames-p12/f1.75.png",
+          "frames-p12/f18.60.png",
+          "frames-p12/f18.65.png"
+        ],
+        "touch_frame_interval_s": [
+          1.7,
+          1.75
+        ],
+        "first_proofreading_ready_frame_interval_s": [
+          18.6,
+          18.65
+        ]
+      },
+      "touch_to_proofreading_interval_s": [
+        16.85,
+        16.95
+      ],
+      "within_10s": false,
+      "above_10s_proven": true
+    },
+    {
+      "ui_page": 13,
+      "page_id": "p012",
+      "state": "recognition_failed_before_proofreading",
+      "systems": [
+        "p012-s01",
+        "p012-s02",
+        "p012-s03",
+        "p012-s04"
+      ],
+      "events": 347,
+      "http_200": 4,
+      "first_received_epoch": 1798169094.325749,
+      "last_response_epoch": 1798169104.4580212,
+      "first_to_last_response_s": 10.1323,
+      "upstream_sum_s": 9.5746,
+      "all_rhythm_fields_complete": false,
+      "frame_scan": {
+        "video": "p13-run.mp4",
+        "analysis": "retained frames; bracket = last previous state to first new state",
+        "frames": [
+          "frames-p13/f000032.png",
+          "frames-p13/f000033.png",
+          "frames-p13/f000246.png",
+          "frames-p13/f000247.png"
+        ],
+        "touch_frame_interval_s": [
+          1.55,
+          1.6
+        ],
+        "first_failure_frame_interval_s": [
+          12.25,
+          12.3
+        ]
+      },
+      "touch_to_failure_interval_s": [
+        10.65,
+        10.75
+      ],
+      "within_10s": null,
+      "above_10s_proven": null
+    },
+    {
+      "ui_page": 14,
+      "page_id": "p013",
+      "state": "http_responses_completed_ui_ready_unobserved",
+      "systems": [
+        "p013-s01",
+        "p013-s02",
+        "p013-s03",
+        "p013-s04"
+      ],
+      "events": 331,
+      "http_200": 4,
+      "first_received_epoch": 1798169201.11462,
+      "last_response_epoch": 1798169213.106354,
+      "first_to_last_response_s": 11.9917,
+      "upstream_sum_s": 11.4881,
+      "all_rhythm_fields_complete": true,
+      "screenshot": "p14-preflight.png",
+      "note": "第13页错误页点“下一页”后自动进入第14页识别；p14-preflight.png 显示“正在识别·本地检测器读取第1/5行”。四系统响应全部完成，但用户叫停时没有截取到校对页或录屏，所以只报告 HTTP 区间，不声称 UI 已可校对。",
+      "http_lower_bound_from_first_request_to_last_response_s": 11.9917,
+      "within_10s": false,
+      "above_10s_proven": true
+    }
+  ],
+  "page13_fatal_fields": {
+    "system_id": "p012-s01",
+    "event_id": "n012",
+    "duration": null,
+    "type": null,
+    "onset": null,
+    "voice": "unassigned",
+    "uncertainty": "sem-missing-001: v12 raw note row missing; rhythm/voice not asserted",
+    "app_error": "新识别事件 p012-s01/n012 缺少可解析时值，拒绝合成占位谱",
+    "adapter_rule": "ios/app/src/commonMain/kotlin/com/guitarscore/app/omr/NewRecognitionAdapter.kt:150-161 (fail-closed)"
+  },
+  "page14_note": "Page 14's 4 requests completed in 11.9917s first-to-last; the first request is necessarily after the touch, so touch-to-last-response is >=11.9917s and cannot meet <=10.0s. No UI-ready screenshot was retained before the user stopped the test.",
+  "not_tested": [
+    15
+  ],
+  "stopped_by_user": {
+    "at_local": "2026-12-25 about 11:26–11:27 CST",
+    "reason": "boarding; user would leave the iPad at another house",
+    "processes_cleaned": true,
+    "no_ipad_available_after_return": true
+  },
+  "status": {
+    "real_ipad_continuation_tested": true,
+    "real_ipad_proofreading_observed_pages_8_to_12": true,
+    "real_ipad_page13_failed": true,
+    "real_ipad_page14_http_only": true,
+    "real_ipad_all15_pass": false,
+    "GB_claimed": false,
+    "GA_claimed": false,
+    "D053_closed": false,
+    "D110_fixed": false,
+    "product_changed": false,
+    "new_independent_defects": 0
+  },
+  "limitations": [
+    "Pages 8–12 UI timing brackets come from retained screen frames and the measured HID touch; one frame step is 0.05s (p11 has 0.01s refinement around the transition).",
+    "Page 13's first failing system is the real iPad's p012-s01 response; it never reached the proofreading page.",
+    "Page 14's four responses were captured after tapping next on page13's error page, but no later screenshot/video exists; do not call its UI completion observed.",
+    "Page 15 has no measurement. The full 15-page iPad G-B is not met or completed."
+  ]
+}

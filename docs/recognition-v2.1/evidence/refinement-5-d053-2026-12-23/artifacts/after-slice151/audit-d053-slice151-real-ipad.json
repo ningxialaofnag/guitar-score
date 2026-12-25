@@ -1,0 +1,746 @@
+{
+  "schema": "d053.slice151.real-ipad-audit/1.0",
+  "summary_sha256": "c4748d37c359d3f8a947751ef3945abc425ff988faaba62952587bd15ac412ed",
+  "checks_total": 147,
+  "checks_passed": 147,
+  "all_pass": true,
+  "checks": [
+    {
+      "check": "summary_schema",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "summary_sha256_observed",
+      "pass": true,
+      "detail": "c4748d37c359d3f8a947751ef3945abc425ff988faaba62952587bd15ac412ed"
+    },
+    {
+      "check": "30_request_rows",
+      "pass": true,
+      "detail": "30"
+    },
+    {
+      "check": "sequences_contiguous",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "all_http_200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "summary_http_count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "host_identity_matches_lock",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "summary_host_matches_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "page_count_7",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "only_page15_not_tested",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p8_request_count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p8_first_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p8_last_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p8_first_to_last",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p8_sum_upstream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s1_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s1_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s2_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s2_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s3_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s3_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s4_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s4_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p8_events",
+      "pass": true,
+      "detail": "148 vs 148"
+    },
+    {
+      "check": "p8_rhythm_complete_flag",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p9_request_count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p9_first_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p9_last_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p9_first_to_last",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p9_sum_upstream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s5_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s5_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s6_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s6_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s7_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s7_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s8_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s8_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p9_events",
+      "pass": true,
+      "detail": "160 vs 160"
+    },
+    {
+      "check": "p9_rhythm_complete_flag",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p10_request_count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p10_first_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p10_last_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p10_first_to_last",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p10_sum_upstream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s9_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s9_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s10_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s10_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s11_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s11_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s12_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s12_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p10_events",
+      "pass": true,
+      "detail": "165 vs 165"
+    },
+    {
+      "check": "p10_rhythm_complete_flag",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p11_request_count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p11_first_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p11_last_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p11_first_to_last",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p11_sum_upstream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s13_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s13_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s14_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s14_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s15_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s15_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s16_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s16_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s17_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s17_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p11_events",
+      "pass": true,
+      "detail": "143 vs 143"
+    },
+    {
+      "check": "p11_rhythm_complete_flag",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p12_request_count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p12_first_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p12_last_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p12_first_to_last",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p12_sum_upstream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s18_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s18_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s19_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s19_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s20_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s20_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s21_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s21_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s22_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s22_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p12_events",
+      "pass": true,
+      "detail": "236 vs 236"
+    },
+    {
+      "check": "p12_rhythm_complete_flag",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_request_count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_first_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_last_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_first_to_last",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_sum_upstream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s23_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s23_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s24_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s24_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s25_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s25_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s26_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s26_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_events",
+      "pass": true,
+      "detail": "347 vs 347"
+    },
+    {
+      "check": "p13_rhythm_complete_flag",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_request_count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_first_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_last_epoch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_first_to_last",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_sum_upstream",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s27_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s27_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s28_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s28_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s29_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s29_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s30_line_result_sha",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "s30_identity",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_events",
+      "pass": true,
+      "detail": "331 vs 331"
+    },
+    {
+      "check": "p14_rhythm_complete_flag",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "30_responses_read",
+      "pass": true,
+      "detail": "30"
+    },
+    {
+      "check": "only_p012_s01_has_missing_rhythm",
+      "pass": true,
+      "detail": "[(23, 'p012-s01')]"
+    },
+    {
+      "check": "p8_interval",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p8_above_10",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p9_interval",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p9_above_10",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p10_interval",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p10_above_10",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p11_interval",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p11_above_10",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p12_interval",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p12_above_10",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_ready_not_claimed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_touch_to_failure",
+      "pass": true,
+      "detail": "[10.65, 10.75]"
+    },
+    {
+      "check": "p14_http_lower_bound",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_ui_not_claimed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_no_video_or_ready_shot",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p14_screenshot_exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no_p014_capture",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_n012_runtime_error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "p13_adapter_failclosed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "real_ipad_true",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status_GB_claimed_false",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status_GA_claimed_false",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status_D053_closed_false",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status_D110_fixed_false",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status_product_changed_false",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status_real_ipad_all15_pass_false",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "product_changed": false,
+  "acceptance_claimed_for_D053": false
+}

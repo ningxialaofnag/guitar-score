@@ -1,6 +1,6 @@
 # 新会话接手说明（2026-12-25）
 
-> **最新状态更新：2026-12-25 11:27 +0800（用户即将关机换机，要求把记忆落盘）。**
+> **最新状态更新：2026-12-25 21:05 +0800（11:27停机后已做离线归档；用户确认家里没有iPad，只继续非真机工作）。**
 > 本文件是跨电脑接手的首选入口。接手后先读本文件，再按 `AGENTS.md`、`docs/process.md`、`docs/recognition-v2.1/REFINEMENT-PLAN.md`、`docs/feature-closure.md` 与 `docs/sidebar-progress.json` 核对；本文件下方保留 04:08 的旧交接与 DSH 稳定性备注，旧进度已过期。
 
 ## 最新状态（11:27，覆盖下方旧进度）
@@ -9,21 +9,23 @@
 - 最后完成的代码阶段是 R205/R206 同包模拟器诊断（`artifacts/after-slice148/`）；R208 起在同一最终候选上首次做了真实 iPad 实点，证据在 `docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice150/`（R208 前 7 页）和 `artifacts/after-slice151/`（第 8–13 页真机复测）。
 - 身份：真机（看谱PAD，UDID `00008103-001C38AA2223001E`）App 二进制 `89a43ef2…`；host source `eeee3227…`；权重 `0d62838e…`；params `20a813f4…`；模拟器 release `b0ab0151…`。本轮未改产品、truth、阈值、权重或契约。
 - 真机连接是**验收临时桥**：Mac 的 `recognition-cli local-host`（18958）前接 `192.168.1.11:19000`，App 以 `GUITAR_SCORE_RECOGNITION_HOST=http://192.168.1.11:19000` 启动；用户已授权并允许 iPad 本地网络提示。D-110 未修，不是产品化方案。
-- 用户 11:26 左右因要关机登机明确要求暂停，已停止后续测试；Mac 上为本次测试启动的识别宿主/代理进程已关闭。**14、15 页没有取得实测结果**（切到第 14 页后 App 自动开始识别，但未计时、未等结果、未形成证据；不能补算或猜数）。用户说回家后没有 iPad，故回家后无法继续真机复测。
+- 用户 11:26 左右因要登机明确要求暂停，已停止后续操作；Mac 上为本次测试启动的识别宿主/代理进程已关闭。**回家后 iPad 留在另一处，之后不能再做真机测试**；但用户允许继续所有不依赖 iPad 的工作。
+- **纠错（21:05 离线核对原始文件发现）**：11:26 点第13页错误页“下一页”后，App 自动开始第14页识别，`after-slice151` 实捕到了 `p013-s01..s04` 共4个HTTP200响应；没有录屏/完整校对截图，但 `p014-preflight.png`（文件名实际是 `p14-preflight.png`）显示识别中，且首请求→末响应为 **11.9917s**，已>10s。**第14页不是完全未测，UI是否完成未观测；第15页确实完全未测。**
 
 ### 真 iPad 实测结果与边界
 
 - 第 7 页（p006）是唯一已用 20fps 设备录屏完整定界且达标的页：触点到首个完整可校对帧 **9.80–9.85s ≤10.0s**（证据 `artifacts/after-slice150/`）。
-- 第 8 页约 **11.9s**、第 9 页约 **11.6s**、第 10 页约 **10.7s**、第 11 页约 **10.55s**、第 12 页约 **16.9s**（均在 `artifacts/after-slice151/` 的 p8–p12 录屏与抽帧中有界；以下一轮正式汇总为准）。这些都没有达标。
-- 第 13 页（系统 `p012-s01`）**识别失败**：真实宿主返回 HTTP 200，但 `line_result_json` 里 `n012` 的 `duration/type/onset=null`、`voice="unassigned"`，还有多条事件的 onset 为 null；App `NewRecognitionAdapter.kt` 的 D-053 fail-closed 校验报「新识别事件 p012-s01/n012 缺少可解析时值，拒绝合成占位谱」。录屏约触屏后 9.9–10.0s 出现识别失败页；该页未到达校对，所以不能计为速度结果。捕获文件：`artifacts/after-slice151/app-request-capture-ipad-p8-15/023-p012-s01.{crop.png,response.raw.json,manifest.json}`，录屏 `p13-run.mp4`，失败截图 `p13-ready-check.png`。
+- 第 8–12 页到校对但**全部>10s**：触点→完整校对帧分别为 **11.90–12.00 / 11.55–11.65 / 10.60–10.70 / 10.49–10.51 / 16.85–16.95s**。各页首请求→末响应也已 **11.5271 / 11.0144 / 10.2247 / 10.0211 / 16.3928s**（全部>10s）。汇总已写入 `artifacts/after-slice151/real-ipad-p8-14-summary.json`（SHA `c4748d37…12ed`），独立审计 **147/147**（`8ff7655b…3ec4`）。此前口头报的约11.9/11.6/10.7/10.55/16.9s以本次归档区间为准。
+- 第 13 页（系统 `p012-s01`）**识别失败**：真实宿主返回 HTTP 200，但 `line_result_json` 里 `n012`/`n015` 的 `duration/type=null`、`voice="unassigned"`，`n012–n016` 的 `onset=null`；App `NewRecognitionAdapter.kt:145-161` 的 D-053 fail-closed 校验报「新识别事件 p012-s01/n012 缺少可解析时值，拒绝合成占位谱」。录屏约触屏后 **10.65–10.75s** 出现识别失败页；该页未到达校对，不计为速度结果。捕获文件：`artifacts/after-slice151/app-request-capture-ipad-p8-15/023-p012-s01.{crop.png,response.raw.json,manifest.json}`，录屏 `p13-run.mp4`，失败截图 `p13-ready-check.png`。
+- **第13页根因线索（当前主假设，未受控证明）**：真机这一轮从第8页开始，p007-s01…p011-s05 的拍号都只有 `sem-time-derived-001`（没有 observed/inherited）；`resolved_attribute_carry` 不传递 duration-derived time，故 p012-s01 回退4/4、n012/n015 的节奏/声部未补出。R204 模拟器同页前一条 p011-s05 是 inherited 2/4，p012-s01 继承2/4后41事件齐全。两边裁图尺寸/几何相同但源/裁图SHA不同。诊断见 `artifacts/after-slice151/p13-meter-context-diagnostic.json`（`6eeb2a5a…2640`，11/11）；还没用真机裁图注入上下文回放，不能宣称单一根因已定。
 - 其余页（1/2/4/5/6）已达真机校对，但仅属诊断；第 6 页响应 9.452s、可校对 10.372s，不能签认 ≤10.0。整本 15 页 G-B 未达/未完成；G-A 正式签认仍待阶段门。
 - **没有新的正式缺陷编号**：第 13 页真实输入失败属于 D-053 验收中的新失败证据，下一轮须在 README/台账正式登记，不能悄悄改模型/阈值后宣称已通过。
 
 ### 下一棒先做什么
 
 1. 先核对 `git status --short` 与 `artifacts/after-slice151/`，不要重复已完成的 p7–p13 采集，也不要以为 14/15 有结果。
-2. 把 `after-slice150` R208 与 `after-slice151` p8–p13 的证据汇成正式真 iPad 汇总（逐页：到达预检/正在识别/首个可校对/失败、20fps 边界、真实 HTTP 请求与身份、`real_ipad_tested=true`、`GB_claimed=false`），更新 README 最新段、`docs/feature-closure.md`、`docs/recognition-v2.1/REFINEMENT-REGISTRY.md`、`docs/sidebar-progress.json`；并做独立审计。
-3. 在无 iPad 条件下接着查第 13 页失败：对比模拟器 R204/R205 的 `p012-s01` 实际捕获/raw 与真机捕获的 `023-p012-s01.response.raw.json`，确认是 raw 缺行/漏门（`sem-missing-001` 等）还是裁剪/渲染尺度差异；只能按 D-053 既定窄门规则处理并保留 fail-closed，不能改 truth/权重/阈值/路线，也不能把模拟器结果冒充真机复测。修复后若无真机可测，只能记录“待真机复核”。
+2. **已完成**：`after-slice150` R208 与 `after-slice151` p8–14 已正式汇总/审计，README §156、`docs/feature-closure.md`、`docs/recognition-v2.1/REFINEMENT-REGISTRY.md`、`docs/sidebar-progress.json`、`docs/DEFECTS.md` D-053 已更新。
+3. **待做（无iPad可做）**：继续查第13页上下文失败，重点验证“从非第1页开始/worker无已解析拍号继承→p012-s01 fallback4/4→n012/n015补全失败”的因果；可按 D-053 既定路线做离线受控重现与窄修评估，保留 fail-closed，不能改 truth/权重/阈值/路线，也不能把模拟器结果冒充真机复测。修复后若无真机可测，只能记录“待真机复核”。
 4. 速度问题仍成立：同一最终包真机仅第 7 页 ≤10s，8–12 均 >10s；下一步按既定路线继续 D-053 速度收尾，不开启 #06。
 5. D-110 的正式设备可达宿主/本地网络说明仍待办；临时桥和 App 环境变量不是交付方案，不擅改网络/安全边界。
 
