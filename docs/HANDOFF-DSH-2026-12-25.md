@@ -1,0 +1,45 @@
+# 新会话接手说明（2026-12-25）
+
+> **最新状态更新：2026-12-25 11:27 +0800（用户即将关机换机，要求把记忆落盘）。**
+> 本文件是跨电脑接手的首选入口。接手后先读本文件，再按 `AGENTS.md`、`docs/process.md`、`docs/recognition-v2.1/REFINEMENT-PLAN.md`、`docs/feature-closure.md` 与 `docs/sidebar-progress.json` 核对；本文件下方保留 04:08 的旧交接与 DSH 稳定性备注，旧进度已过期。
+
+## 最新状态（11:27，覆盖下方旧进度）
+
+- 精修 #05 **D-053 仍是唯一 running，未验收**；不要开始 #06，不要宣称整本 >99% / 单页 ≤10 秒 / 真 iPad 通过。公开修复队列仍 50。
+- 最后完成的代码阶段是 R205/R206 同包模拟器诊断（`artifacts/after-slice148/`）；R208 起在同一最终候选上首次做了真实 iPad 实点，证据在 `docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice150/`（R208 前 7 页）和 `artifacts/after-slice151/`（第 8–13 页真机复测）。
+- 身份：真机（看谱PAD，UDID `00008103-001C38AA2223001E`）App 二进制 `89a43ef2…`；host source `eeee3227…`；权重 `0d62838e…`；params `20a813f4…`；模拟器 release `b0ab0151…`。本轮未改产品、truth、阈值、权重或契约。
+- 真机连接是**验收临时桥**：Mac 的 `recognition-cli local-host`（18958）前接 `192.168.1.11:19000`，App 以 `GUITAR_SCORE_RECOGNITION_HOST=http://192.168.1.11:19000` 启动；用户已授权并允许 iPad 本地网络提示。D-110 未修，不是产品化方案。
+- 用户 11:26 左右因要关机登机明确要求暂停，已停止后续测试；Mac 上为本次测试启动的识别宿主/代理进程已关闭。**14、15 页没有取得实测结果**（切到第 14 页后 App 自动开始识别，但未计时、未等结果、未形成证据；不能补算或猜数）。用户说回家后没有 iPad，故回家后无法继续真机复测。
+
+### 真 iPad 实测结果与边界
+
+- 第 7 页（p006）是唯一已用 20fps 设备录屏完整定界且达标的页：触点到首个完整可校对帧 **9.80–9.85s ≤10.0s**（证据 `artifacts/after-slice150/`）。
+- 第 8 页约 **11.9s**、第 9 页约 **11.6s**、第 10 页约 **10.7s**、第 11 页约 **10.55s**、第 12 页约 **16.9s**（均在 `artifacts/after-slice151/` 的 p8–p12 录屏与抽帧中有界；以下一轮正式汇总为准）。这些都没有达标。
+- 第 13 页（系统 `p012-s01`）**识别失败**：真实宿主返回 HTTP 200，但 `line_result_json` 里 `n012` 的 `duration/type/onset=null`、`voice="unassigned"`，还有多条事件的 onset 为 null；App `NewRecognitionAdapter.kt` 的 D-053 fail-closed 校验报「新识别事件 p012-s01/n012 缺少可解析时值，拒绝合成占位谱」。录屏约触屏后 9.9–10.0s 出现识别失败页；该页未到达校对，所以不能计为速度结果。捕获文件：`artifacts/after-slice151/app-request-capture-ipad-p8-15/023-p012-s01.{crop.png,response.raw.json,manifest.json}`，录屏 `p13-run.mp4`，失败截图 `p13-ready-check.png`。
+- 其余页（1/2/4/5/6）已达真机校对，但仅属诊断；第 6 页响应 9.452s、可校对 10.372s，不能签认 ≤10.0。整本 15 页 G-B 未达/未完成；G-A 正式签认仍待阶段门。
+- **没有新的正式缺陷编号**：第 13 页真实输入失败属于 D-053 验收中的新失败证据，下一轮须在 README/台账正式登记，不能悄悄改模型/阈值后宣称已通过。
+
+### 下一棒先做什么
+
+1. 先核对 `git status --short` 与 `artifacts/after-slice151/`，不要重复已完成的 p7–p13 采集，也不要以为 14/15 有结果。
+2. 把 `after-slice150` R208 与 `after-slice151` p8–p13 的证据汇成正式真 iPad 汇总（逐页：到达预检/正在识别/首个可校对/失败、20fps 边界、真实 HTTP 请求与身份、`real_ipad_tested=true`、`GB_claimed=false`），更新 README 最新段、`docs/feature-closure.md`、`docs/recognition-v2.1/REFINEMENT-REGISTRY.md`、`docs/sidebar-progress.json`；并做独立审计。
+3. 在无 iPad 条件下接着查第 13 页失败：对比模拟器 R204/R205 的 `p012-s01` 实际捕获/raw 与真机捕获的 `023-p012-s01.response.raw.json`，确认是 raw 缺行/漏门（`sem-missing-001` 等）还是裁剪/渲染尺度差异；只能按 D-053 既定窄门规则处理并保留 fail-closed，不能改 truth/权重/阈值/路线，也不能把模拟器结果冒充真机复测。修复后若无真机可测，只能记录“待真机复核”。
+4. 速度问题仍成立：同一最终包真机仅第 7 页 ≤10s，8–12 均 >10s；下一步按既定路线继续 D-053 速度收尾，不开启 #06。
+5. D-110 的正式设备可达宿主/本地网络说明仍待办；临时桥和 App 环境变量不是交付方案，不擅改网络/安全边界。
+
+## 旧进度（2026-12-25 04:08，已过期，仅供追溯）
+
+- 当时推进到 `p008-s04`（第 139 段），R202 真实 App 复验尚未完成；后续已推进到 R208 真机，故这一段只留历史。细节见下方旧交接与仓库 README §144 及以后段落。
+
+## DSH 稳定性（2026-12-25 04:08 备注）
+
+- `~/Library/Logs/DeepSeek Harness/crash-2026-12-24T19-10-25-355Z-host.log` 等显示：宿主进程 `FATAL ERROR: MarkCompactCollector: young object promotion failed Allocation failed - JavaScript heap out of memory`，V8 堆约 4094 MB。最后一次重启后仅约 38 秒即撞顶。宿主以 Electron 的 Node 模式运行，实测默认堆上限 4192 MB，`--max-old-space-size=8192` 对 Electron 可执行文件不生效（系统 node 则可到 8240 MB）。
+- 因此重启电脑/DSH 不管用：重新打开这个很长的旧会话会重新载入逼近 4GB 的状态。**继续开发请在新会话；旧会话不再使用。** 这是 DSH 主进程内存问题，与本项目的识别进程无关。
+- 插件更新：`dshmarket` 在更新尝试中已被 `remove_bundle` 卸掉，随后 `install_bundle dshmarket@1.88.11` 因 pnpm 供应链校验并发拉取约 335 个依赖的元数据全部超时（npmmirror 和 npmjs 均失败）未能装回。**新会话或 DSH 重启后优先把 dshmarket 恢复**；其他插件一行未动。其余可更新项（npm 查询值）：dsh-ide-git 0.42.1→0.45.2、dsh-genui 0.21.0→0.22.0、task-board 0.4.33→0.4.35、dsh-context 0.99.0→0.99.1、dsh-mcp-connector 0.2.132→0.134、dsh-dcp 0.17.2→0.20.0、dsh-image-gen 0.14.1→0.14.2、dsh-mnemon 0.5.73→1.0.4（peer 要求与当前 DSH 0.3.0-rc.5 不兼容，不能硬升）、dsh-permission-rules 0.10.5→0.10.6、bottom-info-bar 1.31.3→1.43.0、metaphysics 0.90.6→0.90.9。
+- 已在 `~/.npmrc` 写入代理和并发/重试配置，但 `plugin_manager` 的 pnpm 安装仍失败；不要反复重试导致又被 9–16 分钟长输出拖垮。
+
+## 旧中断现场（2026-12-25 04:08，保留供追溯）
+
+- 当时证据目录：`docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice139/`。
+- 第一次 R202 整本运行在 `p008-s01` 处收到 HTTP 502：当时捕获代理使用了继承的 `http_proxy`，回环上游被错误交给环境代理；已把脚本改为直连回环上游。失败现场在 `attempt1-infra-502/`。
+- 当时新建的隔离模拟器 `D053-FinalEntry-R202-retry1` 及安装相对路径问题已在后续阶段解决/推进；以最新 after-slice150/151 及 README §155–156 为准。
