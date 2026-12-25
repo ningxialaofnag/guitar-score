@@ -4675,7 +4675,7 @@ PYTHONPATH=/tmp/gs-jsonschema python3 \
 
 - 用 macOS PDFKit 从同一原 PDF（SHA `36f29a89…70b1`）重新渲染15页，全部2380×3368，逐页 SHA 已写入 [源页清单](artifacts/after-slice153/source-page-manifest.json)。保留“源页、全页、系统带、坐标网格、OCR候选”为彼此分开的输入；OCR只是辅助候选，**明确不是真值**（Vision对这本谱的小字漏读很多）。
 - 准备了第1–2页无标注中性阅读带、第1–4页100px坐标网格，以及15页 OCR 候选（均在 [after-slice153](artifacts/after-slice153/)）。复核渲染与 OCR 的 Swift 脚本也随证据保存，可在新窗口重现。
-- 启动过第1–2页各两名、第3–4页各一名独立盲读员，但宿主在运行期间两次重启；截至保存时 [盲读目录](artifacts/after-slice153/) 中没有 A/B 的完整 JSON，`current-round-state.json` 的 `blind_reads_completed=[]`。这些中断尝试**不得当已读证据或真值使用**。已给仍在运行的第1页A读者发消息要求立即停止并最多写 partial；后续以该 partial 是否存在为准，不把它当完成。
+- 启动过第1–2页各两名、第3–4页各一名独立盲读员，但宿主在运行期间两次重启；截至保存时 [盲读目录](artifacts/after-slice153/) 中没有 A/B 的完整 JSON，`current-round-state.json` 的 `blind_reads_completed=[]`。这些中断尝试**不得当已读证据或真值使用**。已给仍在运行的第1页A读者发消息要求立即停止；其后落盘的 [p001-A.partial.json](artifacts/after-slice153/blind/p001-A.partial.json)（59条，SHA 及状态见 current-round-state）只是**部分结果，不是完成盲读、不是真值**；未写原定完整 `p001-A.json`，该读者不再继续。
 - **未改**产品源码、旧 truth、权重、阈值、契约或路线；未开始按标记类修复。本轮没有新独立产品缺陷编号，公开队列仍50，D-053 仍唯一 running、未验收。真iPad仍不在手边，速度/上下文遗留项未变。
 
 ### 159.1 下一轮计划项（新窗口从这一条直接接手）

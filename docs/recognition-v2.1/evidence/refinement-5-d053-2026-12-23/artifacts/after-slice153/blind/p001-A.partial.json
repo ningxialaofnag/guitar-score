@@ -1,0 +1,723 @@
+{
+  "schema": "d053.marking-blind-read/1.0",
+  "reader": "A",
+  "page": 1,
+  "image": "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p001.png",
+  "image_size": [2380, 3368],
+  "reader_is_blind": true,
+  "method": "只读该原始 p001.png（2380×3368，4×渲染的完整第1页）。先看整页，再用 Pillow 在 /tmp/blindA 裁出 2–8× 放大区域逐段核对；所有坐标均在原始 2380×3368 像素上以像素阈值扫描/连通域核对，未读取仓库其它文件、其它页、识别输出、旧清点或其它读者结果。最终按 lead 的停机要求立即落盘为 partial 文件。",
+  "items": [
+    {
+      "id": "A01",
+      "category": "rehearsal_mark",
+      "printed_text": "【一】 自由地慢起渐快",
+      "page_bbox_px": [208, 386, 517, 415],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [208, 386, 517, 415],
+      "uncertainty": "同一行由方括号段落索引【一】与表情文字“自由地慢起渐快”组成，合记为一条印刷行；【一】后可能是排版空格。"
+    },
+    {
+      "id": "A02",
+      "category": "tempo",
+      "printed_text": "Moderate ♩ = 60",
+      "page_bbox_px": [134, 248, 381, 281],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [134, 248, 381, 281],
+      "uncertainty": null
+    },
+    {
+      "id": "A03",
+      "category": "tempo",
+      "printed_text": "♩=80",
+      "page_bbox_px": [1076, 344, 1153, 378],
+      "system": 1,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1076, 344, 1153, 378],
+      "uncertainty": null
+    },
+    {
+      "id": "A04",
+      "category": "tempo",
+      "printed_text": "♩=100",
+      "page_bbox_px": [2022, 343, 2115, 378],
+      "system": 1,
+      "approx_measure_from_system_start": 3,
+      "target_bbox": [2022, 343, 2115, 378],
+      "uncertainty": null
+    },
+    {
+      "id": "A05",
+      "category": "tempo",
+      "printed_text": "♩=120",
+      "page_bbox_px": [286, 940, 379, 975],
+      "system": 2,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [286, 940, 379, 975],
+      "uncertainty": null
+    },
+    {
+      "id": "A06",
+      "category": "expression_text",
+      "printed_text": "渐快",
+      "page_bbox_px": [750, 1468, 792, 1488],
+      "system": 3,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [750, 1468, 792, 1488],
+      "uncertainty": "位于系统3上方空白、约m7上方中部；也可能提示前一行（系统2末）的渐快，归属哪一小节不十分确定。"
+    },
+    {
+      "id": "A07",
+      "category": "tempo",
+      "printed_text": "♩=80",
+      "page_bbox_px": [178, 1508, 255, 1543],
+      "system": 3,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [178, 1508, 255, 1543],
+      "uncertainty": null
+    },
+    {
+      "id": "A08",
+      "category": "expression_text",
+      "printed_text": "快起",
+      "page_bbox_px": [192, 2178, 235, 2199],
+      "system": 4,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [192, 2178, 235, 2199],
+      "uncertainty": null
+    },
+    {
+      "id": "A09",
+      "category": "expression_text",
+      "printed_text": "渐慢",
+      "page_bbox_px": [890, 2178, 933, 2198],
+      "system": 4,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [890, 2178, 933, 2198],
+      "uncertainty": null
+    },
+    {
+      "id": "A10",
+      "category": "technique_text",
+      "printed_text": "let ring",
+      "page_bbox_px": [2263, 2512, 2345, 2539],
+      "system": 4,
+      "approx_measure_from_system_start": 3,
+      "target_bbox": [2263, 2512, 2345, 2539],
+      "uncertainty": "位于系统4末小节右侧、TAB 谱上方；按“let ring 等演奏技法文字仍记录”的要求保留。仅见文字，未见与之明确相连的虚线延长线。"
+    },
+    {
+      "id": "A11",
+      "category": "dynamic",
+      "printed_text": "f",
+      "page_bbox_px": [231, 627, 245, 645],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [231, 627, 245, 645],
+      "uncertainty": null
+    },
+    {
+      "id": "A12",
+      "category": "hairpin",
+      "printed_text": null,
+      "page_bbox_px": [208, 600, 2257, 625],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "hairpin_type": "decrescendo",
+      "span": {
+        "bbox": [208, 600, 2257, 625],
+        "from": {"x": 208, "y": 600, "description": "左端开口（上棱线约y=600，下棱线约y=623），在系统1起始/m1下方"},
+        "to": {"x": 2257, "y": 610, "description": "两线向右收拢于一点，靠近系统1末端/m3右端"}
+      },
+      "uncertainty": "两条细线从左向右收拢，为跨越系统1几乎全长的一条渐弱发夹（非渐强）；横跨m1–m3，只记一条实例。"
+    },
+    {
+      "id": "A13",
+      "category": "hairpin",
+      "printed_text": null,
+      "page_bbox_px": [150, 1167, 207, 1189],
+      "system": 2,
+      "approx_measure_from_system_start": 1,
+      "hairpin_type": "decrescendo",
+      "span": {
+        "bbox": [150, 1167, 207, 1189],
+        "from": {"x": 150, "y": 1167, "description": "左端开口（“>”的上下两笔起点）"},
+        "to": {"x": 207, "y": 1179, "description": "右端闭合尖点"}
+      },
+      "uncertainty": null
+    },
+    {
+      "id": "A14",
+      "category": "time_signature",
+      "printed_text": "2/4",
+      "page_bbox_px": [134, 508, 153, 563],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [134, 508, 153, 563],
+      "uncertainty": null
+    },
+    {
+      "id": "A15",
+      "category": "time_signature",
+      "printed_text": "3/4",
+      "page_bbox_px": [674, 1692, 691, 1745],
+      "system": 3,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [674, 1692, 691, 1745],
+      "uncertainty": null
+    },
+    {
+      "id": "A16",
+      "category": "time_signature",
+      "printed_text": "2/4",
+      "page_bbox_px": [1628, 1687, 1644, 1745],
+      "system": 3,
+      "approx_measure_from_system_start": 3,
+      "target_bbox": [1628, 1687, 1644, 1745],
+      "uncertainty": null
+    },
+    {
+      "id": "A17",
+      "category": "clef",
+      "printed_text": null,
+      "symbol": "treble clef (G clef)",
+      "page_bbox_px": [69, 492, 108, 586],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [69, 492, 108, 586],
+      "uncertainty": "行首谱号，仅G谱号；其后无调号升降号，仅有2/4拍号。"
+    },
+    {
+      "id": "A18",
+      "category": "clef",
+      "printed_text": null,
+      "symbol": "treble clef (G clef)",
+      "page_bbox_px": [70, 1058, 108, 1151],
+      "system": 2,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [70, 1058, 108, 1151],
+      "uncertainty": "系统2行首只重印G谱号，未重印调号/拍号。"
+    },
+    {
+      "id": "A19",
+      "category": "clef",
+      "printed_text": null,
+      "symbol": "treble clef (G clef)",
+      "page_bbox_px": [70, 1674, 108, 1769],
+      "system": 3,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [70, 1674, 108, 1769],
+      "uncertainty": "系统3行首只重印G谱号，未重印调号/拍号。"
+    },
+    {
+      "id": "A20",
+      "category": "clef",
+      "printed_text": null,
+      "symbol": "treble clef (G clef)",
+      "page_bbox_px": [70, 2268, 108, 2365],
+      "system": 4,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [70, 2268, 108, 2365],
+      "uncertainty": "系统4行首只重印G谱号，未重印调号/拍号。"
+    },
+    {
+      "id": "A21",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [346, 456, 398, 469],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "span": {
+        "bbox": [346, 456, 398, 469],
+        "from": {"x": 346, "y": 466, "description": "该四音符符梁组第3个音符上方"},
+        "to": {"x": 397, "y": 466, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱m1第1个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A22",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [703, 456, 756, 469],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "span": {
+        "bbox": [703, 456, 756, 469],
+        "from": {"x": 703, "y": 466, "description": "该组第3个音符上方"},
+        "to": {"x": 755, "y": 466, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱m1第2个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A23",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [1122, 455, 1167, 469],
+      "system": 1,
+      "approx_measure_from_system_start": 2,
+      "span": {
+        "bbox": [1122, 455, 1167, 469],
+        "from": {"x": 1122, "y": 466, "description": "该组第3个音符上方"},
+        "to": {"x": 1165, "y": 466, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱m2第1个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A24",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [1426, 456, 1475, 469],
+      "system": 1,
+      "approx_measure_from_system_start": 2,
+      "span": {
+        "bbox": [1426, 456, 1475, 469],
+        "from": {"x": 1426, "y": 466, "description": "该组第3个音符上方"},
+        "to": {"x": 1473, "y": 466, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱m2第2个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A25",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [1808, 456, 1855, 469],
+      "system": 1,
+      "approx_measure_from_system_start": 3,
+      "span": {
+        "bbox": [1808, 456, 1855, 469],
+        "from": {"x": 1808, "y": 466, "description": "该组第3个音符上方"},
+        "to": {"x": 1853, "y": 466, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱m3第1个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A26",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [2114, 456, 2165, 469],
+      "system": 1,
+      "approx_measure_from_system_start": 3,
+      "span": {
+        "bbox": [2114, 456, 2165, 469],
+        "from": {"x": 2114, "y": 466, "description": "该组第3个音符上方"},
+        "to": {"x": 2164, "y": 466, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱m3第2个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A27",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [274, 1023, 326, 1037],
+      "system": 2,
+      "approx_measure_from_system_start": 1,
+      "span": {
+        "bbox": [274, 1023, 326, 1037],
+        "from": {"x": 274, "y": 1034, "description": "该组第3个音符上方"},
+        "to": {"x": 325, "y": 1034, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱系统2 m1第1个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A28",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [597, 1020, 650, 1037],
+      "system": 2,
+      "approx_measure_from_system_start": 1,
+      "span": {
+        "bbox": [597, 1020, 650, 1037],
+        "from": {"x": 597, "y": 1034, "description": "该组第3个音符上方"},
+        "to": {"x": 649, "y": 1034, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱系统2 m1第2个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A29",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [986, 1022, 1033, 1036],
+      "system": 2,
+      "approx_measure_from_system_start": 2,
+      "span": {
+        "bbox": [986, 1022, 1033, 1036],
+        "from": {"x": 986, "y": 1034, "description": "该组第3个音符上方"},
+        "to": {"x": 1032, "y": 1034, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱系统2 m2第1个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A30",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [1284, 1022, 1330, 1036],
+      "system": 2,
+      "approx_measure_from_system_start": 2,
+      "span": {
+        "bbox": [1284, 1022, 1330, 1036],
+        "from": {"x": 1284, "y": 1034, "description": "该组第3个音符上方"},
+        "to": {"x": 1329, "y": 1034, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱系统2 m2第2个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A31",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [1656, 1022, 1708, 1036],
+      "system": 2,
+      "approx_measure_from_system_start": 3,
+      "span": {
+        "bbox": [1656, 1022, 1708, 1036],
+        "from": {"x": 1656, "y": 1034, "description": "该组第3个音符上方"},
+        "to": {"x": 1707, "y": 1034, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱系统2 m3第1个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A32",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [1932, 1022, 1990, 1036],
+      "system": 2,
+      "approx_measure_from_system_start": 3,
+      "span": {
+        "bbox": [1932, 1022, 1990, 1036],
+        "from": {"x": 1932, "y": 1034, "description": "该组第3个音符上方"},
+        "to": {"x": 1989, "y": 1034, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱系统2 m3第2个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A33",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [2218, 1023, 2270, 1036],
+      "system": 2,
+      "approx_measure_from_system_start": 3,
+      "span": {
+        "bbox": [2218, 1023, 2270, 1036],
+        "from": {"x": 2218, "y": 1034, "description": "该组第3个音符上方"},
+        "to": {"x": 2269, "y": 1034, "description": "同组第4个音符上方"}
+      },
+      "targets": {"notes": "五线谱系统2 m3第3个四连32分音符组：第3→第4音"},
+      "uncertainty": null
+    },
+    {
+      "id": "A34",
+      "category": "slur",
+      "printed_text": null,
+      "page_bbox_px": [1764, 2384, 2348, 2396],
+      "system": 4,
+      "approx_measure_from_system_start": 3,
+      "span": {
+        "bbox": [1764, 2384, 2348, 2396],
+        "from": {"x": 1764, "y": 2385, "description": "五线谱m12下方低音二分音符（低声部，约x1729–1760、y2365–2381）右侧起"},
+        "to": {"x": 2348, "y": 2386, "description": "向右缓弧下行后又回升，止于m12右端/终止线内侧，约y2384–2395"}
+      },
+      "targets": {"notes": "从m12低声部二分音符起、横跨该小节下方至行末的长弧线；行内右端未见同音续接音符"},
+      "uncertainty": "可确认是印刷的细弧线；因右端未落在可见的续接同音音符上，无法确定是延音线tie、圆滑线slur，还是与右侧 let ring 相关的持续提示，暂归slur。此条为本页唯一未能明确归类的长弧线。"
+    },
+    {
+      "id": "A35",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [188, 1568, 266, 1591],
+      "system": 3,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [188, 1568, 266, 1591],
+      "targets": {"position": "五线谱上方，高音区三个八分/十六分音符的三连音括号"},
+      "uncertainty": null
+    },
+    {
+      "id": "A36",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [302, 1562, 379, 1583],
+      "system": 3,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [302, 1562, 379, 1583],
+      "targets": {"position": "五线谱上方，第2个三连音括号"},
+      "uncertainty": null
+    },
+    {
+      "id": "A37",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [416, 1561, 493, 1583],
+      "system": 3,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [416, 1561, 493, 1583],
+      "targets": {"position": "五线谱上方，第3个三连音括号"},
+      "uncertainty": null
+    },
+    {
+      "id": "A38",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [532, 1568, 607, 1591],
+      "system": 3,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [532, 1568, 607, 1591],
+      "targets": {"position": "五线谱上方，第4个三连音括号"},
+      "uncertainty": null
+    },
+    {
+      "id": "A39",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [742, 1724, 833, 1743],
+      "system": 3,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [742, 1724, 833, 1743],
+      "targets": {"position": "五线谱下方（3/4拍号后的第1组三连音）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A40",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [874, 1720, 967, 1729],
+      "system": 3,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [874, 1720, 967, 1729],
+      "targets": {"position": "五线谱下方（第2组三连音）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A41",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [1008, 1724, 1099, 1743],
+      "system": 3,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1008, 1724, 1099, 1743],
+      "targets": {"position": "五线谱下方（第3组三连音）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A42",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [1142, 1720, 1231, 1729],
+      "system": 3,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1142, 1720, 1231, 1729],
+      "targets": {"position": "五线谱下方（第4组三连音；其后为4音32分音符上行跑动，无括号）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A43",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [1438, 1724, 1527, 1743],
+      "system": 3,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1438, 1724, 1527, 1743],
+      "targets": {"position": "五线谱下方（3/4小节最后一组三连音，后接双纵线2/4）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A44",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [184, 2394, 393, 2412],
+      "system": 4,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [184, 2394, 393, 2412],
+      "targets": {"position": "五线谱下方，低声部三个音符的三连音括号（系统4 m1第1组）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A45",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [498, 2408, 707, 2427],
+      "system": 4,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [498, 2408, 707, 2427],
+      "targets": {"position": "五线谱下方，低声部三个音符的三连音括号（系统4 m1第2组）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A46",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [882, 2416, 1145, 2433],
+      "system": 4,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [882, 2416, 1145, 2433],
+      "targets": {"position": "五线谱下方，低声部三个音符的三连音括号（系统4 m2第1组）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A47",
+      "category": "tuplet",
+      "printed_text": "3",
+      "page_bbox_px": [1270, 2422, 1529, 2441],
+      "system": 4,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1270, 2422, 1529, 2441],
+      "targets": {"position": "五线谱下方，低声部三个音符的三连音括号（系统4 m2第2组；后接单纵线与末小节）"},
+      "uncertainty": null
+    },
+    {
+      "id": "A48",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "single",
+      "page_bbox_px": [986, 506, 988, 566],
+      "system": 1,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [986, 506, 988, 566],
+      "targets": {"role": "系统1内，m1结束/m2开始"},
+      "uncertainty": null
+    },
+    {
+      "id": "A49",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "single",
+      "page_bbox_px": [1670, 506, 1674, 566],
+      "system": 1,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1670, 506, 1674, 566],
+      "targets": {"role": "系统1内，m2结束/m3开始"},
+      "uncertainty": null
+    },
+    {
+      "id": "A50",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "single",
+      "page_bbox_px": [2359, 506, 2362, 566],
+      "system": 1,
+      "approx_measure_from_system_start": 3,
+      "target_bbox": [2359, 506, 2362, 566],
+      "targets": {"role": "系统1右端（m3末）普通单纵线；页内无反复点"},
+      "uncertainty": null
+    },
+    {
+      "id": "A51",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "single",
+      "page_bbox_px": [856, 1072, 860, 1132],
+      "system": 2,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [856, 1072, 860, 1132],
+      "targets": {"role": "系统2内，m1结束/m2开始"},
+      "uncertainty": null
+    },
+    {
+      "id": "A52",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "single",
+      "page_bbox_px": [1521, 1072, 1524, 1132],
+      "system": 2,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1521, 1072, 1524, 1132],
+      "targets": {"role": "系统2内，m2结束/m3开始"},
+      "uncertainty": null
+    },
+    {
+      "id": "A53",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "single",
+      "page_bbox_px": [2359, 1072, 2362, 1132],
+      "system": 2,
+      "approx_measure_from_system_start": 3,
+      "target_bbox": [2359, 1072, 2362, 1132],
+      "targets": {"role": "系统2右端（m3末）普通单纵线；页内无反复点"},
+      "uncertainty": null
+    },
+    {
+      "id": "A54",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "double",
+      "page_bbox_px": [646, 1688, 656, 1750],
+      "system": 3,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [646, 1688, 656, 1750],
+      "targets": {"role": "系统3内m1(m7)结束/m2(m8)开始；双细线，紧接3/4拍号；无反复点"},
+      "uncertainty": null
+    },
+    {
+      "id": "A55",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "double",
+      "page_bbox_px": [1599, 1688, 1608, 1750],
+      "system": 3,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1599, 1688, 1608, 1750],
+      "targets": {"role": "系统3内m2(m8)结束/m3(m9)开始；双细线，紧接2/4拍号；无反复点"},
+      "uncertainty": null
+    },
+    {
+      "id": "A56",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "double",
+      "page_bbox_px": [2354, 1688, 2362, 1750],
+      "system": 3,
+      "approx_measure_from_system_start": 3,
+      "target_bbox": [2354, 1688, 2362, 1750],
+      "targets": {"role": "系统3右端（m9末）双细线；无反复点，不是粗终止线"},
+      "uncertainty": "双线均为细线、无附点；不能确定是否为跨页段落的双线提示。"
+    },
+    {
+      "id": "A57",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "double",
+      "page_bbox_px": [825, 2284, 836, 2346],
+      "system": 4,
+      "approx_measure_from_system_start": 1,
+      "target_bbox": [825, 2284, 836, 2346],
+      "targets": {"role": "系统4内m1(m10)结束/m2(m11)开始；双细线；无反复点"},
+      "uncertainty": null
+    },
+    {
+      "id": "A58",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "single",
+      "page_bbox_px": [1680, 2284, 1683, 2345],
+      "system": 4,
+      "approx_measure_from_system_start": 2,
+      "target_bbox": [1680, 2284, 1683, 2345],
+      "targets": {"role": "系统4内m2(m11)结束/m3(m12)开始；单纵线"},
+      "uncertainty": null
+    },
+    {
+      "id": "A59",
+      "category": "barline",
+      "printed_text": null,
+      "barline_type": "single",
+      "page_bbox_px": [2359, 2284, 2362, 2345],
+      "system": 4,
+      "approx_measure_from_system_start": 3,
+      "target_bbox": [2359, 2284, 2362, 2345],
+      "targets": {"role": "系统4右端（m12末，本页末）普通单纵线；无反复点；page 1→2可能继续"},
+      "uncertainty": "右端仅单细纵线（不是终止双线）；与上方 let ring、下方长弧线同处末小节。"
+    }
+  ],
+  "coverage_note": "【状态】按 lead 的停机指示，这是部分结果文件（p001-A.partial.json），未写原定 p001-A.json；所有已读到的条目均已记录，未继续扩展核对。\n【盲读范围】仅读取原始 p001.png；禁止读取的其它页/仓库文档/旧清点/识别输出/其它读者结果均未读取；未改动原图，仅在 /tmp/blindA 自建裁图。\n【页面结构】4个五线谱+TAB系统：system1=m1–m3、system2=m4–m6、system3=m7–m9、system4=m10–m12。行首可见印刷小节号：1（y≈487）、4（y≈1044）、7（y≈1668）、10（y≈2265），仅作定位，未计为音乐事件。\n【clefs/key/time】四行均为高音谱号(G clef)，只在各行首重印；全页未见调号升降号、临时变音记号；拍号只印出3处：页首2/4（m1）、系统3内m8前3/4、m9前2/4。\n【counts】items=59：rehearsal/表情/技法文字共5（排练/section标1、表情3【渐快/快起/渐慢】、let ring 1）；tempo 5（Moderate ♩ = 60、♩=80[系统1 m2]、♩=100、♩=120、♩=80[系统3 m1]）；dynamic 1（f）；hairpin 2（系统1跨m1–m3长渐弱、系统2 m1前短渐弱“>”）；time_signature 3；clef 4；slur 14（13条短弧均为各四连32分音符组第3→第4音，系统1 6条+系统2 7条；另1条为系统4 m12低声部二分音符起的跨小节长弧，归类不确定）；tuplet 13（五线谱侧：系统3 m7上方4、m8下方5、系统4 m10下方2、m11下方2，各印数字3及括号）；barline 12（单线8：sys1×3、sys2×3、sys4×2；双细线4：sys3×3、sys4×1；无粗终止线、无反复线附点）。\n【已核对但按要求排除】TAB侧的品位数字（含绿色数字）、TAB字母TAB、TAB侧连线和TAB下方的三连音“3”（系统3 TAB下方9个、系统4 TAB下方4个）；标题《彝族舞曲》、右上编曲/作曲署名、www.docin.com 水印、页脚/页面空白等非谱面标记。每系统左端的键盘括号（粗，x≈45–51）及系统起始竖线（细，x≈58–60）视为系统边界/括号，未当作小节线计入；若需单独列出请按该约定补充。\n【未发现/未计入】未见带点反复线、反复跳转(Start/End repeat)、跳房子结尾、Segno/Coda、D.C./D.S./Fine、延长记号、颤音/波音/回音/倚音等装饰音、八度线、琶音、断奏点、重音记号和除f外的其它力度（p/mf/mp/ff/cresc./dim.等）；未见P.M.文字。仅有以上列出的渐强/渐弱发夹与f。\n【定位方法】page_bbox_px 均为原图2380×3368上[x0,y0,x1,y1]（x1,y1为内包墨迹边界）；文字/小节线/发夹/三连音括号用阈值像素扫描或连通域核对，短slur用上方细弧线逐列扫描定位（约±2–4px）。\n【最终待核】仅 A34 那条末小节长弧线的分类/终点归属留有不确定性；其余条目为肉眼放大与像素核对后的直接读数。"
+}
