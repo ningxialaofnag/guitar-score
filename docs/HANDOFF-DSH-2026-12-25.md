@@ -6,6 +6,7 @@
 ## 最新状态（11:27，覆盖下方旧进度）
 
 - 精修 #05 **D-053 仍是唯一 running，未验收**；不要开始 #06，不要宣称整本 >99% / 单页 ≤10 秒 / 真 iPad 通过。公开修复队列仍 50。
+- **用户 2026-12-25 晚最新优先级（最高）**：先攻**五线谱识别正确率（音符、节奏、声部、休止、附点、tie/slur、连音数字等各种符号）**；六线谱是自动派生，不另开修复线，只作对应性验收。先用现有**这15页**把准确率和速度标定、闭环，再扩到更多谱子标定。不要因iPad不在就停所有非真机工作；不越界改路线。
 - 最后完成的代码阶段是 R205/R206 同包模拟器诊断（`artifacts/after-slice148/`）；R208 起在同一最终候选上首次做了真实 iPad 实点，证据在 `docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice150/`（R208 前 7 页）和 `artifacts/after-slice151/`（第 8–13 页真机复测）。
 - 身份：真机（看谱PAD，UDID `00008103-001C38AA2223001E`）App 二进制 `89a43ef2…`；host source `eeee3227…`；权重 `0d62838e…`；params `20a813f4…`；模拟器 release `b0ab0151…`。本轮未改产品、truth、阈值、权重或契约。
 - 真机连接是**验收临时桥**：Mac 的 `recognition-cli local-host`（18958）前接 `192.168.1.11:19000`，App 以 `GUITAR_SCORE_RECOGNITION_HOST=http://192.168.1.11:19000` 启动；用户已授权并允许 iPad 本地网络提示。D-110 未修，不是产品化方案。
@@ -17,7 +18,7 @@
 - 第 7 页（p006）是唯一已用 20fps 设备录屏完整定界且达标的页：触点到首个完整可校对帧 **9.80–9.85s ≤10.0s**（证据 `artifacts/after-slice150/`）。
 - 第 8–12 页到校对但**全部>10s**：触点→完整校对帧分别为 **11.90–12.00 / 11.55–11.65 / 10.60–10.70 / 10.49–10.51 / 16.85–16.95s**。各页首请求→末响应也已 **11.5271 / 11.0144 / 10.2247 / 10.0211 / 16.3928s**（全部>10s）。汇总已写入 `artifacts/after-slice151/real-ipad-p8-14-summary.json`（SHA `c4748d37…12ed`），独立审计 **147/147**（`8ff7655b…3ec4`）。此前口头报的约11.9/11.6/10.7/10.55/16.9s以本次归档区间为准。
 - 第 13 页（系统 `p012-s01`）**识别失败**：真实宿主返回 HTTP 200，但 `line_result_json` 里 `n012`/`n015` 的 `duration/type=null`、`voice="unassigned"`，`n012–n016` 的 `onset=null`；App `NewRecognitionAdapter.kt:145-161` 的 D-053 fail-closed 校验报「新识别事件 p012-s01/n012 缺少可解析时值，拒绝合成占位谱」。录屏约触屏后 **10.65–10.75s** 出现识别失败页；该页未到达校对，不计为速度结果。捕获文件：`artifacts/after-slice151/app-request-capture-ipad-p8-15/023-p012-s01.{crop.png,response.raw.json,manifest.json}`，录屏 `p13-run.mp4`，失败截图 `p13-ready-check.png`。
-- **第13页根因线索（当前主假设，未受控证明）**：真机这一轮从第8页开始，p007-s01…p011-s05 的拍号都只有 `sem-time-derived-001`（没有 observed/inherited）；`resolved_attribute_carry` 不传递 duration-derived time，故 p012-s01 回退4/4、n012/n015 的节奏/声部未补出。R204 模拟器同页前一条 p011-s05 是 inherited 2/4，p012-s01 继承2/4后41事件齐全。两边裁图尺寸/几何相同但源/裁图SHA不同。诊断见 `artifacts/after-slice151/p13-meter-context-diagnostic.json`（`6eeb2a5a…2640`，11/11）；还没用真机裁图注入上下文回放，不能宣称单一根因已定。
+- **第13页根因已由隔离回放确认**：同一真机p012-s01请求单独送fresh local-host（19158）逐字节复现原来缺字段失败（hash `368ff910…`）；另一fresh host（19159）先送50个R204原始系统使worker继承2/4（50/50逐字节=R204），再送同一真机p012-s01请求，响应41事件、duration/onset/type/voice缺0，time=2/4 inherited（hash `d2571c5d…`）。两host stderr 0字节；回放汇总 `artifacts/after-slice151/p13-context-replay/summary.json` SHA `f3f07f53…814a`，独立审计20/20（`db224467…fa55`）。根因是跨系统上下文只传 observed/inherited、不传 duration-derived拍号，导致该页回退4/4；不是模型输出随机。该回放不冒充真机重测，仍未改产品。
 - 其余页（1/2/4/5/6）已达真机校对，但仅属诊断；第 6 页响应 9.452s、可校对 10.372s，不能签认 ≤10.0。整本 15 页 G-B 未达/未完成；G-A 正式签认仍待阶段门。
 - **没有新的正式缺陷编号**：第 13 页真实输入失败属于 D-053 验收中的新失败证据，下一轮须在 README/台账正式登记，不能悄悄改模型/阈值后宣称已通过。
 

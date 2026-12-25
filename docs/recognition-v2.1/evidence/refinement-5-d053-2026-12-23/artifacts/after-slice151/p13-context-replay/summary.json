@@ -1,0 +1,1533 @@
+{
+  "schema": "d053.slice151.p13-context-replay/1.0",
+  "diagnostic_only": true,
+  "note": "Runs are separated by fresh local-host processes. The final request is the exact captured real iPad p012-s01; only the preceding in-process history differs.",
+  "history_count": 50,
+  "history_all_match_r204": true,
+  "history_last": {
+    "prefix": "050-p011-s05",
+    "line_result_sha256": "2c51c75b66a2c76fef682555cf6d68e23a5da82773546919fe3b1dd73f181220",
+    "time": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "time_uncertainties": [
+      "sem-time-inherited-001"
+    ],
+    "same_as_captured_response": true
+  },
+  "baseline_isolated": {
+    "same_as_real_ipad_capture": true,
+    "time": {
+      "beats": 4,
+      "beat_type": 4
+    },
+    "time_uncertainties": [
+      "sem-time-fallback-001"
+    ],
+    "missing_fields": {
+      "duration": [
+        "n012",
+        "n015"
+      ],
+      "onset": [
+        "n012",
+        "n013",
+        "n014",
+        "n015",
+        "n016"
+      ],
+      "type": [
+        "n012",
+        "n015"
+      ],
+      "voice": [
+        "n012",
+        "n015"
+      ]
+    },
+    "event_count": 41,
+    "line_result_sha256": "368ff910d0cf7b30ce7ca4872ef74ec389a86a43ab62392b3512b4af1e45842e"
+  },
+  "controlled_after_50_simulator_history": {
+    "same_as_real_ipad_capture": false,
+    "time": {
+      "beats": 2,
+      "beat_type": 4
+    },
+    "time_uncertainties": [
+      "sem-time-inherited-001"
+    ],
+    "missing_fields": {
+      "duration": [],
+      "onset": [],
+      "type": [],
+      "voice": []
+    },
+    "event_count": 41,
+    "line_result_sha256": "d2571c5d204bbdd8a312f72149ff701e7eaa101454e5007eb5c4a073f9c69e28"
+  },
+  "comparison": {
+    "isolated_reproduces_real_failure": true,
+    "same_actual_request_changed_by_history": true,
+    "controlled_has_no_missing_rhythm": true,
+    "baseline_fell_back_to_4_4": true,
+    "controlled_inherited_2_4": true,
+    "history_all_match_r204": true
+  },
+  "baseline_run": {
+    "label": "isolated-actual-p012-s01",
+    "port": 19158,
+    "identity": {
+      "protocol_version": "local-pitch-detector/1.0",
+      "model_id": "copisteria/copista-28m+v12-geometry",
+      "model_version": "v12",
+      "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+      "source_sha256": "eeee3227df3d4657a234dba3543f7ad65754048a7b59d73f3e79ad5fba263d67",
+      "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+      "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+      "device": "cpu"
+    },
+    "ready_wait_s": 0.3513,
+    "stderr_bytes": 0,
+    "requests": [
+      {
+        "index": 0,
+        "input_directory": "app-request-capture-ipad-p8-15",
+        "prefix": "023-p012-s01",
+        "system_id": "p012-s01",
+        "http_status": 200,
+        "wall_s": 3.7884,
+        "elapsed_ms": null,
+        "line_result_sha256": "368ff910d0cf7b30ce7ca4872ef74ec389a86a43ab62392b3512b4af1e45842e",
+        "expected_line_result_sha256": "368ff910d0cf7b30ce7ca4872ef74ec389a86a43ab62392b3512b4af1e45842e",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 4,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-fallback-001"
+        ],
+        "missing_fields": {
+          "duration": [
+            "n012",
+            "n015"
+          ],
+          "onset": [
+            "n012",
+            "n013",
+            "n014",
+            "n015",
+            "n016"
+          ],
+          "type": [
+            "n012",
+            "n015"
+          ],
+          "voice": [
+            "n012",
+            "n015"
+          ]
+        },
+        "event_count": 41,
+        "line_result_json": "{\n  \"schema_version\": \"recognition.line_result/1.1\",\n  \"system_id\": \"p012-s01\",\n  \"crop_sha256\": \"e1fd0494267730766d9376251d9cd50884654adf37274a4bfaeb97760fc4e65c\",\n  \"model_id\": \"copisteria/copista-28m+v12-geometry\",\n  \"model_version\": \"v12\",\n  \"prompt_version\": \"no-llm-prompt/v2.3-v12-s1-adapter\",\n  \"coordinate_space\": \"line_crop_normalized\",\n  \"clef\": {\n    \"sign\": \"G\",\n    \"line\": 2,\n    \"octave_change\": 0\n  },\n  \"key\": {\n    \"fifths\": 0,\n    \"mode\": null\n  },\n  \"time\": {\n    \"beats\": 4,\n    \"beat_type\": 4\n  },\n  \"measures\": [\n    {\n      \"number\": 1,\n      \"barline_end\": \"single\",\n      \"attributes\": {\n        \"clef\": {\n          \"sign\": \"G\",\n          \"line\": 2,\n          \"octave_change\": 0\n        },\n        \"key\": {\n          \"fifths\": 0,\n          \"mode\": null\n        },\n        \"time\": {\n          \"beats\": 4,\n          \"beat_type\": 4\n        }\n      },\n      \"events\": [\n        {\n          \"id\": \"n001\",\n          \"kind\": \"note\",\n          \"step\": \"F\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.064916,\n            0.454259,\n            0.073866,\n            0.503785\n          ],\n          \"confidence\": 0.995\n        },\n        {\n          \"id\": \"n002\",\n          \"kind\": \"note\",\n          \"step\": \"E\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.090084,\n            0.476972,\n            0.099958,\n            0.528076\n          ],\n          \"confidence\": 0.6\n        },\n        {\n          \"id\": \"n003\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"2/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.117143,\n            0.500631,\n            0.126345,\n            0.55205\n          ],\n          \"confidence\": 0.997\n        },\n        {\n          \"id\": \"n005\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.156387,\n            0.500631,\n            0.165336,\n            0.551735\n          ],\n          \"confidence\": 0.992\n        },\n        {\n          \"id\": \"n004\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 1,\n          \"octave\": 5,\n          \"duration\": \"0\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": true,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.145042,\n            0.521136,\n            0.150882,\n            0.559621\n          ],\n          \"confidence\": 0.968\n        },\n        {\n          \"id\": \"n007\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"4/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.19542,\n            0.500946,\n            0.204496,\n            0.55142\n          ],\n          \"confidence\": 0.997\n        },\n        {\n          \"id\": \"n006\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"0\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": true,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"4/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.183908,\n            0.523028,\n            0.19042,\n            0.562145\n          ],\n          \"confidence\": 0.834\n        },\n        {\n          \"id\": \"n009\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/3\",\n          \"tie\": {\n            \"start\": true,\n            \"stop\": false\n          },\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.234832,\n            0.500631,\n            0.243613,\n            0.551104\n          ],\n          \"confidence\": 0.997\n        },\n        {\n          \"id\": \"n008\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"0\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": true,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.222857,\n            0.521767,\n            0.22958,\n            0.562776\n          ],\n          \"confidence\": 0.976\n        }\n      ],\n      \"texts\": [],\n      \"unknown_symbols\": [],\n      \"warnings\": [\n        \"v12_raw_field_projection\",\n        \"rhythm_semantics_detector_candidates\",\n        \"three_unbracketed_marks_group_three_main_eighth_notes_as_3:2_between_grace_notes\",\n        \"time_signature_not_observed_in_this_crop_retained_line_default\",\n        \"key_signature_not_observed_in_this_crop_retained_line_default\",\n        \"tie_endpoints_projected_from_isolated_raw_curve_geometry\"\n      ]\n    },\n    {\n      \"number\": 2,\n      \"barline_end\": \"single\",\n      \"attributes\": null,\n      \"events\": [\n        {\n          \"id\": \"n010\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"2\",\n          \"type\": \"half\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": {\n            \"start\": false,\n            \"stop\": true\n          },\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.28895,\n            0.498738,\n            0.298277,\n            0.551104\n          ],\n          \"confidence\": 0.997\n        }\n      ],\n      \"texts\": [],\n      \"unknown_symbols\": [],\n      \"warnings\": [\n        \"v12_raw_field_projection\",\n        \"rhythm_semantics_detector_candidates\",\n        \"time_signature_not_observed_in_this_crop_retained_line_default\",\n        \"key_signature_not_observed_in_this_crop_retained_line_default\",\n        \"tie_endpoints_projected_from_isolated_raw_curve_geometry\"\n      ]\n    },\n    {\n      \"number\": 3,\n      \"barline_end\": \"single\",\n      \"attributes\": null,\n      \"events\": [\n        {\n          \"id\": \"n011\",\n          \"kind\": \"note\",\n          \"step\": \"F\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/2\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.374748,\n            0.291798,\n            0.383571,\n            0.343218\n          ],\n          \"confidence\": 0.998\n        },\n        {\n          \"id\": \"n012\",\n          \"kind\": \"note\",\n          \"step\": \"E\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": null,\n          \"type\": null,\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"unassigned\",\n          \"staff\": 1,\n          \"onset\": null,\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.399244,\n            0.317035,\n            0.408235,\n            0.363722\n          ],\n          \"confidence\": 0.961\n        },\n        {\n          \"id\": \"n013\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/2\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": null,\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.424076,\n            0.339117,\n            0.433025,\n            0.389274\n          ],\n          \"confidence\": 0.998\n        },\n        {\n          \"id\": \"n014\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/2\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": null,\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.449832,\n            0.360568,\n            0.458908,\n            0.413249\n          ],\n          \"confidence\": 0.977\n        },\n        {\n          \"id\": \"n015\",\n          \"kind\": \"note\",\n          \"step\": \"B\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": null,\n          \"type\": null,\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"unassigned\",\n          \"staff\": 1,\n          \"onset\": null,\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.474034,\n            0.388644,\n            0.483445,\n            0.433438\n          ],\n          \"confidence\": 0.716\n        },\n        {\n          \"id\": \"n016\",\n          \"kind\": \"note\",\n          \"step\": \"G\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/2\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": null,\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.499202,\n            0.430915,\n            0.508319,\n            0.482334\n          ],\n          \"confidence\": 0.998\n        }\n      ],\n      \"texts\": [],\n      \"unknown_symbols\": [],\n      \"warnings\": [\n        \"v12_raw_field_projection\",\n        \"rhythm_semantics_detector_candidates\",\n        \"time_signature_not_observed_in_this_crop_retained_line_default\",\n        \"key_signature_not_observed_in_this_crop_retained_line_default\"\n      ]\n    },\n    {\n      \"number\": 4,\n      \"barline_end\": \"single\",\n      \"attributes\": null,\n      \"events\": [\n        {\n          \"id\": \"n017\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.560924,\n            0.407886,\n            0.569916,\n            0.459306\n          ],\n          \"confidence\": 0.552\n        },\n        {\n          \"id\": \"n018\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 3,\n          \"duration\": \"2\",\n          \"type\": \"half\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"2\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.559916,\n            0.731546,\n            0.569286,\n            0.782965\n          ],\n          \"confidence\": 0.917\n        },\n        {\n          \"id\": \"n019\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.577521,\n            0.411356,\n            0.585924,\n            0.455205\n          ],\n          \"confidence\": 0.715\n        },\n        {\n          \"id\": \"n020\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/6\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.594958,\n            0.408202,\n            0.603908,\n            0.458675\n          ],\n          \"confidence\": 0.642\n        },\n        {\n          \"id\": \"n021\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/4\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.612563,\n            0.407256,\n            0.621471,\n            0.456151\n          ],\n          \"confidence\": 0.623\n        },\n        {\n          \"id\": \"n022\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.63042,\n            0.411041,\n            0.638277,\n            0.455205\n          ],\n          \"confidence\": 0.788\n        },\n        {\n          \"id\": \"n023\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.646429,\n            0.40694,\n            0.65521,\n            0.457413\n          ],\n          \"confidence\": 0.78\n        },\n        {\n          \"id\": \"n024\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/2\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.665042,\n            0.408202,\n            0.673487,\n            0.458991\n          ],\n          \"confidence\": 0.211\n        },\n        {\n          \"id\": \"n025\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"7/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.681807,\n            0.411672,\n            0.689748,\n            0.455521\n          ],\n          \"confidence\": 0.858\n        },\n        {\n          \"id\": \"n026\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"2/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.700042,\n            0.407256,\n            0.708866,\n            0.460252\n          ],\n          \"confidence\": 0.37\n        },\n        {\n          \"id\": \"n027\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"3/4\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.717311,\n            0.407256,\n            0.726345,\n            0.459621\n          ],\n          \"confidence\": 0.78\n        },\n        {\n          \"id\": \"n028\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/6\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.73458,\n            0.411987,\n            0.742143,\n            0.455205\n          ],\n          \"confidence\": 0.667\n        },\n        {\n          \"id\": \"n029\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"11/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.752269,\n            0.406625,\n            0.761513,\n            0.457413\n          ],\n          \"confidence\": 0.741\n        },\n        {\n          \"id\": \"n030\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.76958,\n            0.407886,\n            0.77895,\n            0.458675\n          ],\n          \"confidence\": 0.531\n        },\n        {\n          \"id\": \"n031\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"13/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.787437,\n            0.410095,\n            0.795756,\n            0.456782\n          ],\n          \"confidence\": 0.78\n        },\n        {\n          \"id\": \"n032\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"7/6\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.803403,\n            0.408517,\n            0.812815,\n            0.458675\n          ],\n          \"confidence\": 0.586\n        },\n        {\n          \"id\": \"n033\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/4\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.821891,\n            0.406625,\n            0.831303,\n            0.456782\n          ],\n          \"confidence\": 0.444\n        },\n        {\n          \"id\": \"n034\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"4/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.83979,\n            0.411356,\n            0.848487,\n            0.455836\n          ],\n          \"confidence\": 0.783\n        },\n        {\n          \"id\": \"n035\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"17/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.856303,\n            0.407256,\n            0.865,\n            0.458675\n          ],\n          \"confidence\": 0.243\n        },\n        {\n          \"id\": \"n036\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"3/2\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.874748,\n            0.360252,\n            0.883697,\n            0.411672\n          ],\n          \"confidence\": 0.596\n        },\n        {\n          \"id\": \"n037\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"19/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.892479,\n            0.364038,\n            0.901008,\n            0.408202\n          ],\n          \"confidence\": 0.462\n        },\n        {\n          \"id\": \"n038\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.908824,\n            0.360883,\n            0.917521,\n            0.411987\n          ],\n          \"confidence\": 0.654\n        },\n        {\n          \"id\": \"n039\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"7/4\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.927143,\n            0.359937,\n            0.93605,\n            0.412303\n          ],\n          \"confidence\": 0.773\n        },\n        {\n          \"id\": \"n040\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"11/6\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.945084,\n            0.364353,\n            0.953655,\n            0.408833\n          ],\n          \"confidence\": 0.703\n        },\n        {\n          \"id\": \"n041\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"23/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.961092,\n            0.360883,\n            0.970126,\n            0.411356\n          ],\n          \"confidence\": 0.711\n        }\n      ],\n      \"texts\": [],\n      \"unknown_symbols\": [],\n      \"warnings\": [\n        \"v12_raw_field_projection\",\n        \"rhythm_semantics_detector_candidates\",\n        \"triplet_short_note_groups_reconciled_from_three_bar_ink_and_raw_lower_voice_clock\",\n        \"missing_trailing_measure_frame_recovered_from_two_raw_barlines\",\n        \"time_signature_not_observed_in_this_crop_retained_line_default\",\n        \"key_signature_not_observed_in_this_crop_retained_line_default\"\n      ]\n    }\n  ],\n  \"uncertainties\": [\n    {\n      \"id\": \"u024\",\n      \"measure\": 0,\n      \"event_id\": \"n024\",\n      \"bbox\": [\n        0.665042,\n        0.408202,\n        0.673487,\n        0.458991\n      ],\n      \"reason\": \"v12 review flag: low_conf\",\n      \"kind\": \"ambiguous\"\n    },\n    {\n      \"id\": \"u035\",\n      \"measure\": 0,\n      \"event_id\": \"n035\",\n      \"bbox\": [\n        0.856303,\n        0.407256,\n        0.865,\n        0.458675\n      ],\n      \"reason\": \"v12 review flag: low_conf\",\n      \"kind\": \"ambiguous\"\n    },\n    {\n      \"id\": \"sem-missing-001\",\n      \"measure\": null,\n      \"event_id\": \"n012\",\n      \"bbox\": [\n        0.399244,\n        0.317035,\n        0.408235,\n        0.363722\n      ],\n      \"reason\": \"v12 raw note row missing; rhythm/voice not asserted\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-002\",\n      \"measure\": null,\n      \"event_id\": \"n015\",\n      \"bbox\": [\n        0.474034,\n        0.388644,\n        0.483445,\n        0.433438\n      ],\n      \"reason\": \"v12 raw note row missing; rhythm/voice not asserted\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-003\",\n      \"measure\": null,\n      \"event_id\": \"n019\",\n      \"bbox\": [\n        0.577521,\n        0.411356,\n        0.585924,\n        0.455205\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-004\",\n      \"measure\": null,\n      \"event_id\": \"n022\",\n      \"bbox\": [\n        0.63042,\n        0.411041,\n        0.638277,\n        0.455205\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-005\",\n      \"measure\": null,\n      \"event_id\": \"n025\",\n      \"bbox\": [\n        0.681807,\n        0.411672,\n        0.689748,\n        0.455521\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-006\",\n      \"measure\": null,\n      \"event_id\": \"n028\",\n      \"bbox\": [\n        0.73458,\n        0.411987,\n        0.742143,\n        0.455205\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-007\",\n      \"measure\": null,\n      \"event_id\": \"n031\",\n      \"bbox\": [\n        0.787437,\n        0.410095,\n        0.795756,\n        0.456782\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-008\",\n      \"measure\": null,\n      \"event_id\": \"n034\",\n      \"bbox\": [\n        0.83979,\n        0.411356,\n        0.848487,\n        0.455836\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-009\",\n      \"measure\": null,\n      \"event_id\": \"n037\",\n      \"bbox\": [\n        0.892479,\n        0.364038,\n        0.901008,\n        0.408202\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-010\",\n      \"measure\": null,\n      \"event_id\": \"n040\",\n      \"bbox\": [\n        0.945084,\n        0.364353,\n        0.953655,\n        0.408833\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-bare-three-grace-triplet-interpretation-001\",\n      \"kind\": \"ambiguous\",\n      \"measure\": 1,\n      \"event_id\": null,\n      \"bbox\": null,\n      \"reason\": \"three printed 3 numerals have no visible bracket and sit over three main flagged eighths that follow small downward-stem grace notes; the leading sharp sign attaches to the first small note, which is not a rest. The three main eighths are read as a 3:2 group (1/3 quarter each) after the separate bracketed eighth triplet; grace notes consume zero time. This grouping is an evidence-based inference from pixel glyphs and the two-quarter measure structure, not a bracketed marking; no meter was inferred or rewritten\"\n    },\n    {\n      \"id\": \"sem-time-fallback-001\",\n      \"measure\": 1,\n      \"event_id\": null,\n      \"bbox\": null,\n      \"reason\": \"time signature not observed in this crop; retained line default is not claimed as recognized\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-key-fallback-001\",\n      \"measure\": 1,\n      \"event_id\": null,\n      \"bbox\": null,\n      \"reason\": \"key signature not observed in this crop; retained line default is not claimed as recognized\",\n      \"kind\": \"missing_evidence\"\n    }\n  ],\n  \"observations\": []\n}\n"
+      }
+    ]
+  },
+  "controlled_run": {
+    "label": "sim-history-50-then-actual-p012-s01",
+    "port": 19159,
+    "identity": {
+      "protocol_version": "local-pitch-detector/1.0",
+      "model_id": "copisteria/copista-28m+v12-geometry",
+      "model_version": "v12",
+      "prompt_version": "no-llm-prompt/v2.3-v12-s1-adapter",
+      "source_sha256": "eeee3227df3d4657a234dba3543f7ad65754048a7b59d73f3e79ad5fba263d67",
+      "weights_sha256": "0d62838efdc9d1c82d16dd97c7bcacb04968dc803f9bb4165b830e5e913822cd",
+      "params_hash": "20a813f4d606ea92807ab942a21a67f3484aef46efd374780aee37cf2b329b55",
+      "device": "cpu"
+    },
+    "ready_wait_s": 0.2334,
+    "stderr_bytes": 0,
+    "requests": [
+      {
+        "index": 0,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "001-p000-s01",
+        "system_id": "p000-s01",
+        "http_status": 200,
+        "wall_s": 2.3419,
+        "elapsed_ms": null,
+        "line_result_sha256": "e1a2b3f8fbc15c96bfa4acfef74924b9cbe502f7bfeff0b2ad4bbaa323ac3f7f",
+        "expected_line_result_sha256": "e1a2b3f8fbc15c96bfa4acfef74924b9cbe502f7bfeff0b2ad4bbaa323ac3f7f",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 30,
+        "line_result_json": null
+      },
+      {
+        "index": 1,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "002-p000-s02",
+        "system_id": "p000-s02",
+        "http_status": 200,
+        "wall_s": 0.9425,
+        "elapsed_ms": null,
+        "line_result_sha256": "a7ea883c9d9e09444bba5fba598b90d3a9ffb1dccd200027dc6ac8b66dba56ba",
+        "expected_line_result_sha256": "a7ea883c9d9e09444bba5fba598b90d3a9ffb1dccd200027dc6ac8b66dba56ba",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 34,
+        "line_result_json": null
+      },
+      {
+        "index": 2,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "003-p000-s03",
+        "system_id": "p000-s03",
+        "http_status": 200,
+        "wall_s": 1.366,
+        "elapsed_ms": null,
+        "line_result_sha256": "6667dc43cb44d454c5094744ebcb5e6cdd69ba28efcf97f5b9c5f240e84d7cc1",
+        "expected_line_result_sha256": "6667dc43cb44d454c5094744ebcb5e6cdd69ba28efcf97f5b9c5f240e84d7cc1",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 48,
+        "line_result_json": null
+      },
+      {
+        "index": 3,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "004-p000-s04",
+        "system_id": "p000-s04",
+        "http_status": 200,
+        "wall_s": 1.0831,
+        "elapsed_ms": null,
+        "line_result_sha256": "eee68b08c06ce91e8b2ab549d59b3097bc46e3127e4dae0836acb46152b9d01a",
+        "expected_line_result_sha256": "eee68b08c06ce91e8b2ab549d59b3097bc46e3127e4dae0836acb46152b9d01a",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 61,
+        "line_result_json": null
+      },
+      {
+        "index": 4,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "005-p001-s01",
+        "system_id": "p001-s01",
+        "http_status": 200,
+        "wall_s": 1.0265,
+        "elapsed_ms": null,
+        "line_result_sha256": "850bcdb30fbb87bf1fa011025d23efea07c171f84bba8e5398b8b82a01af7f89",
+        "expected_line_result_sha256": "850bcdb30fbb87bf1fa011025d23efea07c171f84bba8e5398b8b82a01af7f89",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 65,
+        "line_result_json": null
+      },
+      {
+        "index": 5,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "006-p001-s02",
+        "system_id": "p001-s02",
+        "http_status": 200,
+        "wall_s": 0.9502,
+        "elapsed_ms": null,
+        "line_result_sha256": "893769657d40e48c0dd19323e00017071747eb38848e3c07a6081792d88fea03",
+        "expected_line_result_sha256": "893769657d40e48c0dd19323e00017071747eb38848e3c07a6081792d88fea03",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 71,
+        "line_result_json": null
+      },
+      {
+        "index": 6,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "007-p001-s03",
+        "system_id": "p001-s03",
+        "http_status": 200,
+        "wall_s": 0.9365,
+        "elapsed_ms": null,
+        "line_result_sha256": "5c1c8b1d2775b7c522877fc7b54d1e00826a448e20369f3e36a40f9975e1eada",
+        "expected_line_result_sha256": "5c1c8b1d2775b7c522877fc7b54d1e00826a448e20369f3e36a40f9975e1eada",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 73,
+        "line_result_json": null
+      },
+      {
+        "index": 7,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "008-p001-s04",
+        "system_id": "p001-s04",
+        "http_status": 200,
+        "wall_s": 1.1701,
+        "elapsed_ms": null,
+        "line_result_sha256": "6855ecbac639d6b48a5af9065395b2760d4c18bff9d05229946a9c00c34ddd08",
+        "expected_line_result_sha256": "6855ecbac639d6b48a5af9065395b2760d4c18bff9d05229946a9c00c34ddd08",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 59,
+        "line_result_json": null
+      },
+      {
+        "index": 8,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "009-p002-s01",
+        "system_id": "p002-s01",
+        "http_status": 200,
+        "wall_s": 1.212,
+        "elapsed_ms": null,
+        "line_result_sha256": "478fcd8e48099e0b44c1e45cc880a4fbb0319cd3ce31da186ec1334b55b309cc",
+        "expected_line_result_sha256": "478fcd8e48099e0b44c1e45cc880a4fbb0319cd3ce31da186ec1334b55b309cc",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 49,
+        "line_result_json": null
+      },
+      {
+        "index": 9,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "010-p002-s02",
+        "system_id": "p002-s02",
+        "http_status": 200,
+        "wall_s": 1.1525,
+        "elapsed_ms": null,
+        "line_result_sha256": "5e020e7db2bbe6f1d60c3e3761f7f01b3c7cf031d5d205c438dfff120c04de1c",
+        "expected_line_result_sha256": "5e020e7db2bbe6f1d60c3e3761f7f01b3c7cf031d5d205c438dfff120c04de1c",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 38,
+        "line_result_json": null
+      },
+      {
+        "index": 10,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "011-p002-s03",
+        "system_id": "p002-s03",
+        "http_status": 200,
+        "wall_s": 1.4797,
+        "elapsed_ms": null,
+        "line_result_sha256": "60ccba93069478cc77def2b4210e386d54c529476d6271a63b9874fb1a604877",
+        "expected_line_result_sha256": "60ccba93069478cc77def2b4210e386d54c529476d6271a63b9874fb1a604877",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 100,
+        "line_result_json": null
+      },
+      {
+        "index": 11,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "012-p002-s04",
+        "system_id": "p002-s04",
+        "http_status": 200,
+        "wall_s": 1.215,
+        "elapsed_ms": null,
+        "line_result_sha256": "433cd3fdfabd9e296699e382d68966a38d3d8b7a3d04e761d56639a877eb6c61",
+        "expected_line_result_sha256": "433cd3fdfabd9e296699e382d68966a38d3d8b7a3d04e761d56639a877eb6c61",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 76,
+        "line_result_json": null
+      },
+      {
+        "index": 12,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "013-p003-s01",
+        "system_id": "p003-s01",
+        "http_status": 200,
+        "wall_s": 1.224,
+        "elapsed_ms": null,
+        "line_result_sha256": "c112b61f736c6a64ed5e9f5085ca2cf06915191dcc876d73944e0410008d4b50",
+        "expected_line_result_sha256": "c112b61f736c6a64ed5e9f5085ca2cf06915191dcc876d73944e0410008d4b50",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 51,
+        "line_result_json": null
+      },
+      {
+        "index": 13,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "014-p003-s02",
+        "system_id": "p003-s02",
+        "http_status": 200,
+        "wall_s": 1.4092,
+        "elapsed_ms": null,
+        "line_result_sha256": "19cee749b8993a4c19d0491b22c5afed9d3bfacb843e7b88fc9ce5edb2979588",
+        "expected_line_result_sha256": "19cee749b8993a4c19d0491b22c5afed9d3bfacb843e7b88fc9ce5edb2979588",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 80,
+        "line_result_json": null
+      },
+      {
+        "index": 14,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "015-p003-s03",
+        "system_id": "p003-s03",
+        "http_status": 200,
+        "wall_s": 1.2487,
+        "elapsed_ms": null,
+        "line_result_sha256": "b7ffba32648501032000ce4c4adf8656159a029dd1f8aa0906695f7dbc98a858",
+        "expected_line_result_sha256": "b7ffba32648501032000ce4c4adf8656159a029dd1f8aa0906695f7dbc98a858",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 80,
+        "line_result_json": null
+      },
+      {
+        "index": 15,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "016-p003-s04",
+        "system_id": "p003-s04",
+        "http_status": 200,
+        "wall_s": 1.2467,
+        "elapsed_ms": null,
+        "line_result_sha256": "01c236867f9f2919e6561586febb4d24bfb78a5ef5b63958d6f3ec56aeb34062",
+        "expected_line_result_sha256": "01c236867f9f2919e6561586febb4d24bfb78a5ef5b63958d6f3ec56aeb34062",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 80,
+        "line_result_json": null
+      },
+      {
+        "index": 16,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "017-p004-s01",
+        "system_id": "p004-s01",
+        "http_status": 200,
+        "wall_s": 1.1539,
+        "elapsed_ms": null,
+        "line_result_sha256": "c054a05d5054ac2133655c33d3163eefe68da2fcb5b82d0c16a31658c08314d1",
+        "expected_line_result_sha256": "c054a05d5054ac2133655c33d3163eefe68da2fcb5b82d0c16a31658c08314d1",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 61,
+        "line_result_json": null
+      },
+      {
+        "index": 17,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "018-p004-s02",
+        "system_id": "p004-s02",
+        "http_status": 200,
+        "wall_s": 1.4035,
+        "elapsed_ms": null,
+        "line_result_sha256": "819ec44eb98eb86923c484bbab77c4083d1b5dccb5e45185e302a86c613a6ee5",
+        "expected_line_result_sha256": "819ec44eb98eb86923c484bbab77c4083d1b5dccb5e45185e302a86c613a6ee5",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 99,
+        "line_result_json": null
+      },
+      {
+        "index": 18,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "019-p004-s03",
+        "system_id": "p004-s03",
+        "http_status": 200,
+        "wall_s": 0.9279,
+        "elapsed_ms": null,
+        "line_result_sha256": "d69086bd614f35feca64d64cce36e9f305dcf1ba24c8e4a81519c379a1c73df4",
+        "expected_line_result_sha256": "d69086bd614f35feca64d64cce36e9f305dcf1ba24c8e4a81519c379a1c73df4",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 55,
+        "line_result_json": null
+      },
+      {
+        "index": 19,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "020-p004-s04",
+        "system_id": "p004-s04",
+        "http_status": 200,
+        "wall_s": 1.1428,
+        "elapsed_ms": null,
+        "line_result_sha256": "a6fdb20b0c99b9c3198e1acb2d8bcd67896eafed5090654942d5ded54362e4ca",
+        "expected_line_result_sha256": "a6fdb20b0c99b9c3198e1acb2d8bcd67896eafed5090654942d5ded54362e4ca",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 50,
+        "line_result_json": null
+      },
+      {
+        "index": 20,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "021-p005-s01",
+        "system_id": "p005-s01",
+        "http_status": 200,
+        "wall_s": 1.1411,
+        "elapsed_ms": null,
+        "line_result_sha256": "d3516fa21ff3712431115320ae23b5290ef223ebdf82fded826141130a6e4c25",
+        "expected_line_result_sha256": "d3516fa21ff3712431115320ae23b5290ef223ebdf82fded826141130a6e4c25",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 49,
+        "line_result_json": null
+      },
+      {
+        "index": 21,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "022-p005-s02",
+        "system_id": "p005-s02",
+        "http_status": 200,
+        "wall_s": 0.9906,
+        "elapsed_ms": null,
+        "line_result_sha256": "4fa030b5e6a0d373fe89e04b2c7be93284bd1ae335e2faebafe691c4719ab51d",
+        "expected_line_result_sha256": "4fa030b5e6a0d373fe89e04b2c7be93284bd1ae335e2faebafe691c4719ab51d",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 32,
+        "line_result_json": null
+      },
+      {
+        "index": 22,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "023-p005-s03",
+        "system_id": "p005-s03",
+        "http_status": 200,
+        "wall_s": 1.0279,
+        "elapsed_ms": null,
+        "line_result_sha256": "e21650a887134265940d709f77f8b1a77570f8487090b7cbc64eb5469ecc898a",
+        "expected_line_result_sha256": "e21650a887134265940d709f77f8b1a77570f8487090b7cbc64eb5469ecc898a",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 37,
+        "line_result_json": null
+      },
+      {
+        "index": 23,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "024-p005-s04",
+        "system_id": "p005-s04",
+        "http_status": 200,
+        "wall_s": 1.1257,
+        "elapsed_ms": null,
+        "line_result_sha256": "59a66c39f9f134c0d2090ffbb466a9dd316b68be9dceb9be4a72284f550b5bc7",
+        "expected_line_result_sha256": "59a66c39f9f134c0d2090ffbb466a9dd316b68be9dceb9be4a72284f550b5bc7",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 29,
+        "line_result_json": null
+      },
+      {
+        "index": 24,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "025-p006-s01",
+        "system_id": "p006-s01",
+        "http_status": 200,
+        "wall_s": 1.1921,
+        "elapsed_ms": null,
+        "line_result_sha256": "b1d337685e05d2cd52b64c9ffa945ffc402aae4de585c1714ebf43d3c70ee55d",
+        "expected_line_result_sha256": "b1d337685e05d2cd52b64c9ffa945ffc402aae4de585c1714ebf43d3c70ee55d",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 25,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "026-p006-s02",
+        "system_id": "p006-s02",
+        "http_status": 200,
+        "wall_s": 1.1721,
+        "elapsed_ms": null,
+        "line_result_sha256": "a5e6e54e3b694ce7ced0adb27de450050c99872dd83772d59f9818b75ae8e5fe",
+        "expected_line_result_sha256": "a5e6e54e3b694ce7ced0adb27de450050c99872dd83772d59f9818b75ae8e5fe",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 42,
+        "line_result_json": null
+      },
+      {
+        "index": 26,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "027-p006-s03",
+        "system_id": "p006-s03",
+        "http_status": 200,
+        "wall_s": 1.1533,
+        "elapsed_ms": null,
+        "line_result_sha256": "4e73e671d48920da139070c46220b79578dbd0895e8d12e1254d333b9df8014f",
+        "expected_line_result_sha256": "4e73e671d48920da139070c46220b79578dbd0895e8d12e1254d333b9df8014f",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 44,
+        "line_result_json": null
+      },
+      {
+        "index": 27,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "028-p006-s04",
+        "system_id": "p006-s04",
+        "http_status": 200,
+        "wall_s": 1.0024,
+        "elapsed_ms": null,
+        "line_result_sha256": "d9cb647bea27bc66a8158a15206ab07cdc53f30cf19c2106d2278a9ccd612d76",
+        "expected_line_result_sha256": "d9cb647bea27bc66a8158a15206ab07cdc53f30cf19c2106d2278a9ccd612d76",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 28,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "029-p007-s01",
+        "system_id": "p007-s01",
+        "http_status": 200,
+        "wall_s": 1.0017,
+        "elapsed_ms": null,
+        "line_result_sha256": "dcdee8438358d9f2bd39749c3847c105d32d68f2d4803ae31f943f7b81c062e6",
+        "expected_line_result_sha256": "dcdee8438358d9f2bd39749c3847c105d32d68f2d4803ae31f943f7b81c062e6",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 45,
+        "line_result_json": null
+      },
+      {
+        "index": 29,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "030-p007-s02",
+        "system_id": "p007-s02",
+        "http_status": 200,
+        "wall_s": 1.2274,
+        "elapsed_ms": null,
+        "line_result_sha256": "62ab6cdad72c39ba77be22802c38620cb4616340c8b849414ac875e6402745f7",
+        "expected_line_result_sha256": "62ab6cdad72c39ba77be22802c38620cb4616340c8b849414ac875e6402745f7",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 33,
+        "line_result_json": null
+      },
+      {
+        "index": 30,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "031-p007-s03",
+        "system_id": "p007-s03",
+        "http_status": 200,
+        "wall_s": 1.394,
+        "elapsed_ms": null,
+        "line_result_sha256": "13efbe43ebd745cad153909d0e4e498d5748d25068dc55bb47a14e00b95de94b",
+        "expected_line_result_sha256": "13efbe43ebd745cad153909d0e4e498d5748d25068dc55bb47a14e00b95de94b",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 41,
+        "line_result_json": null
+      },
+      {
+        "index": 31,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "032-p007-s04",
+        "system_id": "p007-s04",
+        "http_status": 200,
+        "wall_s": 1.1267,
+        "elapsed_ms": null,
+        "line_result_sha256": "8c15a77a4d2520f06a3a47db442da01d359bd0525e507da20ee3f34e3ab9870d",
+        "expected_line_result_sha256": "8c15a77a4d2520f06a3a47db442da01d359bd0525e507da20ee3f34e3ab9870d",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 29,
+        "line_result_json": null
+      },
+      {
+        "index": 32,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "033-p008-s01",
+        "system_id": "p008-s01",
+        "http_status": 200,
+        "wall_s": 1.3044,
+        "elapsed_ms": null,
+        "line_result_sha256": "e0b5b582e58ba1a64f0c3db7118e7c5162e79b9e2d9cbed858beb64b952033a6",
+        "expected_line_result_sha256": "e0b5b582e58ba1a64f0c3db7118e7c5162e79b9e2d9cbed858beb64b952033a6",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 33,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "034-p008-s02",
+        "system_id": "p008-s02",
+        "http_status": 200,
+        "wall_s": 1.19,
+        "elapsed_ms": null,
+        "line_result_sha256": "d723969f8440cf5f3f8bf0261219599f70064d93a194798882e6139533f6f3bb",
+        "expected_line_result_sha256": "d723969f8440cf5f3f8bf0261219599f70064d93a194798882e6139533f6f3bb",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 34,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "035-p008-s03",
+        "system_id": "p008-s03",
+        "http_status": 200,
+        "wall_s": 1.5602,
+        "elapsed_ms": null,
+        "line_result_sha256": "1191d151c6667076da855ea5f219e013324ce3ee0e472eb80e79a40293dd1f83",
+        "expected_line_result_sha256": "1191d151c6667076da855ea5f219e013324ce3ee0e472eb80e79a40293dd1f83",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 35,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "036-p008-s04",
+        "system_id": "p008-s04",
+        "http_status": 200,
+        "wall_s": 1.1972,
+        "elapsed_ms": null,
+        "line_result_sha256": "80ce963477d334a180468826f3812d734b0e3997807ac5abb9f5bebf10d3efd2",
+        "expected_line_result_sha256": "80ce963477d334a180468826f3812d734b0e3997807ac5abb9f5bebf10d3efd2",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 36,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "037-p009-s01",
+        "system_id": "p009-s01",
+        "http_status": 200,
+        "wall_s": 1.1818,
+        "elapsed_ms": null,
+        "line_result_sha256": "f8fd1b5625904eae693b696a613ba0831ea4bb1f7d7b99c37821b25f4ae856ac",
+        "expected_line_result_sha256": "f8fd1b5625904eae693b696a613ba0831ea4bb1f7d7b99c37821b25f4ae856ac",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 37,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "038-p009-s02",
+        "system_id": "p009-s02",
+        "http_status": 200,
+        "wall_s": 1.1908,
+        "elapsed_ms": null,
+        "line_result_sha256": "94b6bfba57db0e36fa23d1d208b5a2a803edf8cc3f10f734c55fc1d8aa15e36c",
+        "expected_line_result_sha256": "94b6bfba57db0e36fa23d1d208b5a2a803edf8cc3f10f734c55fc1d8aa15e36c",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 38,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "039-p009-s03",
+        "system_id": "p009-s03",
+        "http_status": 200,
+        "wall_s": 1.3178,
+        "elapsed_ms": null,
+        "line_result_sha256": "0d6936300616b5c964c98e50393cbaa08e9ac2dd4454fa984cfccd674ce410ad",
+        "expected_line_result_sha256": "0d6936300616b5c964c98e50393cbaa08e9ac2dd4454fa984cfccd674ce410ad",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 39,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "040-p009-s04",
+        "system_id": "p009-s04",
+        "http_status": 200,
+        "wall_s": 1.1784,
+        "elapsed_ms": null,
+        "line_result_sha256": "a83faa8da54c3a2e211ea1e723de7c80eef540c1201f362a67e18e81a1b4d3d6",
+        "expected_line_result_sha256": "a83faa8da54c3a2e211ea1e723de7c80eef540c1201f362a67e18e81a1b4d3d6",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 45,
+        "line_result_json": null
+      },
+      {
+        "index": 40,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "041-p010-s01",
+        "system_id": "p010-s01",
+        "http_status": 200,
+        "wall_s": 1.0735,
+        "elapsed_ms": null,
+        "line_result_sha256": "b437d8d53c18d5c998ce3ba5065bca3627b6611559c5b015ffdba7671f778476",
+        "expected_line_result_sha256": "b437d8d53c18d5c998ce3ba5065bca3627b6611559c5b015ffdba7671f778476",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 41,
+        "line_result_json": null
+      },
+      {
+        "index": 41,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "042-p010-s02",
+        "system_id": "p010-s02",
+        "http_status": 200,
+        "wall_s": 0.7754,
+        "elapsed_ms": null,
+        "line_result_sha256": "4a0b5980b1a6898b235d238b2a6dc2f3116ea53a4c17a6d1090bd73e953b10c0",
+        "expected_line_result_sha256": "4a0b5980b1a6898b235d238b2a6dc2f3116ea53a4c17a6d1090bd73e953b10c0",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 18,
+        "line_result_json": null
+      },
+      {
+        "index": 42,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "043-p010-s03",
+        "system_id": "p010-s03",
+        "http_status": 200,
+        "wall_s": 0.8987,
+        "elapsed_ms": null,
+        "line_result_sha256": "f2506a9b3db6e2d871a31c7b3fb766f7c30da4f409a45ee8c202ffc6768e9f24",
+        "expected_line_result_sha256": "f2506a9b3db6e2d871a31c7b3fb766f7c30da4f409a45ee8c202ffc6768e9f24",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 27,
+        "line_result_json": null
+      },
+      {
+        "index": 43,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "044-p010-s04",
+        "system_id": "p010-s04",
+        "http_status": 200,
+        "wall_s": 0.9255,
+        "elapsed_ms": null,
+        "line_result_sha256": "1d042523580c2df7f6e22667dea60b4165cd1ee8f5fcd267440ff0b6d09f8e75",
+        "expected_line_result_sha256": "1d042523580c2df7f6e22667dea60b4165cd1ee8f5fcd267440ff0b6d09f8e75",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 25,
+        "line_result_json": null
+      },
+      {
+        "index": 44,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "045-p010-s05",
+        "system_id": "p010-s05",
+        "http_status": 200,
+        "wall_s": 1.0431,
+        "elapsed_ms": null,
+        "line_result_sha256": "97de6eee3136de25c6767869edd3f3db9704287dd1485da21b3df034b30ce8b8",
+        "expected_line_result_sha256": "97de6eee3136de25c6767869edd3f3db9704287dd1485da21b3df034b30ce8b8",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 32,
+        "line_result_json": null
+      },
+      {
+        "index": 45,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "046-p011-s01",
+        "system_id": "p011-s01",
+        "http_status": 200,
+        "wall_s": 1.032,
+        "elapsed_ms": null,
+        "line_result_sha256": "546cafb18c03ec28cb33e0d2f8e6b80a7b3a12775f2a4f192077dd3dd32b0240",
+        "expected_line_result_sha256": "546cafb18c03ec28cb33e0d2f8e6b80a7b3a12775f2a4f192077dd3dd32b0240",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 34,
+        "line_result_json": null
+      },
+      {
+        "index": 46,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "047-p011-s02",
+        "system_id": "p011-s02",
+        "http_status": 200,
+        "wall_s": 0.8477,
+        "elapsed_ms": null,
+        "line_result_sha256": "f88a84d04691e85e9478b998839ac62752f5be2caeb8423d09e60e9a4fe08019",
+        "expected_line_result_sha256": "f88a84d04691e85e9478b998839ac62752f5be2caeb8423d09e60e9a4fe08019",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 40,
+        "line_result_json": null
+      },
+      {
+        "index": 47,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "048-p011-s03",
+        "system_id": "p011-s03",
+        "http_status": 200,
+        "wall_s": 0.8679,
+        "elapsed_ms": null,
+        "line_result_sha256": "8f7b7bc84e0dc11d67aff6257ac99eabad16ff4f3858df05768e88e4f2aab7dd",
+        "expected_line_result_sha256": "8f7b7bc84e0dc11d67aff6257ac99eabad16ff4f3858df05768e88e4f2aab7dd",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 60,
+        "line_result_json": null
+      },
+      {
+        "index": 48,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "049-p011-s04",
+        "system_id": "p011-s04",
+        "http_status": 200,
+        "wall_s": 1.033,
+        "elapsed_ms": null,
+        "line_result_sha256": "10dd2e04d4b9bf2c264827baf04cb5d6fc46878f62c57504dfd46d38cda18c56",
+        "expected_line_result_sha256": "10dd2e04d4b9bf2c264827baf04cb5d6fc46878f62c57504dfd46d38cda18c56",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 57,
+        "line_result_json": null
+      },
+      {
+        "index": 49,
+        "input_directory": "app-request-capture-r204",
+        "prefix": "050-p011-s05",
+        "system_id": "p011-s05",
+        "http_status": 200,
+        "wall_s": 0.9787,
+        "elapsed_ms": null,
+        "line_result_sha256": "2c51c75b66a2c76fef682555cf6d68e23a5da82773546919fe3b1dd73f181220",
+        "expected_line_result_sha256": "2c51c75b66a2c76fef682555cf6d68e23a5da82773546919fe3b1dd73f181220",
+        "same_as_captured_response": true,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 45,
+        "line_result_json": null
+      },
+      {
+        "index": 50,
+        "input_directory": "app-request-capture-ipad-p8-15",
+        "prefix": "023-p012-s01",
+        "system_id": "p012-s01",
+        "http_status": 200,
+        "wall_s": 1.2101,
+        "elapsed_ms": null,
+        "line_result_sha256": "d2571c5d204bbdd8a312f72149ff701e7eaa101454e5007eb5c4a073f9c69e28",
+        "expected_line_result_sha256": "368ff910d0cf7b30ce7ca4872ef74ec389a86a43ab62392b3512b4af1e45842e",
+        "same_as_captured_response": false,
+        "time": {
+          "beats": 2,
+          "beat_type": 4
+        },
+        "time_uncertainties": [
+          "sem-time-inherited-001"
+        ],
+        "missing_fields": {
+          "duration": [],
+          "onset": [],
+          "type": [],
+          "voice": []
+        },
+        "event_count": 41,
+        "line_result_json": "{\n  \"schema_version\": \"recognition.line_result/1.1\",\n  \"system_id\": \"p012-s01\",\n  \"crop_sha256\": \"e1fd0494267730766d9376251d9cd50884654adf37274a4bfaeb97760fc4e65c\",\n  \"model_id\": \"copisteria/copista-28m+v12-geometry\",\n  \"model_version\": \"v12\",\n  \"prompt_version\": \"no-llm-prompt/v2.3-v12-s1-adapter\",\n  \"coordinate_space\": \"line_crop_normalized\",\n  \"clef\": {\n    \"sign\": \"G\",\n    \"line\": 2,\n    \"octave_change\": 0\n  },\n  \"key\": {\n    \"fifths\": 0,\n    \"mode\": null\n  },\n  \"time\": {\n    \"beats\": 2,\n    \"beat_type\": 4\n  },\n  \"measures\": [\n    {\n      \"number\": 1,\n      \"barline_end\": \"single\",\n      \"attributes\": {\n        \"clef\": {\n          \"sign\": \"G\",\n          \"line\": 2,\n          \"octave_change\": 0\n        },\n        \"key\": {\n          \"fifths\": 0,\n          \"mode\": null\n        },\n        \"time\": {\n          \"beats\": 2,\n          \"beat_type\": 4\n        }\n      },\n      \"events\": [\n        {\n          \"id\": \"n001\",\n          \"kind\": \"note\",\n          \"step\": \"F\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.064916,\n            0.454259,\n            0.073866,\n            0.503785\n          ],\n          \"confidence\": 0.995\n        },\n        {\n          \"id\": \"n002\",\n          \"kind\": \"note\",\n          \"step\": \"E\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.090084,\n            0.476972,\n            0.099958,\n            0.528076\n          ],\n          \"confidence\": 0.6\n        },\n        {\n          \"id\": \"n003\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"2/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.117143,\n            0.500631,\n            0.126345,\n            0.55205\n          ],\n          \"confidence\": 0.997\n        },\n        {\n          \"id\": \"n005\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.156387,\n            0.500631,\n            0.165336,\n            0.551735\n          ],\n          \"confidence\": 0.992\n        },\n        {\n          \"id\": \"n004\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 1,\n          \"octave\": 5,\n          \"duration\": \"0\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": true,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.145042,\n            0.521136,\n            0.150882,\n            0.559621\n          ],\n          \"confidence\": 0.968\n        },\n        {\n          \"id\": \"n007\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"4/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.19542,\n            0.500946,\n            0.204496,\n            0.55142\n          ],\n          \"confidence\": 0.997\n        },\n        {\n          \"id\": \"n006\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"0\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": true,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"4/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.183908,\n            0.523028,\n            0.19042,\n            0.562145\n          ],\n          \"confidence\": 0.834\n        },\n        {\n          \"id\": \"n009\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/3\",\n          \"tie\": {\n            \"start\": true,\n            \"stop\": false\n          },\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.234832,\n            0.500631,\n            0.243613,\n            0.551104\n          ],\n          \"confidence\": 0.997\n        },\n        {\n          \"id\": \"n008\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"0\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": true,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.222857,\n            0.521767,\n            0.22958,\n            0.562776\n          ],\n          \"confidence\": 0.976\n        }\n      ],\n      \"texts\": [],\n      \"unknown_symbols\": [],\n      \"warnings\": [\n        \"v12_raw_field_projection\",\n        \"rhythm_semantics_detector_candidates\",\n        \"three_unbracketed_marks_group_three_main_eighth_notes_as_3:2_between_grace_notes\",\n        \"time_signature_inherited_from_previous_detected_system\",\n        \"key_signature_inherited_from_previous_detected_system\",\n        \"tie_endpoints_projected_from_isolated_raw_curve_geometry\"\n      ]\n    },\n    {\n      \"number\": 2,\n      \"barline_end\": \"single\",\n      \"attributes\": null,\n      \"events\": [\n        {\n          \"id\": \"n010\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"2\",\n          \"type\": \"half\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": {\n            \"start\": false,\n            \"stop\": true\n          },\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.28895,\n            0.498738,\n            0.298277,\n            0.551104\n          ],\n          \"confidence\": 0.997\n        }\n      ],\n      \"texts\": [],\n      \"unknown_symbols\": [],\n      \"warnings\": [\n        \"v12_raw_field_projection\",\n        \"rhythm_semantics_detector_candidates\",\n        \"time_signature_inherited_from_previous_detected_system\",\n        \"key_signature_inherited_from_previous_detected_system\",\n        \"tie_endpoints_projected_from_isolated_raw_curve_geometry\"\n      ]\n    },\n    {\n      \"number\": 3,\n      \"barline_end\": \"single\",\n      \"attributes\": null,\n      \"events\": [\n        {\n          \"id\": \"n011\",\n          \"kind\": \"note\",\n          \"step\": \"F\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.374748,\n            0.291798,\n            0.383571,\n            0.343218\n          ],\n          \"confidence\": 0.998\n        },\n        {\n          \"id\": \"n012\",\n          \"kind\": \"note\",\n          \"step\": \"E\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.399244,\n            0.317035,\n            0.408235,\n            0.363722\n          ],\n          \"confidence\": 0.961\n        },\n        {\n          \"id\": \"n013\",\n          \"kind\": \"note\",\n          \"step\": \"D\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"2/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.424076,\n            0.339117,\n            0.433025,\n            0.389274\n          ],\n          \"confidence\": 0.998\n        },\n        {\n          \"id\": \"n014\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.449832,\n            0.360568,\n            0.458908,\n            0.413249\n          ],\n          \"confidence\": 0.977\n        },\n        {\n          \"id\": \"n015\",\n          \"kind\": \"note\",\n          \"step\": \"B\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"4/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.474034,\n            0.388644,\n            0.483445,\n            0.433438\n          ],\n          \"confidence\": 0.716\n        },\n        {\n          \"id\": \"n016\",\n          \"kind\": \"note\",\n          \"step\": \"G\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/3\",\n          \"type\": \"eighth\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.499202,\n            0.430915,\n            0.508319,\n            0.482334\n          ],\n          \"confidence\": 0.998\n        }\n      ],\n      \"texts\": [],\n      \"unknown_symbols\": [],\n      \"warnings\": [\n        \"v12_raw_field_projection\",\n        \"rhythm_semantics_detector_candidates\",\n        \"triplet_duration_and_voice_reconciled_from_printed_3_beam_groups_and_meter\",\n        \"time_signature_inherited_from_previous_detected_system\",\n        \"key_signature_inherited_from_previous_detected_system\"\n      ]\n    },\n    {\n      \"number\": 4,\n      \"barline_end\": \"single\",\n      \"attributes\": null,\n      \"events\": [\n        {\n          \"id\": \"n017\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.560924,\n            0.407886,\n            0.569916,\n            0.459306\n          ],\n          \"confidence\": 0.552\n        },\n        {\n          \"id\": \"n018\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 3,\n          \"duration\": \"2\",\n          \"type\": \"half\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"2\",\n          \"staff\": 1,\n          \"onset\": \"0\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": null,\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.559916,\n            0.731546,\n            0.569286,\n            0.782965\n          ],\n          \"confidence\": 0.917\n        },\n        {\n          \"id\": \"n019\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.577521,\n            0.411356,\n            0.585924,\n            0.455205\n          ],\n          \"confidence\": 0.715\n        },\n        {\n          \"id\": \"n020\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/6\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.594958,\n            0.408202,\n            0.603908,\n            0.458675\n          ],\n          \"confidence\": 0.642\n        },\n        {\n          \"id\": \"n021\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/4\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.612563,\n            0.407256,\n            0.621471,\n            0.456151\n          ],\n          \"confidence\": 0.623\n        },\n        {\n          \"id\": \"n022\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.63042,\n            0.411041,\n            0.638277,\n            0.455205\n          ],\n          \"confidence\": 0.788\n        },\n        {\n          \"id\": \"n023\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.646429,\n            0.40694,\n            0.65521,\n            0.457413\n          ],\n          \"confidence\": 0.78\n        },\n        {\n          \"id\": \"n024\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1/2\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.665042,\n            0.408202,\n            0.673487,\n            0.458991\n          ],\n          \"confidence\": 0.211\n        },\n        {\n          \"id\": \"n025\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"7/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.681807,\n            0.411672,\n            0.689748,\n            0.455521\n          ],\n          \"confidence\": 0.858\n        },\n        {\n          \"id\": \"n026\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"2/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.700042,\n            0.407256,\n            0.708866,\n            0.460252\n          ],\n          \"confidence\": 0.37\n        },\n        {\n          \"id\": \"n027\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"3/4\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.717311,\n            0.407256,\n            0.726345,\n            0.459621\n          ],\n          \"confidence\": 0.78\n        },\n        {\n          \"id\": \"n028\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/6\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.73458,\n            0.411987,\n            0.742143,\n            0.455205\n          ],\n          \"confidence\": 0.667\n        },\n        {\n          \"id\": \"n029\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"11/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.752269,\n            0.406625,\n            0.761513,\n            0.457413\n          ],\n          \"confidence\": 0.741\n        },\n        {\n          \"id\": \"n030\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"1\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.76958,\n            0.407886,\n            0.77895,\n            0.458675\n          ],\n          \"confidence\": 0.531\n        },\n        {\n          \"id\": \"n031\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"13/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.787437,\n            0.410095,\n            0.795756,\n            0.456782\n          ],\n          \"confidence\": 0.78\n        },\n        {\n          \"id\": \"n032\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"7/6\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.803403,\n            0.408517,\n            0.812815,\n            0.458675\n          ],\n          \"confidence\": 0.586\n        },\n        {\n          \"id\": \"n033\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/4\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.821891,\n            0.406625,\n            0.831303,\n            0.456782\n          ],\n          \"confidence\": 0.444\n        },\n        {\n          \"id\": \"n034\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"4/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.83979,\n            0.411356,\n            0.848487,\n            0.455836\n          ],\n          \"confidence\": 0.783\n        },\n        {\n          \"id\": \"n035\",\n          \"kind\": \"note\",\n          \"step\": \"A\",\n          \"alter\": 0,\n          \"octave\": 5,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"17/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.856303,\n            0.407256,\n            0.865,\n            0.458675\n          ],\n          \"confidence\": 0.243\n        },\n        {\n          \"id\": \"n036\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"3/2\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.874748,\n            0.360252,\n            0.883697,\n            0.411672\n          ],\n          \"confidence\": 0.596\n        },\n        {\n          \"id\": \"n037\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"19/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.892479,\n            0.364038,\n            0.901008,\n            0.408202\n          ],\n          \"confidence\": 0.462\n        },\n        {\n          \"id\": \"n038\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"5/3\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.908824,\n            0.360883,\n            0.917521,\n            0.411987\n          ],\n          \"confidence\": 0.654\n        },\n        {\n          \"id\": \"n039\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"7/4\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.927143,\n            0.359937,\n            0.93605,\n            0.412303\n          ],\n          \"confidence\": 0.773\n        },\n        {\n          \"id\": \"n040\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"11/6\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.945084,\n            0.364353,\n            0.953655,\n            0.408833\n          ],\n          \"confidence\": 0.703\n        },\n        {\n          \"id\": \"n041\",\n          \"kind\": \"note\",\n          \"step\": \"C\",\n          \"alter\": 0,\n          \"octave\": 6,\n          \"duration\": \"1/12\",\n          \"type\": \"32nd\",\n          \"dots\": 0,\n          \"rest\": false,\n          \"grace\": false,\n          \"voice\": \"1\",\n          \"staff\": 1,\n          \"onset\": \"23/12\",\n          \"tie\": null,\n          \"slur\": null,\n          \"tuplet\": {\n            \"actual\": 3,\n            \"normal\": 2\n          },\n          \"notehead\": null,\n          \"finger_left\": null,\n          \"finger_right\": null,\n          \"tech\": null,\n          \"bbox\": [\n            0.961092,\n            0.360883,\n            0.970126,\n            0.411356\n          ],\n          \"confidence\": 0.711\n        }\n      ],\n      \"texts\": [],\n      \"unknown_symbols\": [],\n      \"warnings\": [\n        \"v12_raw_field_projection\",\n        \"rhythm_semantics_detector_candidates\",\n        \"triplet_short_note_groups_reconciled_from_three_bar_ink_and_raw_lower_voice_clock\",\n        \"missing_trailing_measure_frame_recovered_from_two_raw_barlines\",\n        \"time_signature_inherited_from_previous_detected_system\",\n        \"key_signature_inherited_from_previous_detected_system\"\n      ]\n    }\n  ],\n  \"uncertainties\": [\n    {\n      \"id\": \"u024\",\n      \"measure\": 0,\n      \"event_id\": \"n024\",\n      \"bbox\": [\n        0.665042,\n        0.408202,\n        0.673487,\n        0.458991\n      ],\n      \"reason\": \"v12 review flag: low_conf\",\n      \"kind\": \"ambiguous\"\n    },\n    {\n      \"id\": \"u035\",\n      \"measure\": 0,\n      \"event_id\": \"n035\",\n      \"bbox\": [\n        0.856303,\n        0.407256,\n        0.865,\n        0.458675\n      ],\n      \"reason\": \"v12 review flag: low_conf\",\n      \"kind\": \"ambiguous\"\n    },\n    {\n      \"id\": \"sem-missing-001\",\n      \"measure\": null,\n      \"event_id\": \"n012\",\n      \"bbox\": [\n        0.399244,\n        0.317035,\n        0.408235,\n        0.363722\n      ],\n      \"reason\": \"v12 raw note row missing; triplet duration and voice derived from printed 3 label and complete beam group with printed or inherited meter\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-002\",\n      \"measure\": null,\n      \"event_id\": \"n015\",\n      \"bbox\": [\n        0.474034,\n        0.388644,\n        0.483445,\n        0.433438\n      ],\n      \"reason\": \"v12 raw note row missing; triplet duration and voice derived from printed 3 label and complete beam group with printed or inherited meter\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-003\",\n      \"measure\": null,\n      \"event_id\": \"n019\",\n      \"bbox\": [\n        0.577521,\n        0.411356,\n        0.585924,\n        0.455205\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-004\",\n      \"measure\": null,\n      \"event_id\": \"n022\",\n      \"bbox\": [\n        0.63042,\n        0.411041,\n        0.638277,\n        0.455205\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-005\",\n      \"measure\": null,\n      \"event_id\": \"n025\",\n      \"bbox\": [\n        0.681807,\n        0.411672,\n        0.689748,\n        0.455521\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-006\",\n      \"measure\": null,\n      \"event_id\": \"n028\",\n      \"bbox\": [\n        0.73458,\n        0.411987,\n        0.742143,\n        0.455205\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-007\",\n      \"measure\": null,\n      \"event_id\": \"n031\",\n      \"bbox\": [\n        0.787437,\n        0.410095,\n        0.795756,\n        0.456782\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-008\",\n      \"measure\": null,\n      \"event_id\": \"n034\",\n      \"bbox\": [\n        0.83979,\n        0.411356,\n        0.848487,\n        0.455836\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-009\",\n      \"measure\": null,\n      \"event_id\": \"n037\",\n      \"bbox\": [\n        0.892479,\n        0.364038,\n        0.901008,\n        0.408202\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-missing-010\",\n      \"measure\": null,\n      \"event_id\": \"n040\",\n      \"bbox\": [\n        0.945084,\n        0.364353,\n        0.953655,\n        0.408833\n      ],\n      \"reason\": \"v12 raw note row missing; eight pixel-verified three-bar beam groups with one high-confidence printed 3 each, three single-note columns per group, all same upper voice, and the independent raw-backed lower half-note clock establish 32nd type, voice and 3:2 duration (1/12 quarter); raw row itself remains absent\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-bare-three-grace-triplet-interpretation-001\",\n      \"kind\": \"ambiguous\",\n      \"measure\": 1,\n      \"event_id\": null,\n      \"bbox\": null,\n      \"reason\": \"three printed 3 numerals have no visible bracket and sit over three main flagged eighths that follow small downward-stem grace notes; the leading sharp sign attaches to the first small note, which is not a rest. The three main eighths are read as a 3:2 group (1/3 quarter each) after the separate bracketed eighth triplet; grace notes consume zero time. This grouping is an evidence-based inference from pixel glyphs and the two-quarter measure structure, not a bracketed marking; no meter was inferred or rewritten\"\n    },\n    {\n      \"id\": \"sem-time-inherited-001\",\n      \"measure\": 1,\n      \"event_id\": null,\n      \"bbox\": null,\n      \"reason\": \"time signature not printed in this crop; inherited the preceding detected 2/4 meter\",\n      \"kind\": \"missing_evidence\"\n    },\n    {\n      \"id\": \"sem-key-inherited-001\",\n      \"measure\": 1,\n      \"event_id\": null,\n      \"bbox\": null,\n      \"reason\": \"key signature not printed in this crop; inherited the preceding detected key\",\n      \"kind\": \"missing_evidence\"\n    }\n  ],\n  \"observations\": []\n}\n"
+      }
+    ]
+  },
+  "product_changed": false,
+  "acceptance_claimed": false
+}

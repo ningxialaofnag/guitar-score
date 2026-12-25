@@ -1,0 +1,90 @@
+{
+  "schema": "d053.slice151.p13-context-replay-audit/1.0",
+  "summary_sha256": "f3f07f535752d5cec6f46a283d3867a3ce1697236a687819a9ce59748b2b814a",
+  "checks_total": 20,
+  "checks_passed": 20,
+  "all_pass": true,
+  "checks": [
+    {
+      "check": "schema",
+      "pass": true
+    },
+    {
+      "check": "history_50",
+      "pass": true
+    },
+    {
+      "check": "history_all_match_r204",
+      "pass": true
+    },
+    {
+      "check": "history_last_prefix",
+      "pass": true
+    },
+    {
+      "check": "history_last_inherited",
+      "pass": true
+    },
+    {
+      "check": "baseline_exact_real_capture",
+      "pass": true
+    },
+    {
+      "check": "baseline_hash_real_capture",
+      "pass": true
+    },
+    {
+      "check": "baseline_fallback_4_4",
+      "pass": true
+    },
+    {
+      "check": "baseline_missing_fields",
+      "pass": true
+    },
+    {
+      "check": "controlled_changed",
+      "pass": true
+    },
+    {
+      "check": "controlled_inherited_2_4",
+      "pass": true
+    },
+    {
+      "check": "controlled_no_missing",
+      "pass": true
+    },
+    {
+      "check": "both_41_events",
+      "pass": true
+    },
+    {
+      "check": "all_comparison_true",
+      "pass": true
+    },
+    {
+      "check": "both_runs_stderr_empty",
+      "pass": true
+    },
+    {
+      "check": "baseline_one_request",
+      "pass": true
+    },
+    {
+      "check": "controlled_51_requests",
+      "pass": true
+    },
+    {
+      "check": "controlled_history_all_match",
+      "pass": true
+    },
+    {
+      "check": "final_request_same_actual_file",
+      "pass": true
+    },
+    {
+      "check": "no_acceptance_claim",
+      "pass": true
+    }
+  ],
+  "acceptance_claimed": false
+}
