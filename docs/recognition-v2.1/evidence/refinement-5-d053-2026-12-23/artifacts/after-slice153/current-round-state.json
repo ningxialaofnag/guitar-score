@@ -1,0 +1,24 @@
+{
+  "schema": "d053.current-round-state/1.0",
+  "stage": "D-053",
+  "round": "marking-truth-source-preparation",
+  "status": "interrupted_by_user_to_save_and_reopen_window",
+  "product_changed": false,
+  "new_truth_files": [],
+  "independent_defects_added": 0,
+  "prepared_source_pages": 15,
+  "neutral_page_bands": [
+    1,
+    2
+  ],
+  "grid_overlay_pages": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "ocr_candidate_pages": 15,
+  "blind_reads_completed": [],
+  "interruption_note": "Host restarted twice while blind readers were running; no blind JSON was produced. Attempts are not evidence and must not be cited as truth.",
+  "next_step": "Start fresh independent blind readers one page at a time (p001 A/B, then p002 A/B, ...), compare, arbitrate only disagreements, freeze per-page marking truth with source-page coordinates and system/measure/span links; then audit and proceed to p003+."
+}

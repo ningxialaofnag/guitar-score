@@ -1,5 +1,15 @@
 # 新会话接手说明（2026-12-25）
 
+> **最新状态更新：2026-12-25 22:02 +0800（用户决定关掉长对话、重开窗口；已停手并落盘交接）。**
+> **D-053 仍唯一 running、未验收；本轮没有冻结任何新的完整标记真值，也没有改产品代码。**
+>
+> - **刚完成的仅是源页准备**：原 PDF（SHA `36f29a89…70b1`）已重新用 PDFKit 4× 渲染为15页2380×3368，逐页 SHA 和入口在 [源页清单](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-page-manifest.json)；同目录有第1–2页无标注阅读带、第1–4页坐标网格、15页 OCR候选及渲染/OCR脚本。**OCR候选不是真值**。
+> - **盲读尚未完成**：启动过第1–2页各两名、第3–4页各一名独立盲读员，但宿主两次重启，落盘检查没有任何完整 A/B JSON；[当前停手状态](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/current-round-state.json) 明确 `blind_reads_completed=[]`。先前子智能体的中断尝试不可当证据或真值引用。已给仍在运行的第1页A读者发消息要求停止并最多写 partial，按实际文件为准。
+> - **源页准备只读审计 10/10**：[audit-marking-source-setup.json](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/audit-marking-source-setup.json)，脚本 `audit_d053_slice153_source_setup.py`。审计只证明源页/哈希/准备物一致，不证明任何标记准确率。
+> - **下一轮从第1页标记盲读开始**：一页一页做，A/B各一名新独立读者，只读 [p001.png](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p001.png) 或同页中性裁图，不看 R204、首遍清点、OCR、另一读者；先合读、必要仲裁、冻结单页真值并审计，再依次第2–15页。**不要再同时堆8个子智能体**（这次宿主在运行中两次重启）。全部15页冻结后才开评分器/按类修复；不跳步、不开#06。
+> - 产品、旧 truth、权重、阈值、契约、路线均未改；新独立缺陷0，公开队列50，真 iPad不在手边、速度/第13页上下文遗留未变。完整本轮记录见 [README §159](recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md)。
+> - **用户要求： dialogues太长要关掉重开；后续把本文件当恢复入口，不要依赖旧对话上下文。**
+
 > **最新状态更新：2026-12-25 21:30 +0800（11:27停机后已做离线归档；用户确认家里没有iPad，只继续非真机工作；晚间盘点了 G-A 的全部符号口径）。**
 > 本文件是跨电脑接手的首选入口。接手后先读本文件，再按 `AGENTS.md`、`docs/process.md`、`docs/recognition-v2.1/REFINEMENT-PLAN.md`、`docs/feature-closure.md` 与 `docs/sidebar-progress.json` 核对；本文件下方保留 04:08 的旧交接与 DSH 稳定性备注，旧进度已过期。
 

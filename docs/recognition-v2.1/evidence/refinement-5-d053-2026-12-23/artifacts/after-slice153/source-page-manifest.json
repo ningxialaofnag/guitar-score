@@ -1,0 +1,170 @@
+{
+  "schema": "d053.marking-source-pages/1.0",
+  "created_at": "2026-12-25T22:01:53+08:00",
+  "source_pdf": "/Users/kevin/Downloads/古典吉他谱全集/彝族舞曲（杨雪霏版）.pdf",
+  "source_pdf_sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1",
+  "render": "macOS PDFKit, 4x, sRGB, white background, same source bytes rendered on this host",
+  "page_size_px": [
+    2380,
+    3368
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p001.png",
+      "sha256": "e05661c03a351dbcc455d96e480264259199296575b32b806e4ba274cd8ee9eb",
+      "bytes": 2054897,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 2,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p002.png",
+      "sha256": "084de9baabcd472815a2ad7063530c96337d31c880d1d4e608cc5f02fe2454be",
+      "bytes": 1663331,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 3,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p003.png",
+      "sha256": "91ff3c02e676961b0f8e842861bb415425f4b92ab49863e47b80e1cc6e1262c1",
+      "bytes": 1930123,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 4,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p004.png",
+      "sha256": "a35a038fcbf141d5f7ff06a6a93e116f9f069575dcdb9891095d520559dc9cb7",
+      "bytes": 2680455,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 5,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p005.png",
+      "sha256": "636ccf9ca559bd6f59eca562408146f1f279bd4dad4d5ecf20690fbed434c81b",
+      "bytes": 1983024,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 6,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p006.png",
+      "sha256": "143ddfe712e97e3e81b35171518ebe2c8e3ea87e7ff91731649727a28b482a70",
+      "bytes": 1535700,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 7,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p007.png",
+      "sha256": "19f4300402beb99179b53919699ec665297deda8bf0c18dd0854c7facdc29051",
+      "bytes": 1446390,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 8,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p008.png",
+      "sha256": "4e4879d38587eb94d72c11e990c4bf1d910f6802b61b37f09cb2403125276f2c",
+      "bytes": 1292547,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 9,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p009.png",
+      "sha256": "2cba57e0e9b85bee18b07ab60c179044d79cf207f089f84d3f07e9bda5da036d",
+      "bytes": 2233479,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 10,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p010.png",
+      "sha256": "1086ce53112094f726811f69c63c215319bb7235157d540cfb9d5a0dd752b946",
+      "bytes": 2034097,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 11,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p011.png",
+      "sha256": "39de34be086b41cfcb3007739ca3f515a204db49a0ba13d23ac038020d17acac",
+      "bytes": 1593922,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 12,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p012.png",
+      "sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+      "bytes": 2152477,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 13,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p013.png",
+      "sha256": "11046164ae9fec02984c90f2ef1f0292dcea675df4e3f224220e36c9ced2bdf0",
+      "bytes": 2386999,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 14,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p014.png",
+      "sha256": "26dc459c75aa2a78273b473b1a0ec021f3c9d42add19db32b569d3f0f884f118",
+      "bytes": 2454161,
+      "width": 2380,
+      "height": 3368
+    },
+    {
+      "page": 15,
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p015.png",
+      "sha256": "5deca6cd220888402f5af43a2ebbf8d952a92904c9a31284260596c181b437dd",
+      "bytes": 1570558,
+      "width": 2380,
+      "height": 3368
+    }
+  ],
+  "neutral_reading_bands": {
+    "page1": {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/neutral-page1-bands",
+      "crop_y": [
+        250,
+        850,
+        1450,
+        2250
+      ],
+      "band_ends": [
+        950,
+        1600,
+        2400,
+        3200
+      ]
+    },
+    "page2": {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/neutral-page2-bands",
+      "crop_y": [
+        0,
+        750,
+        1450,
+        2250
+      ],
+      "band_ends": [
+        900,
+        1600,
+        2400,
+        3200
+      ]
+    }
+  },
+  "grid_overlays": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/grid-overlays",
+  "ocr_candidates": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/ocr",
+  "purpose": "Neutral source pixels for independent blind marking reads; neither OCR nor grid overlays are ground truth.",
+  "truth_frozen": false,
+  "blind_truth_reads_completed": []
+}

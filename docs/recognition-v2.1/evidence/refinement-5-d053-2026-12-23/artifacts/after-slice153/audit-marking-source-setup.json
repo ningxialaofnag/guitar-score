@@ -1,0 +1,240 @@
+{
+  "schema": "d053.marking-source-setup-audit/1.0",
+  "checks_total": 10,
+  "checks_passed": 10,
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "source_pdf_sha256",
+      "ok": true,
+      "detail": {
+        "path": "/Users/kevin/Downloads/古典吉他谱全集/彝族舞曲（杨雪霏版）.pdf",
+        "sha256": "36f29a89b7d1cbfb741156110353855701d40c02a328da0f703181042bf370b1"
+      }
+    },
+    {
+      "name": "manifest_schema_and_unfrozen",
+      "ok": true,
+      "detail": {
+        "schema": "d053.marking-source-pages/1.0",
+        "truth_frozen": false,
+        "blind_truth_reads_completed": []
+      }
+    },
+    {
+      "name": "source_page_count_15",
+      "ok": true,
+      "detail": 15
+    },
+    {
+      "name": "all_15_rendered_pages_2380x3368_with_manifest_sha256",
+      "ok": true,
+      "detail": [
+        {
+          "page": 1,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "e05661c03a351dbcc455d96e480264259199296575b32b806e4ba274cd8ee9eb"
+        },
+        {
+          "page": 2,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "084de9baabcd472815a2ad7063530c96337d31c880d1d4e608cc5f02fe2454be"
+        },
+        {
+          "page": 3,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "91ff3c02e676961b0f8e842861bb415425f4b92ab49863e47b80e1cc6e1262c1"
+        },
+        {
+          "page": 4,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "a35a038fcbf141d5f7ff06a6a93e116f9f069575dcdb9891095d520559dc9cb7"
+        },
+        {
+          "page": 5,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "636ccf9ca559bd6f59eca562408146f1f279bd4dad4d5ecf20690fbed434c81b"
+        },
+        {
+          "page": 6,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "143ddfe712e97e3e81b35171518ebe2c8e3ea87e7ff91731649727a28b482a70"
+        },
+        {
+          "page": 7,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "19f4300402beb99179b53919699ec665297deda8bf0c18dd0854c7facdc29051"
+        },
+        {
+          "page": 8,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "4e4879d38587eb94d72c11e990c4bf1d910f6802b61b37f09cb2403125276f2c"
+        },
+        {
+          "page": 9,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "2cba57e0e9b85bee18b07ab60c179044d79cf207f089f84d3f07e9bda5da036d"
+        },
+        {
+          "page": 10,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "1086ce53112094f726811f69c63c215319bb7235157d540cfb9d5a0dd752b946"
+        },
+        {
+          "page": 11,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "39de34be086b41cfcb3007739ca3f515a204db49a0ba13d23ac038020d17acac"
+        },
+        {
+          "page": 12,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9"
+        },
+        {
+          "page": 13,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "11046164ae9fec02984c90f2ef1f0292dcea675df4e3f224220e36c9ced2bdf0"
+        },
+        {
+          "page": 14,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "26dc459c75aa2a78273b473b1a0ec021f3c9d42add19db32b569d3f0f884f118"
+        },
+        {
+          "page": 15,
+          "ok": true,
+          "size": [
+            2380,
+            3368
+          ],
+          "sha256": "5deca6cd220888402f5af43a2ebbf8d952a92904c9a31284260596c181b437dd"
+        }
+      ]
+    },
+    {
+      "name": "neutral_page1_bands_4",
+      "ok": true,
+      "detail": [
+        "p001-band1-y250-950.png",
+        "p001-band2-y850-1600.png",
+        "p001-band3-y1450-2400.png",
+        "p001-band4-y2250-3200.png"
+      ]
+    },
+    {
+      "name": "neutral_page2_bands_4",
+      "ok": true,
+      "detail": [
+        "p002-band1-y0-900.png",
+        "p002-band2-y750-1600.png",
+        "p002-band3-y1450-2400.png",
+        "p002-band4-y2250-3200.png"
+      ]
+    },
+    {
+      "name": "grid_overlays_1_4",
+      "ok": true,
+      "detail": [
+        "p001-grid.png",
+        "p002-grid.png",
+        "p003-grid.png",
+        "p004-grid.png"
+      ]
+    },
+    {
+      "name": "ocr_candidate_files_15_readable",
+      "ok": true,
+      "detail": {
+        "count": 15,
+        "candidate_rows_by_page": {
+          "1": 6,
+          "2": 2,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 1,
+          "7": 0,
+          "8": 0,
+          "9": 1,
+          "10": 2,
+          "11": 2,
+          "12": 6,
+          "13": 2,
+          "14": 1,
+          "15": 0
+        },
+        "warning": "OCR candidates are not truth and Vision missed small text in this score."
+      }
+    },
+    {
+      "name": "helper_scripts_saved",
+      "ok": true,
+      "detail": [
+        "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/render_source_pages.swift",
+        "/Users/kevin/看谱软件/guitar-score/docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/ocr_source_pages.swift"
+      ]
+    },
+    {
+      "name": "no_blind_truth_completed_at_stop",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "scope_note": "Audits preparation only, not marking truth or product recognition."
+}
