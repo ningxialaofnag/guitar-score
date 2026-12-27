@@ -1,6 +1,25 @@
 # 新会话接手说明（2026-12-25）
 
-> **最新状态（2026-12-27 19:35 +0800，D-053 全量复评 R233（truth 3377 + marking 936）完成：事件级 3377/3377、标记级 936/936（100.0000%）、held-out 493/493 + 125/125；新 P0/P1/P2=0）**
+> **最新状态（2026-12-27 20:50 +0800，D-053 全量复评 R234（truth 3377 + marking 936）完成：事件级 3377/3377、标记级 936/936（100.0000%）、held-out 493/493 + 125/125；与 R233 零输出差异；新 P0/P1/P2=0）**
+>
+> - **全量复评读数（R234）**：HEAD `fcde8d1ac`；source `919c31e7…8f1b`、release `d7e6cb64…7ba7`（50,986,976 B）；预测 = slice194 QA 独立重放 `after-slice194/audit-qa/replay63`；**事件级 3377/3377 full**（visible-full 3204、p000 173；note 3302、rest 75）；**标记级 936/936 full（100.0000%）**、18 类逐类 full=truth（other_mark 32/32、tuplet 188/188 等）；held-out 493/493 + 125/125；train 2884/2884 + 811/811；**与 R233 零差异**（63/63 line_result_json 逐字节同；observations 45、glissando 33、accidental 12、uncertainties 307、warnings 1164 不变）→ D-120 output-neutral。
+> - **已闭环**：D-120 真修并 QA PASS（slice194）→ 规则去除真生效（3,712→247,346px，33 条 glissando bbox 被删 ink 0）、输出与 R233 全同。D-119（slice193）、D-118/AI-CAL-013（slice192）已闭环。
+> - **仍挂**：**D-121**（既有未修：reader FULL page-8 文档 left_finger `s0-g323` 框右缘 1037.894 > page_width 1032.0，越界 5.894pt，ink 未越界；slice190–193 基线同值）；保存/显示既有缺口（barline 显式双纵线/终止线样式、slur placement、tie orientation/placement、非零 tick `<words>`）；HELDOUT-LOCK summary sha 锁时值（是否 v2 待用户决定）；D-116 速度独立；12 字段不含 tie/slur 语义。
+> - **下一轮**：按台账处理 **D-121** 与保存/显示既有缺口（barline/slur/tie 等）。D-053 仍唯一 running、未验收。
+> - 详细：`README §219`、`artifacts/after-slice194/audit-qa/full-reeval/FULL-REEVAL-REPORT.md`。
+>
+> **历史状态（2026-12-27 20:35 +0800，slice194 / D-120 独立 QA PASS（open P0/P1/P2=0；6 INFO，含新登记 D-121）—— 规则去除真生效、R234 与 R233 逐字节同；R233 全量：事件 3377/3377、标记 936/936 100%、held-out 493/493 + 125/125）**
+
+>
+> - **D-053 仍唯一 running、未验收。** slice194 / D-120：`detect_glissando_observations` 新增 `_flat_horizontal_rule` / `_long_rule_mask`（字形先遮、真 bool 掩码 `mask[rule_pixels]=0`、竖线 rect(1,2.2sp) open 全保留、扁平细横线才删）；旧 uint8 no-op 3,712px → 新 247,346px（竖 193,417 63/63 + 扁平细横 53,929 51/63）、33 条 glissando bbox 被删 ink 0；**63/63 line_result_json 与 R233 逐字节相同**（R234）。
+> - **QA 独立读数**：source `919c31e7…8f1b`、release `d7e6cb64…7ba7`（50,986,976 B）；Python 306/306、lock 2/2、JVM 1995/1995、validate_schemas 5 OK；事件级 3377/3377 full、标记 936/936 full（other_mark 32/32、tuplet 188/188 等）、held-out 493/493 + 125/125、train 2884/2884 + 811/811；glissando 33（complete 31 + open 2）、accidental 12、uncertainties 307；真 App `D053-QA194` 15/15 READY/SAVED、63/63 HTTP200、live=重放=slice193 QA live 逐字节、保存 XML 16/16 = slice193 QA、重开第 1/28 页；清理 success；冻结 144/144。
+> - **新登记 D-121**（既有，未修；QA194-INFO-06）：reader FULL 模式 page-8 文档 `rqp-…-8.musicxml` 的 left_finger `s0-g323` 框右缘 1037.894 > page_width 1032.0 → `focus_out_of_page=1`；`ink_out_of_page=0`；slice190–193 QA 基线同值，非本轮引入；整本 `mx-book` 为 0。
+> - **仍挂**：D-121；保存/显示既有缺口（barline/slur/tie 等）；HELDOUT-LOCK summary sha 锁时值（是否出 v2 待用户决定，不阻塞）；D-116 速度独立；12 字段不含 tie/slur 语义。
+> - **下一轮**：R234 全量复评（truth 3377 + marking 936，qa-full 只读）→ 之后按台账处理 D-121 与保存/显示既有缺口。D-053 仍唯一 running、未验收。
+> - 详细：`README §218`、`artifacts/after-slice194/audit-qa/QA-REPORT-slice194.md`。
+>
+> **历史状态（2026-12-27 19:35 +0800，D-053 全量复评 R233（truth 3377 + marking 936）完成：事件级 3377/3377、标记级 936/936（100.0000%）、held-out 493/493 + 125/125；新 P0/P1/P2=0）**
+
 >
 > - **全量复评读数（R233）**：HEAD `118a3b9ec`；source `ba164cdc…8afd`、release `101bbdda…2e6f`（50,986,976 B）；预测 = slice193 QA 独立重放 `after-slice193/audit-qa/replay63`；**事件级 3377/3377 full**（visible-full 3204、p000 173；note 3302、rest 75；missing/extra/mismatch 0）；**标记级 936/936 full（100.0000%）**、identity 936、missing/incomplete/wrong/extra 0、other_mark 32/32（28→32）；held-out 493/493 + 125/125；train 2884/2884 + 811/811；相对 R232 仅 4 系统各 +1 完整 descending glissando（events +0，其余 59 系统 line_result_json 逐字节同）；observations 41→45、glissando 29→33、uncertainties 307/warnings 1164 不变。
 > - **已闭环**：D-119 4 条 other_mark 保守 FN 全补回（slice193 QA PASS）→ 标记级 936/936（100%）。D-118 / AI-CAL-013 21 个 voice2 half rest 已在 R232 闭环。

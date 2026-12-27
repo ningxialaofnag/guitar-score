@@ -295,6 +295,72 @@ class GlissandoObservationTests(unittest.TestCase):
         found = producer.detect_glissando_observations(line_result, path, width, height, spacing)
         self.assertEqual([o for o in found["observations"] if o["kind"] == "glissando"], [])
 
+    def test_pixel_detector_keeps_shallow_tapered_glissando_wedge(self):
+        try:
+            import cv2
+            import numpy as np
+        except ImportError:
+            self.skipTest("cv2/numpy unavailable")
+        width, height, spacing = 600, 140, 14.0
+        image = np.full((height, width), 255, np.uint8)
+        for row in (30, 44, 58, 72, 86):
+            cv2.line(image, (0, row), (width - 1, row), 0, 2)
+        p1, p2 = (120, 68), (200, 60)
+        for cx, cy in (p1, p2):
+            cv2.ellipse(image, (cx, cy), (11, 7), 0, 0, 360, 0, -1)
+        # a shallow tapered slide whose row runs are longer than 1.3 spacings
+        # (like a printed glissando wedge); it must not be removed as a rule.
+        for x in range(131, 190):
+            centre = 68 - (x - 131) * 8 / 58.0
+            thick = 1 + 3 * (190 - x) / 59.0
+            y0, y1 = int(round(centre - thick / 2)), int(round(centre + thick / 2))
+            image[max(0, y0):y1 + 1, x] = 0
+        path = self._write_png(image)
+        events = []
+        for eid, (cx, cy) in (("n001", p1), ("n002", p2)):
+            events.append({
+                "id": eid, "kind": "note", "bbox": [
+                    (cx - 11) / width, (cy - 7) / height, (cx + 11) / width, (cy + 7) / height,
+                ],
+            })
+        line_result = {
+            "schema_version": "recognition.line_result/1.0",
+            "measures": [{"number": 0, "events": events}], "uncertainties": [],
+        }
+        found = producer.detect_glissando_observations(line_result, path, width, height, spacing)
+        gliss = [o for o in found["observations"] if o["kind"] == "glissando"]
+        self.assertEqual(len(gliss), 1, found)
+        self.assertEqual(gliss[0]["attachment"], "complete")
+        self.assertEqual(gliss[0]["event_ids"], ["n001", "n002"])
+        self.assertEqual(gliss[0]["direction"], "ascending")
+
+    def test_long_rules_are_removed_from_mask_but_slanted_wedge_is_kept(self):
+        try:
+            import cv2
+            import numpy as np
+        except ImportError:
+            self.skipTest("cv2/numpy unavailable")
+        spacing = 14.0
+        mask = np.zeros((160, 320), np.uint8)
+        mask[110:112, 60:280] = 1   # long flat horizontal rule
+        mask[20:140, 30:32] = 1     # long vertical rule
+        # shallow slanted wedge with top row flat and thickness 4 -> 1: its
+        # horizontal opening exists but is not a flat, thin horizontal rule.
+        for x in range(120, 190):
+            thick = 1 + int(round(3 * (190 - x) / 70.0))
+            mask[60:60 + thick, x] = 1
+        removed = producer._long_rule_mask(mask, spacing)
+        self.assertTrue(removed[110:112, 70:270].all())
+        self.assertTrue(removed[25:135, 30:32].all())
+        self.assertFalse(removed[60:64, 120:190].any())
+        # the wedge really produces horizontal opening pixels (the case the
+        # flatness test has to reject).
+        opened = cv2.morphologyEx(
+            mask, cv2.MORPH_OPEN,
+            cv2.getStructuringElement(cv2.MORPH_RECT, (int(round(1.3 * spacing)), 1)),
+        )
+        self.assertTrue(opened[60:64, 120:190].any())
+
 
 class TenutoAnnotationTests(unittest.TestCase):
     """RFC-2026-016 printed tenuto: geometric pixel proof plus pure event field."""

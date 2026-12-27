@@ -1798,9 +1798,46 @@ def main(argv=None) -> int:
         )
     )
 
-    assert len(cases) == 19, len(cases)
+    # --- D-120 (slice194 dev delivered + independent QA PASS; glissando rule removal)
+    cases.append(
+        make_case(
+            "D053-CASE-020",
+            "D-120 slice194：glissando 检测的长竖/横线去除曾为 uint8 no-op；字形先遮 + bool 掩码 + 扁平细横线判据使其真生效（输出不变）",
+            "active_rule",
+            ["D-120"],
+            ["slice194 dev", "slice194 QA PASS", "2026-12-27"],
+            "docs/recognition-v2.1/proposals/RFC-2026-015-printed-glissando.md",
+            "other_mark / glissando",
+            "fixed-verified",
+            "fixed-verified：slice194 独立 QA PASS，open P0/P1/P2=0（6 个信息项 lead 裁定非产品缺陷，含既有 QA194-INFO-06 → lead 登记 D-121）；dev 交付 commit 102c0e78c、QA PASS 记账 commit fcde8d1ac（HEAD）；source 919c31e77fc022af514e83f5b68c403ef1e31e7ca7bfcfc48d75327b49817f1b、release d7e6cb641e5b57960eb788c121f04e6b56710a5ae7b2d4fccdc077a200eb7ba7（50,986,976 B）；R234 与 R233 63/63 line_result_json 逐字节相同（changed_systems=[]）、glissando 33（31 complete + 2 open）、accidental 12、uncertainties 307、events 3377；D-120 真修对照：旧 mask[ext]=0 uint8 no-op 3,712px → 新 bool 247,346px（竖 193,417 63/63 + 扁平细横 53,929 51/63）、33 条 glissando bbox 被删 ink 0；事件级 3377/3377 full、标记级 936/936 full（other_mark 32/32）、held-out 493/493 + 125/125、train 2884/2884 + 811/811；Python 306/306、LOCK 2/2、JVM 1995/1995；真 App D053-QA194 15/15 READY/SAVED、63/63 HTTP200、live=重放=slice193 QA live 逐字节、保存 XML 16/16=slice193 QA、重开 1/28 页；清理 success；冻结 144/144；证据 README §218、artifacts/after-slice194/audit-qa/QA-REPORT-slice194.md、DEFECTS D-120 验收行、RFC-2026-015",
+            "pass",
+            "A",
+            "纯归一化图像像素几何（相对 spacing 的 rect/kernel、墨边界极差 ≤1px、中位厚度/块高、连通域），无 page/system/坐标/truth 硬编码；63/63 重放与 R233 逐字节同，输出不变。",
+            "D-120（既有缺陷，slice193 probe 发现，slice194 修复）：`detect_glissando_observations` 的长竖线/横线去除用 uint8 花式索引 `mask[ext]=0`，只清图像第 0/1 行（no-op，3,712 px），并未真正去除 stems/barlines/ledger/beam；浅斜楔形 glissando 自身的横 run 可达 2.764·spacing。",
+            "truth 不改（事件 3377 / 标记 936）。修复后 R234 63/63 line_result_json 与 R233 逐字节相同（changed_systems=[]）、glissando 33（31 complete + 2 open）、accidental 12、uncertainties 307、events 3377；规则去除真实生效：旧 3,712 px → 新 247,346 px（竖 193,417 63/63 + 扁平细横 53,929 51/63）；33 条 glissando bbox 被删 ink 0；事件级 3377/3377、标记 936/936 full（other_mark 32/32）。",
+            "修复前 `mask[ext]=0` 是 uint8 花式索引 no-op，只清第 0/1 行（3,712 px），长竖/横线实际未去除；直接改 bool 会误删字形桥接与浅斜楔形滑音自身的横 run：11 系统变、13 条既有 glissando 丢失（含 2 条 D-119）、0 条新 pair、8 对同 pair 斜率变化、open uncertainty 2→1。",
+            "`detect_glissando_observations`：事件字形 bbox 先于规则去除；新增 `_flat_horizontal_rule` 与 `_long_rule_mask`（竖向 `rect(1, round(2.2·sp))` open 全保留；横向 `rect(round(1.3·sp),1)` open 仅保留整段上下墨边界极差 ≤1px 且中位厚度 ≤max(3,0.30·sp)、open 块高 ≤max(2,round(0.25·sp)) 的连通块再各扩 1px）；调用处 `mask[rule_pixels]=0` 真 bool 索引；+2 单测。",
+            evidence_files=[],
+            no_evidence_reason="该条是像素规则/工程判据（无单一 truth 标记变化；R234 63/63 与 R233 逐字节相同），无单一原图裁片；glissando 外观裁片见 D053-CASE-019。",
+            report_refs=[
+                "docs/DEFECTS.md#D-120",
+                "docs/DEFECTS.md#D-121",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §216",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §217",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §218",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice194/audit-qa/QA-REPORT-slice194.md",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice194/DEV-REPORT.md",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice194/audit-qa/d120-fix-probe-qa.json",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice194/probe-work/rule-removal-effect-slice194.json",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice194/probe-work/bool-contrast-slice194.json",
+                "docs/recognition-v2.1/proposals/RFC-2026-015-printed-glissando.md",
+            ],
+        )
+    )
+
+    assert len(cases) == 20, len(cases)
     case_status_counts = Counter(c["status"] for c in cases)
-    assert case_status_counts == {"fixed-verified": 18, "registered": 1}, case_status_counts
+    assert case_status_counts == {"fixed-verified": 19, "registered": 1}, case_status_counts
     heldout_case_ids = sorted(c["case_id"] for c in cases if not c["train_eligible"])
     assert heldout_case_ids == ["D053-CASE-013"], heldout_case_ids
     for case in cases:
@@ -1892,7 +1929,8 @@ def main(argv=None) -> int:
             "2026-12-27 AI-CAL-013 (slice192) amended event truth p001-s02(+3), p001-s03(+1), p001-s04(+2), p014-s01(+2), p014-s04(+2): total 3367->3377; together AI-CAL-011/012/013 give 21 voice2 half rests across 9 systems; D-118 fixed-verified after slice192 QA PASS (release cb048ddde...b451, source ebb9b1c6...91d5); marking truth unchanged 936.",
             "HELDOUT-LOCK-D053.json is immutable and unchanged: its sources.marking_truth_summary_sha256 records the pre-AI-CAL-009 summary hash; validation.marking_summary_sha256 is the current hash (59ab1f1c...) and validation.marking_summary_matches_lock_recorded_sha is false by design. The lock also records 3356 events; current truth has 3377 (21 post-lock voice2 half rests: p001-s01 65->68 by AI-CAL-011; p013-s03 81->84, p013-s04 71->75, p013-s05 68->69 by AI-CAL-012; p001-s02 71->74, p001-s03 73->74, p001-s04 59->61, p014-s01 54->56, p014-s04 31->33 by AI-CAL-013).",
             "AI-CAL-009/010/011/012/013 are truth calibrations and did not change product code/thresholds/weights/contracts by themselves; slice192 delivered the D-118 product fix; held-out list unchanged (all 21 post-lock rest changes are in train systems).",
-            "2026-12-27 slice193 / D-119 is a product fix (not a truth calibration): detect_glissando_observations gains the _centre_chord_support fallback and recovers 4 other_mark glissando markings (p005-T55, p006-T04, p015-T09, p015-T29; all train); marking truth unchanged 936, event truth unchanged 3377, other_mark 28->32/32, marking full 932->936/936; D-120 (uint8 mask no-op) registered only, not fixed.",
+            "2026-12-27 slice193 / D-119 is a product fix (not a truth calibration): detect_glissando_observations gains the _centre_chord_support fallback and recovers 4 other_mark glissando markings (p005-T55, p006-T04, p015-T09, p015-T29; all train); marking truth unchanged 936, event truth unchanged 3377, other_mark 28->32/32, marking full 932->936/936; D-120 (uint8 mask no-op) was registered as unfixed at that point and is fixed later in slice194.",
+            "2026-12-27 slice194 / D-120 is a product fix (not a truth calibration): detect_glissando_observations removes long vertical/horizontal rules with a real bool mask (glyph boxes occluded first; _long_rule_mask keeps all vertical rect(1, round(2.2*sp)) opens and only flat thin horizontal opens: boundary range <=1px, median thickness <=max(3,0.30*sp), block height <=max(2,round(0.25*sp)), each expanded 1px); old mask[ext]=0 was a uint8 fancy-index no-op (3,712 px, rows 0/1 only), new mask[rule_pixels]=0 removes 247,346 px (vertical 193,417 on 63/63 systems + flat thin horizontal 53,929 on 51/63); 33 glissando bboxes lose 0 ink. R234 63/63 line_result_json is byte-identical to R233 (changed_systems=[]); glissando 33 (31 complete + 2 open), accidental 12, uncertainties 307, events 3377; marking 936/936 full, other_mark 32/32; truth unchanged. D-120 is fixed-verified after slice194 QA PASS (D053-CASE-020, active_rule, generic). D-121 registered/unfixed: pre-existing reader FULL mode page-8 left_finger s0-g323 box right 1037.894 > page_width 1032.0, focus_out_of_page=1, ink_out_of_page=0 (same in slice190-193 QA baselines); no case.",
         ],
         "totals": totals,
         "coverage": coverage,
@@ -1911,7 +1949,7 @@ def main(argv=None) -> int:
             "by_split": dict(sorted(Counter(c["split"] for c in cases).items())),
             "train_eligible_count": sum(1 for c in cases if c["train_eligible"]),
             "heldout_case_ids": heldout_case_ids,
-            "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198/§200/§201/§203/§204/§206/§208/§210/§211/§212/§213/§214/§215, after-slice186/187/188/190/191/192/193 QA reports, after-slice189 QA + AI-CAL-009, after-slice191 AI-CAL-010/011, after-slice192 AI-CAL-012/013, RFC-2026-024/025/026/027/028 and RFC-2026-015, and AI-CAL decisions; D-111, D-112, D-114, D-115, D-117, D-118 (slice192 QA PASS) and D-119 (slice193 QA PASS, other_mark 32/32, marking 936/936) are fixed-verified; D-113 (slice188 QA PASS based on superseded truth 7, overturned by AI-CAL-010; n064 misfill reverted in slice191 and closed through D-117) remains registered with superseded_by=AI-CAL-010; D-120 (uint8 mask no-op) is registered/unfixed and has no case. D053-CASE-013 remains held-out/train_eligible=false.",
+            "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198/§200/§201/§203/§204/§206/§208/§210/§211/§212/§213/§214/§215/§216/§217/§218, after-slice186/187/188/190/191/192/193/194 QA reports, after-slice189 QA + AI-CAL-009, after-slice191 AI-CAL-010/011, after-slice192 AI-CAL-012/013, RFC-2026-024/025/026/027/028 and RFC-2026-015, and AI-CAL decisions; D-111, D-112, D-114, D-115, D-117, D-118 (slice192 QA PASS), D-119 (slice193 QA PASS, other_mark 32/32, marking 936/936) and D-120 (slice194 QA PASS; glissando rule removal takes effect with no output change; R234 byte-identical to R233) are fixed-verified; D-113 (slice188 QA PASS based on superseded truth 7, overturned by AI-CAL-010; n064 misfill reverted in slice191 and closed through D-117) remains registered with superseded_by=AI-CAL-010; D-121 (pre-existing reader FULL mode page-8 focus_out_of_page=1 on a left_finger glyph box; QA194-INFO-06) is registered/unfixed and has no case. D053-CASE-013 remains held-out/train_eligible=false; D053-CASE-020 (D-120) is an active_rule with split=generic (no truth label increment, no held-out).",
         },
         "archive": {
             "root": repo_rel(ARCHIVE_ROOT),
@@ -1959,7 +1997,7 @@ def main(argv=None) -> int:
             "p000 event fields measure_ordinal/kind/step/alter/octave are derived from the two frozen p000 truth files as documented in event_truth.merge_note; geometry fields are null with reasons.",
             "Marking truth has 936 confirmed items; unresolved (2) and excluded observations (19) are not exported as labels.",
             "R203 aggregate classifies 8 systems as rhythm_voice_only; the later 2026-12-25 truth-*-visible-full.json merge and R204 aggregate provide independent 12-field truth for those systems and are exported here. R203 system ids and event counts still match exactly.",
-            "Casebook: D-111 (slice187), D-112 (slice186), D-114 (slice189 AI-CAL-009 non-product truth calibration), D-115 (slice190), D-117 (slice191 QA PASS 13/13; open P0/P1/P2=0, 4 INFO non-defects), D-118 (slice192; 21 voice2 half rests, AI-CAL-012/013; QA PASS open P0/P1/P2=0, 4 INFO non-defects) and D-119 (slice193; 4 other_mark glissando restored, other_mark 32/32, marking 936/936; QA PASS open P0/P1/P2=0, 6 INFO non-defects) are fixed-verified; D-113 (slice188 QA PASS based on superseded truth 7, overturned by AI-CAL-010; n064 misfill reverted in slice191 and closed through D-117) remains registered with superseded_by=AI-CAL-010; D-120 (uint8 mask no-op) is registered/unfixed with no case. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN. D053-CASE-018 (D-118) is train-only (9 train systems, no held-out); D053-CASE-019 (D-119) is train-only (4 train systems, 4 marking items, no held-out). Evidence: D-119 -> README §213/§214/§215 + artifacts/after-slice193/audit-qa/QA-REPORT-slice193.md + RFC-2026-015; D-117 -> README §206 + artifacts/after-slice191/audit-qa/QA-REPORT-slice191.md + RFC-2026-028; D-118 -> README §208/§210/§211/§212 + artifacts/after-slice192/audit-qa/QA-REPORT-slice192.md + RFC-2026-028; D-113 -> README §204 + AI-CAL-010 adjudication/amendments; D-111/D-112/D-114/D-115 evidence as previously recorded in README §194/§196/§198/§200/§201/§203.",
+            "Casebook: D-111 (slice187), D-112 (slice186), D-114 (slice189 AI-CAL-009 non-product truth calibration), D-115 (slice190), D-117 (slice191 QA PASS 13/13; open P0/P1/P2=0, 4 INFO non-defects), D-118 (slice192; 21 voice2 half rests, AI-CAL-012/013; QA PASS open P0/P1/P2=0, 4 INFO non-defects), D-119 (slice193; 4 other_mark glissando restored, other_mark 32/32, marking 936/936; QA PASS open P0/P1/P2=0, 6 INFO non-defects) and D-120 (slice194; long vertical/horizontal rule removal now real: bool mask + glyph-first + flat thin horizontal rule; R234 63/63 byte-identical to R233; QA PASS open P0/P1/P2=0, 6 INFO non-defects, one pre-existing QA194-INFO-06 registered as D-121) are fixed-verified; D-113 (slice188 QA PASS based on superseded truth 7, overturned by AI-CAL-010; n064 misfill reverted in slice191 and closed through D-117) remains registered with superseded_by=AI-CAL-010; D-121 (pre-existing reader FULL mode page-8 left_finger s0-g323 box right 1037.894 > page_width 1032.0, focus_out_of_page=1, ink_out_of_page=0; same in slice190-193 QA baselines) is registered/unfixed with no case. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN. D053-CASE-018 (D-118) is train-only (9 train systems, no held-out); D053-CASE-019 (D-119) is train-only (4 train systems, 4 marking items, no held-out); D053-CASE-020 (D-120) is an active_rule with split=generic and no truth label change. Evidence: D-120 -> README §217/§218 + artifacts/after-slice194/audit-qa/QA-REPORT-slice194.md + RFC-2026-015; D-119 -> README §213/§214/§215 + artifacts/after-slice193/audit-qa/QA-REPORT-slice193.md + RFC-2026-015; D-117 -> README §206 + artifacts/after-slice191/audit-qa/QA-REPORT-slice191.md + RFC-2026-028; D-118 -> README §208/§210/§211/§212 + artifacts/after-slice192/audit-qa/QA-REPORT-slice192.md + RFC-2026-028; D-113 -> README §204 + AI-CAL-010 adjudication/amendments; D-111/D-112/D-114/D-115 evidence as previously recorded in README §194/§196/§198/§200/§201/§203.",
             "This export is still not a complete fine-tuning dataset for detection/end-to-end transcription: only one score, 15 pages / 63 systems; no event-level bbox truth; 503 events lack coordinates; marking crops have page boxes for 18 classes, but there is no multi-book validation set.",
         ],
     }

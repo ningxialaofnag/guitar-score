@@ -319,6 +319,99 @@ def _centre_chord_support(
         return None
     return slope
 
+
+def _flat_horizontal_rule(
+    mask: Any, x: int, y: int, w: int, h: int, spacing: float,
+) -> bool:
+    """True when a horizontal opening component is a flat, thin printed rule.
+
+    A beam/ledger/staff fragment has constant top and bottom ink rows along
+    its horizontal run.  A shallow slanted wedge (glissando or slur remnant)
+    also yields long row runs after the opening, but its ink boundaries drift
+    by more than one pixel across the run, so it is not a horizontal rule.
+    """
+    import numpy as np
+
+    height = mask.shape[0]
+    top_lo = top_hi = bottom_lo = bottom_hi = None
+    thickness: list[int] = []
+    for cx in range(x, x + w):
+        lo = max(0, y - 1)
+        hi = min(height, y + h + 1)
+        column = mask[:, cx]
+        rows = np.flatnonzero(column[lo:hi])
+        if rows.size == 0:
+            continue
+        top = int(rows.min()) + lo
+        bottom = int(rows.max()) + lo
+        while top > 0 and column[top - 1]:
+            top -= 1
+        while bottom + 1 < height and column[bottom + 1]:
+            bottom += 1
+        if top_hi is None:
+            top_lo = top_hi = top
+            bottom_lo = bottom_hi = bottom
+        else:
+            top_lo = min(top_lo, top)
+            top_hi = max(top_hi, top)
+            bottom_lo = min(bottom_lo, bottom)
+            bottom_hi = max(bottom_hi, bottom)
+        if top_hi - top_lo > 1 or bottom_hi - bottom_lo > 1:
+            return False
+        thickness.append(bottom - top + 1)
+    if len(thickness) < max(2, int(w * 0.5)):
+        return False
+    return float(np.median(thickness)) <= max(3.0, 0.30 * spacing)
+
+
+def _long_rule_mask(mask: Any, spacing: float) -> Any:
+    """Return the boolean pixels of long axis-aligned thin printed rules.
+
+    Vertical rules (stems/barlines) use the 2.2-spacing opening.  Horizontal
+    rules (beams/ledger fragments) use the 1.3-spacing opening but must also
+    be flat and thin across their whole run: that opening alone also selects
+    row-runs inside shallow slanted glissando wedges, and deleting those
+    regresses existing printed slides.  The caller passes the mask AFTER the
+    event glyph boxes were cleared, so glyph-derived horizontal runs cannot
+    bridge into a rule either.
+    """
+    import cv2
+    import numpy as np
+
+    rule = np.zeros(mask.shape, dtype=bool)
+    vertical_kernel = max(1, int(round(2.2 * spacing)))
+    vertical = cv2.morphologyEx(
+        mask, cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_RECT, (1, vertical_kernel)),
+    )
+    if vertical.any():
+        ext = vertical.astype(bool).copy()
+        ext[:, 1:] |= vertical[:, :-1].astype(bool)
+        ext[:, :-1] |= vertical[:, 1:].astype(bool)
+        rule |= ext
+    horizontal_kernel = max(1, int(round(1.3 * spacing)))
+    horizontal = cv2.morphologyEx(
+        mask, cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_RECT, (horizontal_kernel, 1)),
+    )
+    if horizontal.any():
+        n, labels, stats, _ = cv2.connectedComponentsWithStats(horizontal, 8)
+        max_height = max(2, int(round(0.25 * spacing)))
+        keep = np.zeros(mask.shape, dtype=np.uint8)
+        for i in range(1, n):
+            x, y, w, h = (int(v) for v in stats[i, :4])
+            if h > max_height:
+                continue
+            if _flat_horizontal_rule(mask, x, y, w, h, spacing):
+                keep[labels == i] = 1
+        if keep.any():
+            ext = keep.astype(bool).copy()
+            ext[1:] |= keep[:-1].astype(bool)
+            ext[:-1] |= keep[1:].astype(bool)
+            rule |= ext
+    return rule
+
+
 def detect_glissando_observations(
     line_result: dict[str, Any],
     image_path: Path,
@@ -329,13 +422,14 @@ def detect_glissando_observations(
     """Detect solid straight slanted glissando/slide strokes from crop pixels.
 
     The rule is geometric and independent of page, system or truth coordinates:
-    full-width staff rows, long horizontal/vertical rules and all event glyph
-    boxes are removed; remaining connected components are fitted with a
-    principal line and only thin, straight, slanted fragments are kept.  A
-    completed mark must attach to two different notehead columns; an open
-    fragment must attach to the last (``start``) or first (``stop``) notehead
-    column of the line.  Curved slur/tie arcs are rejected by a quadratic
-    sagitta test and by these attachment rules.  Ambiguous strokes are omitted.
+    full-width staff rows and all event glyph boxes are removed first, then
+    long vertical rules and flat thin horizontal rules; remaining connected
+    components are fitted with a principal line and only thin, straight,
+    slanted fragments are kept.  A completed mark must attach to two different
+    notehead columns; an open fragment must attach to the last (``start``) or
+    first (``stop``) notehead column of the line.  Curved slur/tie arcs are
+    rejected by a quadratic sagitta test and by these attachment rules.
+    Ambiguous strokes are omitted.
     """
     result: dict[str, Any] = {"observations": [], "uncertainties": []}
     try:
@@ -368,28 +462,6 @@ def detect_glissando_observations(
         ext[1:] |= staff_rows[:-1]
         ext[:-1] |= staff_rows[1:]
         mask[ext] = 0
-    # Remove long vertical rules (stems/barlines).
-    vertical_kernel = max(1, int(round(2.2 * spacing)))
-    vertical = cv2.morphologyEx(
-        mask, cv2.MORPH_OPEN,
-        cv2.getStructuringElement(cv2.MORPH_RECT, (1, vertical_kernel)),
-    )
-    if vertical.any():
-        ext = vertical.copy()
-        ext[:, 1:] |= vertical[:, :-1]
-        ext[:, :-1] |= vertical[:, 1:]
-        mask[ext] = 0
-    # Remove long horizontal rules (beams, ledger/staff fragments).
-    horizontal_kernel = max(1, int(round(1.3 * spacing)))
-    horizontal = cv2.morphologyEx(
-        mask, cv2.MORPH_OPEN,
-        cv2.getStructuringElement(cv2.MORPH_RECT, (horizontal_kernel, 1)),
-    )
-    if horizontal.any():
-        ext = horizontal.copy()
-        ext[1:] |= horizontal[:-1]
-        ext[:-1] |= horizontal[1:]
-        mask[ext] = 0
     note_targets: list[tuple[float, float, float, float, str, bool, bool]] = []
     measure_of_event: dict[str, int | None] = {}
     for measure in line_result.get("measures", []) or []:
@@ -403,8 +475,9 @@ def detect_glissando_observations(
                               box[2] * image_width, box[3] * image_height)
             if x1 <= x0 or y1 <= y0:
                 continue
-            # Every accepted event glyph is masked out so a stroke touching a
-            # notehead/rest is separated from it, including grace slashes.
+            # Every accepted event glyph is masked out BEFORE rule removal so
+            # a stroke touching a notehead/rest is separated from it (including
+            # grace slashes) and glyph ink cannot lengthen a rule run into it.
             cv2.rectangle(
                 mask, (int(x0 - 1), int(y0 - 1)), (int(x1 + 1), int(y1 + 1)), 0, -1,
             )
@@ -415,6 +488,9 @@ def detect_glissando_observations(
                 measure_of_event[str(event.get("id") or "")] = (
                     int(measure.get("number")) if isinstance(measure.get("number"), int) else None
                 )
+    rule_pixels = _long_rule_mask(mask, spacing)
+    if rule_pixels.any():
+        mask[rule_pixels] = 0
     n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
     fragments: list[dict[str, Any]] = []
     for i in range(1, n):
