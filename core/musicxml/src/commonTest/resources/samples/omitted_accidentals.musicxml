@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<!--
+  样本 4 / 4：记谱者省略 <accidental> 的谱面（guitar-score 项目原创手写，无第三方版权内容；
+  随项目以 Apache-2.0 发布）。
+
+  MusicXML 的 <accidental> 是可选元素：<pitch><alter> 已经给出绝对音高，记号只是排版信息。
+  本样本的 <accidental> 只在“真有必要写在谱上”的地方出现（m4 的提醒性升号），其余全部省略。
+  导入层要按「调号 + alter」把省略的记号补进 accidental_display，否则 core/semantic 的
+  validate 会误报一排 ACCIDENTAL_REQUIRED。
+
+  逐音预期（fifths=0 的 C 大调 → m2 起 fifths=1 的 G 大调）：
+  - m1 F#4（alter=1、无记号）        → 补 SHARP
+  - m1 F4 （alter=1、无记号）        → 不补（继承本小节 F# 的状态）
+  - m2 F4 （alter=0、无记号、调号有升）→ 补 NATURAL（还原）
+  - m2 F#4（alter=1、无记号）        → 补 SHARP
+  - m2→m3 跨小节延音线 F#4           → m3 开头把 alter=1 种进作用域，m3 的两个 F4 都不补
+  - m4 F#4（alter=1、**写了** sharp）→ 保留（提醒性记号）
+  - m4 G4 （alter=2、无记号）        → 补 DOUBLE_SHARP；下一个 G4 继承、不补
+  - m4 末尾休止                      → 不参与变音作用域
+-->
+<score-partwise version="4.0">
+  <work>
+    <work-title>Omitted accidentals (sample)</work-title>
+  </work>
+  <identification>
+    <creator type="composer">guitar-score fixtures</creator>
+    <rights>Apache-2.0</rights>
+    <encoding>
+      <software>handwritten fixture</software>
+    </encoding>
+    <miscellaneous>
+      <miscellaneous-field name="guitarscore.fixture">omitted_accidentals</miscellaneous-field>
+    </miscellaneous>
+  </identification>
+  <part-list>
+    <score-part id="P1">
+      <part-name>Guitar</part-name>
+      <score-instrument id="P1-I1">
+        <instrument-name>classical_guitar</instrument-name>
+      </score-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>2</divisions>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line><clef-octave-change>-1</clef-octave-change></clef>
+      </attributes>
+      <!-- 无 <key>：缺省 C 大调（fifths=0）。 -->
+      <note>
+        <pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+        <notations><technical><string>4</string><fret>1</fret></technical></notations>
+      </note>
+      <note>
+        <pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>G</step><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>A</step><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+    </measure>
+    <measure number="2">
+      <attributes>
+        <key><fifths>1</fifths><mode>major</mode></key>
+      </attributes>
+      <note>
+        <pitch><step>F</step><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>G</step><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+        <tie type="start"/>
+        <notations><tied type="start"/></notations>
+      </note>
+    </measure>
+    <measure number="3">
+      <note>
+        <pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+        <tie type="stop"/>
+        <notations><tied type="stop"/></notations>
+      </note>
+      <note>
+        <pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>G</step><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>A</step><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+    </measure>
+    <measure number="4">
+      <note>
+        <pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+        <!-- 提醒性记号：alter 与作用域值相同，但记谱者仍写出来，必须原样保留。 -->
+        <accidental>sharp</accidental>
+      </note>
+      <note>
+        <pitch><step>G</step><alter>2</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch><step>G</step><alter>2</alter><octave>4</octave></pitch>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+      <note>
+        <rest/>
+        <duration>2</duration>
+        <voice>1</voice>
+        <type>quarter</type>
+      </note>
+    </measure>
+  </part>
+</score-partwise>

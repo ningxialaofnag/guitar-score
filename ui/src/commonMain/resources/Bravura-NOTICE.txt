@@ -1,0 +1,24 @@
+Bravura.otf —— 乐谱字形字体（SMuFL）
+=====================================
+
+文件：Bravura.otf（872 KB）
+来源：https://github.com/steinbergmedia/bravura （Bravura 1.x，SMuFL 规范的参考实现字体）
+版权：Copyright 2026, Steinberg Media Technologies GmbH, with Reserved Font Name "Bravura".
+       Bravura is a registered trademark of Steinberg Media Technologies GmbH in the
+       European Union and other territories.
+许可：SIL Open Font License, Version 1.1（OFL-1.1）
+      完整许可文本已内嵌在 Bravura.otf 的 name 表中（license URL: https://scripts.sil.org/OFL），
+      并随本文件一起分发；OFL-1.1 允许把字体嵌入/打包进软件、允许商用，
+      但**不得单独售卖字体本身**，且衍生字体不得使用保留字体名 "Bravura"。
+
+用途：渲染层用它在五线谱/六线谱上画 SMuFL 字形——
+      高音谱号 U+E050、黑符头 U+E0A4、四分休止符 U+E4E5、左手指法 U+E880..U+E889。
+      字形与 em 的对应关系（1 em = 4 staff space）见 docs/handoff/renderer.md §4.2。
+
+为什么把字体放进仓库（872 KB 的二进制）：
+  - iOS/Android/鸿蒙三端都要在**离线**条件下画同一套字形，运行时不下载字体（无服务端约束）；
+  - 字形度量直接决定符头/圈号的定位，字体版本必须随代码一起可复现
+    （`SkiaMusicFont.musicFamily` 会进渲染报告，T-0306 视觉回归靠它定位差异）。
+
+许可合规：本仓库只使用 OFL 字体（Bravura）与 Apache-2.0 的 Compose Multiplatform，
+          没有 GPL/AGPL 依赖（ADR-003 的许可约束）。

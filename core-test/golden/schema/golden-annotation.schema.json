@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guitar-score.local/core-test/golden/schema/golden-annotation.schema.json",
+  "title": "GoldenAnnotation",
+  "description": "黄金集标注 wrapper（T-0003 / A7）。外层只放曲目元数据、来源、覆盖度与复核状态；真正的指法在 fingering_result，必须逐字符合 contracts/schema/fingering-result.schema.json（additionalProperties=false）。本 schema 由 check_golden.py 以同名字段做人工校验；Python 侧不依赖 jsonschema 库。",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "piece",
+    "musicxml",
+    "tuning",
+    "barres",
+    "coverage_claim",
+    "annotation",
+    "fingering_result"
+  ],
+  "properties": {
+    "schema": {
+      "const": "golden-annotation/1.0.0",
+      "description": "wrapper 版本；与 fingering_result.version 不是同一个版本号。"
+    },
+    "piece": {
+      "$ref": "#/$defs/piece"
+    },
+    "musicxml": {
+      "$ref": "#/$defs/musicxml"
+    },
+    "tuning": {
+      "$ref": "#/$defs/tuning"
+    },
+    "barres": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/barre"
+      }
+    },
+    "coverage_claim": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/coverage_tag"
+      }
+    },
+    "annotation": {
+      "$ref": "#/$defs/annotation"
+    },
+    "fingering_result": {
+      "type": "object",
+      "description": "必须是 contracts/schema/fingering-result.schema.json 的实例。字段集、枚举、范围、candidate_count≤3、代价七键、rule_violations 为空等，全部以该 schema 为准；check_golden.py 直接读取该文件的 required 列表进行校验。",
+      "$comment": "这里不内联 $ref，避免离线工具在解析 https://guitar-score.local/... 时失败；契约文件在仓库内，是唯一权威。"
+    }
+  },
+  "$defs": {
+    "piece": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "composer",
+        "composer_birth_year",
+        "composer_death_year",
+        "public_domain_basis",
+        "key",
+        "time_signature",
+        "tempo_bpm",
+        "measure_count",
+        "tuning_id",
+        "capo",
+        "score_revision",
+        "transcription",
+        "source",
+        "uncertainty"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "必须等于文件名去掉 .annotation.json。"
+        },
+        "title": {"type": "string", "minLength": 1},
+        "composer": {"type": "string", "minLength": 1},
+        "composer_birth_year": {"type": "integer", "minimum": 1000},
+        "composer_death_year": {"type": "integer", "minimum": 1000},
+        "public_domain_basis": {"type": "string", "minLength": 1},
+        "key": {"type": "string", "minLength": 1},
+        "time_signature": {"type": "string", "pattern": "^[0-9]+/[0-9]+$"},
+        "tempo_bpm": {"type": "number", "exclusiveMinimum": 0},
+        "measure_count": {"type": "integer", "minimum": 1},
+        "tuning_id": {"const": "standard"},
+        "capo": {"const": 0},
+        "score_revision": {"type": "integer", "minimum": 1},
+        "transcription": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "status", "note"],
+          "properties": {
+            "kind": {
+              "enum": ["hand_transcription", "didactic_arrangement", "critical_edition"]
+            },
+            "status": {
+              "enum": ["not_collated_with_primary_source", "collated", "disputed"]
+            },
+            "note": {"type": "string", "minLength": 1}
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["note", "license"],
+          "properties": {
+            "note": {"type": "string", "minLength": 1},
+            "license": {"type": "string", "minLength": 1}
+          }
+        },
+        "uncertainty": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "musicxml": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "measures", "divisions", "ticks_per_quarter"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^scores/[A-Za-z0-9._-]+\\.musicxml$"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "measures": {"type": "integer", "minimum": 1},
+        "divisions": {"const": 4},
+        "ticks_per_quarter": {"const": 480}
+      }
+    },
+    "tuning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "strings"],
+      "properties": {
+        "id": {"const": "standard"},
+        "name": {"type": "string", "minLength": 1},
+        "strings": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["string_id", "open_pitch_midi", "open_pitch_name"],
+            "properties": {
+              "string_id": {"type": "integer", "minimum": 1, "maximum": 6},
+              "open_pitch_midi": {"type": "integer", "minimum": 0, "maximum": 127},
+              "open_pitch_name": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "barre": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "barre_group_id",
+        "finger",
+        "fret",
+        "from_string",
+        "to_string",
+        "is_partial"
+      ],
+      "properties": {
+        "barre_group_id": {"type": "string", "minLength": 1},
+        "finger": {"type": "integer", "minimum": 1, "maximum": 4},
+        "fret": {"type": "integer", "minimum": 1, "maximum": 19},
+        "from_string": {"type": "integer", "minimum": 1, "maximum": 6},
+        "to_string": {"type": "integer", "minimum": 1, "maximum": 6},
+        "is_partial": {
+          "type": "boolean",
+          "description": "跨 2–3 弦 = true；跨 ≥4 弦 = false（项目约定，见 ANNOTATION.md §6.2）。"
+        }
+      }
+    },
+    "coverage_tag": {
+      "enum": [
+        "open_strings",
+        "partial_barre",
+        "full_barre",
+        "position_shift",
+        "high_position",
+        "hammer_on",
+        "pull_off",
+        "slide",
+        "tie",
+        "rest",
+        "chord",
+        "right_hand_pima"
+      ]
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "annotator",
+        "reviewer",
+        "reviewed_at",
+        "rules_version",
+        "note",
+        "disputes"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["pending_expert_review", "reviewed", "disputed"]
+        },
+        "annotator": {"type": "string", "minLength": 1},
+        "reviewer": {
+          "type": ["string", "null"],
+          "description": "status=reviewed 时必须非空；pending 时必须 null。禁止伪造双人复核。"
+        },
+        "reviewed_at": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "rules_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "note": {"type": "string"},
+        "disputes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "question", "decision", "decided_by", "date"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "note_id": {"type": ["string", "null"]},
+              "question": {"type": "string", "minLength": 1},
+              "positions": {"type": "array", "items": {"type": "object"}},
+              "decision": {"type": "string", "minLength": 1},
+              "decided_by": {"type": "string", "minLength": 1},
+              "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2298 @@
+{
+  "archive": {
+    "case_crops": {
+      "count": 12
+    },
+    "event_context_patches": {
+      "count": 1017
+    },
+    "ignored_by_git": true,
+    "marking_crops": {
+      "count": 936
+    },
+    "note": "Images are not committed; every reference carries repo-relative path + sha256 in samples/cases. Rerun the exporter (or --check) to rebuild/verify archive from read-only truth.",
+    "page_images": {
+      "count": 15
+    },
+    "root": "docs/recognition-v2.1/training-data/archive/d053"
+  },
+  "cases": {
+    "by_generality": {
+      "A": 3,
+      "B": 12,
+      "C": 1
+    },
+    "by_split": {
+      "heldout": 1,
+      "train": 15
+    },
+    "by_status": {
+      "fixed-verified": 10,
+      "registered": 6
+    },
+    "count": 16,
+    "heldout_case_ids": [
+      "D053-CASE-013"
+    ],
+    "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198, after-slice186 DEV-REPORT + audit-qa/QA-REPORT-slice186.md, after-slice187 audit-qa/QA-REPORT-slice187.md, after-slice188 audit-qa/QA-REPORT-slice188.md, RFC-2026-024/025/026 and AI-CAL decisions; D-111, D-112, D-113 are fixed-verified (QA PASS, open P0/P1/P2=0, slice187/slice186/slice188); D-114/D-115 remain registered/unfixed.",
+    "path": "docs/recognition-v2.1/training-data/cases/d053-cases.jsonl",
+    "schema": "d053.regression-case/1.0",
+    "sha256": "d38e7ad41fb524a3dce427c3b1c260463b36ee39b5a20708f07f93938e26ee3c",
+    "train_eligible_count": 15
+  },
+  "coverage": {
+    "events_with_context_patch": {
+      "denominator": 3356,
+      "numerator": 1017,
+      "pct": 30.3
+    },
+    "events_with_page_bbox_px": {
+      "denominator": 3356,
+      "numerator": 0,
+      "pct": 0.0
+    },
+    "events_with_page_x": {
+      "denominator": 3356,
+      "numerator": 2853,
+      "pct": 85.01
+    },
+    "events_with_page_x_and_y": {
+      "denominator": 3356,
+      "numerator": 1017,
+      "pct": 30.3
+    },
+    "events_with_page_y": {
+      "denominator": 3356,
+      "numerator": 1017,
+      "pct": 30.3
+    },
+    "events_without_any_pixel_coordinate": {
+      "denominator": 3356,
+      "numerator": 503,
+      "pct": 14.99
+    },
+    "marking_items_with_archive_crop": {
+      "denominator": 936,
+      "numerator": 936,
+      "pct": 100.0
+    },
+    "marking_items_with_page_bbox_px": {
+      "denominator": 936,
+      "numerator": 936,
+      "pct": 100.0
+    },
+    "marking_items_with_page_image": {
+      "denominator": 936,
+      "numerator": 936,
+      "pct": 100.0
+    },
+    "pages_with_page_image_archive": {
+      "denominator": 15,
+      "numerator": 15,
+      "pct": 100.0
+    }
+  },
+  "dataset_version": "v2",
+  "event_basis_counts": {
+    "merged_visible_full_after_r203": 8,
+    "p000_pitch_plus_rhythm_merged": 4,
+    "visible_full": 51
+  },
+  "files": {
+    "heldout": [
+      {
+        "events": 48,
+        "marking_items": 17,
+        "page_number": 1,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p000-s03.json",
+        "sha256": "a9a6d271637615890e4e34771a06b6f7462639355975dd650208496e3fa256d3",
+        "split": "heldout",
+        "system_id": "p000-s03"
+      },
+      {
+        "events": 76,
+        "marking_items": 17,
+        "page_number": 3,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p002-s04.json",
+        "sha256": "51418d20359cbc541118ca55fd7372d64bd12c44fd1a017580e1b3152d0b10cc",
+        "split": "heldout",
+        "system_id": "p002-s04"
+      },
+      {
+        "events": 99,
+        "marking_items": 19,
+        "page_number": 5,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p004-s02.json",
+        "sha256": "54e3730f5316217b2845fb2fdbe5abfe936f5daa4799d57d75cac92e243cf9b6",
+        "split": "heldout",
+        "system_id": "p004-s02"
+      },
+      {
+        "events": 32,
+        "marking_items": 10,
+        "page_number": 6,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p005-s02.json",
+        "sha256": "b35c184f3cd9b6243432fcddb8f2768a6c18bc07e05e2a008c3f5cf985b737a5",
+        "split": "heldout",
+        "system_id": "p005-s02"
+      },
+      {
+        "events": 44,
+        "marking_items": 5,
+        "page_number": 7,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p006-s03.json",
+        "sha256": "d10994155eef08bd88f9eadfb7f900c68b76be4f2fea8490fa211c1867eff187",
+        "split": "heldout",
+        "system_id": "p006-s03"
+      },
+      {
+        "events": 33,
+        "marking_items": 12,
+        "page_number": 8,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p007-s02.json",
+        "sha256": "1725474fe9ad8f264c6059cba6bb2f035c0df56c674973454ccdb5e8d74090a3",
+        "split": "heldout",
+        "system_id": "p007-s02"
+      },
+      {
+        "events": 29,
+        "marking_items": 4,
+        "page_number": 8,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p007-s04.json",
+        "sha256": "284f23ff383e719fa190696962b78d302d47d5a52506b6be3d586f716f5c6cd5",
+        "split": "heldout",
+        "system_id": "p007-s04"
+      },
+      {
+        "events": 40,
+        "marking_items": 18,
+        "page_number": 9,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p008-s04.json",
+        "sha256": "419bb1adfadd3e7364780f260a370ef3830f6bf9f1809a5e313a84c6878db067",
+        "split": "heldout",
+        "system_id": "p008-s04"
+      },
+      {
+        "events": 32,
+        "marking_items": 14,
+        "page_number": 11,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p010-s05.json",
+        "sha256": "85352b601aed1cacff618de403b955778406339f4082ba4f07f562bd40007ce4",
+        "split": "heldout",
+        "system_id": "p010-s05"
+      },
+      {
+        "events": 60,
+        "marking_items": 9,
+        "page_number": 12,
+        "path": "docs/recognition-v2.1/training-data/d053/heldout/p011-s03.json",
+        "sha256": "31838858c1a20d264ac18b01af33ff1cd00ffe90578a04f72af07328c5edbf1f",
+        "split": "heldout",
+        "system_id": "p011-s03"
+      }
+    ],
+    "train": [
+      {
+        "events": 30,
+        "marking_items": 18,
+        "page_number": 1,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p000-s01.json",
+        "sha256": "39a85fd492bf039e9a6fdb00cd2933809868fb08475ad77df57d286031ac84c9",
+        "split": "train",
+        "system_id": "p000-s01"
+      },
+      {
+        "events": 34,
+        "marking_items": 13,
+        "page_number": 1,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p000-s02.json",
+        "sha256": "f47ea7dd69567d3785eafdf2ad923aa57c083cec0a5b1bd87bb9a79cf7f8f347",
+        "split": "train",
+        "system_id": "p000-s02"
+      },
+      {
+        "events": 61,
+        "marking_items": 10,
+        "page_number": 1,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p000-s04.json",
+        "sha256": "591210f5ff49ac5125eb031e33d3dd80a76c43f4ff2e7ca52d4028593546eb28",
+        "split": "train",
+        "system_id": "p000-s04"
+      },
+      {
+        "events": 65,
+        "marking_items": 22,
+        "page_number": 2,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p001-s01.json",
+        "sha256": "eb638dd43a08fb6173b728b9b3ae8f8c45bd86107661d4ca8ba8e41a9dfec844",
+        "split": "train",
+        "system_id": "p001-s01"
+      },
+      {
+        "events": 71,
+        "marking_items": 19,
+        "page_number": 2,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p001-s02.json",
+        "sha256": "6ef7e11e102533b19faae2b8dedc32d62519b5ac3015b314b72ed6396105e8b1",
+        "split": "train",
+        "system_id": "p001-s02"
+      },
+      {
+        "events": 73,
+        "marking_items": 21,
+        "page_number": 2,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p001-s03.json",
+        "sha256": "362a853ecdebadb169bd32c48ddcdb1b0eb06bc7eccf1671abb6dc26ad741188",
+        "split": "train",
+        "system_id": "p001-s03"
+      },
+      {
+        "events": 59,
+        "marking_items": 15,
+        "page_number": 2,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p001-s04.json",
+        "sha256": "7103e62ddd1b97ede311040ad381c2675abf1d60a799e7bd8285b39ae4658e5d",
+        "split": "train",
+        "system_id": "p001-s04"
+      },
+      {
+        "events": 49,
+        "marking_items": 13,
+        "page_number": 3,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p002-s01.json",
+        "sha256": "4f0910a0a550c23bac8907e03e69e0f50ae936c36983614d409631bee54e4584",
+        "split": "train",
+        "system_id": "p002-s01"
+      },
+      {
+        "events": 38,
+        "marking_items": 9,
+        "page_number": 3,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p002-s02.json",
+        "sha256": "2bdb6df41cfb4fcb6edb8deffc5fc7f7c8cddb74343cd17968eadaec774b825d",
+        "split": "train",
+        "system_id": "p002-s02"
+      },
+      {
+        "events": 100,
+        "marking_items": 20,
+        "page_number": 3,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p002-s03.json",
+        "sha256": "be2523e4f15ea8a9d994a643bce258213075ceee2d410f657fc6cdc86bff2c0b",
+        "split": "train",
+        "system_id": "p002-s03"
+      },
+      {
+        "events": 51,
+        "marking_items": 14,
+        "page_number": 4,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p003-s01.json",
+        "sha256": "9c20dd38e2663eaf05d23e858310d77cb36199cbe1c8e2ba9cdd359a3c5fbc06",
+        "split": "train",
+        "system_id": "p003-s01"
+      },
+      {
+        "events": 80,
+        "marking_items": 34,
+        "page_number": 4,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p003-s02.json",
+        "sha256": "8f0487850c340394cb84eec3279615cc10fe2c123322970c410f928467bd2b76",
+        "split": "train",
+        "system_id": "p003-s02"
+      },
+      {
+        "events": 80,
+        "marking_items": 31,
+        "page_number": 4,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p003-s03.json",
+        "sha256": "e4a0a0dd8637d8841c6d3d54e2090ad0c24bc2eb156eae90c13cea7f9d843746",
+        "split": "train",
+        "system_id": "p003-s03"
+      },
+      {
+        "events": 80,
+        "marking_items": 12,
+        "page_number": 4,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p003-s04.json",
+        "sha256": "995d2f3e993e087681af2245139ef75a96eb2fd44e67ce38d760762926c611db",
+        "split": "train",
+        "system_id": "p003-s04"
+      },
+      {
+        "events": 61,
+        "marking_items": 7,
+        "page_number": 5,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p004-s01.json",
+        "sha256": "bba18f2a91b41803ed323cb9b44473d902072256c9ce0cb4c9b570fbf9b26ddd",
+        "split": "train",
+        "system_id": "p004-s01"
+      },
+      {
+        "events": 55,
+        "marking_items": 17,
+        "page_number": 5,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p004-s03.json",
+        "sha256": "1ad53e83430b2bbfe285b6a102ee0b11fd2a00c7a986d5d1ecf43557c9f2d086",
+        "split": "train",
+        "system_id": "p004-s03"
+      },
+      {
+        "events": 50,
+        "marking_items": 14,
+        "page_number": 5,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p004-s04.json",
+        "sha256": "f90b579aec1cf83a2e9c9f61770b8ab9e02ff37fe367f8b90cc1c063724bd1c4",
+        "split": "train",
+        "system_id": "p004-s04"
+      },
+      {
+        "events": 49,
+        "marking_items": 17,
+        "page_number": 6,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p005-s01.json",
+        "sha256": "2e9340153778781ac18379ba308165df152fe5f6244cdcfeb5ec75e9216f4fbe",
+        "split": "train",
+        "system_id": "p005-s01"
+      },
+      {
+        "events": 37,
+        "marking_items": 10,
+        "page_number": 6,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p005-s03.json",
+        "sha256": "9d2764f861f9552a39cc929efb8d5ab7b908c1ab29176c50c9db25b4de954cbf",
+        "split": "train",
+        "system_id": "p005-s03"
+      },
+      {
+        "events": 29,
+        "marking_items": 7,
+        "page_number": 6,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p005-s04.json",
+        "sha256": "57e93a6035f5887ecb5b4f3864f6091b776fee14da8504f19a18aeca80339ece",
+        "split": "train",
+        "system_id": "p005-s04"
+      },
+      {
+        "events": 40,
+        "marking_items": 22,
+        "page_number": 7,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p006-s01.json",
+        "sha256": "26d8c519dd2950500658f0ce350e2410a42bff59d5eb5818996101a714bcbf81",
+        "split": "train",
+        "system_id": "p006-s01"
+      },
+      {
+        "events": 42,
+        "marking_items": 5,
+        "page_number": 7,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p006-s02.json",
+        "sha256": "f9c199ca044eb0bf8f72c491e1f44bb68bf83b396207a0bbcbfe43e0bf12a348",
+        "split": "train",
+        "system_id": "p006-s02"
+      },
+      {
+        "events": 40,
+        "marking_items": 5,
+        "page_number": 7,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p006-s04.json",
+        "sha256": "5902c3234d6ed5a574ada6142c73ebc3db97ddde26547c98519432986b169347",
+        "split": "train",
+        "system_id": "p006-s04"
+      },
+      {
+        "events": 45,
+        "marking_items": 5,
+        "page_number": 8,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p007-s01.json",
+        "sha256": "d2c0da9a457919ac739f1bf76fd5184316adf98dcfd61af94770a69e3d32c2b3",
+        "split": "train",
+        "system_id": "p007-s01"
+      },
+      {
+        "events": 41,
+        "marking_items": 10,
+        "page_number": 8,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p007-s03.json",
+        "sha256": "a88493713431172fb25f67f76afa2f52e286ccacd1c23feada21df84a7b207c5",
+        "split": "train",
+        "system_id": "p007-s03"
+      },
+      {
+        "events": 40,
+        "marking_items": 20,
+        "page_number": 9,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p008-s01.json",
+        "sha256": "3315094b53e46430dc5573e873597604dc14d011d6bfcd00e6efe220ec92ca4d",
+        "split": "train",
+        "system_id": "p008-s01"
+      },
+      {
+        "events": 40,
+        "marking_items": 22,
+        "page_number": 9,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p008-s02.json",
+        "sha256": "0e880665442c58a6a9afde1555c577df0091cb71c84eafa82d9f7851ebb06004",
+        "split": "train",
+        "system_id": "p008-s02"
+      },
+      {
+        "events": 40,
+        "marking_items": 18,
+        "page_number": 9,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p008-s03.json",
+        "sha256": "5ffc9c5427d7c59d0bd9069925226b607c1fc1054e89bbb145a228dd2135bfda",
+        "split": "train",
+        "system_id": "p008-s03"
+      },
+      {
+        "events": 40,
+        "marking_items": 18,
+        "page_number": 10,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p009-s01.json",
+        "sha256": "7492ba1284c7566f368d6fe24c85bdb4816d3c89ef5c0f9a76b1c1793b7a00ba",
+        "split": "train",
+        "system_id": "p009-s01"
+      },
+      {
+        "events": 40,
+        "marking_items": 18,
+        "page_number": 10,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p009-s02.json",
+        "sha256": "fc56febd1d85094642a34d46634c99138fac5a7eeed0808951f0f231a8d3a49a",
+        "split": "train",
+        "system_id": "p009-s02"
+      },
+      {
+        "events": 40,
+        "marking_items": 19,
+        "page_number": 10,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p009-s03.json",
+        "sha256": "f0087f28dd7436df4e167066a58ae1d13c80bcb2b6dc65929140ebc605312875",
+        "split": "train",
+        "system_id": "p009-s03"
+      },
+      {
+        "events": 45,
+        "marking_items": 19,
+        "page_number": 10,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p009-s04.json",
+        "sha256": "347cc94701f8e50e6102f9b0dd94fe8fad98d90178d73af37b9571eacc18149f",
+        "split": "train",
+        "system_id": "p009-s04"
+      },
+      {
+        "events": 41,
+        "marking_items": 5,
+        "page_number": 11,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p010-s01.json",
+        "sha256": "c89a107261556b23288f992ed87a182d2ed41f2189f55bf425ad89eeccf46ed9",
+        "split": "train",
+        "system_id": "p010-s01"
+      },
+      {
+        "events": 18,
+        "marking_items": 9,
+        "page_number": 11,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p010-s02.json",
+        "sha256": "5caa1fe3d48ff2242272c71eb54a7ba656c8689fea723dd60090e2d764962cd0",
+        "split": "train",
+        "system_id": "p010-s02"
+      },
+      {
+        "events": 27,
+        "marking_items": 11,
+        "page_number": 11,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p010-s03.json",
+        "sha256": "72c8a748bd3708a040120b75574e740ed9cb2de94cba5b07d98cf71faeddf750",
+        "split": "train",
+        "system_id": "p010-s03"
+      },
+      {
+        "events": 25,
+        "marking_items": 7,
+        "page_number": 11,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p010-s04.json",
+        "sha256": "d442bdab5c28a1e1cb20a3111d907beb57216f81372a785f8519b2a9e9300728",
+        "split": "train",
+        "system_id": "p010-s04"
+      },
+      {
+        "events": 34,
+        "marking_items": 10,
+        "page_number": 12,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p011-s01.json",
+        "sha256": "28bbc52bb248db7a7414ce7edeb74faa6969ee16aee9fb2205adcb013c79c649",
+        "split": "train",
+        "system_id": "p011-s01"
+      },
+      {
+        "events": 40,
+        "marking_items": 8,
+        "page_number": 12,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p011-s02.json",
+        "sha256": "2e8fff57dd752d18e8244b7e8128ab1b3b047a095b5ade70f46ca1b394c68aa0",
+        "split": "train",
+        "system_id": "p011-s02"
+      },
+      {
+        "events": 57,
+        "marking_items": 16,
+        "page_number": 12,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p011-s04.json",
+        "sha256": "a12bdfa1c76590cbdf7d78afdd7ba0b87efa33855ca06a7aa15f3a27b44a8ff7",
+        "split": "train",
+        "system_id": "p011-s04"
+      },
+      {
+        "events": 45,
+        "marking_items": 11,
+        "page_number": 12,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p011-s05.json",
+        "sha256": "bd4a1803e731cf4f8f2a16b3bab3a4ed7743c47b60463875c610437ce59fabbe",
+        "split": "train",
+        "system_id": "p011-s05"
+      },
+      {
+        "events": 41,
+        "marking_items": 23,
+        "page_number": 13,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p012-s01.json",
+        "sha256": "4b1a6e534ed81021140b2318e2cdd7edf00e71745b23138629651e57a0fecfc0",
+        "split": "train",
+        "system_id": "p012-s01"
+      },
+      {
+        "events": 102,
+        "marking_items": 19,
+        "page_number": 13,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p012-s02.json",
+        "sha256": "3ffac0c2b3dd3796e07deacee60013e6a0f9bfb1f2232d5fce75048d63ab0c93",
+        "split": "train",
+        "system_id": "p012-s02"
+      },
+      {
+        "events": 102,
+        "marking_items": 19,
+        "page_number": 13,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p012-s03.json",
+        "sha256": "8c9bba3b998c9b6c6b1bfc3b277878a6172a1c9765477807ccee127755b6acb0",
+        "split": "train",
+        "system_id": "p012-s03"
+      },
+      {
+        "events": 102,
+        "marking_items": 19,
+        "page_number": 13,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p012-s04.json",
+        "sha256": "8cef9f70da110b73925930d18f1adb65c28757cab28cfa8f6dbd0dcf68a1f76b",
+        "split": "train",
+        "system_id": "p012-s04"
+      },
+      {
+        "events": 98,
+        "marking_items": 19,
+        "page_number": 14,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p013-s01.json",
+        "sha256": "210dbb2863dad18712a197c736559048792d5f089a6663eafa7c4b4e06805191",
+        "split": "train",
+        "system_id": "p013-s01"
+      },
+      {
+        "events": 81,
+        "marking_items": 30,
+        "page_number": 14,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p013-s02.json",
+        "sha256": "c0dc1fbf562bcf89165848aea428974390045974d55d4e602559514e3a455cf2",
+        "split": "train",
+        "system_id": "p013-s02"
+      },
+      {
+        "events": 81,
+        "marking_items": 22,
+        "page_number": 14,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p013-s03.json",
+        "sha256": "a6e575d145992593673e024e875921721cb66f7c90874a11911a5c8b9ccc5dc5",
+        "split": "train",
+        "system_id": "p013-s03"
+      },
+      {
+        "events": 71,
+        "marking_items": 12,
+        "page_number": 14,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p013-s04.json",
+        "sha256": "7682ba85961c544a51a303da7a0f61d98c15557fef08097ad7980e32ac77b044",
+        "split": "train",
+        "system_id": "p013-s04"
+      },
+      {
+        "events": 68,
+        "marking_items": 15,
+        "page_number": 14,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p013-s05.json",
+        "sha256": "a18c570bf7e5432ece99ccf631b3d8252bc2c57220f2ce8f6c865900ed5131ff",
+        "split": "train",
+        "system_id": "p013-s05"
+      },
+      {
+        "events": 54,
+        "marking_items": 14,
+        "page_number": 15,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p014-s01.json",
+        "sha256": "a45fe79986f8892b3188587dc072256103c20fcbd32a47899311883686a657fb",
+        "split": "train",
+        "system_id": "p014-s01"
+      },
+      {
+        "events": 50,
+        "marking_items": 14,
+        "page_number": 15,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p014-s02.json",
+        "sha256": "5cceb59f16cc2694271be9d777bc0485b3a9125f2fcc22e67cff880ef920b83e",
+        "split": "train",
+        "system_id": "p014-s02"
+      },
+      {
+        "events": 50,
+        "marking_items": 15,
+        "page_number": 15,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p014-s03.json",
+        "sha256": "51ff4ea6aa0221398ee9124eb0a06316985524f95b3c3b02a67869c91fbe2ef4",
+        "split": "train",
+        "system_id": "p014-s03"
+      },
+      {
+        "events": 31,
+        "marking_items": 9,
+        "page_number": 15,
+        "path": "docs/recognition-v2.1/training-data/d053/train/p014-s04.json",
+        "sha256": "c3b5a23805c89c726c6ab14f8715dc5f791110738b46b159ccfb9406189a492a",
+        "split": "train",
+        "system_id": "p014-s04"
+      }
+    ]
+  },
+  "generator": "docs/recognition-v2.1/training-data/export_d053_training.py",
+  "generator_sha256": "69ea798c216f3d63c87379f465d3b45d4ad97e879048111c7e109d3b8e874f3b",
+  "geometry_validation": {
+    "coordinate_space": "truth event x_pixel/y_pixel/x_center_a/x_center_b -> R203 system crop pixels -> full page pixels (2380x3368)",
+    "crop_vs_page_validation": {
+      "max_channel_diff": 3,
+      "mean_abs_diff_max": 0.3797,
+      "note": "63/63 R203 crop images vs same page-image region at manifest offset; residual is PNG/RGB rounding, no geometric shift.",
+      "systems_checked": 63
+    },
+    "marking_bbox_validation": {
+      "inside_mean_abs_diff_max": 0.7627,
+      "inside_system_crop_checked": 607,
+      "marking_bboxes_total": 936,
+      "note": "Mapped page_bbox_px inverse into the R203 crop and compared pixels with the page box; inside boxes match at same coordinates (residual RGB rounding); boxes outside the crop are still cropped from the full page with their truth page_bbox_px.",
+      "outside_system_crop_not_checkable_by_transform": 329
+    },
+    "p013_x_center_context": "p013-s01/p013-s02 reader x_center_a/x_center_b measured on the R203 crop (neutral source_crop sha verified); page_x is mean of mapped a/b, both mapped values kept.",
+    "source": "R203 app capture manifests (all 63 systems: offset_x=16.0, scale_x=scale_y=1.0, rotation=0, perspective=null; offset_y per system)",
+    "transform_formula": "page_x = offset_x + scale_x * crop_x; page_y = offset_y + scale_y * crop_y",
+    "truth_source_manifests_equal_r203_for_51_visible_full": 51
+  },
+  "heldout_policy": "HELDOUT-ONLY-NO-TRAIN: the 10 systems in d053/heldout/ must never be used for training or parameter tuning; final-exam reading only, per HELDOUT-LOCK-D053.json. Casebook entries with split=heldout (D053-CASE-013) are also train_eligible=false.",
+  "known_gaps": [
+    "Event truth still has no page_bbox_px (0/3356). Page point x is available for 2853/3356=85.01% (2674 x_pixel + 179 reader x_centres), page point y for 1017/3356=30.30%, both x+y for 1017 (30.30%). 503 events have no pixel coordinate at all (p000 4 systems 173 + p003-s01 51, p004-s02 99, p004-s03 55, p010-s03 27, p011-s04 57, p012-s01 41); p000 has no geometry in truth and none was synthesized.",
+    "Event context patches (1017) are 64x64 px windows centred on truth page_x/page_y (radius 32 px) - they are context crops, NOT truth bboxes; page_bbox_px stays null for all events.",
+    "p013-s01/p013-s02 have reader x_center_a/x_center_b only (179 events): page_x is the mean of the two mapped reader centres; both mapped centres are kept; no y and no box.",
+    "Marking page_bbox_px is page pixel space (2380x3368). Event x_pixel/y_pixel are system-crop pixels; mapping uses R203 manifests offset_x=16.0, offset_y per system, scale 1.0, rotation 0; validated against full-page pixels and 607 in-crop marking boxes (max mean abs diff 0.7627/255, no geometric shift). 329 marking boxes lie outside the system crop but remain valid page boxes and are cropped from the full page.",
+    "p000 event fields measure_ordinal/kind/step/alter/octave are derived from the two frozen p000 truth files as documented in event_truth.merge_note; geometry fields are null with reasons.",
+    "Marking truth has 936 confirmed items; unresolved (2) and excluded observations (19) are not exported as labels.",
+    "R203 aggregate classifies 8 systems as rhythm_voice_only; the later 2026-12-25 truth-*-visible-full.json merge and R204 aggregate provide independent 12-field truth for those systems and are exported here. R203 system ids and event counts still match exactly.",
+    "Casebook: D-111 (slice187), D-112 (slice186) and D-113 (slice188) are fixed-verified (independent QA PASS, open P0/P1/P2=0; evidence README §196/§194/§198 + artifacts/after-slice187/audit-qa/QA-REPORT-slice187.md, after-slice186/audit-qa/QA-REPORT-slice186.md, after-slice188/audit-qa/QA-REPORT-slice188.md); D-114/D-115 are registered/unfixed. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN; filter it out before any training use. PROGRESS-HISTORY.md currently ends at §151 and has no D-111/D-112/D-113 entries (status references are DEFECTS/README §190.3/§193/§194/§196/§198/DEV-REPORT/QA-REPORT/RFC-2026-024/025/026).",
+    "This export is still not a complete fine-tuning dataset for detection/end-to-end transcription: only one score, 15 pages / 63 systems; no event-level bbox truth; 503 events lack coordinates; marking crops have page boxes for 18 classes, but there is no multi-book validation set."
+  ],
+  "lock": {
+    "created_at": "2026-12-27T10:50:00+08:00",
+    "heldout_system_ids": [
+      "p000-s03",
+      "p002-s04",
+      "p004-s02",
+      "p005-s02",
+      "p006-s03",
+      "p007-s02",
+      "p007-s04",
+      "p008-s04",
+      "p010-s05",
+      "p011-s03"
+    ],
+    "path": "docs/recognition-v2.1/HELDOUT-LOCK-D053.json",
+    "rule": "sha256('D053-HELDOUT-v1|' + app_system_id) ascending, take 10 of 63",
+    "seed": "D053-HELDOUT-v1",
+    "sha256": "62ac6e010c55a239636ef868cdb180a48f0b65a4c01338c9a3305fa16a62299b",
+    "status": "LOCKED"
+  },
+  "output_root": "docs/recognition-v2.1/training-data/d053",
+  "page_images": [
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p001.png",
+      "height_px": 3368,
+      "page_number": 1,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p001.png",
+      "source_sha256": "e05661c03a351dbcc455d96e480264259199296575b32b806e4ba274cd8ee9eb",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p002.png",
+      "height_px": 3368,
+      "page_number": 2,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p002.png",
+      "source_sha256": "084de9baabcd472815a2ad7063530c96337d31c880d1d4e608cc5f02fe2454be",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p003.png",
+      "height_px": 3368,
+      "page_number": 3,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p003.png",
+      "source_sha256": "91ff3c02e676961b0f8e842861bb415425f4b92ab49863e47b80e1cc6e1262c1",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p004.png",
+      "height_px": 3368,
+      "page_number": 4,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p004.png",
+      "source_sha256": "a35a038fcbf141d5f7ff06a6a93e116f9f069575dcdb9891095d520559dc9cb7",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p005.png",
+      "height_px": 3368,
+      "page_number": 5,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p005.png",
+      "source_sha256": "636ccf9ca559bd6f59eca562408146f1f279bd4dad4d5ecf20690fbed434c81b",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p006.png",
+      "height_px": 3368,
+      "page_number": 6,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p006.png",
+      "source_sha256": "143ddfe712e97e3e81b35171518ebe2c8e3ea87e7ff91731649727a28b482a70",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p007.png",
+      "height_px": 3368,
+      "page_number": 7,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p007.png",
+      "source_sha256": "19f4300402beb99179b53919699ec665297deda8bf0c18dd0854c7facdc29051",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p008.png",
+      "height_px": 3368,
+      "page_number": 8,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p008.png",
+      "source_sha256": "4e4879d38587eb94d72c11e990c4bf1d910f6802b61b37f09cb2403125276f2c",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p009.png",
+      "height_px": 3368,
+      "page_number": 9,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p009.png",
+      "source_sha256": "2cba57e0e9b85bee18b07ab60c179044d79cf207f089f84d3f07e9bda5da036d",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p010.png",
+      "height_px": 3368,
+      "page_number": 10,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p010.png",
+      "source_sha256": "1086ce53112094f726811f69c63c215319bb7235157d540cfb9d5a0dd752b946",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p011.png",
+      "height_px": 3368,
+      "page_number": 11,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p011.png",
+      "source_sha256": "39de34be086b41cfcb3007739ca3f515a204db49a0ba13d23ac038020d17acac",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p012.png",
+      "height_px": 3368,
+      "page_number": 12,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p012.png",
+      "source_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p013.png",
+      "height_px": 3368,
+      "page_number": 13,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p013.png",
+      "source_sha256": "11046164ae9fec02984c90f2ef1f0292dcea675df4e3f224220e36c9ced2bdf0",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p014.png",
+      "height_px": 3368,
+      "page_number": 14,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p014.png",
+      "source_sha256": "26dc459c75aa2a78273b473b1a0ec021f3c9d42add19db32b569d3f0f884f118",
+      "width_px": 2380
+    },
+    {
+      "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p015.png",
+      "height_px": 3368,
+      "page_number": 15,
+      "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p015.png",
+      "source_sha256": "5deca6cd220888402f5af43a2ebbf8d952a92904c9a31284260596c181b437dd",
+      "width_px": 2380
+    }
+  ],
+  "per_page": [
+    {
+      "app_page_id": "p000",
+      "events": 173,
+      "heldout_systems": 1,
+      "marking_items": 58,
+      "page_number": 1,
+      "systems": 4,
+      "train_systems": 3
+    },
+    {
+      "app_page_id": "p001",
+      "events": 268,
+      "heldout_systems": 0,
+      "marking_items": 77,
+      "page_number": 2,
+      "systems": 4,
+      "train_systems": 4
+    },
+    {
+      "app_page_id": "p002",
+      "events": 263,
+      "heldout_systems": 1,
+      "marking_items": 59,
+      "page_number": 3,
+      "systems": 4,
+      "train_systems": 3
+    },
+    {
+      "app_page_id": "p003",
+      "events": 291,
+      "heldout_systems": 0,
+      "marking_items": 91,
+      "page_number": 4,
+      "systems": 4,
+      "train_systems": 4
+    },
+    {
+      "app_page_id": "p004",
+      "events": 265,
+      "heldout_systems": 1,
+      "marking_items": 57,
+      "page_number": 5,
+      "systems": 4,
+      "train_systems": 3
+    },
+    {
+      "app_page_id": "p005",
+      "events": 147,
+      "heldout_systems": 1,
+      "marking_items": 44,
+      "page_number": 6,
+      "systems": 4,
+      "train_systems": 3
+    },
+    {
+      "app_page_id": "p006",
+      "events": 166,
+      "heldout_systems": 1,
+      "marking_items": 37,
+      "page_number": 7,
+      "systems": 4,
+      "train_systems": 3
+    },
+    {
+      "app_page_id": "p007",
+      "events": 148,
+      "heldout_systems": 2,
+      "marking_items": 31,
+      "page_number": 8,
+      "systems": 4,
+      "train_systems": 2
+    },
+    {
+      "app_page_id": "p008",
+      "events": 160,
+      "heldout_systems": 1,
+      "marking_items": 78,
+      "page_number": 9,
+      "systems": 4,
+      "train_systems": 3
+    },
+    {
+      "app_page_id": "p009",
+      "events": 165,
+      "heldout_systems": 0,
+      "marking_items": 74,
+      "page_number": 10,
+      "systems": 4,
+      "train_systems": 4
+    },
+    {
+      "app_page_id": "p010",
+      "events": 143,
+      "heldout_systems": 1,
+      "marking_items": 46,
+      "page_number": 11,
+      "systems": 5,
+      "train_systems": 4
+    },
+    {
+      "app_page_id": "p011",
+      "events": 236,
+      "heldout_systems": 1,
+      "marking_items": 54,
+      "page_number": 12,
+      "systems": 5,
+      "train_systems": 4
+    },
+    {
+      "app_page_id": "p012",
+      "events": 347,
+      "heldout_systems": 0,
+      "marking_items": 80,
+      "page_number": 13,
+      "systems": 4,
+      "train_systems": 4
+    },
+    {
+      "app_page_id": "p013",
+      "events": 399,
+      "heldout_systems": 0,
+      "marking_items": 98,
+      "page_number": 14,
+      "systems": 5,
+      "train_systems": 5
+    },
+    {
+      "app_page_id": "p014",
+      "events": 185,
+      "heldout_systems": 0,
+      "marking_items": 52,
+      "page_number": 15,
+      "systems": 4,
+      "train_systems": 4
+    }
+  ],
+  "schema": "d053.training-data-summary/2.0",
+  "sources": [
+    {
+      "path": "docs/recognition-v2.1/HELDOUT-LOCK-D053.json",
+      "role": "heldout_lock",
+      "sha256": "62ac6e010c55a239636ef868cdb180a48f0b65a4c01338c9a3305fa16a62299b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/001-p000-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "27ecf12a6db09b7b5613cdc3c87c796fcc2a6c62d66b3d43e9ee97d997c41dcf"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/001-p000-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "94ea2a2f87faf520cb7ede74d383551093db633997ac981f174fdc31d6c4d479"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/002-p000-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "6d601aca35a928da3a29a954819622bcf885a6fec0dc38d5bead1c82c2767201"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/002-p000-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "94ea2a2f87faf520cb7ede74d383551093db633997ac981f174fdc31d6c4d479"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/003-p000-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "1ab249a463c05431337e3f19a6b87bee7bb8705932030c9c0d146b50b4c5efe0"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/003-p000-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "94ea2a2f87faf520cb7ede74d383551093db633997ac981f174fdc31d6c4d479"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/004-p000-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "e7acf777817e31542b7781840fa0540497e574c2d1a4bfcd24f1f7aa2b2dde3f"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/004-p000-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "94ea2a2f87faf520cb7ede74d383551093db633997ac981f174fdc31d6c4d479"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/005-p001-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "6d168808e6f5fe643ae2e2ed87899b88d215eff3d49957e00ed91c64e5d02f4b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/005-p001-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "6b2af32d622afc82cbcfd30791c2df5f185e1f34aad16e00cece8dc5a0027094"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/006-p001-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "c3a221109533bc1888088fe3fa5e708fe7a3ed626649b3949d008a10e0aa6e09"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/006-p001-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "6b2af32d622afc82cbcfd30791c2df5f185e1f34aad16e00cece8dc5a0027094"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/007-p001-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "70ca02c6e479f0bced73eb35b964284aa22f480fc06af6c3617f4e9506227d3d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/007-p001-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "6b2af32d622afc82cbcfd30791c2df5f185e1f34aad16e00cece8dc5a0027094"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/008-p001-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "c33316570c869ce05f3da649edf4384f7599fc1a86acb1647ff4197c4af80619"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/008-p001-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "6b2af32d622afc82cbcfd30791c2df5f185e1f34aad16e00cece8dc5a0027094"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/009-p002-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "9173ca100dd700c97b0b4b0ca477d740907a31d9db5a42ff3b24f14e13afd9d1"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/009-p002-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "35b5410b84ef68b7027c62be494e019c6612d67a464028ea46c5395dc0b9b70e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/010-p002-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "6f5ae3b8e59145395c2c04880d87ac6ffd34a07ba922dee8f9babe5fb7219e11"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/010-p002-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "35b5410b84ef68b7027c62be494e019c6612d67a464028ea46c5395dc0b9b70e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/011-p002-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "a0999dcf0f47e36241e97123ec95d1c6ca31f62f4b9ca82cc5aa155cf65b1f40"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/011-p002-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "35b5410b84ef68b7027c62be494e019c6612d67a464028ea46c5395dc0b9b70e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/012-p002-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "aaa7d4082ac41c32df0fddcbd62e3c33f6be02a81698c488a0b6120a2579cb2d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/012-p002-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "35b5410b84ef68b7027c62be494e019c6612d67a464028ea46c5395dc0b9b70e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/013-p003-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "78e1b4a4145c136c4adc6f92c8ce3ee955ace4bd261f4cdc9a8c5b005215e73e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/013-p003-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "8d8e53cdad542fb4d044c199f83af75a3d0f92aa0d88e65b0a8aef468f61c7e3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/014-p003-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "b8af807234967538bea1499fa55d36092f8a023fda4deeb63c1f329c991a7b14"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/014-p003-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "8d8e53cdad542fb4d044c199f83af75a3d0f92aa0d88e65b0a8aef468f61c7e3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/015-p003-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "2b001226201a0cd8c0e02724821a79cb2c66b187e96a1b0e43ad5c0d2ce9680f"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/015-p003-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "8d8e53cdad542fb4d044c199f83af75a3d0f92aa0d88e65b0a8aef468f61c7e3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/016-p003-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "ab93d3f6b5103859eaac504e6305c050bd7307ff0e8b44e6f53df4a36ba1f624"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/016-p003-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "8d8e53cdad542fb4d044c199f83af75a3d0f92aa0d88e65b0a8aef468f61c7e3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/017-p004-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "ebec2ae8cd3cc2e009978a17ef179badc732d60234b61ec7ade483a08180af2a"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/017-p004-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "118d44642775821d263181fcb762b01677566a1a380df5b2376e0643c9c04624"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/018-p004-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "5f69857c6b63880707586cd255a61ba8f9fead8cfdabbe752028f445e0f3948b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/018-p004-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "118d44642775821d263181fcb762b01677566a1a380df5b2376e0643c9c04624"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/019-p004-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "448dbadd91c85a0c94d68f8e9b120e480576bb5077ea54212a8ea4dfd5ab067a"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/019-p004-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "118d44642775821d263181fcb762b01677566a1a380df5b2376e0643c9c04624"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/020-p004-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "eef452574bdfce64ffba0b0b35885ef9a040fcfe93c7e78596fe8aa7670c002b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/020-p004-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "118d44642775821d263181fcb762b01677566a1a380df5b2376e0643c9c04624"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/021-p005-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "7e75eaf5cecfc54accaf27b8ff14bbaeb99650e295b0c72fb26086b1100eb4df"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/021-p005-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "5cfebbf2cc5b5a464c27788abc8afa29d37a996ce6e2af8826d30bfe99bb7d1a"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/022-p005-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "e3cb56d6d692007efa13e66a322d3be00ed414a3a1ac09e04becfdc37ca34f63"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/022-p005-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "5cfebbf2cc5b5a464c27788abc8afa29d37a996ce6e2af8826d30bfe99bb7d1a"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/023-p005-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "37c77a7da7da7f23827bf6a93dfc9514b76ee8badf20a5b4a4b170b522099bef"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/023-p005-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "5cfebbf2cc5b5a464c27788abc8afa29d37a996ce6e2af8826d30bfe99bb7d1a"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/024-p005-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "34f0c29c8b9eac002293868913c41d0f98a210c2f1b7b9ad9f1e373111bbef30"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/024-p005-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "5cfebbf2cc5b5a464c27788abc8afa29d37a996ce6e2af8826d30bfe99bb7d1a"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/025-p006-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "7285e41b7e968373d30343ee371ec4cddf769661e1a13ede19236bf8811c2f91"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/025-p006-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "b28c8cdead350330273a0ea8c0913cce962a308d630892e0dc89b2fd8b40ebd3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/026-p006-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "ee1fa05495df8a43598d4d5801d90b84c83b446036d441c56c044a794f53dec5"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/026-p006-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "b28c8cdead350330273a0ea8c0913cce962a308d630892e0dc89b2fd8b40ebd3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/027-p006-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "882a77a472e1879fe951d48fc15ec496f80cb8f689f409159f8c1179b79adf75"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/027-p006-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "b28c8cdead350330273a0ea8c0913cce962a308d630892e0dc89b2fd8b40ebd3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/028-p006-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "4018f6b6c628e8f3dfeffa3f6231f5e5c853ec35dbc951ed41b675b336284159"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/028-p006-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "b28c8cdead350330273a0ea8c0913cce962a308d630892e0dc89b2fd8b40ebd3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/029-p007-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "31c98e2863777f645e53eeae58c268e268cfbbcca855a4bf69df5c60c720fcdf"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/029-p007-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "6d15d4c2189c8511a26cbc6afcc6832bbd198db70bae8f6fa7f8d7512cf8d4af"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/030-p007-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "89c477e316d37938ddf120c1b3eb2cc6ca8c3af8594dbaab88664a5c703b3c79"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/030-p007-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "6d15d4c2189c8511a26cbc6afcc6832bbd198db70bae8f6fa7f8d7512cf8d4af"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/031-p007-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "fe25fe521608e894c5b8daeca070878340cd2bf83e62ab389b41a565f236ebf2"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/031-p007-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "6d15d4c2189c8511a26cbc6afcc6832bbd198db70bae8f6fa7f8d7512cf8d4af"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/032-p007-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "c12473ac464f685cd3337a6eb741c7c17568ce466d48f798eb1bac6a661c8247"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/032-p007-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "6d15d4c2189c8511a26cbc6afcc6832bbd198db70bae8f6fa7f8d7512cf8d4af"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/033-p008-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "23f8b09b478469ac38090931d603d57b1246623cd50795404f27cc12d832fc98"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/033-p008-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "66fe52b308ab1134c0ecc948a7f17bb470d5e0064ade03a33939d5650494ae55"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/034-p008-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "68b5371f5d8d8158f05df12b4f17ac823076beb8fdd4a01c445569b2a5a330d3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/034-p008-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "66fe52b308ab1134c0ecc948a7f17bb470d5e0064ade03a33939d5650494ae55"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/035-p008-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "787ebf8db0992e59e568667369c3962bb16816f5dd86840b287fe7863c64de10"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/035-p008-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "66fe52b308ab1134c0ecc948a7f17bb470d5e0064ade03a33939d5650494ae55"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/036-p008-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "fc2f7c1311d2ab20f2b0cc1501c0a6639dcd4f146bd92c1cd977396e22fe978b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/036-p008-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "66fe52b308ab1134c0ecc948a7f17bb470d5e0064ade03a33939d5650494ae55"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/037-p009-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "e4978d2e600f91daa557fd34a160d7e38e4a6219b2bd50f94b6ede314e9e9423"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/037-p009-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "a6455d470af7d45d6b8148ca87f240bef9bdd3e87fe113b85c76a12a8fc28145"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/038-p009-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "8efc05e0ecbf73cc899d321921bf503a95d1cb4a4b83b94d04cd740dc74d96d4"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/038-p009-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "a6455d470af7d45d6b8148ca87f240bef9bdd3e87fe113b85c76a12a8fc28145"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/039-p009-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "4f0d991bbfb4705950605f58a3f7290afc0cb0c76523f0256fc8af20188170c8"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/039-p009-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "a6455d470af7d45d6b8148ca87f240bef9bdd3e87fe113b85c76a12a8fc28145"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/040-p009-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "d7c6f08cd6866646115bc30f2fa6a237f0a002127adca3863e9f58d1f5def004"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/040-p009-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "a6455d470af7d45d6b8148ca87f240bef9bdd3e87fe113b85c76a12a8fc28145"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/041-p010-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "68fe4e63fec2aaf5b98fd7299093493257768c0bffc5de0de2457ca1f0df6a36"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/041-p010-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "fdd5336c0a4a9a316cf3f8ca4510312d66b0b239c293c30b5cb0ce398aa20d50"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/042-p010-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "e49b62a05fc8c111b796249f091ff9cb8ed8895cc43a3a911db7368966573122"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/042-p010-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "fdd5336c0a4a9a316cf3f8ca4510312d66b0b239c293c30b5cb0ce398aa20d50"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/043-p010-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "db4954cb40a0e24dcff4a2a43fe61dfd54b54f4517a68652721b6057bba2eca8"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/043-p010-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "fdd5336c0a4a9a316cf3f8ca4510312d66b0b239c293c30b5cb0ce398aa20d50"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/044-p010-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "45f994cf84abe4ad073845e12b5974686252dd9e0e6eddb76f6cd4a97ceb26cb"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/044-p010-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "fdd5336c0a4a9a316cf3f8ca4510312d66b0b239c293c30b5cb0ce398aa20d50"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/045-p010-s05.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "28b8f83c0ef59f8744193bdd51e21e3226c7074494302d56c8f42a6c1a6dbbfc"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/045-p010-s05.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "fdd5336c0a4a9a316cf3f8ca4510312d66b0b239c293c30b5cb0ce398aa20d50"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/046-p011-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "50ef20960e84b6839a75f8276488f41ac124945106328420542fa636e60f0e12"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/046-p011-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "c78ec6a396aa5a4c1db7cdbeee89d304842b248568d4723e741578cce3fbba68"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/047-p011-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "b05110e90a7fbd15df3c6000d0921714d2e9df8bd4615b52ef61e97be46310c0"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/047-p011-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "c78ec6a396aa5a4c1db7cdbeee89d304842b248568d4723e741578cce3fbba68"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/048-p011-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "b0c77afaf87795960992b58774db027c3afc7c401cea8cbf2816b11192ba1821"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/048-p011-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "c78ec6a396aa5a4c1db7cdbeee89d304842b248568d4723e741578cce3fbba68"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/049-p011-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "7e897c85d27301a43a1648dd23cfa5e9b9fac4cf8fa540a162d464dacaee4dfc"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/049-p011-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "c78ec6a396aa5a4c1db7cdbeee89d304842b248568d4723e741578cce3fbba68"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/050-p011-s05.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "6611e0dc6a007a1ca67f05535570db30c93051ae2508fac4078f4ee926f7345b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/050-p011-s05.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "c78ec6a396aa5a4c1db7cdbeee89d304842b248568d4723e741578cce3fbba68"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/051-p012-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "5df56c9809476fa28b61c272ee95e41bc9368ef43f53adefab3cc770dac1efb1"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/051-p012-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "8ae90dffaefe584316ca849a392f23036aa24942153f28e64e2998d7955b37ea"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/052-p012-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "00e12b8868899abe5964be6a118335134900d1b1e3398e54698d168a7f944dcf"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/052-p012-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "8ae90dffaefe584316ca849a392f23036aa24942153f28e64e2998d7955b37ea"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/053-p012-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "37c425c466ba9d2ee1967e6fc9ef07991e943ce916991ff805259369e7db3389"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/053-p012-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "8ae90dffaefe584316ca849a392f23036aa24942153f28e64e2998d7955b37ea"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/054-p012-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "9e99c2a94aadb3680f3444f1a9b63b52e03bf38521bb636537823cd846578936"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/054-p012-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "8ae90dffaefe584316ca849a392f23036aa24942153f28e64e2998d7955b37ea"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/055-p013-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "549bb4b54912dff4d67d81d9cce1b9c048f15b8b1be2e9be7844db8da6f2e663"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/055-p013-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "2a3cb13eefbb738e1f091cdd8dbef46e8e8b2b98e5ceb9b2e3787beb8662067e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/056-p013-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "f1b017bba35c76c4445ca6ca23fdd7e2dcf775b900e8dc7bbc1667d11f769cd0"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/056-p013-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "2a3cb13eefbb738e1f091cdd8dbef46e8e8b2b98e5ceb9b2e3787beb8662067e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/057-p013-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "7c30910ba6696d688f9ea1279bbb966cfa478b3b054146c902275857049314ce"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/057-p013-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "2a3cb13eefbb738e1f091cdd8dbef46e8e8b2b98e5ceb9b2e3787beb8662067e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/058-p013-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "230c8aaafb5de1ef47df792d4e1d9d3adf38aca8b4bac126448455d000df1035"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/058-p013-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "2a3cb13eefbb738e1f091cdd8dbef46e8e8b2b98e5ceb9b2e3787beb8662067e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/059-p013-s05.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "65494bc583d1f8a8d2104e73e9badc41f3c2e7d57e55bd00b4f9b0b8bb97b708"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/059-p013-s05.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "2a3cb13eefbb738e1f091cdd8dbef46e8e8b2b98e5ceb9b2e3787beb8662067e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/060-p014-s01.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "cb6ae3f7ba158ef52cc4ba7623e19d8d506693ec207b18d86cdd20c7dffbeeea"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/060-p014-s01.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "5523d7747efd3e05c95a1938bff90fe7f0f0a6a94ae06d2e3810a77ec9765301"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/061-p014-s02.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "9ec7a19b71a967cbd5047b59f23d970f8ed0383f4229293a92ffa438fca888cc"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/061-p014-s02.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "5523d7747efd3e05c95a1938bff90fe7f0f0a6a94ae06d2e3810a77ec9765301"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/062-p014-s03.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "f5ed9e2d1de56960593e577e024bd0f837b02afef5824c406c359b0d94946cd5"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/062-p014-s03.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "5523d7747efd3e05c95a1938bff90fe7f0f0a6a94ae06d2e3810a77ec9765301"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/063-p014-s04.crop.png",
+      "role": "r203_crop_image",
+      "sha256": "ff8d7c360a7c943424d1f8bb3a0e22a68e2cdafe9d7265dab20ed00396e39ab9"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/063-p014-s04.manifest.json",
+      "role": "r203_crop_manifest",
+      "sha256": "5523d7747efd3e05c95a1938bff90fe7f0f0a6a94ae06d2e3810a77ec9765301"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/acceptance-r204/aggregate-63-systems-visible-fields-r204.json",
+      "role": "aggregate_r204_supporting_current_corpus",
+      "sha256": "b13e4d6c10c897eebd4bbfbf9f188329645252b50ec2ca5b4da1ff0d964bbd60"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p003-s01-pitch.json",
+      "role": "constituent_pitch_truth",
+      "sha256": "7e631344fce3c5e854196ad6d5f04958b7aed064a4c45a81c119d0fb5cbbb610"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p004-s02-pitch.json",
+      "role": "constituent_pitch_truth",
+      "sha256": "166a9b8cee9674bb1fcd840822ec7216aabf9bce9565fa40c21d60d0ab107ca7"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p004-s03-pitch.json",
+      "role": "constituent_pitch_truth",
+      "sha256": "068666087d217f20eb7b557b81dc17466e36518a3a2b6a03f64c1523ae16a703"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p010-s03-pitch.json",
+      "role": "constituent_pitch_truth",
+      "sha256": "37769ff584e8393e2ce770112de45d29c2bdc845f6bbb6032b5e14c802f6984a"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p011-s04-pitch.json",
+      "role": "constituent_pitch_truth",
+      "sha256": "5a7dc8ac2b37092e2db5176c8ed463d429c6fdd2c3eff1db57ea86ce0003ec32"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p012-s01-pitch.json",
+      "role": "constituent_pitch_truth",
+      "sha256": "1c47e077fc15560c975e028329d4556217e6646cae32a3dc51ccea1115152230"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p013-s01-pitch.json",
+      "role": "constituent_pitch_truth",
+      "sha256": "972ec2b35a164b334500cc7ec404b84432d0fc7e4371698b3aeef388b5b760a9"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p013-s02-pitch.json",
+      "role": "constituent_pitch_truth",
+      "sha256": "481ec71ed31a88b108b6184f8fd683f0128bd3b858bd06a330d2567d534e3bb5"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-page-manifest.json",
+      "role": "source_page_manifest",
+      "sha256": "ea612776723c38361547a628e5ef3ffadf70d1cb4538e01aa74a82c1902c9ede"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p001.png",
+      "role": "source_page_image",
+      "sha256": "e05661c03a351dbcc455d96e480264259199296575b32b806e4ba274cd8ee9eb"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p002.png",
+      "role": "source_page_image",
+      "sha256": "084de9baabcd472815a2ad7063530c96337d31c880d1d4e608cc5f02fe2454be"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p003.png",
+      "role": "source_page_image",
+      "sha256": "91ff3c02e676961b0f8e842861bb415425f4b92ab49863e47b80e1cc6e1262c1"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p004.png",
+      "role": "source_page_image",
+      "sha256": "a35a038fcbf141d5f7ff06a6a93e116f9f069575dcdb9891095d520559dc9cb7"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p005.png",
+      "role": "source_page_image",
+      "sha256": "636ccf9ca559bd6f59eca562408146f1f279bd4dad4d5ecf20690fbed434c81b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p006.png",
+      "role": "source_page_image",
+      "sha256": "143ddfe712e97e3e81b35171518ebe2c8e3ea87e7ff91731649727a28b482a70"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p007.png",
+      "role": "source_page_image",
+      "sha256": "19f4300402beb99179b53919699ec665297deda8bf0c18dd0854c7facdc29051"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p008.png",
+      "role": "source_page_image",
+      "sha256": "4e4879d38587eb94d72c11e990c4bf1d910f6802b61b37f09cb2403125276f2c"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p009.png",
+      "role": "source_page_image",
+      "sha256": "2cba57e0e9b85bee18b07ab60c179044d79cf207f089f84d3f07e9bda5da036d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p010.png",
+      "role": "source_page_image",
+      "sha256": "1086ce53112094f726811f69c63c215319bb7235157d540cfb9d5a0dd752b946"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p011.png",
+      "role": "source_page_image",
+      "sha256": "39de34be086b41cfcb3007739ca3f515a204db49a0ba13d23ac038020d17acac"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p012.png",
+      "role": "source_page_image",
+      "sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p013.png",
+      "role": "source_page_image",
+      "sha256": "11046164ae9fec02984c90f2ef1f0292dcea675df4e3f224220e36c9ced2bdf0"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p014.png",
+      "role": "source_page_image",
+      "sha256": "26dc459c75aa2a78273b473b1a0ec021f3c9d42add19db32b569d3f0f884f118"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p015.png",
+      "role": "source_page_image",
+      "sha256": "5deca6cd220888402f5af43a2ebbf8d952a92904c9a31284260596c181b437dd"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice154/truth-p001-marking.json",
+      "role": "marking_truth",
+      "sha256": "fc597126f3f3b4202a7cc7b58da2910786058e89c5f317e9654fb12d0ac78316"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice155/truth-p002-marking.json",
+      "role": "marking_truth",
+      "sha256": "ea61b127f19dc3f001d7b2869a5bafb8412860386b6ee9f2085bbc057fd3fbcb"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice156/truth-p003-marking.json",
+      "role": "marking_truth",
+      "sha256": "d1d10bc81dc3766f6fd165db464a13c8b549fbd58e9c22ce8e59e628de5a8371"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice157/truth-p004-marking.json",
+      "role": "marking_truth",
+      "sha256": "9fafe0efcec56d9ddcec21000787e1a957f3434a2a661577c89845faa05baedb"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice158/truth-p005-marking.json",
+      "role": "marking_truth",
+      "sha256": "75809b08f0ea9f9b892a93c8b84c74e2d75403de479ca6ec2cbc9d5f5abd30b9"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice159/truth-p006-marking.json",
+      "role": "marking_truth",
+      "sha256": "0927649ce5e99a6b3c7678a03befc13531e89c56b918ec8e4589fae1418487f4"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice160/truth-p007-marking.json",
+      "role": "marking_truth",
+      "sha256": "9e6ad63364d6e05316f72a1f0b9e8bb49a0c0ad4945caf784660b10a16c0b84b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice161/truth-p008-marking.json",
+      "role": "marking_truth",
+      "sha256": "b926cca3e56165c51ad7924d8d8830773bcc8b37b03b9e7199c10e1bd715cd4b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice162/truth-p009-marking.json",
+      "role": "marking_truth",
+      "sha256": "a55b6fe88de50e8a1b70b164e72ad92c86c30a9cb92a7d35178b62cad9991e64"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice163/truth-p010-marking.json",
+      "role": "marking_truth",
+      "sha256": "1166b02414d05b8b7dc61c9f7ad5a4b9ca1176d88340ce671746f72c86d1a8a9"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice164/truth-p011-marking.json",
+      "role": "marking_truth",
+      "sha256": "645de83de050dae25ab7e9151636a8eb103fe72b99b5bee30ee16a1c25255377"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice165/truth-p012-marking.json",
+      "role": "marking_truth",
+      "sha256": "a8c26dd8d38abdabdee9f84360d55b0f9e8368b90ad6f728c399c3bbd06c2e5d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice166/truth-p013-marking.json",
+      "role": "marking_truth",
+      "sha256": "5abe720221fc2cbe1ec40ec7fcdc7047a661b5d4d5b78899e538ea0773df88ca"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice167/truth-p014-marking.json",
+      "role": "marking_truth",
+      "sha256": "9d80a6efeb62144934caf360a2ffd1f46961e55a3d2db0fde07679fe407c6b70"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice168/all-pages-marking-truth-summary.json",
+      "role": "marking_truth_summary",
+      "sha256": "6c350e93ec09e8fb33aa5baa8e2e5d02333f2fc09aa89356fdfbe96429624305"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice168/truth-p015-marking.json",
+      "role": "marking_truth",
+      "sha256": "6509376da095e79c606277b15fe24cc5608dcb6c7dcf01dc5f94a09110e29b75"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p002-T02-tuplet-chord3_x4.png",
+      "role": "case_evidence_crop",
+      "sha256": "4795a2e087ea3c4d32a4b55c397e8d24de09abb823d249080792d127779b26fa"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p002-T32-grace-zoom_x10.png",
+      "role": "case_evidence_crop",
+      "sha256": "077d3c055fe1506002c65165486e19cf90a13503b63449d6eef8481a2bb9c318"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p002-T62-accent-context_x2.png",
+      "role": "case_evidence_crop",
+      "sha256": "4cd1c2d90521bba90ba1efa35b13161724b94fa545170054196597dd82a9ff6f"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p002-T62-accent-zoom_x6.png",
+      "role": "case_evidence_crop",
+      "sha256": "b8b6a0aae0f180c4c02ebaa5a5b4267d7ba84e2d51184989ebb07b7cdbb9e795"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p003-T25-system3-left_x2.png",
+      "role": "case_evidence_crop",
+      "sha256": "e28bed2b10b85bb646bd8d61bbbf593b4bfe7cae159663585338ff18fe89a4cd"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p003-T34-system3-left.png",
+      "role": "case_evidence_crop",
+      "sha256": "7fbc3830cf0545a1afc5c43bf4b273aa7c5a1dc02a1182e5fb0a38d1721fb352"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p003-T34-tuplet_x4.png",
+      "role": "case_evidence_crop",
+      "sha256": "13313cf26a21e01eda591ef0fd6a392096c9b4ae1bb678f748b64a14248761d3"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p004-fingering-row-context.png",
+      "role": "case_evidence_crop",
+      "sha256": "ac02a2f4b80b6858ce9bd61175fe8592ee2888b945b7612c98707a3d9523dec9"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p004-fingering-row-zoom_x3.png",
+      "role": "case_evidence_crop",
+      "sha256": "d642c019d445c4608820f24efec592edf7bb1c66689efcb0518be0cd3d721a91"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p005-T09-system2-left_x2.png",
+      "role": "case_evidence_crop",
+      "sha256": "9856a33eeeb779d95e0f0903f85e50b24378d713253c17ab531d8adacecfdbf7"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p012-T50-grace-zoom_x10.png",
+      "role": "case_evidence_crop",
+      "sha256": "2a8c6f5e200548c5d8b5296ea27b272355091232aa70d519f75a7da5780fb4c2"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p014-T85-grace-zoom_x10.png",
+      "role": "case_evidence_crop",
+      "sha256": "4dea1c9c70c62b67f9d07942ba0cc7a693d623e10600b308076f71390316b367"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/final-acceptance-r203/aggregate-63-systems-visible-fields-r203.json",
+      "role": "aggregate_r203_required_reconciliation",
+      "sha256": "3701f480cc6ff4891ae85397886bc4f1f85dfca8257256d3e21bc1bf90fb2292"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p000-fields.json",
+      "role": "p000_pitch_truth",
+      "sha256": "e370187316a30fb23455017b4ee357b10a04f41f56181abc97e84926a329830d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p000-s01-rhythm.json",
+      "role": "p000_rhythm_truth",
+      "sha256": "a15576e5f494c058b9caae9d8c6fc41ce50461adfa8c2f7f79fbac9dc2842f30"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p000-s02-rhythm.json",
+      "role": "p000_rhythm_truth",
+      "sha256": "8a10e18a0b3ce4df25b86cffd8a2713efea794c808771065e99a234da7a6cfd1"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p000-s03-rhythm.json",
+      "role": "p000_rhythm_truth",
+      "sha256": "69f5a65cfdccebf9a7a2f0c11f087e62168691e684347fd0ba04ecad7667c000"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p000-s04-rhythm.json",
+      "role": "p000_rhythm_truth",
+      "sha256": "56a407107a09f7facd569ca65e90031e3e87b67b5256a1dec567b0160c886b29"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p001-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "47c626983935d120f0db427cbb1c269a7e51e0c6c7da145214290c0029149850"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p001-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "e1a99c229a040cc9faccb76f211da444e22cc1a7e52c618be8990adeb42dabf6"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p001-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "b039d77aaca49508140d5e6619d0ce4fecefba0a03c51819039f90198e4faa2d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p001-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "7843524d93fd64b1c1cf72173b2bf62f9500d4c6c8011a9379ed1ce83dbfc31e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p002-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "336c5e5eb828fe6e097e432bc7269934e5382d75db71d7f34e7208beaeb9f86e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p002-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "f7a2a1d5e9ee5250fc9a3dce7bf3b5430af550e97f8e44d2afe9ce8221d2a50f"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p002-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "639fc453a8758d1274b163b370d509850fce3d0feb83bdcec6a36f10f20db0d5"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p002-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "e621d791672c76347f91a123316547bbb6707c1bcd94b949cce2f77255d831c7"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p003-s01-rhythm-voice.json",
+      "role": "constituent_rhythm_voice_truth",
+      "sha256": "fc3d70d5c67e68a5c51526b9e37e271237c7934a39ef40fc0dfe84aefa4b4703"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p003-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "4da59f9265ec9f3e5d871c4f155f78ca43bacb5f1334acbe8bfcf13d6a4adf80"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p003-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "12b1112c1a033989837ae3948dcd43fd42f5b9d22a4a5b4d8a5b8f03b6b551b5"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p003-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "3797143b6dab738b635b820cb100b45bea4522ba3b0d08b39b5145bf8a2bb04f"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p003-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "d00ca60e9e31132dd12920d84833bc6be3748527c50235d06fe05be8a210520c"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p004-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "b5f989d339ff2abeadc93dcefb1aafc7fcd03fd30b76f0e63dfc122858091371"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p004-s02-rhythm-voice.json",
+      "role": "constituent_rhythm_voice_truth",
+      "sha256": "1d5e616bfafa378e0db9ac61b60541275f78cc16204be80c6af876790eccdd65"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p004-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "f193907d9e20880cdf4ed96be0d69a3e6dd2bfc214fc474e4d663a6c05a5f9ef"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p004-s03-rhythm-voice.json",
+      "role": "constituent_rhythm_voice_truth",
+      "sha256": "bd7d8bc8a6d2387a4fd7745df559b426a5a2c922d143a9035ae6f32ad43f478d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p004-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "f95b4e9d3669d4765ac7dd5cca906ae7f18ea34a8a12332f9638f160a63bb8f5"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p004-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "c02dfad3eb55f55bbad2cf90fb71aa118bc8224274591af4726ab8354e0b47d7"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p005-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "1e283d23ba7c42996778cbf03de81d73814c555dc1392c4908bb960878bf288e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p005-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "6a7ae993eab5482de24945c5747c99667353ab471616b57daf6b4930c75c6399"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p005-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "6418dd990194f252dcd981ce8a605d6d39f0584652f0adbf83dc6e779d507275"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p005-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "a45792310ebdba012196e4b5c885e714631fbadfa16cb69447a88fa3aa200bfb"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p006-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "546c7f19c21cfbb568b7ab30913844a02c8b0aa31ecb21aa9d15a5c41b61dd9b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p006-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "aeeb99891edafb125a9e915d865cd3521cc2451d655756107e2d028a263dc2d4"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p006-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "9ab4ce3169f9d6a9b46b626a5a26b91feba56f326b6cfbba18713cd7366a7879"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p006-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "d1b0c0629321ae5ee7d293eee485350ce632cb959ff23d9a1d4f338de1e564eb"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p007-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "6027da431ca82099add3f523003429fbe8aace74c38bffb926288c4621b2b934"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p007-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "356929bd4f4c9306d2ba2ff1ca3d0513dc33a721f0653fc742b7fb8ffb6cd275"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p007-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "96fdc8cbe26722d8d747d19132c875675401b353cbc39a2592054f816dce05d2"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p007-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "1532029403f8f4ff0a4d0f6d9fe60779c89075e7a8c0ac1589a1f7a1e863ddcc"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p008-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "6f244873b726ab66df0375b5396d88914b33bd5286d90ca181b8b04a6158252c"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p008-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "b0445cac99cf8fa81430114d3d9cc88d3d0573fb66956bb8a92fbcf530a2c9ac"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p008-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "deb4529bee48428299c0170652146b1bd594651bc55bb102120a819574a825ab"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p008-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "24f93e05553420ff54a1e6beba3ce2b432db0d356a20e24e66122313b29f6011"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p009-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "1f7abfadd7a725c4668a248d8dd6d7acf41e4f992ffa898f51caedf164e33724"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p009-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "e143182b233618e74181993edba60ec27e73cac4f22cf6aff77029c3058290f2"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p009-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "66dae49b1a81c978ce821c79439926a1c0caf9c8433a38f3363a292b7e7ed62d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p009-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "3d1ac3301f7123c3509e9f646d2ad76e2c0d52ce72ef63daa12770d615ce40a2"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p010-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "c413809465520e8f9e6ac608142a6c48dc2f87593644514a0a07993de714ae7b"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p010-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "01407955252c73aae1234c65e92b357a8a88edd01803e498d97092c975443b6f"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p010-s03-rhythm-voice.json",
+      "role": "constituent_rhythm_voice_truth",
+      "sha256": "2c972a32662593859ba030c4169f4a4dc348818da898bb1f810fa55e365ee2d2"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p010-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "96400acad87867523d789127dc4acccf0216772191349e39a6279f8923be8cc8"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p010-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "7926c90af16106a04e18cb2d9c37441a1a508a127b47db4c1b4d7d678242f331"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p010-s05-visible-full.json",
+      "role": "event_truth",
+      "sha256": "d3ef3cf35d44c3d0cc1779e5d53b0400d394bebf11e65b4f786eba376623bfd2"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p011-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "ad105d7cb9ada0e8a925bd6a28bbc5a9579e203388331c86e7909da1c301a049"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p011-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "d899fc4fde061edb09ba6297190b8f315c4a46085b515a5ab163d892cbfb55af"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p011-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "495dc7a14e8deef323c9fb33321732f51ee80876e5a032cf56bcd73440186279"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p011-s04-rhythm-voice.json",
+      "role": "constituent_rhythm_voice_truth",
+      "sha256": "6bafa097b299cf9f927e2d693a20855e480efaca6fe578c43338b18fd85a1304"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p011-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "0392662246b05c6956c1b1795d534fd674a0a560d7778756541b920b5dc8f5a0"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p011-s05-visible-full.json",
+      "role": "event_truth",
+      "sha256": "103a76266cf09c24be0b2162c21749e7d30a11aef06819eca65da538f9505663"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p012-s01-rhythm-voice.json",
+      "role": "constituent_rhythm_voice_truth",
+      "sha256": "28426ca40176dde3cbe3009dc724f90f2196e1d9566f4d99956aa03fdbcb0ec8"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p012-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "11a7904933d71e934cff71145ed74dc80087222923dc27611f72c8cec58978ea"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p012-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "d5830042da377c778444cf8166a13776a5936b69892ace8f13dd67e3045747a6"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p012-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "354b02bec4b5e7c64ce74cc4adec9c0db10128556a094c3eee15da3b7f0a6c16"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p012-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "45ef88541522424d7bedb9d9b7edca6cad4507363092ec290b1cf43ed31fbfac"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s01-rhythm-voice.json",
+      "role": "constituent_rhythm_voice_truth",
+      "sha256": "375560d429cf4307b417f699ca598142c22a30d6bf821ec1c70d79a64e6a9a2e"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "af99e6c305e14deec99d9d7d82e1bb607db00f11bb28dd95fc343cb4c8c6f1d5"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s02-rhythm-voice.json",
+      "role": "constituent_rhythm_voice_truth",
+      "sha256": "7f8febc7f81ba6d774c55358b14a1baf91792cbbe9448bb5d0adea6d4c615d5a"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "4dd43edd92d768ab89b6a014b5944ec4521910b001cddd49d8bd031fbe54eb04"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "294b91cf5a755132d782a85f7f121f22a6f0088cacae6bf87126c54ab4aeb3ef"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "faeb85c49a42d76532749ff4405832ae565427bdaf72ea6d4da5cb3698e00589"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s05-visible-full.json",
+      "role": "event_truth",
+      "sha256": "b45e8992a982d0bc8a95a8d0a98ceeb65b7cb871e27b1a955cbcbe8f8c255df7"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p014-s01-visible-full.json",
+      "role": "event_truth",
+      "sha256": "55b62ca8cc064de479564f0e2999adb420736e27f061f2236d828e6c029ff645"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p014-s02-visible-full.json",
+      "role": "event_truth",
+      "sha256": "56aef592a64897af4c5a3f36e7573e6a59bdddd62044c830e089f0c238cf283d"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p014-s03-visible-full.json",
+      "role": "event_truth",
+      "sha256": "16d6de219723f252ed898fcf48383679057154a43113373fe6cdd720229c1429"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p014-s04-visible-full.json",
+      "role": "event_truth",
+      "sha256": "7d1b74f9d58e0ae3f66c6531edc429c046e9a89950b701e42cb1f67c3d6f9146"
+    }
+  ],
+  "totals": {
+    "events": 3356,
+    "events_with_context_patch": 1017,
+    "events_with_page_bbox": 0,
+    "events_with_page_x": 2853,
+    "events_with_page_x_and_y": 1017,
+    "events_with_page_y": 1017,
+    "events_with_x_center": 179,
+    "events_with_x_pixel": 2674,
+    "events_with_y_pixel": 1017,
+    "events_without_pixel_coordinate": 503,
+    "heldout_events": 493,
+    "heldout_marking_items": 125,
+    "heldout_systems": 10,
+    "marking_items": 936,
+    "marking_items_with_archive_crop": 936,
+    "marking_items_with_page_bbox_px": 936,
+    "systems": 63,
+    "train_events": 2863,
+    "train_marking_items": 811,
+    "train_systems": 53
+  },
+  "truth_source_root": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23",
+  "validation": {
+    "aggregate_r203_event_total": 3356,
+    "aggregate_r203_ids_equal_lock": true,
+    "aggregate_r203_per_system_event_counts_equal_lock": true,
+    "aggregate_r204_all_12_fields_exact_systems": 63,
+    "aggregate_r204_event_total": 3356,
+    "aggregate_r204_ids_equal_lock": true,
+    "aggregate_r204_per_system_event_counts_equal_lock": true,
+    "all_12_fields_present_in_all_3356_events": true,
+    "all_63_page_images_sha_verified": true,
+    "all_63_r203_transform_manifests_loaded": true,
+    "heldout_list_unchanged": true,
+    "lock_hash_rule_matches_heldout_ids": true,
+    "marking_items_exported": 936,
+    "marking_page_category_counts_match_summary": true,
+    "marking_per_system_counts_equal_lock": true,
+    "marking_summary_items": 936,
+    "marking_summary_pages": 15
+  }
+}

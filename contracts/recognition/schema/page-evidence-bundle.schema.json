@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:guitar-score:recognition:schema:page-evidence-bundle:1.0",
+  "title": "Recognition Page Evidence Bundle checksums v1",
+  "version": "1.0.0",
+  "description": "Schema of checksums.json inside a four-file page evidence bundle (Q-02-G3). The bundle root SHA-256 is recorded outside the bundle; it is not a signature or proof of origin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "recognition.page_evidence_bundle/1"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "manifest.json",
+            "result.json",
+            "evidence.json"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# v2 image archive: page images, marking/event/case crops are local only.
+# All references in tracked JSON keep repo-relative path + sha256; rerun
+# export_d053_training.py to rebuild, or export_d053_training.py --check to verify.
+archive/
+__pycache__/
+*.pyc

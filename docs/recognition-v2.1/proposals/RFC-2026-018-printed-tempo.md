@@ -1,0 +1,23 @@
+# RFC-2026-018（计划内执行记录）：印刷速度/节拍器记号的纯事实承载、保存与显示
+
+- **日期**：2026-12-26。
+- **执行依据**：D-053 `marking-repair-checklist.json` rank 11 `tempo`（15 条，速度/节拍器）明确要求“建立识别、传输、保存与显示承载”，`model_change_needed=true`；按既定计划只做当前项，不改冻结 truth/权重/检测阈值/params/路线，不开始 #06。
+- **核查结论**：Score 已有 `Score.tempo_map: List<TempoMark>`（`measure_index,tick_in_measure,bpm,text`）与 MusicXML `<metronome>`/`<sound tempo>` 往返；但 `LineResult 1.1` 没有任何 tempo 事实，识别器不产出，`NewRecognitionAdapter` 不写，layout 也不画。故本轮：LineResult 1.1 追加**可选** measure 属性 `tempo`；识别层产出后由适配器写 MusicXML，parser 回收 `Score.tempo_map`，layout/painter 新增 `tempo` glyph 显示。**不新增 Score 字段**（复用既有 `TempoMark`）。
+- **LineResult 1.1 变更（可选、向后兼容）**：`measures[].tempo` 可为 null/缺省（旧 1.1 载荷原样合法）。对象字段：
+  `id`（非空）、`bpm`（number，>0 且 ≤600；这是**印刷的**每分钟拍数，对应 truth `detail.bpm`）、`beat_unit`（`whole/half/quarter/eighth/16th/32nd/64th`）、`qualifier`（string|null，短拉丁文字限定语，如 `Moderate`；无则 null）、`bbox`（行裁图归一化 box）、`confidence`（0..1）。
+  schema `contracts/recognition/schema/line-result-1.1.schema.json` 追加 `$defs/tempo` 与 `measure.properties.tempo`；`required` 不变（可选）。`contracts/.snapshot` 重盖。
+- **识别（无 truth/页码/系统坐标硬编码）**：新增 `tools/local-pitch-detector/tempo_producer.py`，复用 RFC-2026-017 的同一 S1 上方上下文带（`expression_context_png`，不新增请求字段、不改 crop/finger/dynamics 带）：`band = [expression_context][crop]`，用同一套墨迹行/列候选（长线去除、高 0.85–3.4×spacing、宽 ≥2.2×spacing、重叠去重）→ 候选裁图扩白+1.5×放大+扩白 → RapidOCR 3.10.1（模型 SHA 固定、缺依赖/异常 fail-open）→ 逐个候选识别：
+  - 合并该候选的 OCR 文本行（RapidOCR 可能把限定语与记号拆成两行，如 `Moderate` + `=60`）后，要求存在 `=`/`:` 后 1–3 位数字；
+  - `bpm` 仅接受 20..400（明显 OCR 噪声拒绝）；OCR 置信度 ≥0.80；
+  - 限定语 = `=` 之前、去掉拍号字形 token（OCR 把四分音符字形读成 `J`/`1`/`I`/`|`/`♩` 等）后的短拉丁文字（`^[A-Za-z][A-Za-z .'\-]{0,40}$`，≥2 字母才算限定语；单字母拍号 token 归字形）；
+  - `beat_unit`：当前只发 `quarter`（拍号字形被 OCR 读成 `J`/`1`/`|`/`♩` 或与等号粘连；不猜测八分/二分）。无证据时**不产出**该字段（不是“无速度”）。
+  - 按候选中心 x 落在小节事件 bbox 范围（最近/重叠最大，同 expression_text 的 `_measure_for_x`）归属小节；每小节最多一个；追加 `{"id":"tempo-NNN","bpm","beat_unit","qualifier","bbox"(归一化、y 相对 crop 夹到 [0,1]),"confidence"}`。
+- **传输/契约**：`RecognitionTempo` 数据类 + `RecognitionMeasure.tempo`（默认 null）；`LineResultParser` 严格解析（未知键拒绝、bpm>0≤600、enum、qualifier≤64、bbox、confidence 0..1、id 非空；缺失/null 合法）；`PageResultJson` 规范化写出（不为空时含 `tempo`）；`RecognitionCache` 指纹纳入。**不改任何 S5 Score 证据字段**——`Score.tempo_map` 已由整谱上下文提供；S5UpstreamProjection 不新增映射。
+- **保存/回读**：`NewRecognitionAdapter` 在每个含 `measure.tempo` 的 measure 写可见的
+  `<direction placement="above"><direction-type><metronome><beat-unit>…</beat-unit><per-minute>N</per-minute></metronome>[<words>qualifier</words>]</direction-type><sound tempo="quarter-normalised N"/></direction>`；
+  `MusicXmlParser` 既有 metronome/words/sound 路径读出 `Score.tempo_map`（`bpm` 为既有的 quarter 归一化、`text` = words，即 qualifier）；`OmrBookMerger` 既有 `tempo_map` 偏移合并保留。既有 `<words>`（无 metronome）仍走 expression_text。**P1-02 修复（见下）**：`MusicXmlExporter.writeTempo` 原来 `text==null` 只写 `<sound tempo>`、`text!=null` 只写 metronome+words 不写 sound，导致真实 App 保存（走 `ScoreExportContent.musicXmlBytesForExport`→`MusicXmlWriter.write`）时 14/15 个 tempo 没有可见 metronome。修复后每个 `TempoMark` 都写 `<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>N</per-minute></metronome>[<words>qualifier</words>]</direction-type><sound tempo="N"/></direction>`。
+- **显示**：`GlyphFactory` 新增可选 `tempoMarks: List<TempoMark> = emptyList()`，在五线谱视图、当前 slice 内为每个 `tempo_map` 条目发射一个 `tempo` glyph：锚在该小节首列 x（tick 落到列未实现；本轮 tick 均为 0），在既有字形/表达式文字之上按同一 `chord_symbol_gap_spaces` 避让叠放；文本 = `qualifier + " " + "♩ = " + bpm`（整数原样，否则小数）；宽按 `chord_symbol_char_width_spaces` 估；`ScoreLayoutEngine` 两处构造传 `score.tempo_map`；`SystemVerticalExtents` 把 `tempo` 纳入五线谱侧；`SystemPainter` 新增 `KIND_TEMPO`，复用左对齐文本绘制 `drawChordSymbol` 并计入 `drawn_by_kind["tempo"]`，未知 kind 行为不变。
+- **已知边界**：LineResult 的 `bpm/beat_unit` 是印刷事实（未做非四分音符拍号）；`Score.TempoMark` 仍只存 quarter 归一化 `bpm` + `text`（qualifier），不新增 beat_unit 字段，故非四分音符的 Score→MusicXML 往返不保证印刷 beat_unit（本轮 15 条全为 quarter）；layout tick 列定位未做（本轮全 tick=0）；`tempo` 的 `confidence` 是 OCR 文字置信度，不是校准概率。
+- **验收边界**：本轮只补 rank 11 tempo 的识别→传输→保存→显示。冻结 truth 不改；truth 外/漏检只按实记录，不改阈值硬凑；不改权重/阈值/params/路线，不开始 #06，不宣称 D-053/G-A/G-B/真 iPad。离线 63 重放代替不了真实 App 15 页验收。
+
+- **P1-01（QA180，lead 裁定为非缺陷 / 期望修正）**：新增 15 个 `tempo` glyph 是**新增的可见谱面内容**：tempo 与 expression_text 在同一列时须上下叠排（多数与打印表达文字 x 范围重叠），`SystemVerticalExtents` 按实际字形高度撑高上留白，`ScoreLayoutEngine` 按高度分页，因此整本 reader 分页由 27 页变为 **28 页**（97 系统不变、15 tempo glyph/21 expression glyph 全画出、bind 0、无重叠/丢内容）。27 页是 R220 的观测基线而非冻结契约；本次分页变化属增量内容的正常重排，不通过压缩/裁剪字号或阈值来凑 27。验收口径改为：97 系统全在、15 tempo glyph 与 21 expression glyph 全画出、真实 App 可打开/重开。dev 尝试过的 gap/height 调小实验（0.15/0.75×）未能改变分页且损字号，已回退，最终保持与 expression text 相同字号与 0.4 space 间距。

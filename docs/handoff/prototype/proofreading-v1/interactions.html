@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2560px; height: 1270px; overflow: hidden; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    background: #FAF7F0; color: #3B2F25; padding: 34px 40px 26px; -webkit-font-smoothing: antialiased;
+  }
+  .head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 20px; }
+  .head h1 { font-size: 34px; font-weight: 700; letter-spacing: 0.5px; }
+  .head .sub { font-size: 17px; color: #9A8877; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: #fff; border-radius: 22px; padding: 20px 22px 18px; box-shadow: 0 8px 24px rgba(92,68,36,0.07); }
+  .card h2 { font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
+  .card h2 span { color: #B08A5C; margin-right: 6px; }
+  .stage { position: relative; height: 402px; margin-top: 12px; border-radius: 16px; background: #F7F1E7; overflow: hidden; }
+  .stage img.shot { display: block; width: 100%; height: auto; }
+  .desc { margin-top: 12px; font-size: 15px; line-height: 1.55; color: #8B7966; }
+  .desc b { color: #6F5A45; font-weight: 600; }
+  .touch {
+    position: absolute; width: 54px; height: 54px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, rgba(72,55,38,0.22), rgba(72,55,38,0.50));
+    box-shadow: 0 4px 12px rgba(60,45,25,0.25); transform: translate(-50%,-50%); z-index: 4;
+  }
+  .touch:after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,0.85); transform: translate(-50%,-50%); }
+  .badge {
+    position: absolute; background: #7A5C3E; color: #fff; font-weight: 700; white-space: nowrap;
+    border-radius: 11px; box-shadow: 0 6px 16px rgba(70,50,28,0.28); z-index: 5;
+  }
+  .badge:after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: #7A5C3E; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+  .badge.pitch { font-size: 24px; padding: 8px 18px; letter-spacing: 0.5px; }
+  .dur-pill { position: absolute; background: #7A5C3E; color: #fff; font-size: 15px; font-weight: 700; padding: 7px 12px; border-radius: 10px; white-space: nowrap; z-index: 5; box-shadow: 0 5px 14px rgba(70,50,28,0.25); }
+  .popover { position: absolute; background: #fff; border-radius: 16px; box-shadow: 0 12px 30px rgba(80,58,30,0.16); padding: 14px 16px; z-index: 6; }
+  .pop-title { font-size: 12px; color: #A8977F; letter-spacing: 1px; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { font-size: 15px; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: #F2EBDD; color: #6F5A45; white-space: nowrap; }
+  .chip.on { background: #7A5C3E; color: #fff; }
+  .arrow-v { position: absolute; z-index: 3; }
+  .guide { position: absolute; border-left: 2px dashed rgba(176,138,92,0.75); z-index: 2; }
+  .guide.beat { border-left: 2px dashed rgba(176,138,92,0.55); }
+  .guide.snap { border-left: 3px solid #C98B45; }
+  .snap-label { position: absolute; z-index: 5; background: #C98B45; color: #fff; font-size: 14px; font-weight: 600; padding: 6px 11px; border-radius: 9px; white-space: nowrap; }
+  .h-arrow { position: absolute; z-index: 4; }
+  .rail { position: absolute; background: #fff; border-radius: 13px; box-shadow: 0 6px 16px rgba(92,68,36,0.12); padding: 9px 12px; font-size: 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap; z-index: 6; }
+  .rail .redot { width: 8px; height: 8px; border-radius: 50%; background: #D9483B; display: inline-block; }
+  .rail .cnt { color: #C43F35; font-weight: 700; }
+  .rail .nav { background: #F1EADD; color: #6F5A45; font-weight: 600; padding: 5px 8px; border-radius: 8px; }
+  .collapse-chip { position: absolute; background: #fff; border-radius: 12px; box-shadow: 0 6px 16px rgba(92,68,36,0.12); padding: 9px 12px; font-size: 14px; font-weight: 600; color: #7E664C; z-index: 6; }
+  .mini-row { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; gap: 10px; align-items: center; font-size: 14px; color: #8B7966; z-index: 5; }
+  .mini-pill { background: #fff; border-radius: 10px; padding: 7px 11px; box-shadow: 0 4px 10px rgba(92,68,36,0.08); }
+  .mini-pill b { color: #6F5A45; }
+  .mini-pill.red b { color: #C43F35; }
+  .foot { margin-top: 22px; display: flex; align-items: center; gap: 10px; font-size: 15px; color: #9A8877; }
+  .foot .tag { background: #F1EADD; color: #8A735B; padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+  .foot b { color: #7E674F; }
+  .card.tall .stage { height: 402px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>校对页 · 交互示意（静态原型 v1）</h1>
+    <div class="sub">改谱直接在谱面上做 — 不弹工具条、不列候选表；红色是唯一的错误提示</div>
+  </div>
+  <div class="grid">
+
+    <section class="card">
+      <h2><span>①</span>改音高 · 按住上下拖</h2>
+      <div class="stage">
+        <img class="shot" src="crop-pitch.png">
+        <div class="guide" style="left:207px; top:10px; height:310px;"></div>
+        <div class="touch" style="left:246px; top:172px;"></div>
+        <div class="badge pitch" style="left:207px; top:34px; transform:translateX(-50%);">F5</div>
+        <svg class="arrow-v" style="left:207px; top:108px;" width="22" height="120" viewBox="0 0 22 120">
+          <path d="M11 8 L11 112" stroke="#B08A5C" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 6"/>
+          <path d="M4 18 L11 6 L18 18" fill="none" stroke="#B08A5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 102 L11 114 L18 102" fill="none" stroke="#B08A5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div style="position:absolute; left:236px; top:214px; font-size:13px; color:#9A8877; z-index:5;">按住拖动</div>
+        <div style="position:absolute; left:207px; top:6px; transform:translateX(-50%); font-size:13px; color:#9A8877; z-index:5; white-space:nowrap;">拖动中实时显示音名</div>
+      </div>
+      <p class="desc">按住音符上下拖：<b>过一条线或一个间就变一个音</b>，拖动中在音符上方实时显示音名，松手即改；没有“选中 → 弹工具 → 按升/降”。</p>
+    </section>
+
+    <section class="card">
+      <h2><span>②</span>改时值 · 点音符上方的时值</h2>
+      <div class="stage">
+        <img class="shot" src="crop-duration.png">
+        <div class="guide" style="left:141px; top:20px; height:330px; border-left:2px dashed rgba(176,138,92,0.55);"></div>
+        <div class="dur-pill" style="left:141px; top:54px; transform:translateX(-50%);">♩ 四分</div>
+        <div class="touch" style="left:182px; top:150px;"></div>
+        <div class="popover" style="left:322px; top:26px; width:392px;">
+          <div class="pop-title">时值 · 点选即改</div>
+          <div class="chips">
+            <span class="chip">全音符</span><span class="chip">二分</span><span class="chip on">四分</span>
+            <span class="chip">八分</span><span class="chip">十六分</span><span class="chip">附点</span><span class="chip">三连音</span>
+          </div>
+        </div>
+      </div>
+      <p class="desc">音符上方覆着显示<b>当前时值</b>，点它弹出全音符 / 二分 / 四分 / 八分 / 十六分 / 附点 / 三连音，选完即改；当前值高亮。</p>
+    </section>
+
+    <section class="card">
+      <h2><span>③</span>改位置 · 左右拖，吸附拍点</h2>
+      <div class="stage" style="height:372px;">
+        <img class="shot" src="crop-position.png" style="margin-top:44px;">
+        <div class="guide beat" style="left:90px; top:60px; height:280px;"></div>
+        <div class="guide beat" style="left:230px; top:60px; height:280px;"></div>
+        <div class="guide snap" style="left:372px; top:60px; height:280px;"></div>
+        <div class="guide beat" style="left:512px; top:60px; height:280px;"></div>
+        <div class="guide beat" style="left:652px; top:60px; height:280px;"></div>
+        <div class="snap-label" style="left:300px; top:168px;">吸附到第 2 拍</div>
+        <div class="touch" style="left:412px; top:214px;"></div>
+        <svg class="h-arrow" style="left:412px; top:268px;" width="180" height="26" viewBox="0 0 180 26">
+          <path d="M10 13 L170 13" stroke="#B08A5C" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 6"/>
+          <path d="M20 6 L8 13 L20 20" fill="none" stroke="#B08A5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M160 6 L172 13 L160 20" fill="none" stroke="#B08A5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="desc">音符往前往后拖，松手<b>吸附到拍点</b>；拍点以浅色虚线显示，拖动时即时重算时值与小节长度。</p>
+    </section>
+
+    <section class="card">
+      <h2><span>④</span>指法 · 在六线谱上点一下</h2>
+      <div class="stage" style="height:372px;">
+        <img class="shot" src="crop-tab.png">
+        <div class="touch" style="left:102px; top:102px; width:48px; height:48px;"></div>
+        <div class="popover" style="left:280px; top:28px; width:446px;">
+          <div class="pop-title">指法 · 六线谱上的音</div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:9px;">
+            <span style="font-size:13px; color:#A8977F; width:38px;">左手</span>
+            <span class="chip">①</span><span class="chip">②</span><span class="chip">③</span><span class="chip">④</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:13px; color:#A8977F; width:38px;">右手</span>
+            <span class="chip">p</span><span class="chip">i</span><span class="chip">m</span><span class="chip">a</span>
+          </div>
+        </div>
+        <div style="position:absolute; left:124px; top:140px; font-size:13px; color:#9A8877;">点六线谱的数字</div>
+      </div>
+      <p class="desc">在六线谱上点一个音，弹出 <b>①②③④</b> 与 <b>p i m a</b> 供选；<b>五线谱上不标指法</b>，选完即写回六线谱。</p>
+    </section>
+
+    <section class="card">
+      <h2><span>⑤</span>调号 / 拍号 · 点谱首的符号</h2>
+      <div class="stage" style="height:372px;">
+        <img class="shot" src="crop-keytime.png" style="width:330px; margin-top:26px; margin-left:14px;">
+        <div class="popover" style="left:366px; top:18px; width:376px;">
+          <div class="pop-title">调号</div>
+          <div class="chips">
+            <span class="chip">C/Am</span><span class="chip on">G/Em ✓</span><span class="chip">D/Bm</span>
+            <span class="chip">A/F♯m</span><span class="chip">E/C♯m</span><span class="chip">B/G♯m</span>
+          </div>
+        </div>
+        <div class="popover" style="left:366px; top:168px; width:376px;">
+          <div class="pop-title">拍号</div>
+          <div class="chips">
+            <span class="chip">2/4</span><span class="chip on">3/4 ✓</span><span class="chip">4/4</span>
+            <span class="chip">6/8</span><span class="chip">9/8</span><span class="chip">12/8</span>
+            <span class="chip">2/2</span><span class="chip">3/8</span><span class="chip">5/4</span>
+          </div>
+        </div>
+      </div>
+      <p class="desc">直接点谱首的<b>调号符号</b>或<b>拍号符号</b>，就地弹出候选；<b>不在侧栏列候选表</b>。选完自动重算调号影响的音高与校验。</p>
+    </section>
+
+    <section class="card">
+      <h2><span>⑥</span>侧栏一行 · 原谱可收起 · 自动定位</h2>
+      <div class="stage" style="height:372px;">
+        <img class="shot" src="crop-collapse.png" style="margin-top:26px;">
+        <div class="rail" style="right:16px; top:14px;">
+          <span class="redot"></span><span class="cnt">错 2 处</span><span style="color:#C9B9A4;">·</span>
+          <span class="nav">上一处</span><span style="color:#C9B9A4;">/</span><span class="nav">下一处</span>
+        </div>
+        <div class="collapse-chip" style="left:14px; top:94px;">原谱 ›</div>
+        <div class="mini-row">
+          <span class="mini-pill red"><b>错 2 处</b> · 点红标/上一处/下一处</span>
+          <span class="mini-pill">谱面跳到该处</span>
+          <span class="mini-pill">原图自动定位到对应区域</span>
+        </div>
+      </div>
+      <p class="desc">侧栏只剩一行 <b>错 N 处 · 上一处 / 下一处</b>，点了跳到谱面红标；点识别谱的某处，左侧原图自动定位；<b>原谱可切出</b>，主视图放大。</p>
+    </section>
+
+  </div>
+  <div class="foot">
+    <span class="tag">删除项</span>
+    <span>音符清单（n1-0-1 E5…）</span><span>符头候选</span><span>候选调号表</span><span>候选拍号表</span><span>分母行</span><span>置信度数值</span>
+    <span style="margin-left:auto;">改完自动重算校验 — 改对了红标自己消失，不需要“校验”按钮</span>
+  </div>
+</body>
+</html>

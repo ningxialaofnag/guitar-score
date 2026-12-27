@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# 每次提交后后台推 Gitee。不阻塞提交、不弹窗、失败只写日志。
+# 临时不想推：GIT_GITEE_SKIP=1 git commit ...
+[ "${GIT_GITEE_SKIP:-}" = "1" ] && exit 0
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ -x "$ROOT/bin/sync.sh" ] || exit 0
+nohup "$ROOT/bin/sync.sh" >/dev/null 2>&1 &
+exit 0

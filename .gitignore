@@ -1,0 +1,70 @@
+# 各角色工作位（worktree）不放仓库内，见 ../.wt/
+.DS_Store
+*.log
+# 构建产物
+build/
+dist/
+out/
+.dart_tool/
+.gradle/
+node_modules/
+__pycache__/
+*.pyc
+
+# Kotlin 2.x 会在根生成 .kotlin/（会话缓存，不入库）
+.kotlin/
+
+# oemer 模型权重（约 68MB，不入库；用 core/omr/models/FETCH.md 下的脚本获取）
+core/omr/models/*.onnx
+core/omr/models/**/*.onnx
+core/omr/models/**/*.pkl
+
+# iOS ONNX Runtime 二进制（MIT，不进库；ios/fetch_onnxruntime.sh 获取）
+ios/third_party/
+# 随应用包的 homr 模型（CC BY-SA 4.0，不进库；ios/build_app.sh 从本地目录拷贝）
+ios/build/**/Models/
+
+# Xcode 工程：GuitarScore.xcodeproj 由 ios/xcode/project.yml 生成并入库；本地缓存与用户状态不入库
+ios/xcode/DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# ==== 2026-12-27 记账规则：D-053 证据入库只留文本证据 =====================
+# 保留：真值 JSON、审计/评分 JSON、manifest、复现脚本、README/ DEV-REPORT 等文本。
+# 排除（体积大或可由脚本再生）：截图/裁图、录屏、xcresult 包与附件、请求/响应捕获
+# （含 base64 图载荷）、日志/运行输出、保存的 MusicXML、构建产物、PDF 夹具。
+# 这些排除项仍留在本地磁盘，可随时用复现脚本重建。
+docs/recognition-v2.1/evidence/**/*.png
+docs/recognition-v2.1/evidence/**/*.jpg
+docs/recognition-v2.1/evidence/**/*.jpeg
+docs/recognition-v2.1/evidence/**/*.gif
+docs/recognition-v2.1/evidence/**/*.bmp
+docs/recognition-v2.1/evidence/**/*.tif
+docs/recognition-v2.1/evidence/**/*.tiff
+docs/recognition-v2.1/evidence/**/*.webp
+docs/recognition-v2.1/evidence/**/*.heic
+docs/recognition-v2.1/evidence/**/*.mp4
+docs/recognition-v2.1/evidence/**/*.mov
+docs/recognition-v2.1/evidence/**/*.m4v
+docs/recognition-v2.1/evidence/**/*xcresult*/
+docs/recognition-v2.1/evidence/**/screens-*/
+docs/recognition-v2.1/evidence/**/raw-attachments-*/
+docs/recognition-v2.1/evidence/**/*.request.json
+docs/recognition-v2.1/evidence/**/*.response.raw.json
+docs/recognition-v2.1/evidence/**/*.musicxml
+docs/recognition-v2.1/evidence/**/*.stdout
+docs/recognition-v2.1/evidence/**/*.stderr
+docs/recognition-v2.1/evidence/**/*.exit
+docs/recognition-v2.1/evidence/**/*.pid
+docs/recognition-v2.1/evidence/**/*.udid
+docs/recognition-v2.1/evidence/**/*.out
+docs/recognition-v2.1/evidence/**/*.err
+docs/recognition-v2.1/evidence/**/*.class
+docs/recognition-v2.1/evidence/**/*.jar
+docs/recognition-v2.1/evidence/**/*.pyc
+docs/recognition-v2.1/evidence/**/*.pdf
+docs/recognition-v2.1/evidence/**/*.amr
+docs/recognition-v2.1/evidence/**/*.prof
+# 与本仓库无关的 QQ 机器人草稿，不入库
+dshqqbot/
+

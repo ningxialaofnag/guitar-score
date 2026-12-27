@@ -1,0 +1,4 @@
+# 权重不进仓库，按 FETCH.md 取回并校验 SHA256。
+# 单页 OMR 权重合计约 137MiB，提交会撑爆 clone 体积。
+*.onnx
+*.model

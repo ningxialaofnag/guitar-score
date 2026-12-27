@@ -1,0 +1,31 @@
+ARGS	0		
+TITLE	Pickup
+INHERITED	none
+STAFF	0
+SYM	timeSignature4/4	.	.	.	.	.		
+SYM	clef_G2	.	.	.	.	upper		
+SYM	keySignature_0	.	.	.	.	.		
+SYM	barline	.	.	.	.	.		
+SYM	note_4	C4	_	_	_	upper		
+SYM	note_4	D4	_	_	_	upper		
+SYM	note_4	E4	_	_	_	upper		
+SYM	note_4	F4	_	_	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	measureRest	.	.	.	.	upper		
+SYM	barline	.	.	.	.	.		
+SYM	rest_2m	.	.	.	.	.		
+SYM	barline	.	.	.	.	.		
+STAFF	1
+SYM	timeSignature4/4	.	.	.	.	.		
+SYM	clef_G2	.	.	.	.	upper		
+SYM	keySignature_0	.	.	.	.	.		
+SYM	note_4	G4	_	_	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	note_4	A4	_	_	_	upper		
+SYM	note_4	B4	_	_	_	upper		
+SYM	note_4	C5	_	_	_	upper		
+SYM	note_4	D5	_	_	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	note_2	E5	_	_	_	upper		
+SYM	note_2	F5	_	_	_	upper		
+SYM	barline	.	.	.	.	.		

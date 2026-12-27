@@ -1,0 +1,36 @@
+ARGS	0		
+TITLE	Piano & Voice
+INHERITED	none
+STAFF	0
+SYM	timeSignature6/8	.	.	.	.	.		
+SYM	clef_G2	.	.	.	.	upper		
+SYM	clef_F4	.	.	.	.	lower		
+SYM	keySignature_-2	.	.	.	.	.		
+SYM	note_4.	C4	_	_	_	upper		
+SYM	chord	C4	_	_	_	upper		
+SYM	note_4.	C3	_	_	_	lower		
+SYM	note_4.	G3	_	_	_	upper		
+SYM	chord	C4	_	_	_	upper		
+SYM	note_4.	G2	_	_	_	lower		
+SYM	barline	.	.	.	.	.		
+SYM	note_4.	E4	_	_	_	upper		
+SYM	chord	C4	_	_	_	upper		
+SYM	note_4.	C3	_	_	_	lower		
+SYM	note_4.	D4	_	_	_	upper		
+SYM	chord	C4	_	_	_	upper		
+SYM	note_4.	G2	_	_	_	lower		
+SYM	barline	.	.	.	.	.		
+SYM	rest_2m	.	.	.	.	.		
+SYM	barline	.	.	.	.	.		
+STAFF	1
+SYM	timeSignature6/8	.	.	.	.	.		
+SYM	clef_G2	.	.	.	.	upper		
+SYM	keySignature_0	.	.	.	.	.		
+SYM	note_4.	C4	_	_	_	upper		
+SYM	note_4.	D4	_	_	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	note_4.	E4	_	_	_	upper		
+SYM	note_4.	F4	_	tenuto	_	upper		
+SYM	barline	.	.	.	.	.		
+SYM	measureRest	.	.	.	.	upper		
+SYM	barline	.	.	.	.	.		

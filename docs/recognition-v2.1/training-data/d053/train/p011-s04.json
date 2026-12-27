@@ -1,0 +1,2973 @@
+{
+  "app_page_id": "p011",
+  "counts": {
+    "events": 57,
+    "events_with_context_patch": 0,
+    "events_with_page_bbox": 0,
+    "events_with_page_x": 0,
+    "events_with_page_x_and_y": 0,
+    "events_with_page_y": 0,
+    "events_with_x_center": 0,
+    "events_with_x_pixel": 0,
+    "events_with_y_pixel": 0,
+    "events_without_pixel_coordinate": 57,
+    "marking_items": 16,
+    "marking_items_with_archive_crop": 16,
+    "marking_items_with_page_bbox_px": 16
+  },
+  "dataset_version": "v2",
+  "event_truth": {
+    "aggregate_r203_truth_class": "rhythm_voice_only",
+    "aggregate_r204_truth_class": "visible_full",
+    "basis": "merged_visible_full_after_r203",
+    "canonical_12_fields": [
+      "measure_ordinal",
+      "kind",
+      "type",
+      "duration",
+      "dots",
+      "onset",
+      "voice",
+      "grace",
+      "tuplet",
+      "step",
+      "alter",
+      "octave"
+    ],
+    "declared_adjudicated_fields": [
+      "measure_ordinal",
+      "kind",
+      "type",
+      "duration",
+      "dots",
+      "onset",
+      "voice",
+      "grace",
+      "tuplet",
+      "step",
+      "alter",
+      "octave"
+    ],
+    "declared_not_adjudicated_fields": [
+      "printed_meter",
+      "time_signature",
+      "key_signature_outside_visible_crop",
+      "tie_slur_semantics_beyond_visible_marks",
+      "other_systems_and_pages"
+    ],
+    "source_revision": 1,
+    "source_schema": "recognition-visible-full-truth/1.0",
+    "sources": [
+      {
+        "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p011-s04-visible-full.json",
+        "role": "event_truth",
+        "sha256": "0392662246b05c6956c1b1795d534fd674a0a560d7778756541b920b5dc8f5a0"
+      },
+      {
+        "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice145/truth-p011-s04-pitch.json",
+        "role": "constituent_pitch_truth",
+        "sha256": "5a7dc8ac2b37092e2db5176c8ed463d429c6fdd2c3eff1db57ea86ce0003ec32"
+      },
+      {
+        "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p011-s04-rhythm-voice.json",
+        "role": "constituent_rhythm_voice_truth",
+        "sha256": "6bafa097b299cf9f927e2d693a20855e480efaca6fe578c43338b18fd85a1304"
+      }
+    ]
+  },
+  "events": [
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "2",
+      "grace": false,
+      "index": 0,
+      "kind": "note",
+      "measure_ordinal": 1,
+      "octave": 6,
+      "onset": "0",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "A6",
+      "step": "A",
+      "tuplet": null,
+      "type": "half",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "2",
+      "grace": false,
+      "index": 1,
+      "kind": "note",
+      "measure_ordinal": 1,
+      "octave": 6,
+      "onset": "0",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "E6",
+      "step": "E",
+      "tuplet": null,
+      "type": "half",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "2",
+      "grace": false,
+      "index": 2,
+      "kind": "note",
+      "measure_ordinal": 1,
+      "octave": 6,
+      "onset": "0",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "C6",
+      "step": "C",
+      "tuplet": null,
+      "type": "half",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 3,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "0",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "D6",
+      "step": "D",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 4,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "1/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "D6",
+      "step": "D",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 5,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "2/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "D6",
+      "step": "D",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 6,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "1/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "E6",
+      "step": "E",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 7,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "4/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "E6",
+      "step": "E",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 8,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "5/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "E6",
+      "step": "E",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 9,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "2/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "D6",
+      "step": "D",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 10,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "7/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "D6",
+      "step": "D",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 11,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 6,
+      "onset": "8/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "D6",
+      "step": "D",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 12,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "1",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "B5",
+      "step": "B",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 13,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "10/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "B5",
+      "step": "B",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 14,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "11/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "B5",
+      "step": "B",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 15,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "4/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "A5",
+      "step": "A",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 16,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "13/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "A5",
+      "step": "A",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 17,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "14/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "A5",
+      "step": "A",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 18,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "5/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 19,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "16/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 20,
+      "kind": "note",
+      "measure_ordinal": 2,
+      "octave": 5,
+      "onset": "17/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 21,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "0",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 22,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "1/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "A5",
+      "step": "A",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 23,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "2/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 24,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "1/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 25,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "4/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 26,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "5/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 27,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "2/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 28,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "7/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 29,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "8/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 30,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "1",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 31,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "10/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 32,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "11/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 33,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "4/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 34,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "13/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 35,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "14/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 36,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "5/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 37,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "16/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 38,
+      "kind": "note",
+      "measure_ordinal": 3,
+      "octave": 5,
+      "onset": "17/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 39,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "0",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 40,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "1/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "A5",
+      "step": "A",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 41,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "2/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 42,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "1/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 43,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "4/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 44,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "5/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 45,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "2/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 46,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "7/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 47,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "8/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 48,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "1",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 49,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "10/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 50,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "11/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 51,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "4/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 52,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "13/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 53,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "14/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 54,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "5/3",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 55,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "16/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    },
+    {
+      "alter": 0,
+      "dots": 0,
+      "duration": "1/9",
+      "grace": false,
+      "index": 56,
+      "kind": "note",
+      "measure_ordinal": 4,
+      "octave": 5,
+      "onset": "17/9",
+      "page_geometry": {
+        "context_patch": null,
+        "page_bbox_missing_reason": "truth has no event-level bbox/width/height; point coordinates only, no box inferred",
+        "page_bbox_px": null,
+        "page_x": null,
+        "page_x_missing_reason": "truth has no x_pixel or x_center_a/x_center_b",
+        "page_x_source": null,
+        "page_y": null,
+        "page_y_missing_reason": "truth has no y_pixel (only horizontal or no coordinates)",
+        "page_y_source": null
+      },
+      "pitch": "G5",
+      "step": "G",
+      "tuplet": {
+        "actual": 9,
+        "normal": 8
+      },
+      "type": "32nd",
+      "voice": "1"
+    }
+  ],
+  "heldout_only_no_train": false,
+  "heldout_policy": "TRAIN",
+  "marking_items": [
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 3,
+          "mean_abs_diff": 0.5795
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T28.png",
+        "sha256": "268dd8455b0fde64ee7a6e870e93bf44300d75380b5bf8e419852b016aebfe24",
+        "size_px": [
+          55,
+          109
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          58,
+          2060,
+          113,
+          2169
+        ]
+      },
+      "category": "clef",
+      "detail": {
+        "clef": "G",
+        "octave_transpose": null
+      },
+      "id": "p012-T28",
+      "measure": 161,
+      "measure_end": 161,
+      "page_bbox_px": [
+        66,
+        2068,
+        105,
+        2161
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          66,
+          2068,
+          105,
+          2161
+        ],
+        "A_id": "A37",
+        "B_bbox_px": [
+          72,
+          2068,
+          106,
+          2161
+        ],
+        "B_id": "B35",
+        "arbiter_answers": [
+          "P012"
+        ],
+        "basis": "agree"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": null
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.5556
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T29.png",
+        "sha256": "354ee59784378d1a59a9b9f6bb64ffd8b4006baa8d28ea2a08993c71b5b67e03",
+        "size_px": [
+          28,
+          76
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          319,
+          2074,
+          347,
+          2150
+        ]
+      },
+      "category": "barline",
+      "detail": {
+        "barline_type": "double"
+      },
+      "id": "p012-T29",
+      "measure": 161,
+      "measure_end": 161,
+      "page_bbox_px": [
+        327,
+        2082,
+        339,
+        2142
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          327,
+          2082,
+          339,
+          2142
+        ],
+        "A_id": "A38",
+        "B_bbox_px": [
+          328,
+          2082,
+          338,
+          2141
+        ],
+        "B_id": "B36",
+        "arbiter_answers": [
+          "Q6"
+        ],
+        "basis": "agree+Q6"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "两条细线(无反复点)，普通双小节线，紧接m161单和弦之后。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": null,
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T30.png",
+        "sha256": "7a0fa1aac20923bb7e668d878a80db8b59908cafaac3ae054d34a67640f4cc69",
+        "size_px": [
+          83,
+          45
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          344,
+          1884,
+          427,
+          1929
+        ]
+      },
+      "category": "section_mark",
+      "detail": {
+        "index_text": "七"
+      },
+      "id": "p012-T30",
+      "measure": 162,
+      "measure_end": 162,
+      "page_bbox_px": [
+        352,
+        1892,
+        419,
+        1921
+      ],
+      "page_number": 12,
+      "printed_text": "【七】",
+      "provenance": {
+        "A_bbox_px": [
+          352,
+          1892,
+          419,
+          1922
+        ],
+        "A_id": "A29",
+        "B_bbox_px": [
+          352,
+          1892,
+          419,
+          1921
+        ],
+        "B_id": "B27",
+        "arbiter_answers": [
+          "Q4"
+        ],
+        "basis": "normalized(index_text=七)"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": null
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": null,
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T31.png",
+        "sha256": "f318e05ae98cf8b2e3fad20bec1d00c6302b5d48f4c008d507a69a37422f5f75",
+        "size_px": [
+          92,
+          51
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          373,
+          1838,
+          465,
+          1889
+        ]
+      },
+      "category": "tempo",
+      "detail": {
+        "beat_unit": "quarter",
+        "bpm": 60,
+        "note": "同处“火热地/慢板”已独立列expression_text；Q4裁定tempo.qualifier=null，不重复归入。",
+        "qualifier": null
+      },
+      "id": "p012-T31",
+      "measure": 162,
+      "measure_end": 162,
+      "page_bbox_px": [
+        381,
+        1846,
+        457,
+        1881
+      ],
+      "page_number": 12,
+      "printed_text": "♩ = 60",
+      "provenance": {
+        "A_bbox_px": [
+          381,
+          1846,
+          457,
+          1881
+        ],
+        "A_id": "A28",
+        "B_bbox_px": [
+          381,
+          1847,
+          457,
+          1881
+        ],
+        "B_id": "B26",
+        "arbiter_answers": [
+          "Q4"
+        ],
+        "basis": "arbitrated_tempo_qualifier_null"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "♩=60印在下一行文字上方；速度术语“慢板”取作qualifier，同时整行文字另见expression_text条目。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.5061
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T32.png",
+        "sha256": "ca597950db2ec25348f8f467d6b3a26ef1702d2a77d3b92e1b2cbe6f783e3d86",
+        "size_px": [
+          287,
+          37
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          382,
+          1930,
+          669,
+          1967
+        ]
+      },
+      "category": "tuplet",
+      "detail": {
+        "bracket": true,
+        "group_noteheads": 9,
+        "group_x_span": [
+          385,
+          662
+        ],
+        "member_x_px": [
+          385.5,
+          413,
+          447.5,
+          481.5,
+          515.5,
+          549.5,
+          583.5,
+          617.5,
+          651.5
+        ],
+        "number": 9,
+        "ratio": "9:8"
+      },
+      "id": "p012-T32",
+      "measure": 162,
+      "measure_end": 162,
+      "page_bbox_px": [
+        390,
+        1938,
+        661,
+        1959
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          390,
+          1938,
+          661,
+          1959
+        ],
+        "A_id": "A31",
+        "B_bbox_px": [
+          390,
+          1938,
+          661,
+          1958
+        ],
+        "B_id": "B29",
+        "arbiter_answers": [
+          "Q7"
+        ],
+        "basis": "agree+Q7"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "比率未印出；据3条符梁(32分音符)与2/4拍中每小节两组、每组占一拍，推定为9:8。括号两端下折，数字9居中。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": null,
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T33.png",
+        "sha256": "aebc6935e5dd099d01df7bca58205b45488587e1b6a80c4573d028b7f98c381d",
+        "size_px": [
+          289,
+          45
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          428,
+          1884,
+          717,
+          1929
+        ]
+      },
+      "category": "expression_text",
+      "detail": {
+        "text": "慢板 倾诉地 较自由"
+      },
+      "id": "p012-T33",
+      "measure": 162,
+      "measure_end": 162,
+      "page_bbox_px": [
+        436,
+        1892,
+        709,
+        1921
+      ],
+      "page_number": 12,
+      "printed_text": "慢板 倾诉地 较自由",
+      "provenance": {
+        "A_bbox_px": [
+          436,
+          1892,
+          709,
+          1922
+        ],
+        "A_id": "A30",
+        "B_bbox_px": [
+          436,
+          1892,
+          708,
+          1921
+        ],
+        "B_id": "B28",
+        "arbiter_answers": [
+          "Q4"
+        ],
+        "basis": "agree+Q4"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "该行原印作“【七】慢板 倾诉地 较自由”（【七】另立section_mark）；“慢板”是速度术语兼作tempo.qualifier，“倾诉地 较自由”为表情/自由速度修饰。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.541
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T34.png",
+        "sha256": "afc71fc5fb7d6d3ac2d62bc44cc4e7b6a69c52a5636cb62fa8c885a778973363",
+        "size_px": [
+          293,
+          45
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          684,
+          1956,
+          977,
+          2001
+        ]
+      },
+      "category": "tuplet",
+      "detail": {
+        "bracket": true,
+        "group_noteheads": 9,
+        "group_x_span": [
+          676,
+          969
+        ],
+        "member_x_px": [
+          684.5,
+          718.5,
+          752.5,
+          788,
+          822.5,
+          856.5,
+          890.5,
+          924.5,
+          958.5
+        ],
+        "number": 9,
+        "ratio": "9:8"
+      },
+      "id": "p012-T34",
+      "measure": 162,
+      "measure_end": 162,
+      "page_bbox_px": [
+        692,
+        1964,
+        969,
+        1993
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          692,
+          1964,
+          969,
+          1993
+        ],
+        "A_id": "A32",
+        "B_bbox_px": [
+          693,
+          1964,
+          968,
+          1991
+        ],
+        "B_id": "B30",
+        "arbiter_answers": [
+          "Q7"
+        ],
+        "basis": "agree+Q7"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "比率未印出；按3条符梁与2/4拍推定9:8。括号略向右下倾斜。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.5417
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T35.png",
+        "sha256": "9086650e305a73faa139a72e35395ea0e130a8e622936b1f455de2952e420c48",
+        "size_px": [
+          20,
+          76
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          1002,
+          2074,
+          1022,
+          2150
+        ]
+      },
+      "category": "barline",
+      "detail": {
+        "barline_type": "single"
+      },
+      "id": "p012-T35",
+      "measure": 162,
+      "measure_end": 162,
+      "page_bbox_px": [
+        1010,
+        2082,
+        1014,
+        2142
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          1010,
+          2082,
+          1014,
+          2142
+        ],
+        "A_id": "A39",
+        "B_bbox_px": [
+          1010,
+          2082,
+          1012,
+          2141
+        ],
+        "B_id": "B37",
+        "arbiter_answers": [
+          "Q6"
+        ],
+        "basis": "agree+Q6"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": null
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.4774
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T36.png",
+        "sha256": "5445c67b1b213315ac40de1eaba0836692c0401bb4a0c72169499578646c3a49",
+        "size_px": [
+          287,
+          37
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          1056,
+          1962,
+          1343,
+          1999
+        ]
+      },
+      "category": "tuplet",
+      "detail": {
+        "bracket": true,
+        "group_noteheads": 9,
+        "group_x_span": [
+          1047,
+          1336
+        ],
+        "member_x_px": [
+          1056,
+          1087,
+          1121.5,
+          1155.5,
+          1189.5,
+          1224,
+          1258,
+          1292,
+          1326
+        ],
+        "number": 9,
+        "ratio": "9:8"
+      },
+      "id": "p012-T36",
+      "measure": 163,
+      "measure_end": 163,
+      "page_bbox_px": [
+        1064,
+        1970,
+        1335,
+        1991
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          1064,
+          1970,
+          1335,
+          1991
+        ],
+        "A_id": "A33",
+        "B_bbox_px": [
+          1064,
+          1970,
+          1335,
+          1991
+        ],
+        "B_id": "B31",
+        "arbiter_answers": [
+          "Q7"
+        ],
+        "basis": "agree+Q7"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "比率未印出；按3条符梁与2/4拍推定9:8。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.6283
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T37.png",
+        "sha256": "97ed5b7d65ad4c2c5edb4b8f9106d7108625fd60d699ef7257535d9e6e26a6ca",
+        "size_px": [
+          69,
+          26
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          1062,
+          2082,
+          1131,
+          2108
+        ]
+      },
+      "category": "slur",
+      "detail": {
+        "direction": "below",
+        "from": {
+          "measure": 163,
+          "system": 4,
+          "x_px": 1055.5,
+          "y_px": 2076.5
+        },
+        "to": {
+          "measure": 163,
+          "system": 4,
+          "x_px": 1121.5,
+          "y_px": 2076.5
+        }
+      },
+      "id": "p012-T37",
+      "measure": 163,
+      "measure_end": 163,
+      "page_bbox_px": [
+        1070,
+        2090,
+        1123,
+        2100
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          1072,
+          2091,
+          1121,
+          2100
+        ],
+        "A_id": "A42",
+        "B_bbox_px": [
+          1069,
+          2088,
+          1125,
+          2101
+        ],
+        "B_id": "B40",
+        "arbiter_answers": [
+          "Q1"
+        ],
+        "basis": "agree+Q1"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": null
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.5169
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T38.png",
+        "sha256": "a61dfd44099cb7627e69ad8ce849f59ba52d32956183512ab8eb58343ef11823",
+        "size_px": [
+          291,
+          35
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          1360,
+          1970,
+          1651,
+          2005
+        ]
+      },
+      "category": "tuplet",
+      "detail": {
+        "bracket": true,
+        "group_noteheads": 9,
+        "group_x_span": [
+          1351,
+          1643
+        ],
+        "member_x_px": [
+          1359.5,
+          1393.5,
+          1428,
+          1462,
+          1495.5,
+          1530.5,
+          1564.5,
+          1598,
+          1632.5
+        ],
+        "number": 9,
+        "ratio": "9:8"
+      },
+      "id": "p012-T38",
+      "measure": 163,
+      "measure_end": 163,
+      "page_bbox_px": [
+        1368,
+        1978,
+        1643,
+        1997
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          1368,
+          1978,
+          1643,
+          1997
+        ],
+        "A_id": "A34",
+        "B_bbox_px": [
+          1368,
+          1978,
+          1643,
+          1997
+        ],
+        "B_id": "B32",
+        "arbiter_answers": [
+          "Q7"
+        ],
+        "basis": "agree+Q7"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "比率未印出；按3条符梁与2/4拍推定9:8。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.5292
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T39.png",
+        "sha256": "21fc9dfeaf42bcdb878cd9cc21421b113d8d22ddf498c74104f55150f7983125",
+        "size_px": [
+          20,
+          76
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          1674,
+          2074,
+          1694,
+          2150
+        ]
+      },
+      "category": "barline",
+      "detail": {
+        "barline_type": "single"
+      },
+      "id": "p012-T39",
+      "measure": 163,
+      "measure_end": 163,
+      "page_bbox_px": [
+        1682,
+        2082,
+        1686,
+        2142
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          1682,
+          2082,
+          1686,
+          2142
+        ],
+        "A_id": "A40",
+        "B_bbox_px": [
+          1682,
+          2082,
+          1685,
+          2141
+        ],
+        "B_id": "B38",
+        "arbiter_answers": [
+          "Q6"
+        ],
+        "basis": "agree+Q6"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": null
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 3,
+          "mean_abs_diff": 0.4405
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T40.png",
+        "sha256": "36ccbdd1e072bb87074044409e9bae7beae22029d18947686de7646d7d052605",
+        "size_px": [
+          291,
+          36
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          1728,
+          1962,
+          2019,
+          1998
+        ]
+      },
+      "category": "tuplet",
+      "detail": {
+        "bracket": true,
+        "group_noteheads": 9,
+        "group_x_span": [
+          1719,
+          2011
+        ],
+        "member_x_px": [
+          1729.5,
+          1764,
+          1797,
+          1831,
+          1866,
+          1900.5,
+          1933.5,
+          1968,
+          2002
+        ],
+        "number": 9,
+        "ratio": "9:8"
+      },
+      "id": "p012-T40",
+      "measure": 164,
+      "measure_end": 164,
+      "page_bbox_px": [
+        1736,
+        1970,
+        2011,
+        1990
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          1736,
+          1970,
+          2011,
+          1990
+        ],
+        "A_id": "A35",
+        "B_bbox_px": [
+          1736,
+          1970,
+          2011,
+          1989
+        ],
+        "B_id": "B33",
+        "arbiter_answers": [
+          "Q7"
+        ],
+        "basis": "agree+Q7"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "比率未印出；按3条符梁与2/4拍推定9:8。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.6309
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T41.png",
+        "sha256": "4ae77e568bf723e24a704f7bb823388eb9e1e692d175143a8147f1c200f8e287",
+        "size_px": [
+          71,
+          26
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          1736,
+          2082,
+          1807,
+          2108
+        ]
+      },
+      "category": "slur",
+      "detail": {
+        "direction": "below",
+        "from": {
+          "measure": 164,
+          "system": 4,
+          "x_px": 1729.5,
+          "y_px": 2076.5
+        },
+        "to": {
+          "measure": 164,
+          "system": 4,
+          "x_px": 1797.5,
+          "y_px": 2076.5
+        }
+      },
+      "id": "p012-T41",
+      "measure": 164,
+      "measure_end": 164,
+      "page_bbox_px": [
+        1744,
+        2090,
+        1799,
+        2100
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          1744,
+          2090,
+          1798,
+          2100
+        ],
+        "A_id": "A43",
+        "B_bbox_px": [
+          1742,
+          2087,
+          1801,
+          2101
+        ],
+        "B_id": "B41",
+        "arbiter_answers": [
+          "Q1"
+        ],
+        "basis": "agree+Q1"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": null
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 3,
+          "mean_abs_diff": 0.5057
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T42.png",
+        "sha256": "c01a8385483a744d676cf60ba4f66f7aa0ea64a2699f83e26405a64bf79c0994",
+        "size_px": [
+          289,
+          36
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          2036,
+          1970,
+          2325,
+          2006
+        ]
+      },
+      "category": "tuplet",
+      "detail": {
+        "bracket": true,
+        "group_noteheads": 9,
+        "group_x_span": [
+          2028,
+          2317
+        ],
+        "member_x_px": [
+          2036.5,
+          2070,
+          2104.5,
+          2138.5,
+          2172.5,
+          2206,
+          2240.5,
+          2274.5,
+          2308
+        ],
+        "number": 9,
+        "ratio": "9:8"
+      },
+      "id": "p012-T42",
+      "measure": 164,
+      "measure_end": 164,
+      "page_bbox_px": [
+        2044,
+        1978,
+        2317,
+        1998
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          2044,
+          1978,
+          2317,
+          1998
+        ],
+        "A_id": "A36",
+        "B_bbox_px": [
+          2044,
+          1978,
+          2317,
+          1997
+        ],
+        "B_id": "B34",
+        "arbiter_answers": [
+          "Q7"
+        ],
+        "basis": "agree+Q7"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": "比率未印出；按3条符梁与2/4拍推定9:8。"
+    },
+    {
+      "app_page_id": "p011",
+      "archive_crop": {
+        "coordinate_space": "page_px",
+        "derivation": "page_bbox_px expanded by 8 px and clamped to the page; context crop window, NOT a new truth label box",
+        "in_system_crop_transform_validation": {
+          "max_channel_diff": 2,
+          "mean_abs_diff": 0.4708
+        },
+        "padding_px": 8,
+        "path": "docs/recognition-v2.1/training-data/archive/d053/marking/p011-s04/p012-T43.png",
+        "sha256": "c3213dbcf14517a6c05ccdc25f8d15e3015e29c11a94be96250fd63187ce5b96",
+        "size_px": [
+          20,
+          76
+        ],
+        "source_page_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+        "window_px": [
+          2350,
+          2074,
+          2370,
+          2150
+        ]
+      },
+      "category": "barline",
+      "detail": {
+        "barline_type": "single"
+      },
+      "id": "p012-T43",
+      "measure": 164,
+      "measure_end": 164,
+      "page_bbox_px": [
+        2358,
+        2082,
+        2362,
+        2142
+      ],
+      "page_number": 12,
+      "printed_text": null,
+      "provenance": {
+        "A_bbox_px": [
+          2358,
+          2082,
+          2362,
+          2142
+        ],
+        "A_id": "A41",
+        "B_bbox_px": [
+          2360,
+          2082,
+          2362,
+          2141
+        ],
+        "B_id": "B39",
+        "arbiter_answers": [
+          "Q6"
+        ],
+        "basis": "agree+Q6"
+      },
+      "system": 4,
+      "system_id": "p011-s04",
+      "uncertainty": null
+    }
+  ],
+  "marking_truth": {
+    "note": "Items are copied verbatim from truth-pNNN-marking.json items; system_id/page_number/app_page_id are added routing fields derived from app_system_ids + item.system (1-based page system ordinal); archive_crop is a generated 8 px-padded context crop, page_bbox_px remains the truth box.",
+    "sources": [
+      {
+        "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice165/truth-p012-marking.json",
+        "role": "marking_truth",
+        "sha256": "a8c26dd8d38abdabdee9f84360d55b0f9e8368b90ad6f728c399c3bbd06c2e5d"
+      }
+    ]
+  },
+  "order_on_page": 4,
+  "page_coordinate_transform": {
+    "coordinate_space": "truth system-crop pixels (R203 crop, width 2364) -> full-page pixels (2380x3368)",
+    "crop_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/049-p011-s04.crop.png",
+    "crop_sha256": "7e897c85d27301a43a1648dd23cfa5e9b9fac4cf8fa540a162d464dacaee4dfc",
+    "crop_size_px": [
+      2364,
+      252
+    ],
+    "crop_vs_page_validation": {
+      "max_channel_diff": 3,
+      "mean_abs_diff": 0.3517
+    },
+    "formula": "page_x = offset_x + scale_x * crop_x; page_y = offset_y + scale_y * crop_y",
+    "manifest_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice142/app-request-capture-r203/049-p011-s04.manifest.json",
+    "manifest_sha256": "c78ec6a396aa5a4c1db7cdbeee89d304842b248568d4723e741578cce3fbba68",
+    "offset_x": 16.0,
+    "offset_y": 1938.0,
+    "perspective": null,
+    "rotation_deg": 0.0,
+    "scale_x": 1.0,
+    "scale_y": 1.0,
+    "system_page_bbox_px": [
+      16.0,
+      1938.0,
+      2380.0,
+      2190.0
+    ],
+    "truth_source_manifests_equal_r203_for_51_visible_full": 51
+  },
+  "page_image": {
+    "archive_path": "docs/recognition-v2.1/training-data/archive/d053/pages/p012.png",
+    "archive_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+    "height_px": 3368,
+    "page_number": 12,
+    "source_path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice153/source-pages/p012.png",
+    "source_sha256": "01b7415ab2b9d59d6ee53dd1994e0dc46700aefdc52f3e9364d0c7387029b5f9",
+    "width_px": 2380
+  },
+  "page_number": 12,
+  "schema": "d053.system-training-sample/2.0",
+  "split": "train",
+  "system_id": "p011-s04"
+}

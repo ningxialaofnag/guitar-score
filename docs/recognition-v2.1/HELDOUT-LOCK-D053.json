@@ -1,0 +1,616 @@
+{
+  "schema": "d053.heldout-lock/1.0",
+  "created_at": "2026-12-27T10:50:00+08:00",
+  "created_by": "lead (main line)",
+  "project": "D-053 recognition refinement",
+  "status": "LOCKED",
+  "rule": "sha256('D053-HELDOUT-v1|' + app_system_id) ascending, take 10 of 63",
+  "seed": "D053-HELDOUT-v1",
+  "n_total_systems": 63,
+  "n_heldout_systems": 10,
+  "n_train_systems": 53,
+  "heldout_system_ids": [
+    "p000-s03",
+    "p002-s04",
+    "p004-s02",
+    "p005-s02",
+    "p006-s03",
+    "p007-s02",
+    "p007-s04",
+    "p008-s04",
+    "p010-s05",
+    "p011-s03"
+  ],
+  "heldout_pages_covered": [
+    1,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12
+  ],
+  "heldout_truth_events": 493,
+  "train_truth_events": 2863,
+  "heldout_marking_truth_items": 125,
+  "train_marking_truth_items": 811,
+  "sources": {
+    "aggregate": "artifacts/final-acceptance-r203/aggregate-63-systems-visible-fields-r203.json",
+    "aggregate_sha256": "3701f480cc6ff4891ae85397886bc4f1f85dfca8257256d3e21bc1bf90fb2292",
+    "marking_truth_summary": "artifacts/after-slice168/all-pages-marking-truth-summary.json",
+    "marking_truth_summary_sha256": "6c350e93ec09e8fb33aa5baa8e2e5d02333f2fc09aa89356fdfbe96429624305"
+  },
+  "caveat": "This lock takes effect 2026-12-27. Earlier D-053 refinement (slices up to 186) was driven by the full 936-item marking truth and the 63-system event truth, so the held-out 10 systems were already seen by earlier iterative work. The lock cannot undo that; it only forbids using the 10 systems for training or tuning from now on. Held-out results are a final-exam readout, not a clean generalization estimate.",
+  "change_policy": "Immutable. No lane may add/remove/replace held-out systems. Any change requires explicit user approval and a new lock version (v2) with an audit record.",
+  "systems": [
+    {
+      "system_id": "p001-s01",
+      "page": 2,
+      "truth_events": 65,
+      "truth_class": "visible_full",
+      "marking_truth_items": 22,
+      "holdout_hash": "4809a6ed306adf53d7ba814697d87689fb92b3b4ca6c3a6b367ee654f0914199",
+      "split": "train"
+    },
+    {
+      "system_id": "p001-s02",
+      "page": 2,
+      "truth_events": 71,
+      "truth_class": "visible_full",
+      "marking_truth_items": 19,
+      "holdout_hash": "355361f951ea3a154deb25558d91995b07ed65c719f2cc5dc4e469ca2a5b9d03",
+      "split": "train"
+    },
+    {
+      "system_id": "p001-s03",
+      "page": 2,
+      "truth_events": 73,
+      "truth_class": "visible_full",
+      "marking_truth_items": 21,
+      "holdout_hash": "b09d05f97150af323653f9dbe8f4c6efbe55d302534f2e9228a54c23ef3796d1",
+      "split": "train"
+    },
+    {
+      "system_id": "p001-s04",
+      "page": 2,
+      "truth_events": 59,
+      "truth_class": "visible_full",
+      "marking_truth_items": 15,
+      "holdout_hash": "bb02116a40fc3e07b7d62a13f3cbd891074569086573c4ec6eba9869e898dd7c",
+      "split": "train"
+    },
+    {
+      "system_id": "p002-s01",
+      "page": 3,
+      "truth_events": 49,
+      "truth_class": "visible_full",
+      "marking_truth_items": 13,
+      "holdout_hash": "e1f7aac9a392d43385445f7f506162b8b267ffa315edd61adc021bbbf4d93d7b",
+      "split": "train"
+    },
+    {
+      "system_id": "p002-s02",
+      "page": 3,
+      "truth_events": 38,
+      "truth_class": "visible_full",
+      "marking_truth_items": 9,
+      "holdout_hash": "f68a38409b5fa8ac1ce0552ad555f0cfca0b7d218b978bbfa106ef954410783e",
+      "split": "train"
+    },
+    {
+      "system_id": "p002-s03",
+      "page": 3,
+      "truth_events": 100,
+      "truth_class": "visible_full",
+      "marking_truth_items": 20,
+      "holdout_hash": "4acca99ecf8b8863c2abef08ba636a4b260cf14cbb0327f65340b96655a5be73",
+      "split": "train"
+    },
+    {
+      "system_id": "p002-s04",
+      "page": 3,
+      "truth_events": 76,
+      "truth_class": "visible_full",
+      "marking_truth_items": 17,
+      "holdout_hash": "1fc5bd566682c24f87a0d23161fd9fa5dc2a61a63cc5285bdb15ff2587e7fba2",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p003-s02",
+      "page": 4,
+      "truth_events": 80,
+      "truth_class": "visible_full",
+      "marking_truth_items": 34,
+      "holdout_hash": "557ebe8d0a2fb1548c96a863c83b3f46230f8f42c8ab5c28542fce1bcfbcfbbe",
+      "split": "train"
+    },
+    {
+      "system_id": "p003-s03",
+      "page": 4,
+      "truth_events": 80,
+      "truth_class": "visible_full",
+      "marking_truth_items": 31,
+      "holdout_hash": "f5e1214bb5701807f8f89ecea6c2d2314201cb1ec726f43730c317f82fe79441",
+      "split": "train"
+    },
+    {
+      "system_id": "p003-s04",
+      "page": 4,
+      "truth_events": 80,
+      "truth_class": "visible_full",
+      "marking_truth_items": 12,
+      "holdout_hash": "6d502489c584383e88e93b3bd8f2eee6498c59c04136ef199c6b22866ae6f557",
+      "split": "train"
+    },
+    {
+      "system_id": "p004-s01",
+      "page": 5,
+      "truth_events": 61,
+      "truth_class": "visible_full",
+      "marking_truth_items": 7,
+      "holdout_hash": "8fce56872e9b1220f5b18a7e6c721f86d9ea442638a93733c8d6a2f0e1c79d1a",
+      "split": "train"
+    },
+    {
+      "system_id": "p004-s04",
+      "page": 5,
+      "truth_events": 50,
+      "truth_class": "visible_full",
+      "marking_truth_items": 14,
+      "holdout_hash": "286d01c497e8a371a2084be3ad99a93f6f2cda836c3c51ffbad3d1c7402434fa",
+      "split": "train"
+    },
+    {
+      "system_id": "p005-s01",
+      "page": 6,
+      "truth_events": 49,
+      "truth_class": "visible_full",
+      "marking_truth_items": 17,
+      "holdout_hash": "f504bf71b5305b3a6553e7ca6c2783d6fff7c1e784fd31cbb57e4a617aaf657e",
+      "split": "train"
+    },
+    {
+      "system_id": "p005-s02",
+      "page": 6,
+      "truth_events": 32,
+      "truth_class": "visible_full",
+      "marking_truth_items": 10,
+      "holdout_hash": "1033819dca3bb94eeca3e2d3e1712430be98b06529c55f85f0977c872b3ce50d",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p005-s03",
+      "page": 6,
+      "truth_events": 37,
+      "truth_class": "visible_full",
+      "marking_truth_items": 10,
+      "holdout_hash": "c1d5081e8dbaf25e65899c96444109190a80cf4ef57f7f15a85fec71b464e61e",
+      "split": "train"
+    },
+    {
+      "system_id": "p005-s04",
+      "page": 6,
+      "truth_events": 29,
+      "truth_class": "visible_full",
+      "marking_truth_items": 7,
+      "holdout_hash": "e0079b86626b005b45cdca9f08d05131b4a1d8c11b3e92d54bce709822324e52",
+      "split": "train"
+    },
+    {
+      "system_id": "p006-s01",
+      "page": 7,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 22,
+      "holdout_hash": "fad6cf8d83d8470f7647090e88d10b9401c2d8c29e751f37e87e79bc4a3af060",
+      "split": "train"
+    },
+    {
+      "system_id": "p006-s02",
+      "page": 7,
+      "truth_events": 42,
+      "truth_class": "visible_full",
+      "marking_truth_items": 5,
+      "holdout_hash": "5d96da8789f81738f4bff51b84c7899fe80ce66b28dcba15f42d2e9e1c801667",
+      "split": "train"
+    },
+    {
+      "system_id": "p006-s03",
+      "page": 7,
+      "truth_events": 44,
+      "truth_class": "visible_full",
+      "marking_truth_items": 5,
+      "holdout_hash": "193af9e7373e3f68ec3a2eee6104b27c905f5642df8bd0a953e1985c9bbfbdbb",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p006-s04",
+      "page": 7,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 5,
+      "holdout_hash": "e946ff5c5271b874e61a94ca229e98fb6b6beca13b1d7384ad535c9d609fbabf",
+      "split": "train"
+    },
+    {
+      "system_id": "p007-s01",
+      "page": 8,
+      "truth_events": 45,
+      "truth_class": "visible_full",
+      "marking_truth_items": 5,
+      "holdout_hash": "9ca558d85092e28c76d2cc0f831310b41232284b8ecd61039bbbfa260f6883d1",
+      "split": "train"
+    },
+    {
+      "system_id": "p007-s02",
+      "page": 8,
+      "truth_events": 33,
+      "truth_class": "visible_full",
+      "marking_truth_items": 12,
+      "holdout_hash": "1d8f70b09330a6334e1732c098ed3a1267906c83bbaf0cf74e915a0c150d52d0",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p007-s03",
+      "page": 8,
+      "truth_events": 41,
+      "truth_class": "visible_full",
+      "marking_truth_items": 10,
+      "holdout_hash": "3045ebb5a3cc1736e346a31b43ec9b886ec9493257fb5c15214af44b73c2afe1",
+      "split": "train"
+    },
+    {
+      "system_id": "p007-s04",
+      "page": 8,
+      "truth_events": 29,
+      "truth_class": "visible_full",
+      "marking_truth_items": 4,
+      "holdout_hash": "119371a48c4c15a30c262c1793ad3a6ad28281f1e68c334d43a1176731bb2334",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p008-s01",
+      "page": 9,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 20,
+      "holdout_hash": "4c487c56d8688279f2d88578c7427585556d60c42ce81437860f3863c4c6c920",
+      "split": "train"
+    },
+    {
+      "system_id": "p008-s02",
+      "page": 9,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 22,
+      "holdout_hash": "5dc788ee153c7e7eabf267ca1ba3393481ae863ef7320ace2749b0cfcd5576f1",
+      "split": "train"
+    },
+    {
+      "system_id": "p008-s03",
+      "page": 9,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 18,
+      "holdout_hash": "3ecfa3a6605c5ac0499c87fe81d6d3ca2e872a2fb0996a011e07335aeb9ac84f",
+      "split": "train"
+    },
+    {
+      "system_id": "p008-s04",
+      "page": 9,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 18,
+      "holdout_hash": "06f760bd203e7c56b3e57870719356edee5dd3a2d7bb2774ebe4101bc67a3cfe",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p009-s01",
+      "page": 10,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 18,
+      "holdout_hash": "c1bb01308f47a1d0942f23d3981180da0e74576c71e4f867339a9e2cf670288a",
+      "split": "train"
+    },
+    {
+      "system_id": "p009-s02",
+      "page": 10,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 18,
+      "holdout_hash": "f4db1bf1adf2d76042af7ee493b8f48d330977fe8b101c3fa823653c7b33c687",
+      "split": "train"
+    },
+    {
+      "system_id": "p009-s03",
+      "page": 10,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 19,
+      "holdout_hash": "d7b81b5a61d6a6847fe1cacceb9616643d132ab2687ec7f718649fdd79c14397",
+      "split": "train"
+    },
+    {
+      "system_id": "p009-s04",
+      "page": 10,
+      "truth_events": 45,
+      "truth_class": "visible_full",
+      "marking_truth_items": 19,
+      "holdout_hash": "9f997d86fd6fd22ad062177b49dc4ace83c2f66e0019727b35aa8a507ba39784",
+      "split": "train"
+    },
+    {
+      "system_id": "p010-s01",
+      "page": 11,
+      "truth_events": 41,
+      "truth_class": "visible_full",
+      "marking_truth_items": 5,
+      "holdout_hash": "3b47e820381b58e9dc9a6e6124f539c3d622acb17d7f4d0d0183122c53fcba00",
+      "split": "train"
+    },
+    {
+      "system_id": "p010-s02",
+      "page": 11,
+      "truth_events": 18,
+      "truth_class": "visible_full",
+      "marking_truth_items": 9,
+      "holdout_hash": "e6812aa562c6a4ce318086dad46ab18b7c4b5c49ab8d5d788aa8b0762478f914",
+      "split": "train"
+    },
+    {
+      "system_id": "p010-s04",
+      "page": 11,
+      "truth_events": 25,
+      "truth_class": "visible_full",
+      "marking_truth_items": 7,
+      "holdout_hash": "7e5c5464ac35e91070a54deb78b311a9de6a2536b07101aaeac1939ad5d9c998",
+      "split": "train"
+    },
+    {
+      "system_id": "p010-s05",
+      "page": 11,
+      "truth_events": 32,
+      "truth_class": "visible_full",
+      "marking_truth_items": 14,
+      "holdout_hash": "1e069438f27e46bb190df463c6058272a2165753ce5855657ee3115067da7551",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p011-s01",
+      "page": 12,
+      "truth_events": 34,
+      "truth_class": "visible_full",
+      "marking_truth_items": 10,
+      "holdout_hash": "edfc0160200e9928536d52f6d68a7d6119b68d858b6df16d7a6fb76412b50ada",
+      "split": "train"
+    },
+    {
+      "system_id": "p011-s02",
+      "page": 12,
+      "truth_events": 40,
+      "truth_class": "visible_full",
+      "marking_truth_items": 8,
+      "holdout_hash": "e79b70e92d733ecfe40951c171711863fe47dafc0986375098746298a2b5fe18",
+      "split": "train"
+    },
+    {
+      "system_id": "p011-s03",
+      "page": 12,
+      "truth_events": 60,
+      "truth_class": "visible_full",
+      "marking_truth_items": 9,
+      "holdout_hash": "055db24a8950308c4c2b730eea87640dce73d3e6276686c78787788a22efb4d6",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p011-s05",
+      "page": 12,
+      "truth_events": 45,
+      "truth_class": "visible_full",
+      "marking_truth_items": 11,
+      "holdout_hash": "f3982fcf322011bf028a149a115fba9c713e6b7acc27a525471eb58fd36b02a8",
+      "split": "train"
+    },
+    {
+      "system_id": "p012-s02",
+      "page": 13,
+      "truth_events": 102,
+      "truth_class": "visible_full",
+      "marking_truth_items": 19,
+      "holdout_hash": "62c4d9bd320a9bbf4fe1e4c394cfc6ca9739ffdd78c7f0ad3a2d78274945b790",
+      "split": "train"
+    },
+    {
+      "system_id": "p012-s03",
+      "page": 13,
+      "truth_events": 102,
+      "truth_class": "visible_full",
+      "marking_truth_items": 19,
+      "holdout_hash": "c58a2d03a7d475379be86742ef958f94989542147830b535a420f3f996bcca56",
+      "split": "train"
+    },
+    {
+      "system_id": "p012-s04",
+      "page": 13,
+      "truth_events": 102,
+      "truth_class": "visible_full",
+      "marking_truth_items": 19,
+      "holdout_hash": "60047a1363ef5918ee366748e761a508a8ac53f638992205de21a18ef2c1ebed",
+      "split": "train"
+    },
+    {
+      "system_id": "p013-s03",
+      "page": 14,
+      "truth_events": 81,
+      "truth_class": "visible_full",
+      "marking_truth_items": 22,
+      "holdout_hash": "827db7c82dc91d1919ca4e212fd4da8397a0ad59964991dddb9062ff52023895",
+      "split": "train"
+    },
+    {
+      "system_id": "p013-s04",
+      "page": 14,
+      "truth_events": 71,
+      "truth_class": "visible_full",
+      "marking_truth_items": 12,
+      "holdout_hash": "6e3c2fbb65a9b6ae721a7dc03a5347d260ee62884ea0f3242c1f3bdbe7ded05a",
+      "split": "train"
+    },
+    {
+      "system_id": "p013-s05",
+      "page": 14,
+      "truth_events": 68,
+      "truth_class": "visible_full",
+      "marking_truth_items": 15,
+      "holdout_hash": "268d06f00c780345976e674e77581562256df56641370e9afe4c5ea8f77423ed",
+      "split": "train"
+    },
+    {
+      "system_id": "p014-s01",
+      "page": 15,
+      "truth_events": 54,
+      "truth_class": "visible_full",
+      "marking_truth_items": 14,
+      "holdout_hash": "8633c4d098d5d42113a602cbe92447fdbb90abc7363e14e275f02dc6374e6dae",
+      "split": "train"
+    },
+    {
+      "system_id": "p014-s02",
+      "page": 15,
+      "truth_events": 50,
+      "truth_class": "visible_full",
+      "marking_truth_items": 14,
+      "holdout_hash": "c7c78eafd2bcb39f11ac0ca9599a1ca95f7e3d04ffc778c3af86287f322f1adf",
+      "split": "train"
+    },
+    {
+      "system_id": "p014-s03",
+      "page": 15,
+      "truth_events": 50,
+      "truth_class": "visible_full",
+      "marking_truth_items": 15,
+      "holdout_hash": "80cfd58080e089df7ad0a80737552d3f946f26b3ecea5e6f17d72cc4547c60d1",
+      "split": "train"
+    },
+    {
+      "system_id": "p014-s04",
+      "page": 15,
+      "truth_events": 31,
+      "truth_class": "visible_full",
+      "marking_truth_items": 9,
+      "holdout_hash": "8287d2707657c9ee7e3430d18ecb4fee1f17b9bb982c0f6e73040c5e735926a7",
+      "split": "train"
+    },
+    {
+      "system_id": "p000-s01",
+      "page": 1,
+      "truth_events": 30,
+      "truth_class": "p000_pitch_plus_rhythm_merged",
+      "marking_truth_items": 18,
+      "holdout_hash": "8b4b2310a469a38ac5300ffafd1a6aa34a7306113754fb3a361dfc0448bee65b",
+      "split": "train"
+    },
+    {
+      "system_id": "p000-s02",
+      "page": 1,
+      "truth_events": 34,
+      "truth_class": "p000_pitch_plus_rhythm_merged",
+      "marking_truth_items": 13,
+      "holdout_hash": "7e1329f9f6109fdb0746f6cda20ffa66eb7057eb2da5bd7816bd75b0d3b6fb68",
+      "split": "train"
+    },
+    {
+      "system_id": "p000-s03",
+      "page": 1,
+      "truth_events": 48,
+      "truth_class": "p000_pitch_plus_rhythm_merged",
+      "marking_truth_items": 17,
+      "holdout_hash": "148203bddc4edf800d456885757621ab0ddbbb153e2abf56f7ffff2ead7429d5",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p000-s04",
+      "page": 1,
+      "truth_events": 61,
+      "truth_class": "p000_pitch_plus_rhythm_merged",
+      "marking_truth_items": 10,
+      "holdout_hash": "9d46216d0ca8715a258db75cca3d05a4867296bee0247f61fc0d3236ca104e24",
+      "split": "train"
+    },
+    {
+      "system_id": "p012-s01",
+      "page": 13,
+      "truth_events": 41,
+      "truth_class": "rhythm_voice_only",
+      "marking_truth_items": 23,
+      "holdout_hash": "43083072b3719b97859018950e5a682c23405141bf1eb4a19cdedf781f3927c1",
+      "split": "train"
+    },
+    {
+      "system_id": "p004-s02",
+      "page": 5,
+      "truth_events": 99,
+      "truth_class": "rhythm_voice_only",
+      "marking_truth_items": 19,
+      "holdout_hash": "0edd4db0095c082fe16913e296c28c1711f798f44f21a9a40c9a2c58fd368f26",
+      "split": "heldout"
+    },
+    {
+      "system_id": "p010-s03",
+      "page": 11,
+      "truth_events": 27,
+      "truth_class": "rhythm_voice_only",
+      "marking_truth_items": 11,
+      "holdout_hash": "84eaaec063aef63ec78dbbcc534600baf955749553fa0ee959bc1d61bb40ba2b",
+      "split": "train"
+    },
+    {
+      "system_id": "p004-s03",
+      "page": 5,
+      "truth_events": 55,
+      "truth_class": "rhythm_voice_only",
+      "marking_truth_items": 17,
+      "holdout_hash": "7db40220178c1bced827fd1ce4ee54980a47fb1ebaf4c1d94ece0c1c9e89a39e",
+      "split": "train"
+    },
+    {
+      "system_id": "p011-s04",
+      "page": 12,
+      "truth_events": 57,
+      "truth_class": "rhythm_voice_only",
+      "marking_truth_items": 16,
+      "holdout_hash": "f075b211dd6ab1847e877be956e11b17f0635d4608bf0e2bab75b5feb76ad9cb",
+      "split": "train"
+    },
+    {
+      "system_id": "p013-s01",
+      "page": 14,
+      "truth_events": 98,
+      "truth_class": "rhythm_voice_only",
+      "marking_truth_items": 19,
+      "holdout_hash": "93e3ee32b7ae63b0e871b6bc57baee69d2874cb4af32fe3474ae11c9680e7e8b",
+      "split": "train"
+    },
+    {
+      "system_id": "p003-s01",
+      "page": 4,
+      "truth_events": 51,
+      "truth_class": "rhythm_voice_only",
+      "marking_truth_items": 14,
+      "holdout_hash": "4e6490f474c4f4d24e8b07884fc1a47eca88df7c8cb310cb729cb9bc1bb4af10",
+      "split": "train"
+    },
+    {
+      "system_id": "p013-s02",
+      "page": 14,
+      "truth_events": 81,
+      "truth_class": "rhythm_voice_only",
+      "marking_truth_items": 30,
+      "holdout_hash": "4ef3c01eafb834b2603b8e9d3e821915ba244894d19cc128ad63bd9ccb58a988",
+      "split": "train"
+    }
+  ]
+}

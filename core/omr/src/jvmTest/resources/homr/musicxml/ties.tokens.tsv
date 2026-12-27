@@ -1,0 +1,21 @@
+ARGS	0		
+TITLE	Ties
+INHERITED	none
+STAFF	0
+SYM	timeSignature4/4	.	.	.	.	.		
+SYM	clef_G2	.	.	.	.	upper		
+SYM	keySignature_0	.	.	.	.	.		
+SYM	note_4	C4	_	_	_	upper		
+SYM	note_4	E4	_	_	_	upper		
+SYM	note_4	G4	_	_	_	upper		
+SYM	note_4	C5	_	_	slurStart	upper		
+SYM	barline	.	.	.	.	.		
+SYM	note_4	C5	_	_	slurStop	upper		
+SYM	note_4	C4	_	_	slurStart	upper		
+SYM	chord	C4	_	_	_	upper		
+SYM	note_4	E4	_	_	slurStart	upper		
+SYM	barline	.	.	.	.	.		
+SYM	note_4	C4	_	_	slurStop	upper		
+SYM	chord	C4	_	_	_	upper		
+SYM	note_4	E4	_	_	slurStop	upper		
+SYM	barline	.	.	.	.	.		
