@@ -21,7 +21,7 @@
 | 音符真值**方框** `page_bbox_px` | **0/3356 = 0.00%**（truth 无事件框；不造框） |
 | 音符上下文小图（非 bbox） | 1017 个（64×64 窗口，居中于 `page_x/page_y`，radius 32 px） |
 | 完全无像素坐标的事件 | 503/3356 = 14.99% |
-| 错题本条目 | **16**（fixed-verified 10 / registered 6 / pending 0；其中 1 条属 held-out，`train_eligible=false`） |
+| 错题本条目 | **16**（fixed-verified 13 / registered 3 / pending 0；其中 1 条属 held-out，`train_eligible=false`） |
 | 整页原图归档 | 15 页（2380×3368，sha256 逐张核对） |
 | archive 文件数 / 大小 | 1980 个（15 页 + 936 标记裁片 + 1017 事件上下文小图 + 12 案例裁片），约 39 MB，**git 忽略** |
 | 生成文件（--check 检查） | 2045（63 样本 + summary + cases + 1980 archive） |
@@ -67,7 +67,7 @@ cd /Users/kevin/看谱软件/guitar-score
 ```
 CHECK OK: recomputed v2 export matches disk byte-for-byte (no files written).
 checked_files=2045: system_samples=63 (train=53, heldout=10), cases=16, summary=1, archive pages=15, marking_crops=936, event_context_patches=1017, case_crops=12
-summary_sha256=f19c9d1982e5d41e2456eb93aa2b4ca0d0dc374161db31b63c6faae2a581fc15
+summary_sha256=dcf4181b92974a71f968799099b6ddf214359ef683b534965574861f2a668036
 ```
 
 - 写入后再 `--check` 已通过；README 编辑不影响受管文件（受管 2045 个文件不含 README/脚本/模板）。
@@ -172,9 +172,9 @@ page_image, page_coordinate_transform, event_truth, marking_truth, events, marki
   measures, split, train_eligible, heldout_policy, evidence_crops[{path,sha256,size_px,source_path,source_sha256}],
   evidence_crop_paths, truth_refs, report_refs`。
 - 案例裁片：12 个原 AI-CAL 证据裁片复制到 `archive/d053/cases/`（sha256 入库），案例内保留原 evidence 路径+sha。
-- **状态如实**（依据 `docs/DEFECTS.md`、`README §190.3`、`§193`、`§194`、`§196`、`§198`、`after-slice186/DEV-REPORT.md`、
-  `after-slice187`/`after-slice188` QA 报告、`RFC-2026-024`/`RFC-2026-025`/`RFC-2026-026`；`PROGRESS-HISTORY.md` 目前止于 §151，未含 D-111/
-  D-112/D-113 条目，故未作为新结论来源）：
+- **状态如实**（依据 `docs/DEFECTS.md`、`README §190.3`、`§193`、`§194`、`§196`、`§198`、`§200`、`§201`、
+  `after-slice186/DEV-REPORT.md`、`after-slice187`/`after-slice188`/`after-slice189` QA 报告、AI-CAL-009 裁定与 amendment、
+  `RFC-2026-024`/`RFC-2026-025`/`RFC-2026-026`；`PROGRESS-HISTORY.md` 目前止于 §151，未含 D-111/D-112/D-113/D-114 条目，故未作为新结论来源）：
   - **D-111（slice187）**：`status=fixed-verified`，`qa_status=pass` —— slice187 dev 已交付 + **独立 QA PASS，
     open P0/P1/P2=0**（source `e6769030…334e`、release `b5905a8a…5282b`、RFC-2026-025；accent 10/10 full、
     hairpin 12/12 full、extra 0、full 925/936（98.8248%）、identity 928、missing 4、incomplete 4、wrong 3、
@@ -182,7 +182,8 @@ page_image, page_coordinate_transform, event_truth, marking_truth, events, marki
     `artifacts/after-slice187/audit-qa/QA-REPORT-slice187.md`、`DEFECTS.md` D-111 验收行）。
   - **D-112（slice186）**：`status=fixed-verified`，`qa_status=pass` —— slice186 dev 已交付 + **独立 QA PASS，open P0/P1/P2=0**（source `0dc95fd6…50fc`、release `01833d54…f432`；证据 README §194、`artifacts/after-slice186/audit-qa/QA-REPORT-slice186.md`、`DEFECTS.md` D-112 验收行）。
   - **D-113（slice188）**：`status=fixed-verified`，`qa_status=pass` —— slice188 dev 已交付 + **独立 QA PASS，open P0/P1/P2=0**（source `b09f198c…eed50`、release `da961af8…0a0c`、RFC-2026-026；tuplet full 184→185、incomplete 4→3（余 p003-T25/T34、p005-T09）、full 926/936（98.9316%）、identity 929、matched 932、missing 4（other_mark）、wrong 3、extra 0、predicted 932；63 重放仅 p001-s01 变化（新增 n064 C4、measure warning +1）；Python 291/291、JVM 1995/1995；证据 README §198、`artifacts/after-slice188/audit-qa/QA-REPORT-slice188.md`、`DEFECTS.md` D-113 验收行）。
-  - **D-114 / D-115**：`status=registered` —— 已登记未修；没有任何一条写成已修。
+  - **D-114（slice189 / AI-CAL-009）**：`status=fixed-verified`，`qa_status=pass` —— **AI-CAL-009 裁定为非产品缺陷（marking truth 漏计 shared A3，计数 6→7）；非产品代码修复**；slice189 独立 QA PASS 52/52，open P0/P1/P2=0；full 929/936（99.2521%）、tuplet 188/188 full、incomplete 0（R228 预测与锁前 visible-full 事件真值 p002-s03 100/100、p004-s02 99/99 全等）；证据 README §200/§201、`artifacts/after-slice189/AI-CAL-009-ADJUDICATION.md`、`AI-CAL-009-d114-truth-amendment.json`、`artifacts/after-slice189/audit-qa/QA-REPORT-slice189.md`、`DEFECTS.md` D-114 验收行。**不是产品代码修复**。
+  - **D-115**：`status=registered` —— 已登记未修（D053-CASE-014/015/016）；没有任何一条写成已修。
   - `pending=0`；slice186 仍生效的 5 条规则以 `case_type=active_rule` 收录，同样标 `fixed-verified` + `qa_status=pass`（QA PASS 依据同上）。
 - **具体列表**：
 
@@ -198,14 +199,14 @@ page_image, page_coordinate_transform, event_truth, marking_truth, events, marki
 | D053-CASE-008 | slice186 规则 4/5 | dynamic 让位 + 绑定 voice1 | fixed-verified | A | — |
 | D053-CASE-009 | slice186 规则 5/5 | 无硬编码/无契约新增 | fixed-verified | A | — |
 | D053-CASE-010 | D-113 | tuplet（truth 7） | fixed-verified | C | 1（p002-T02） |
-| D053-CASE-011 | D-114 | tuplet（truth 6） | registered | B | 1（p003-T25） |
-| D053-CASE-012 | D-114 | tuplet（truth 6） | registered | B | 1（p003-T34） |
-| **D053-CASE-013** | **D-114** | tuplet（truth 6） | registered | B | 1（p005-T09）— **held-out p004-s02** |
+| D053-CASE-011 | D-114 | tuplet（AI-CAL-009 truth 7） | fixed-verified | A | 1（p003-T25） |
+| D053-CASE-012 | D-114 | tuplet（AI-CAL-009 truth 7） | fixed-verified | A | 1（p003-T34） |
+| **D053-CASE-013** | **D-114** | tuplet（AI-CAL-009 truth 7） | fixed-verified | A | 1（p005-T09）— **held-out p004-s02** |
 | D053-CASE-014 | D-115 | ornament slash | registered | B | 1（p002-T32） |
 | D053-CASE-015 | D-115 | ornament slash | registered | B | 1（p012-T50） |
 | D053-CASE-016 | D-115 | ornament slash | registered | B | 1（p014-T85） |
 
-- 通用性：A=3、B=12、C=1。C 是 D-113 中间小方块形符头（本谱特有排印字形）；其余理由逐条写在各条
+- 通用性：A=6、B=9、C=1。C 是 D-113 中间小方块形符头（本谱特有排印字形）；D-114 的 A 是“共享符头在 tuplet 计数中按声部事件分别计入”的通用 truth 标注口径（不是产品规则）；其余理由逐条写在各条
   `generality_reason`。
 - **Held-out 警告**：`D053-CASE-013` 的 `system_id=p004-s02` 属 lock 的 held-out；该条
   `split=heldout, train_eligible=false, heldout_policy=HELDOUT-ONLY-NO-TRAIN`。训练前必须过滤
@@ -222,6 +223,14 @@ page_image, page_coordinate_transform, event_truth, marking_truth, events, marki
   全等（3356/3356）。lock hash 规则重算一致（10 held-out / 53 train）。
 - 标记真值：15 页 936 条；按 `app_system_ids[item.system-1]` 路由，逐系统条数 = lock（811/125/936）。
   未导出的候选：unresolved 2 + excluded 19（936+2+19=957），未当标签。
+- **2026-12-27 AI-CAL-009（slice189）truth 校准**：p003-T25 / p003-T34 / p005-T09 的 `group_noteheads` 6→7、
+  `noteheads_per_event` [2,2,2]→[3,2,2]、`total_noteheads` 6→7（首列 shared A3 符头）；p003 marking truth
+  sha `d1d10bc8…8371`→`5e03a8f581669f6c12b301eba219a6d48a21d404de763e2ee62f4760cf7da122`，p005 marking truth
+  sha `75809b08…30b9`→`35516fca87d1f105f24b9cddeb15f2f002713be5b8c0fbcbe162d3b4a84a39fe`，all-pages summary
+  sha `6c350e93…4305`→`7bb2ced2474bfd65a5a98016165c123d7f2a784a887a6ad235ed7981e433ba5e`。**lock 未改**，其
+  `sources.marking_truth_summary_sha256` 仍是锁定时 `6c350e93…4305`；`summary.validation.marking_summary_sha256`
+  记当前值、`marking_summary_matches_lock_recorded_sha=false` 如实记录这一 post-lock truth 更新；导出读当前 truth。
+  事件级 truth、产品代码、阈值/权重、契约、held-out 名单均未改。
 - **关键文件 sha256（当前）**：
 
 | 文件 | sha256 |
@@ -229,11 +238,11 @@ page_image, page_coordinate_transform, event_truth, marking_truth, events, marki
 | `HELDOUT-LOCK-D053.json` | `62ac6e010c55a239636ef868cdb180a48f0b65a4c01338c9a3305fa16a62299b` |
 | aggregate r203 | `3701f480cc6ff4891ae85397886bc4f1f85dfca8257256d3e21bc1bf90fb2292` |
 | aggregate r204 | `b13e4d6c10c897eebd4bbfbf9f188329645252b50ec2ca5b4da1ff0d964bbd60` |
-| marking summary | `6c350e93ec09e8fb33aa5baa8e2e5d02333f2fc09aa89356fdfbe96429624305` |
+| marking summary | `7bb2ced2474bfd65a5a98016165c123d7f2a784a887a6ad235ed7981e433ba5e` |
 | source-page-manifest | `ea612776723c38361547a628e5ef3ffadf70d1cb4538e01aa74a82c1902c9ede` |
-| `export_d053_training.py` | `69ea798c216f3d63c87379f465d3b45d4ad97e879048111c7e109d3b8e874f3b` |
-| `d053/summary.json` | `f19c9d1982e5d41e2456eb93aa2b4ca0d0dc374161db31b63c6faae2a581fc15` |
-| `cases/d053-cases.jsonl` | `d38e7ad41fb524a3dce427c3b1c260463b36ee39b5a20708f07f93938e26ee3c` |
+| `export_d053_training.py` | `40023167de1727e85b0d7e269d83c225a5132b248bbdb649238bbf037f1dc747` |
+| `d053/summary.json` | `dcf4181b92974a71f968799099b6ddf214359ef683b534965574861f2a668036` |
+| `cases/d053-cases.jsonl` | `583034fd095fab0c86174fd7dcd3d457b07c29d59ef32ad3804ebb8c2b97e2ac` |
 
 - `summary.json.sources` 共 **253** 条 `{path,sha256,role}`（lock、2 aggregate、marking summary、15 标记真值、
   p000 音高/节奏、59 visible-full、16 合并 constituent、15 整页原图、source-page-manifest、63 R203 manifest、
@@ -268,9 +277,9 @@ page_image, page_coordinate_transform, event_truth, marking_truth, events, marki
 5. **不是整行转写微调集**：事件 12 字段虽有 3356 条，但无事件框、无多本谱、无完整符号级全图标注（TAB 侧排除）；
    可用于**标记分类/检测（936 框）**与**事件字段分类/部分点定位**，不能声称“已可用于微调”或“直接训练
    端到端整行转写”。
-6. **案卷状态**：D-111（slice187）、D-112（slice186）、D-113（slice188）为 fixed-verified（独立 QA PASS，open P0/P1/P2=0），D-114/115 仍 registered；本数据不改
+6. **案卷状态**：D-111（slice187）、D-112（slice186）、D-113（slice188）为 fixed-verified，D-114 为 fixed-verified（AI-CAL-009 非产品缺陷 truth 校准；slice189 QA PASS 52/52），D-115 仍 registered；本数据不改
    任何识别链路或 truth，不能把错题本当成修复验收。
-7. **PROGRESS-HISTORY** 当前止于 §151，无 D-111/D-112/D-113 条目；D-111 状态依据 `DEFECTS.md`/README §196/`after-slice187/audit-qa/QA-REPORT-slice187.md`/RFC-2026-025，D-112 依据 `DEFECTS.md`/README §193/§194/DEV-REPORT/QA-REPORT-slice186/RFC-2026-024，D-113 依据 `DEFECTS.md`/README §190.3/§198/`after-slice188/audit-qa/QA-REPORT-slice188.md`/RFC-2026-026。
+7. **PROGRESS-HISTORY** 当前止于 §151，无 D-111/D-112/D-113/D-114 条目；D-111 状态依据 `DEFECTS.md`/README §196/`after-slice187/audit-qa/QA-REPORT-slice187.md`/RFC-2026-025，D-112 依据 `DEFECTS.md`/README §193/§194/DEV-REPORT/QA-REPORT-slice186/RFC-2026-024，D-113 依据 `DEFECTS.md`/README §190.3/§198/`after-slice188/audit-qa/QA-REPORT-slice188.md`/RFC-2026-026，D-114 依据 `DEFECTS.md`/README §200/§201/`after-slice189/AI-CAL-009-ADJUDICATION.md`/`AI-CAL-009-d114-truth-amendment.json`/`after-slice189/audit-qa/QA-REPORT-slice189.md`。
 8. R203 aggregate 仍把 8 系统写为 `rhythm_voice_only`；R204 及当前 truth 已给其 12 字段独立真值；
    样本内并列 `aggregate_r203_truth_class` / `aggregate_r204_truth_class`，不删历史差异。
 
@@ -283,7 +292,8 @@ page_image, page_coordinate_transform, event_truth, marking_truth, events, marki
 - **新登记的问题**：无（数据缺口写在本 README 与 summary.known_gaps；未改 `DEFECTS.md`）。
 - **2026-12-27 QA 状态追补（D-112）**：slice186 / D-112 独立 QA **PASS（open P0/P1/P2=0）**（README §194、`after-slice186/audit-qa/QA-REPORT-slice186.md`、DEFECTS D-112 验收行）；D-112 的 8 条案例（002–009）status 改为 `fixed-verified`、qa_status=`pass` 并加两条 QA 证据引用；当时 D-111/113/114/115 仍 `registered`，held-out 标记（D053-CASE-013）未动。
 - **2026-12-27 QA 状态追补（D-111）**：slice187 / D-111 独立 QA **PASS（open P0/P1/P2=0）**（README §196、`after-slice187/audit-qa/QA-REPORT-slice187.md`、DEFECTS D-111 验收行、RFC-2026-025；release `b5905a8a…5282b`、source `e6769030…334e`；accent 10/10、hairpin 12/12、extra 0、full 925/936=98.8248%、identity 928、missing 4、incomplete 4、wrong 3、predicted 932；Python 278/278、JVM 1995/1995；63 重放仅 p001-s03 变化）；D053-CASE-001 status 改为 `fixed-verified`、qa_status=`pass`，并新增 README §196 / QA-REPORT-slice187.md / RFC-2026-025 引用；D-113/114/115 当时仍 `registered`，held-out 标记（D053-CASE-013）未动。
-- **2026-12-27 QA 状态追补（D-113）**：slice188 / D-113 独立 QA **PASS（open P0/P1/P2=0）**（README §198、`after-slice188/audit-qa/QA-REPORT-slice188.md`、DEFECTS D-113 验收行、RFC-2026-026；release `da961af8…0a0c`、source `b09f198c…eed50`；tuplet full 184→185、incomplete 4→3（余 p003-T25/T34、p005-T09）、full 926/936=98.9316%、identity 929、matched 932、missing 4（other_mark）、wrong 3、extra 0、predicted 932；63 重放仅 p001-s01 变化，新增 n064 C4、measure warning +1；Python 291/291、JVM 1995/1995）；D053-CASE-010 status 改为 `fixed-verified`、qa_status=`pass`，并新增 README §198 / QA-REPORT-slice188.md / RFC-2026-026 引用；D-114/115 仍 `registered`，held-out 标记（D053-CASE-013）未动。
+- **2026-12-27 QA 状态追补（D-113）**：slice188 / D-113 独立 QA **PASS（open P0/P1/P2=0）**（README §198、`after-slice188/audit-qa/QA-REPORT-slice188.md`、DEFECTS D-113 验收行、RFC-2026-026；release `da961af8…0a0c`、source `b09f198c…eed50`；tuplet full 184→185、incomplete 4→3（余 p003-T25/T34、p005-T09）、full 926/936=98.9316%、identity 929、matched 932、missing 4（other_mark）、wrong 3、extra 0、predicted 932；63 重放仅 p001-s01 变化，新增 n064 C4、measure warning +1；Python 291/291、JVM 1995/1995）；D053-CASE-010 status 改为 `fixed-verified`、qa_status=`pass`，并新增 README §198 / QA-REPORT-slice188.md / RFC-2026-026 引用；D-114/115 当时仍 `registered`，held-out 标记（D053-CASE-013）未动。
+- **2026-12-27 AI-CAL-009 truth 校准 + slice189 QA（D-114）**：AI-CAL-009 裁定 **D-114 为非产品缺陷**（marking truth 漏计 shared A3，group_noteheads 6→7、noteheads_per_event [3,2,2]、total 7；p003/p005 truth 与 all-pages summary 更新，lock 不改）；slice189 独立 **QA PASS 52/52（open P0/P1/P2=0）**（README §200/§201、`after-slice189/AI-CAL-009-ADJUDICATION.md`、`AI-CAL-009-d114-truth-amendment.json`、`after-slice189/audit-qa/QA-REPORT-slice189.md`、DEFECTS D-114 验收行）；重评分 full 929/936（99.2521%）、tuplet 188/188、incomplete 0、identity 932、matched 932、missing 4（other_mark）、wrong 3（ornament slash）、extra 0、predicted 932；R228 预测与锁前 visible-full 事件真值全等（p002-s03 100/100、p004-s02 99/99）。D053-CASE-011/012/013 改为 `fixed-verified`、qa_status=`pass`，纠正 printed_fact/fix/model_error/generality 并加 §200/§201、AI-CAL-009、QA-REPORT-slice189 引用；D-115 仍 `registered`，held-out 标记（D053-CASE-013）未动。
 - **下一轮**：每次 truth 更新/每段收尾先跑写入再跑 `--check`；若主线补事件 bbox 或接第二本谱，按
   `NEXT-SCORE-TEMPLATE.md` 接入并重算覆盖与 summary。
 - **复验**：写入后重跑一次，`training-data` 下 2049 个文件逐文件 shasum 前后完全一致；随后 `--check` exit 0（输出见 §1）。

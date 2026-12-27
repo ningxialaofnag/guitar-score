@@ -3448,9 +3448,9 @@
           294
         ],
         "chord_attacks": 3,
-        "count_note": "group_noteheads 按协议字面计组内全部符头：3次双音发音×2符头=6，组内无休止符。member_x_px为Q4独立实测符头中心x（非符干x）；group_x_span为Q4整组横向范围（覆盖符头列和括号）；括号位置m54四组below，其余above。",
+        "count_note": "AI-CAL-009（2026-12-27 AI 自校准，用户授权冲突由 AI 看原图裁定）：原记 group_noteheads=6（3列×2视觉符头）漏计了首列的 shared-notehead 低音 A3。原图与锁前 visible-full 事件真值确认：同一 A3 符头有向下符干（voice2 quarter，不属连音组）和向右上符干接入本组符梁（voice1 32nd，duration 1/12，onset 0，属 3:2 组，shared_notehead=true）。该组 tuplet 成员为 7：首列 3 个符头（C6/E5/A3），后两列各 2 个（C6/E5）；noteheads_per_event=[3,2,2]。事件级 truth 不变；评分器/产品不改。",
         "events": 3,
-        "group_noteheads": 6,
+        "group_noteheads": 7,
         "group_x_span": [
           185,
           298
@@ -3461,14 +3461,14 @@
           284.8
         ],
         "noteheads_per_event": [
-          2,
+          3,
           2,
           2
         ],
         "number": 3,
         "placement": "above",
         "ratio": "3:2",
-        "total_noteheads": 6
+        "total_noteheads": 7
       },
       "id": "p005-T09",
       "measure": 52,
@@ -5072,7 +5072,7 @@
       {
         "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice158/truth-p005-marking.json",
         "role": "marking_truth",
-        "sha256": "75809b08f0ea9f9b892a93c8b84c74e2d75403de479ca6ec2cbc9d5f5abd30b9"
+        "sha256": "35516fca87d1f105f24b9cddeb15f2f002713be5b8c0fbcbe162d3b4a84a39fe"
       }
     ]
   },

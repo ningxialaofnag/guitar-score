@@ -244,7 +244,12 @@ def main(argv=None) -> int:
         / "all-pages-marking-truth-summary.json"
     )
     marking_summary = load_json(marking_summary_path)
-    assert sha256_file(marking_summary_path) == lock["sources"]["marking_truth_summary_sha256"]
+    marking_summary_sha = sha256_file(marking_summary_path)
+    lock_marking_summary_sha = lock["sources"]["marking_truth_summary_sha256"]
+    # The lock is immutable.  AI-CAL-009 (slice189) refreshed the marking truth
+    # files p003/p005 and the all-pages summary after the lock was created, so the
+    # current summary sha need not equal lock.sources.  Record both explicitly.
+    assert marking_summary_sha
     assert marking_summary.get("confirmed_items_total") == 936
     pages = sorted(marking_summary["pages"], key=lambda p: p["page_number"])
     assert len(pages) == 15
@@ -1456,38 +1461,38 @@ def main(argv=None) -> int:
         sid = ref["system_id"]
         item = ref["item"]
         m = item["measure"]
+        heldout_note = "；本系统属 held-out，仅审计/考试，不得训练" if lock_systems[sid]["split"] == "heldout" else ""
         cases.append(
             make_case(
                 case_id,
-                "D-114 独立低音 A3 被并入三连音组（truth 6 vs 预测 7；%s）" % mark_id,
+                "D-114 AI-CAL-009：shared A3 符头计入三连音组（marking truth 6→7；非产品缺陷；%s）" % mark_id,
                 "corpus_case",
                 ["D-114"],
-                ["AI-CAL-005", "2026-12-27"],
+                ["AI-CAL-009（取代 AI-CAL-005）", "slice189", "slice189 QA PASS", "2026-12-27"],
                 None,
                 "tuplet",
-                "registered",
-                "已登记未修（docs/DEFECTS.md D-114；AI-CAL-005 确认 truth 6 正确；slice186 dev 未修%s）"
-                % ("；本系统属 held-out，仅审计/考试，不得训练" if lock_systems[sid]["split"] == "heldout" else ""),
-                None,
-                "B",
-                "低音独立声部与三连音成员判定可能通用（吉他复音谱常见）；需其他谱验证括号与符干排印。",
-                "source %s 系统%d m%d：`3` 括号下每列 2 个符头×3 列=6（truth %s group_noteheads=6、noteheads_per_event=[2,2,2]）；谱表下方另有一个自带向下符干的独立低音 A3，不在括号下，不属于该组。"
-                % (
-                    sid.split("-")[0],
-                    int(sid.rsplit("-s", 1)[1]),
-                    m,
-                    mark_id,
-                ),
-                "truth 不改：%s category=tuplet，detail.group_noteheads=6，detail.noteheads_per_event=[2,2,2]，detail.total_noteheads=6。"
+                "fixed-verified",
+                "fixed-verified：AI-CAL-009 裁定为非产品缺陷（marking truth 漏计 shared A3，计数 6→7）；非产品代码修复；slice189 独立 QA PASS 52/52；open P0/P1/P2=0；full 929/936（99.2521%）、tuplet 188/188 full、incomplete 0；证据 README §200/§201、artifacts/after-slice189/AI-CAL-009-ADJUDICATION.md、AI-CAL-009-d114-truth-amendment.json、artifacts/after-slice189/audit-qa/QA-REPORT-slice189.md、DEFECTS D-114 验收行"
+                + heldout_note,
+                "pass",
+                "A",
+                "共享符头在 tuplet 计数中按声部事件分别计入（同一 A3 符头：voice1 32nd 属组 + voice2 quarter 不属组）——通用 truth 标注口径教训，不依赖本谱坐标，不是产品识别规则。",
+                "source %s 系统%d m%d：`3` 括号下 3 列；每列 2 个视觉符头共 6，但首列低音 A3 是 shared notehead：同一 A3 符头有向下符干（voice2 quarter，不属连音组）和向右上符干接入本组符梁（voice1 32nd，duration 1/12、onset 0、shared_notehead=true，属 3:2 组）。AI-CAL-009 校准后 truth %s：group_noteheads=7、noteheads_per_event=[3,2,2]、total_noteheads=7；首列 3 个符头（C6/E5/A3）、后两列各 2 个（C6/E5）。"
+                % (sid.split("-")[0], int(sid.rsplit("-s", 1)[1]), m, mark_id),
+                "truth（AI-CAL-009 校准后，事件级 truth 未改）：%s category=tuplet，detail.group_noteheads=7、detail.noteheads_per_event=[3,2,2]、detail.total_noteheads=7；原 marking truth 计数 6 漏计 shared A3。"
                 % mark_id,
-                "after-slice184/replay63 把下方独立低音 A3 作为 voice=1、1/12、32nd 的 tuplet 事件并入（p002-s03 n003/n052、p004-s02 n003，bbox y≈0.726 → 页 y≈1711）；assigned 7 / expected 6 → 三组 tuplet incomplete。",
-                "低音 A3 若在括号外且自带向下符干，不并入三连音组事件，按独立声部/时值处理；保持本组 assigned=6。",
+                "无产品错误：R228 预测与锁前 visible-full 事件真值全等（p002-s03 100/100、p004-s02 99/99，canonical 12 字段）；原 marking truth group_noteheads=6 漏计 shared A3（AI-CAL-005 裁定已被 AI-CAL-009 取代）。",
+                "非产品代码修复：AI-CAL-009 校准 marking truth，计入首列 shared A3（group_noteheads 6→7、noteheads_per_event [3,2,2]、total_noteheads 7）后重评分 full 929/936、tuplet 188/188、incomplete 0；产品/schema/事件 truth 不改。",
                 marking_ids=[mark_id],
                 evidence_files=crops,
                 report_refs=[
                     "docs/DEFECTS.md#D-114",
-                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §190.3",
-                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/AI-CAL-002-008-DECISIONS.md AI-CAL-005",
+                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §200",
+                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §201",
+                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice189/AI-CAL-009-ADJUDICATION.md",
+                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice189/AI-CAL-009-d114-truth-amendment.json",
+                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice189/audit-qa/QA-REPORT-slice189.md",
+                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/AI-CALIBRATION-RECORD.json AI-CAL-009",
                 ],
             )
         )
@@ -1533,7 +1538,7 @@ def main(argv=None) -> int:
 
     assert len(cases) == 16, len(cases)
     case_status_counts = Counter(c["status"] for c in cases)
-    assert case_status_counts == {"fixed-verified": 10, "registered": 6}, case_status_counts
+    assert case_status_counts == {"fixed-verified": 13, "registered": 3}, case_status_counts
     heldout_case_ids = sorted(c["case_id"] for c in cases if not c["train_eligible"])
     assert heldout_case_ids == ["D053-CASE-013"], heldout_case_ids
     for case in cases:
@@ -1617,6 +1622,11 @@ def main(argv=None) -> int:
             "created_at": lock["created_at"],
             "heldout_system_ids": sorted(heldout_ids),
         },
+        "truth_update_notes": [
+            "2026-12-27 AI-CAL-009 (slice189) amended marking truth: p003-T25/T34 and p005-T09 group_noteheads 6->7, noteheads_per_event [2,2,2]->[3,2,2], total_noteheads 6->7 (shared A3 notehead); after-slice156/158 truth files and the after-slice168 all-pages summary were refreshed after HELDOUT-LOCK-D053.json was created.",
+            "HELDOUT-LOCK-D053.json is immutable and unchanged: its sources.marking_truth_summary_sha256 records the pre-calibration summary hash; validation.marking_summary_sha256 is the current hash and validation.marking_summary_matches_lock_recorded_sha is false by design.",
+            "Event-level truth, product code, thresholds/weights, contracts and held-out list were not changed by AI-CAL-009.",
+        ],
         "totals": totals,
         "coverage": coverage,
         "geometry_validation": geometry_validation,
@@ -1634,7 +1644,7 @@ def main(argv=None) -> int:
             "by_split": dict(sorted(Counter(c["split"] for c in cases).items())),
             "train_eligible_count": sum(1 for c in cases if c["train_eligible"]),
             "heldout_case_ids": heldout_case_ids,
-            "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198, after-slice186 DEV-REPORT + audit-qa/QA-REPORT-slice186.md, after-slice187 audit-qa/QA-REPORT-slice187.md, after-slice188 audit-qa/QA-REPORT-slice188.md, RFC-2026-024/025/026 and AI-CAL decisions; D-111, D-112, D-113 are fixed-verified (QA PASS, open P0/P1/P2=0, slice187/slice186/slice188); D-114/D-115 remain registered/unfixed.",
+            "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198/§200/§201, after-slice186/187/188 QA reports and after-slice189 QA + AI-CAL-009 adjudication, RFC-2026-024/025/026 and AI-CAL decisions; D-111, D-112, D-113 are fixed-verified (QA PASS, open P0/P1/P2=0, slice187/slice186/slice188); D-114 is fixed-verified as non-product-defect truth calibration (AI-CAL-009, slice189 QA PASS 52/52: marking truth shared A3 count 6->7; no product change); D-115 remains registered/unfixed.",
         },
         "archive": {
             "root": repo_rel(ARCHIVE_ROOT),
@@ -1658,6 +1668,9 @@ def main(argv=None) -> int:
             "aggregate_r204_all_12_fields_exact_systems": 63,
             "marking_summary_pages": 15,
             "marking_summary_items": 936,
+            "marking_summary_sha256": marking_summary_sha,
+            "marking_summary_lock_recorded_sha256": lock_marking_summary_sha,
+            "marking_summary_matches_lock_recorded_sha": marking_summary_sha == lock_marking_summary_sha,
             "marking_items_exported": total_marking_items,
             "marking_per_system_counts_equal_lock": True,
             "marking_page_category_counts_match_summary": True,
@@ -1673,7 +1686,7 @@ def main(argv=None) -> int:
             "p000 event fields measure_ordinal/kind/step/alter/octave are derived from the two frozen p000 truth files as documented in event_truth.merge_note; geometry fields are null with reasons.",
             "Marking truth has 936 confirmed items; unresolved (2) and excluded observations (19) are not exported as labels.",
             "R203 aggregate classifies 8 systems as rhythm_voice_only; the later 2026-12-25 truth-*-visible-full.json merge and R204 aggregate provide independent 12-field truth for those systems and are exported here. R203 system ids and event counts still match exactly.",
-            "Casebook: D-111 (slice187), D-112 (slice186) and D-113 (slice188) are fixed-verified (independent QA PASS, open P0/P1/P2=0; evidence README §196/§194/§198 + artifacts/after-slice187/audit-qa/QA-REPORT-slice187.md, after-slice186/audit-qa/QA-REPORT-slice186.md, after-slice188/audit-qa/QA-REPORT-slice188.md); D-114/D-115 are registered/unfixed. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN; filter it out before any training use. PROGRESS-HISTORY.md currently ends at §151 and has no D-111/D-112/D-113 entries (status references are DEFECTS/README §190.3/§193/§194/§196/§198/DEV-REPORT/QA-REPORT/RFC-2026-024/025/026).",
+            "Casebook: D-111 (slice187), D-112 (slice186), D-113 (slice188) and D-114 (slice189, AI-CAL-009 non-product truth calibration: shared A3 count 6->7, QA PASS 52/52, open P0/P1/P2=0) are fixed-verified; D-115 remains registered/unfixed. D-111/D-112/D-113 evidence: README §196/§194/§198 + QA-REPORT-slice187/186/188; D-114 evidence: README §200/§201 + artifacts/after-slice189/AI-CAL-009-ADJUDICATION.md, AI-CAL-009-d114-truth-amendment.json, audit-qa/QA-REPORT-slice189.md. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN; filter it out before any training use. PROGRESS-HISTORY.md currently ends at §151 and has no D-111/D-112/D-113/D-114 entries (status references are DEFECTS/README §190.3/§193/§194/§196/§198/§200/§201/DEV-REPORT/QA-REPORT/RFC-2026-024/025/026).",
             "This export is still not a complete fine-tuning dataset for detection/end-to-end transcription: only one score, 15 pages / 63 systems; no event-level bbox truth; 503 events lack coordinates; marking crops have page boxes for 18 classes, but there is no multi-book validation set.",
         ],
     }

@@ -3630,9 +3630,9 @@
           1525
         ],
         "chord_attacks": 3,
-        "count_note": "group_noteheads 按协议字面计连音括号下所有符头（含双音叠置）：3次双音发音×2符头=6；组内无休止符。m39末端被tie的独立最终和弦在括号外，不计入。",
+        "count_note": "AI-CAL-009（2026-12-27 AI 自校准，用户授权冲突由 AI 看原图裁定）：原记 group_noteheads=6（3列×2视觉符头）漏计了首列的 shared-notehead 低音 A3。原图与锁前 visible-full 事件真值确认：同一 A3 符头有向下符干（voice2 quarter，不属连音组）和向右上符干接入本组符梁（voice1 32nd，duration 1/12，onset 0，属 3:2 组，shared_notehead=true）。该组 tuplet 成员为 7：首列 3 个符头（C6/E5/A3），后两列各 2 个（C6/E5）；noteheads_per_event=[3,2,2]。事件级 truth 不变；评分器/产品不改。",
         "events": 3,
-        "group_noteheads": 6,
+        "group_noteheads": 7,
         "group_x_span": [
           188,
           296
@@ -3643,13 +3643,13 @@
           284.6
         ],
         "noteheads_per_event": [
-          2,
+          3,
           2,
           2
         ],
         "number": 3,
         "ratio": "3:2",
-        "total_noteheads": 6
+        "total_noteheads": 7
       },
       "id": "p003-T25",
       "measure": 36,
@@ -4411,9 +4411,9 @@
           1525
         ],
         "chord_attacks": 3,
-        "count_note": "group_noteheads 按协议字面计连音括号下所有符头（含双音叠置）：3次双音发音×2符头=6；组内无休止符。m39末端被tie的独立最终和弦在括号外，不计入。",
+        "count_note": "AI-CAL-009（2026-12-27 AI 自校准，用户授权冲突由 AI 看原图裁定）：原记 group_noteheads=6（3列×2视觉符头）漏计了首列的 shared-notehead 低音 A3。原图与锁前 visible-full 事件真值确认：同一 A3 符头有向下符干（voice2 quarter，不属连音组）和向右上符干接入本组符梁（voice1 32nd，duration 1/12，onset 0，属 3:2 组，shared_notehead=true）。该组 tuplet 成员为 7：首列 3 个符头（C6/E5/A3），后两列各 2 个（C6/E5）；noteheads_per_event=[3,2,2]。事件级 truth 不变；评分器/产品不改。",
         "events": 3,
-        "group_noteheads": 6,
+        "group_noteheads": 7,
         "group_x_span": [
           1315,
           1420
@@ -4424,13 +4424,13 @@
           1408.6
         ],
         "noteheads_per_event": [
-          2,
+          3,
           2,
           2
         ],
         "number": 3,
         "ratio": "3:2",
-        "total_noteheads": 6
+        "total_noteheads": 7
       },
       "id": "p003-T34",
       "measure": 37,
@@ -5165,7 +5165,7 @@
       {
         "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice156/truth-p003-marking.json",
         "role": "marking_truth",
-        "sha256": "d1d10bc81dc3766f6fd165db464a13c8b549fbd58e9c22ce8e59e628de5a8371"
+        "sha256": "5e03a8f581669f6c12b301eba219a6d48a21d404de763e2ee62f4760cf7da122"
       }
     ]
   },

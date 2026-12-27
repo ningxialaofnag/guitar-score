@@ -18,8 +18,8 @@
   },
   "cases": {
     "by_generality": {
-      "A": 3,
-      "B": 12,
+      "A": 6,
+      "B": 9,
       "C": 1
     },
     "by_split": {
@@ -27,17 +27,17 @@
       "train": 15
     },
     "by_status": {
-      "fixed-verified": 10,
-      "registered": 6
+      "fixed-verified": 13,
+      "registered": 3
     },
     "count": 16,
     "heldout_case_ids": [
       "D053-CASE-013"
     ],
-    "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198, after-slice186 DEV-REPORT + audit-qa/QA-REPORT-slice186.md, after-slice187 audit-qa/QA-REPORT-slice187.md, after-slice188 audit-qa/QA-REPORT-slice188.md, RFC-2026-024/025/026 and AI-CAL decisions; D-111, D-112, D-113 are fixed-verified (QA PASS, open P0/P1/P2=0, slice187/slice186/slice188); D-114/D-115 remain registered/unfixed.",
+    "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198/§200/§201, after-slice186/187/188 QA reports and after-slice189 QA + AI-CAL-009 adjudication, RFC-2026-024/025/026 and AI-CAL decisions; D-111, D-112, D-113 are fixed-verified (QA PASS, open P0/P1/P2=0, slice187/slice186/slice188); D-114 is fixed-verified as non-product-defect truth calibration (AI-CAL-009, slice189 QA PASS 52/52: marking truth shared A3 count 6->7; no product change); D-115 remains registered/unfixed.",
     "path": "docs/recognition-v2.1/training-data/cases/d053-cases.jsonl",
     "schema": "d053.regression-case/1.0",
-    "sha256": "d38e7ad41fb524a3dce427c3b1c260463b36ee39b5a20708f07f93938e26ee3c",
+    "sha256": "583034fd095fab0c86174fd7dcd3d457b07c29d59ef32ad3804ebb8c2b97e2ac",
     "train_eligible_count": 15
   },
   "coverage": {
@@ -114,7 +114,7 @@
         "marking_items": 17,
         "page_number": 3,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p002-s04.json",
-        "sha256": "51418d20359cbc541118ca55fd7372d64bd12c44fd1a017580e1b3152d0b10cc",
+        "sha256": "148841556d12e61e124d9772403612188b5462622e0d50c44fb7670d52359763",
         "split": "heldout",
         "system_id": "p002-s04"
       },
@@ -123,7 +123,7 @@
         "marking_items": 19,
         "page_number": 5,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p004-s02.json",
-        "sha256": "54e3730f5316217b2845fb2fdbe5abfe936f5daa4799d57d75cac92e243cf9b6",
+        "sha256": "860184b6e14fe8e5107b76fef8d96a89931bdcd77724290b44a23d1b9e4738ed",
         "split": "heldout",
         "system_id": "p004-s02"
       },
@@ -260,7 +260,7 @@
         "marking_items": 13,
         "page_number": 3,
         "path": "docs/recognition-v2.1/training-data/d053/train/p002-s01.json",
-        "sha256": "4f0910a0a550c23bac8907e03e69e0f50ae936c36983614d409631bee54e4584",
+        "sha256": "853ee78b81914fe668a71b9f4796f773b55f192e6ae0c65807a4a691ed01e4d4",
         "split": "train",
         "system_id": "p002-s01"
       },
@@ -269,7 +269,7 @@
         "marking_items": 9,
         "page_number": 3,
         "path": "docs/recognition-v2.1/training-data/d053/train/p002-s02.json",
-        "sha256": "2bdb6df41cfb4fcb6edb8deffc5fc7f7c8cddb74343cd17968eadaec774b825d",
+        "sha256": "e9b22b8a4b8db2f4d1e6a36b63254107614d47429d6b215650e51280563ebd8e",
         "split": "train",
         "system_id": "p002-s02"
       },
@@ -278,7 +278,7 @@
         "marking_items": 20,
         "page_number": 3,
         "path": "docs/recognition-v2.1/training-data/d053/train/p002-s03.json",
-        "sha256": "be2523e4f15ea8a9d994a643bce258213075ceee2d410f657fc6cdc86bff2c0b",
+        "sha256": "bb5e890534f8029824aedcd6079df2a22c6689ebf53b9a935d488864133bef62",
         "split": "train",
         "system_id": "p002-s03"
       },
@@ -323,7 +323,7 @@
         "marking_items": 7,
         "page_number": 5,
         "path": "docs/recognition-v2.1/training-data/d053/train/p004-s01.json",
-        "sha256": "bba18f2a91b41803ed323cb9b44473d902072256c9ce0cb4c9b570fbf9b26ddd",
+        "sha256": "fefb7fedbb47eaaee269bfe5aa804e8c1e44c57d5cfe7042aaff23427f79006a",
         "split": "train",
         "system_id": "p004-s01"
       },
@@ -332,7 +332,7 @@
         "marking_items": 17,
         "page_number": 5,
         "path": "docs/recognition-v2.1/training-data/d053/train/p004-s03.json",
-        "sha256": "1ad53e83430b2bbfe285b6a102ee0b11fd2a00c7a986d5d1ecf43557c9f2d086",
+        "sha256": "9ee3bf237ec6bd159c641dd2eaf70c44412d17c3955c16918a670090d48ddaef",
         "split": "train",
         "system_id": "p004-s03"
       },
@@ -341,7 +341,7 @@
         "marking_items": 14,
         "page_number": 5,
         "path": "docs/recognition-v2.1/training-data/d053/train/p004-s04.json",
-        "sha256": "f90b579aec1cf83a2e9c9f61770b8ab9e02ff37fe367f8b90cc1c063724bd1c4",
+        "sha256": "e673f3f1be4515c5f5fb318f6321ea3761776416fbd38269b08deb04feeba1a2",
         "split": "train",
         "system_id": "p004-s04"
       },
@@ -672,7 +672,7 @@
     ]
   },
   "generator": "docs/recognition-v2.1/training-data/export_d053_training.py",
-  "generator_sha256": "69ea798c216f3d63c87379f465d3b45d4ad97e879048111c7e109d3b8e874f3b",
+  "generator_sha256": "40023167de1727e85b0d7e269d83c225a5132b248bbdb649238bbf037f1dc747",
   "geometry_validation": {
     "coordinate_space": "truth event x_pixel/y_pixel/x_center_a/x_center_b -> R203 system crop pixels -> full page pixels (2380x3368)",
     "crop_vs_page_validation": {
@@ -702,7 +702,7 @@
     "p000 event fields measure_ordinal/kind/step/alter/octave are derived from the two frozen p000 truth files as documented in event_truth.merge_note; geometry fields are null with reasons.",
     "Marking truth has 936 confirmed items; unresolved (2) and excluded observations (19) are not exported as labels.",
     "R203 aggregate classifies 8 systems as rhythm_voice_only; the later 2026-12-25 truth-*-visible-full.json merge and R204 aggregate provide independent 12-field truth for those systems and are exported here. R203 system ids and event counts still match exactly.",
-    "Casebook: D-111 (slice187), D-112 (slice186) and D-113 (slice188) are fixed-verified (independent QA PASS, open P0/P1/P2=0; evidence README §196/§194/§198 + artifacts/after-slice187/audit-qa/QA-REPORT-slice187.md, after-slice186/audit-qa/QA-REPORT-slice186.md, after-slice188/audit-qa/QA-REPORT-slice188.md); D-114/D-115 are registered/unfixed. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN; filter it out before any training use. PROGRESS-HISTORY.md currently ends at §151 and has no D-111/D-112/D-113 entries (status references are DEFECTS/README §190.3/§193/§194/§196/§198/DEV-REPORT/QA-REPORT/RFC-2026-024/025/026).",
+    "Casebook: D-111 (slice187), D-112 (slice186), D-113 (slice188) and D-114 (slice189, AI-CAL-009 non-product truth calibration: shared A3 count 6->7, QA PASS 52/52, open P0/P1/P2=0) are fixed-verified; D-115 remains registered/unfixed. D-111/D-112/D-113 evidence: README §196/§194/§198 + QA-REPORT-slice187/186/188; D-114 evidence: README §200/§201 + artifacts/after-slice189/AI-CAL-009-ADJUDICATION.md, AI-CAL-009-d114-truth-amendment.json, audit-qa/QA-REPORT-slice189.md. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN; filter it out before any training use. PROGRESS-HISTORY.md currently ends at §151 and has no D-111/D-112/D-113/D-114 entries (status references are DEFECTS/README §190.3/§193/§194/§196/§198/§200/§201/DEV-REPORT/QA-REPORT/RFC-2026-024/025/026).",
     "This export is still not a complete fine-tuning dataset for detection/end-to-end transcription: only one score, 15 pages / 63 systems; no event-level bbox truth; 503 events lack coordinates; marking crops have page boxes for 18 classes, but there is no multi-book validation set."
   ],
   "lock": {
@@ -1760,7 +1760,7 @@
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice156/truth-p003-marking.json",
       "role": "marking_truth",
-      "sha256": "d1d10bc81dc3766f6fd165db464a13c8b549fbd58e9c22ce8e59e628de5a8371"
+      "sha256": "5e03a8f581669f6c12b301eba219a6d48a21d404de763e2ee62f4760cf7da122"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice157/truth-p004-marking.json",
@@ -1770,7 +1770,7 @@
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice158/truth-p005-marking.json",
       "role": "marking_truth",
-      "sha256": "75809b08f0ea9f9b892a93c8b84c74e2d75403de479ca6ec2cbc9d5f5abd30b9"
+      "sha256": "35516fca87d1f105f24b9cddeb15f2f002713be5b8c0fbcbe162d3b4a84a39fe"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice159/truth-p006-marking.json",
@@ -1820,7 +1820,7 @@
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice168/all-pages-marking-truth-summary.json",
       "role": "marking_truth_summary",
-      "sha256": "6c350e93ec09e8fb33aa5baa8e2e5d02333f2fc09aa89356fdfbe96429624305"
+      "sha256": "7bb2ced2474bfd65a5a98016165c123d7f2a784a887a6ad235ed7981e433ba5e"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice168/truth-p015-marking.json",
@@ -2276,6 +2276,11 @@
     "train_systems": 53
   },
   "truth_source_root": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23",
+  "truth_update_notes": [
+    "2026-12-27 AI-CAL-009 (slice189) amended marking truth: p003-T25/T34 and p005-T09 group_noteheads 6->7, noteheads_per_event [2,2,2]->[3,2,2], total_noteheads 6->7 (shared A3 notehead); after-slice156/158 truth files and the after-slice168 all-pages summary were refreshed after HELDOUT-LOCK-D053.json was created.",
+    "HELDOUT-LOCK-D053.json is immutable and unchanged: its sources.marking_truth_summary_sha256 records the pre-calibration summary hash; validation.marking_summary_sha256 is the current hash and validation.marking_summary_matches_lock_recorded_sha is false by design.",
+    "Event-level truth, product code, thresholds/weights, contracts and held-out list were not changed by AI-CAL-009."
+  ],
   "validation": {
     "aggregate_r203_event_total": 3356,
     "aggregate_r203_ids_equal_lock": true,
@@ -2293,6 +2298,9 @@
     "marking_page_category_counts_match_summary": true,
     "marking_per_system_counts_equal_lock": true,
     "marking_summary_items": 936,
-    "marking_summary_pages": 15
+    "marking_summary_lock_recorded_sha256": "6c350e93ec09e8fb33aa5baa8e2e5d02333f2fc09aa89356fdfbe96429624305",
+    "marking_summary_matches_lock_recorded_sha": false,
+    "marking_summary_pages": 15,
+    "marking_summary_sha256": "7bb2ced2474bfd65a5a98016165c123d7f2a784a887a6ad235ed7981e433ba5e"
   }
 }
