@@ -34,6 +34,7 @@
       "alter",
       "octave"
     ],
+    "current_truth_events": 99,
     "declared_adjudicated_fields": [
       "measure_ordinal",
       "kind",
@@ -55,6 +56,8 @@
       "tie_slur_semantics_beyond_visible_marks",
       "other_systems_and_pages"
     ],
+    "lock_recorded_events": 99,
+    "matches_lock_recorded_events": true,
     "source_revision": 1,
     "source_schema": "recognition-visible-full-truth/1.0",
     "sources": [

@@ -1,7 +1,7 @@
 {
   "archive": {
     "case_crops": {
-      "count": 12
+      "count": 18
     },
     "event_context_patches": {
       "count": 1017
@@ -20,56 +20,58 @@
     "by_generality": {
       "A": 6,
       "B": 9,
-      "C": 1
+      "C": 3
     },
     "by_split": {
       "heldout": 1,
-      "train": 15
+      "train": 17
     },
     "by_status": {
-      "fixed-verified": 13,
-      "registered": 3
+      "fixed-in-fix": 0,
+      "fixed-verified": 17,
+      "pending": 0,
+      "registered": 1
     },
-    "count": 16,
+    "count": 18,
     "heldout_case_ids": [
       "D053-CASE-013"
     ],
-    "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198/§200/§201, after-slice186/187/188 QA reports and after-slice189 QA + AI-CAL-009 adjudication, RFC-2026-024/025/026 and AI-CAL decisions; D-111, D-112, D-113 are fixed-verified (QA PASS, open P0/P1/P2=0, slice187/slice186/slice188); D-114 is fixed-verified as non-product-defect truth calibration (AI-CAL-009, slice189 QA PASS 52/52: marking truth shared A3 count 6->7; no product change); D-115 remains registered/unfixed.",
+    "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198/§200/§201/§203/§204/§206/§208/§210/§211/§212, after-slice186/187/188/190/191/192 QA reports, after-slice189 QA + AI-CAL-009, after-slice191 AI-CAL-010/011, after-slice192 AI-CAL-012/013, RFC-2026-024/025/026/027/028 and AI-CAL decisions; D-111, D-112, D-114, D-115, D-117 and D-118 (slice192 QA PASS) are fixed-verified; D-113 (slice188 QA PASS based on superseded truth 7, overturned by AI-CAL-010; n064 misfill reverted in slice191 and closed through D-117) remains registered with superseded_by=AI-CAL-010. D053-CASE-013 remains held-out/train_eligible=false.",
     "path": "docs/recognition-v2.1/training-data/cases/d053-cases.jsonl",
     "schema": "d053.regression-case/1.0",
-    "sha256": "583034fd095fab0c86174fd7dcd3d457b07c29d59ef32ad3804ebb8c2b97e2ac",
-    "train_eligible_count": 15
+    "sha256": "a092c263f02fd49b5776c526c2a3c8a2069d80d06c98b5b2af9c2f84662041b7",
+    "train_eligible_count": 17
   },
   "coverage": {
     "events_with_context_patch": {
-      "denominator": 3356,
+      "denominator": 3377,
       "numerator": 1017,
-      "pct": 30.3
+      "pct": 30.12
     },
     "events_with_page_bbox_px": {
-      "denominator": 3356,
+      "denominator": 3377,
       "numerator": 0,
       "pct": 0.0
     },
     "events_with_page_x": {
-      "denominator": 3356,
-      "numerator": 2853,
-      "pct": 85.01
+      "denominator": 3377,
+      "numerator": 2874,
+      "pct": 85.11
     },
     "events_with_page_x_and_y": {
-      "denominator": 3356,
+      "denominator": 3377,
       "numerator": 1017,
-      "pct": 30.3
+      "pct": 30.12
     },
     "events_with_page_y": {
-      "denominator": 3356,
+      "denominator": 3377,
       "numerator": 1017,
-      "pct": 30.3
+      "pct": 30.12
     },
     "events_without_any_pixel_coordinate": {
-      "denominator": 3356,
+      "denominator": 3377,
       "numerator": 503,
-      "pct": 14.99
+      "pct": 14.89
     },
     "marking_items_with_archive_crop": {
       "denominator": 936,
@@ -105,7 +107,7 @@
         "marking_items": 17,
         "page_number": 1,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p000-s03.json",
-        "sha256": "a9a6d271637615890e4e34771a06b6f7462639355975dd650208496e3fa256d3",
+        "sha256": "56908930800bef2a179f25177919ff5cfc045d426fd2eceb01b233e600313556",
         "split": "heldout",
         "system_id": "p000-s03"
       },
@@ -114,7 +116,7 @@
         "marking_items": 17,
         "page_number": 3,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p002-s04.json",
-        "sha256": "148841556d12e61e124d9772403612188b5462622e0d50c44fb7670d52359763",
+        "sha256": "1b93ca90dcd267d0a9b8793a34fc981f0c4fdb07c1325640f8b788f2d6efa63a",
         "split": "heldout",
         "system_id": "p002-s04"
       },
@@ -123,7 +125,7 @@
         "marking_items": 19,
         "page_number": 5,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p004-s02.json",
-        "sha256": "860184b6e14fe8e5107b76fef8d96a89931bdcd77724290b44a23d1b9e4738ed",
+        "sha256": "5e30170af1cfdf768ccb8425407dd4761536a1d21e0fe98daad6e85b28e3b772",
         "split": "heldout",
         "system_id": "p004-s02"
       },
@@ -132,7 +134,7 @@
         "marking_items": 10,
         "page_number": 6,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p005-s02.json",
-        "sha256": "b35c184f3cd9b6243432fcddb8f2768a6c18bc07e05e2a008c3f5cf985b737a5",
+        "sha256": "66589c110f23a85c461c6cf4c2fb506b037992d6a2dbbe377751cb9de741ec22",
         "split": "heldout",
         "system_id": "p005-s02"
       },
@@ -141,7 +143,7 @@
         "marking_items": 5,
         "page_number": 7,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p006-s03.json",
-        "sha256": "d10994155eef08bd88f9eadfb7f900c68b76be4f2fea8490fa211c1867eff187",
+        "sha256": "42ac47418f21a6e47c74f033ca8d8b229c67f0eab2931dcd86dd6ae14c667dc2",
         "split": "heldout",
         "system_id": "p006-s03"
       },
@@ -150,7 +152,7 @@
         "marking_items": 12,
         "page_number": 8,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p007-s02.json",
-        "sha256": "1725474fe9ad8f264c6059cba6bb2f035c0df56c674973454ccdb5e8d74090a3",
+        "sha256": "6021269dfd10ccdaf87564685564bdeb13bc9a1bdc41fa7d67fd5a4395d59171",
         "split": "heldout",
         "system_id": "p007-s02"
       },
@@ -159,7 +161,7 @@
         "marking_items": 4,
         "page_number": 8,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p007-s04.json",
-        "sha256": "284f23ff383e719fa190696962b78d302d47d5a52506b6be3d586f716f5c6cd5",
+        "sha256": "fd2ef29acec9645d305519559858bc09b11316967443dcc3943538a5f1b0befe",
         "split": "heldout",
         "system_id": "p007-s04"
       },
@@ -168,7 +170,7 @@
         "marking_items": 18,
         "page_number": 9,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p008-s04.json",
-        "sha256": "419bb1adfadd3e7364780f260a370ef3830f6bf9f1809a5e313a84c6878db067",
+        "sha256": "31e711ac47a7804dc0b51958a6204abbec37cc31fb5036455219486e7396e8d9",
         "split": "heldout",
         "system_id": "p008-s04"
       },
@@ -177,7 +179,7 @@
         "marking_items": 14,
         "page_number": 11,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p010-s05.json",
-        "sha256": "85352b601aed1cacff618de403b955778406339f4082ba4f07f562bd40007ce4",
+        "sha256": "5daf074c8676b4cd99a608c8616eec559c2e3e424988f19e32fd85aa5e067cc3",
         "split": "heldout",
         "system_id": "p010-s05"
       },
@@ -186,7 +188,7 @@
         "marking_items": 9,
         "page_number": 12,
         "path": "docs/recognition-v2.1/training-data/d053/heldout/p011-s03.json",
-        "sha256": "31838858c1a20d264ac18b01af33ff1cd00ffe90578a04f72af07328c5edbf1f",
+        "sha256": "cde67ba34106862f90931bf085be7d4c296f1063922ceb3981f3be2cdd146844",
         "split": "heldout",
         "system_id": "p011-s03"
       }
@@ -197,7 +199,7 @@
         "marking_items": 18,
         "page_number": 1,
         "path": "docs/recognition-v2.1/training-data/d053/train/p000-s01.json",
-        "sha256": "39a85fd492bf039e9a6fdb00cd2933809868fb08475ad77df57d286031ac84c9",
+        "sha256": "1c6635618b769c0db701eab5d36e3040cc3165d2720e975f74b8fbcdc863801e",
         "split": "train",
         "system_id": "p000-s01"
       },
@@ -206,7 +208,7 @@
         "marking_items": 13,
         "page_number": 1,
         "path": "docs/recognition-v2.1/training-data/d053/train/p000-s02.json",
-        "sha256": "f47ea7dd69567d3785eafdf2ad923aa57c083cec0a5b1bd87bb9a79cf7f8f347",
+        "sha256": "f95e93c2b461b1e52baf8e9dc533662a9e872b452477c2686a248b64890770aa",
         "split": "train",
         "system_id": "p000-s02"
       },
@@ -215,43 +217,43 @@
         "marking_items": 10,
         "page_number": 1,
         "path": "docs/recognition-v2.1/training-data/d053/train/p000-s04.json",
-        "sha256": "591210f5ff49ac5125eb031e33d3dd80a76c43f4ff2e7ca52d4028593546eb28",
+        "sha256": "a3f213233bce5bf413dd322193845d3b0ed5a84bd1f9d1608daa0f9cfe2afca8",
         "split": "train",
         "system_id": "p000-s04"
       },
       {
-        "events": 65,
+        "events": 68,
         "marking_items": 22,
         "page_number": 2,
         "path": "docs/recognition-v2.1/training-data/d053/train/p001-s01.json",
-        "sha256": "eb638dd43a08fb6173b728b9b3ae8f8c45bd86107661d4ca8ba8e41a9dfec844",
+        "sha256": "54daff47d6d19ad792dcf5cad45d30faac383d14ddac3ec32ec72a3da3fad8ec",
         "split": "train",
         "system_id": "p001-s01"
       },
       {
-        "events": 71,
+        "events": 74,
         "marking_items": 19,
         "page_number": 2,
         "path": "docs/recognition-v2.1/training-data/d053/train/p001-s02.json",
-        "sha256": "6ef7e11e102533b19faae2b8dedc32d62519b5ac3015b314b72ed6396105e8b1",
+        "sha256": "4885f59d20d4858a8c1651894954b00f244fce1dafc63f5b5b1796d63d4a5e39",
         "split": "train",
         "system_id": "p001-s02"
       },
       {
-        "events": 73,
+        "events": 74,
         "marking_items": 21,
         "page_number": 2,
         "path": "docs/recognition-v2.1/training-data/d053/train/p001-s03.json",
-        "sha256": "362a853ecdebadb169bd32c48ddcdb1b0eb06bc7eccf1671abb6dc26ad741188",
+        "sha256": "bc67a7306c2d6923134740cb3017a6fef762af4b8fa7dc8c69b7ac2863aa3284",
         "split": "train",
         "system_id": "p001-s03"
       },
       {
-        "events": 59,
+        "events": 61,
         "marking_items": 15,
         "page_number": 2,
         "path": "docs/recognition-v2.1/training-data/d053/train/p001-s04.json",
-        "sha256": "7103e62ddd1b97ede311040ad381c2675abf1d60a799e7bd8285b39ae4658e5d",
+        "sha256": "7f162db74a0214d4572f015cc603cc817f55b0eb4f2e679103f5444806760f0e",
         "split": "train",
         "system_id": "p001-s04"
       },
@@ -260,7 +262,7 @@
         "marking_items": 13,
         "page_number": 3,
         "path": "docs/recognition-v2.1/training-data/d053/train/p002-s01.json",
-        "sha256": "853ee78b81914fe668a71b9f4796f773b55f192e6ae0c65807a4a691ed01e4d4",
+        "sha256": "c269deae4a5dc5e60641f1c0c2faa61684e9f21c562a6a0a3cc9b2e42f22cf5a",
         "split": "train",
         "system_id": "p002-s01"
       },
@@ -269,7 +271,7 @@
         "marking_items": 9,
         "page_number": 3,
         "path": "docs/recognition-v2.1/training-data/d053/train/p002-s02.json",
-        "sha256": "e9b22b8a4b8db2f4d1e6a36b63254107614d47429d6b215650e51280563ebd8e",
+        "sha256": "1b1e5e9a3b4444bca8b0beb342b598f5ecc6d10194802c64fab7788661f46669",
         "split": "train",
         "system_id": "p002-s02"
       },
@@ -278,7 +280,7 @@
         "marking_items": 20,
         "page_number": 3,
         "path": "docs/recognition-v2.1/training-data/d053/train/p002-s03.json",
-        "sha256": "bb5e890534f8029824aedcd6079df2a22c6689ebf53b9a935d488864133bef62",
+        "sha256": "26774abda46ecf80350e12ea4fd55360d273cb30716080bd36ca84c9704a7234",
         "split": "train",
         "system_id": "p002-s03"
       },
@@ -287,7 +289,7 @@
         "marking_items": 14,
         "page_number": 4,
         "path": "docs/recognition-v2.1/training-data/d053/train/p003-s01.json",
-        "sha256": "9c20dd38e2663eaf05d23e858310d77cb36199cbe1c8e2ba9cdd359a3c5fbc06",
+        "sha256": "9f01ed7ae840141835237e40079133ab4ee507e9071d2031c69577110c753ce4",
         "split": "train",
         "system_id": "p003-s01"
       },
@@ -296,7 +298,7 @@
         "marking_items": 34,
         "page_number": 4,
         "path": "docs/recognition-v2.1/training-data/d053/train/p003-s02.json",
-        "sha256": "8f0487850c340394cb84eec3279615cc10fe2c123322970c410f928467bd2b76",
+        "sha256": "d2e8d65cf4c2ee7961c0242627c52d6665784bf073ec231ca593343768168a8e",
         "split": "train",
         "system_id": "p003-s02"
       },
@@ -305,7 +307,7 @@
         "marking_items": 31,
         "page_number": 4,
         "path": "docs/recognition-v2.1/training-data/d053/train/p003-s03.json",
-        "sha256": "e4a0a0dd8637d8841c6d3d54e2090ad0c24bc2eb156eae90c13cea7f9d843746",
+        "sha256": "22c80fc56bbb750b8ba55247bcaeab38d7838bfe022038fb77bd06064357d7b7",
         "split": "train",
         "system_id": "p003-s03"
       },
@@ -314,7 +316,7 @@
         "marking_items": 12,
         "page_number": 4,
         "path": "docs/recognition-v2.1/training-data/d053/train/p003-s04.json",
-        "sha256": "995d2f3e993e087681af2245139ef75a96eb2fd44e67ce38d760762926c611db",
+        "sha256": "c4cdfa48fd50106e2e0efb3a5d75fa12b47d71b5706065273ce719350629a1c3",
         "split": "train",
         "system_id": "p003-s04"
       },
@@ -323,7 +325,7 @@
         "marking_items": 7,
         "page_number": 5,
         "path": "docs/recognition-v2.1/training-data/d053/train/p004-s01.json",
-        "sha256": "fefb7fedbb47eaaee269bfe5aa804e8c1e44c57d5cfe7042aaff23427f79006a",
+        "sha256": "1042c16ed213a97d34e75519f671a39db67682fac316b6e1446505e9f40d4f23",
         "split": "train",
         "system_id": "p004-s01"
       },
@@ -332,7 +334,7 @@
         "marking_items": 17,
         "page_number": 5,
         "path": "docs/recognition-v2.1/training-data/d053/train/p004-s03.json",
-        "sha256": "9ee3bf237ec6bd159c641dd2eaf70c44412d17c3955c16918a670090d48ddaef",
+        "sha256": "5ad74a85a611a8313179649423523788c5c9468c990a9fe3021a4c73921b27bd",
         "split": "train",
         "system_id": "p004-s03"
       },
@@ -341,7 +343,7 @@
         "marking_items": 14,
         "page_number": 5,
         "path": "docs/recognition-v2.1/training-data/d053/train/p004-s04.json",
-        "sha256": "e673f3f1be4515c5f5fb318f6321ea3761776416fbd38269b08deb04feeba1a2",
+        "sha256": "5e12c134da1de517e5d3e56d92c8a4db47c9f2ad9e3a78df1c7efbe6f4026c0c",
         "split": "train",
         "system_id": "p004-s04"
       },
@@ -350,7 +352,7 @@
         "marking_items": 17,
         "page_number": 6,
         "path": "docs/recognition-v2.1/training-data/d053/train/p005-s01.json",
-        "sha256": "2e9340153778781ac18379ba308165df152fe5f6244cdcfeb5ec75e9216f4fbe",
+        "sha256": "75087a9116f76ece56ffd1160e6e533b622bea9ca9cc2f51deb362868adce433",
         "split": "train",
         "system_id": "p005-s01"
       },
@@ -359,7 +361,7 @@
         "marking_items": 10,
         "page_number": 6,
         "path": "docs/recognition-v2.1/training-data/d053/train/p005-s03.json",
-        "sha256": "9d2764f861f9552a39cc929efb8d5ab7b908c1ab29176c50c9db25b4de954cbf",
+        "sha256": "5b0cef6d47edfeaf88eab5d1dc57f7ea262f4c9fde84fc2da88278e8384069c2",
         "split": "train",
         "system_id": "p005-s03"
       },
@@ -368,7 +370,7 @@
         "marking_items": 7,
         "page_number": 6,
         "path": "docs/recognition-v2.1/training-data/d053/train/p005-s04.json",
-        "sha256": "57e93a6035f5887ecb5b4f3864f6091b776fee14da8504f19a18aeca80339ece",
+        "sha256": "6ddf6f0c5fa732ca349cdbb2a8848ddcbef429081230ebfabf6555d4f5052b54",
         "split": "train",
         "system_id": "p005-s04"
       },
@@ -377,7 +379,7 @@
         "marking_items": 22,
         "page_number": 7,
         "path": "docs/recognition-v2.1/training-data/d053/train/p006-s01.json",
-        "sha256": "26d8c519dd2950500658f0ce350e2410a42bff59d5eb5818996101a714bcbf81",
+        "sha256": "f617a3a4479a8a7f568f345577ae016e06aca674e9bd8158d49a1673926af615",
         "split": "train",
         "system_id": "p006-s01"
       },
@@ -386,7 +388,7 @@
         "marking_items": 5,
         "page_number": 7,
         "path": "docs/recognition-v2.1/training-data/d053/train/p006-s02.json",
-        "sha256": "f9c199ca044eb0bf8f72c491e1f44bb68bf83b396207a0bbcbfe43e0bf12a348",
+        "sha256": "04d12336d291204192205d5de803a70f56c25d71728c6487446595b7be8e931a",
         "split": "train",
         "system_id": "p006-s02"
       },
@@ -395,7 +397,7 @@
         "marking_items": 5,
         "page_number": 7,
         "path": "docs/recognition-v2.1/training-data/d053/train/p006-s04.json",
-        "sha256": "5902c3234d6ed5a574ada6142c73ebc3db97ddde26547c98519432986b169347",
+        "sha256": "10537363c2979e5e3caa07fcc5669b67c50da6070361bc0c453aecbff29abf71",
         "split": "train",
         "system_id": "p006-s04"
       },
@@ -404,7 +406,7 @@
         "marking_items": 5,
         "page_number": 8,
         "path": "docs/recognition-v2.1/training-data/d053/train/p007-s01.json",
-        "sha256": "d2c0da9a457919ac739f1bf76fd5184316adf98dcfd61af94770a69e3d32c2b3",
+        "sha256": "9efcd034668fdafb3576fc5d61a7a3f0515027985805cf4d9f3b100a1fb04958",
         "split": "train",
         "system_id": "p007-s01"
       },
@@ -413,7 +415,7 @@
         "marking_items": 10,
         "page_number": 8,
         "path": "docs/recognition-v2.1/training-data/d053/train/p007-s03.json",
-        "sha256": "a88493713431172fb25f67f76afa2f52e286ccacd1c23feada21df84a7b207c5",
+        "sha256": "0fcfc5d89606acb80252bad0a793412a1734b8e282ac1b6c8905e04ea16a48be",
         "split": "train",
         "system_id": "p007-s03"
       },
@@ -422,7 +424,7 @@
         "marking_items": 20,
         "page_number": 9,
         "path": "docs/recognition-v2.1/training-data/d053/train/p008-s01.json",
-        "sha256": "3315094b53e46430dc5573e873597604dc14d011d6bfcd00e6efe220ec92ca4d",
+        "sha256": "4a08e2b01f32332b36c8d0d9f33eefee708786bd34858597e45b18c0caea14fe",
         "split": "train",
         "system_id": "p008-s01"
       },
@@ -431,7 +433,7 @@
         "marking_items": 22,
         "page_number": 9,
         "path": "docs/recognition-v2.1/training-data/d053/train/p008-s02.json",
-        "sha256": "0e880665442c58a6a9afde1555c577df0091cb71c84eafa82d9f7851ebb06004",
+        "sha256": "d9ac476a629759dabaaca1f438a59b760a7fb0a3c06e7fe22601cf850dbb64af",
         "split": "train",
         "system_id": "p008-s02"
       },
@@ -440,7 +442,7 @@
         "marking_items": 18,
         "page_number": 9,
         "path": "docs/recognition-v2.1/training-data/d053/train/p008-s03.json",
-        "sha256": "5ffc9c5427d7c59d0bd9069925226b607c1fc1054e89bbb145a228dd2135bfda",
+        "sha256": "b9805ed83bfd7f820f5d5f9486f6f24bbf20f734b5a2d01d6131b0df2e56535b",
         "split": "train",
         "system_id": "p008-s03"
       },
@@ -449,7 +451,7 @@
         "marking_items": 18,
         "page_number": 10,
         "path": "docs/recognition-v2.1/training-data/d053/train/p009-s01.json",
-        "sha256": "7492ba1284c7566f368d6fe24c85bdb4816d3c89ef5c0f9a76b1c1793b7a00ba",
+        "sha256": "43950f49b3aa1afd6f190f98f66981878d5d38057b5b452c0b6df89456763dae",
         "split": "train",
         "system_id": "p009-s01"
       },
@@ -458,7 +460,7 @@
         "marking_items": 18,
         "page_number": 10,
         "path": "docs/recognition-v2.1/training-data/d053/train/p009-s02.json",
-        "sha256": "fc56febd1d85094642a34d46634c99138fac5a7eeed0808951f0f231a8d3a49a",
+        "sha256": "cd7bd8e9fde8a6e8a2c5be0293f4ce48332feb94e324682e818d791666a03185",
         "split": "train",
         "system_id": "p009-s02"
       },
@@ -467,7 +469,7 @@
         "marking_items": 19,
         "page_number": 10,
         "path": "docs/recognition-v2.1/training-data/d053/train/p009-s03.json",
-        "sha256": "f0087f28dd7436df4e167066a58ae1d13c80bcb2b6dc65929140ebc605312875",
+        "sha256": "a7298623303f0edc06c31d60e827f45cc59e92fa38337e559169b264c3cd8619",
         "split": "train",
         "system_id": "p009-s03"
       },
@@ -476,7 +478,7 @@
         "marking_items": 19,
         "page_number": 10,
         "path": "docs/recognition-v2.1/training-data/d053/train/p009-s04.json",
-        "sha256": "347cc94701f8e50e6102f9b0dd94fe8fad98d90178d73af37b9571eacc18149f",
+        "sha256": "a8b21944303628fdaa5b1d81bc4c8caccff9d7afc6ef7bdebf34500098981089",
         "split": "train",
         "system_id": "p009-s04"
       },
@@ -485,7 +487,7 @@
         "marking_items": 5,
         "page_number": 11,
         "path": "docs/recognition-v2.1/training-data/d053/train/p010-s01.json",
-        "sha256": "c89a107261556b23288f992ed87a182d2ed41f2189f55bf425ad89eeccf46ed9",
+        "sha256": "9946d5bddcd2855b94531bdb43d86af0e470411573a92c8479ae4f0ea08903b3",
         "split": "train",
         "system_id": "p010-s01"
       },
@@ -494,7 +496,7 @@
         "marking_items": 9,
         "page_number": 11,
         "path": "docs/recognition-v2.1/training-data/d053/train/p010-s02.json",
-        "sha256": "5caa1fe3d48ff2242272c71eb54a7ba656c8689fea723dd60090e2d764962cd0",
+        "sha256": "27982445ab9a4a20a19d0c1029066935b31c2a4fa396cfc85df1c7c0c0c558d9",
         "split": "train",
         "system_id": "p010-s02"
       },
@@ -503,7 +505,7 @@
         "marking_items": 11,
         "page_number": 11,
         "path": "docs/recognition-v2.1/training-data/d053/train/p010-s03.json",
-        "sha256": "72c8a748bd3708a040120b75574e740ed9cb2de94cba5b07d98cf71faeddf750",
+        "sha256": "17171a55b4d7a7e597e53f4f33b0bc19c922c8ba302d215076613df4d6528380",
         "split": "train",
         "system_id": "p010-s03"
       },
@@ -512,7 +514,7 @@
         "marking_items": 7,
         "page_number": 11,
         "path": "docs/recognition-v2.1/training-data/d053/train/p010-s04.json",
-        "sha256": "d442bdab5c28a1e1cb20a3111d907beb57216f81372a785f8519b2a9e9300728",
+        "sha256": "dd8b669b09a4cb1b0f1777c26f46f1c2cd122125a1a785f381933ec4ad07faaf",
         "split": "train",
         "system_id": "p010-s04"
       },
@@ -521,7 +523,7 @@
         "marking_items": 10,
         "page_number": 12,
         "path": "docs/recognition-v2.1/training-data/d053/train/p011-s01.json",
-        "sha256": "28bbc52bb248db7a7414ce7edeb74faa6969ee16aee9fb2205adcb013c79c649",
+        "sha256": "e2907b7f2fe28c49436848e88ab6c0737e046ee5f7347e69dc22b646d77234dc",
         "split": "train",
         "system_id": "p011-s01"
       },
@@ -530,7 +532,7 @@
         "marking_items": 8,
         "page_number": 12,
         "path": "docs/recognition-v2.1/training-data/d053/train/p011-s02.json",
-        "sha256": "2e8fff57dd752d18e8244b7e8128ab1b3b047a095b5ade70f46ca1b394c68aa0",
+        "sha256": "0db2d33e26679b869560a2c04067f35f09d7c006a998fcaf3dec559e981d395d",
         "split": "train",
         "system_id": "p011-s02"
       },
@@ -539,7 +541,7 @@
         "marking_items": 16,
         "page_number": 12,
         "path": "docs/recognition-v2.1/training-data/d053/train/p011-s04.json",
-        "sha256": "a12bdfa1c76590cbdf7d78afdd7ba0b87efa33855ca06a7aa15f3a27b44a8ff7",
+        "sha256": "3a320ce7174796ea703c2e12224283006e265bdbb2d248bd44bc809fdd98e97c",
         "split": "train",
         "system_id": "p011-s04"
       },
@@ -548,7 +550,7 @@
         "marking_items": 11,
         "page_number": 12,
         "path": "docs/recognition-v2.1/training-data/d053/train/p011-s05.json",
-        "sha256": "bd4a1803e731cf4f8f2a16b3bab3a4ed7743c47b60463875c610437ce59fabbe",
+        "sha256": "0f57abb8ff243fcf884f0786820f9b74671521f17e38690ffda9f4c8ef980a0c",
         "split": "train",
         "system_id": "p011-s05"
       },
@@ -557,7 +559,7 @@
         "marking_items": 23,
         "page_number": 13,
         "path": "docs/recognition-v2.1/training-data/d053/train/p012-s01.json",
-        "sha256": "4b1a6e534ed81021140b2318e2cdd7edf00e71745b23138629651e57a0fecfc0",
+        "sha256": "50d0873fe230aae97eb4ed28795090a0965d8e420276fab7b2191c787c72bdc5",
         "split": "train",
         "system_id": "p012-s01"
       },
@@ -566,7 +568,7 @@
         "marking_items": 19,
         "page_number": 13,
         "path": "docs/recognition-v2.1/training-data/d053/train/p012-s02.json",
-        "sha256": "3ffac0c2b3dd3796e07deacee60013e6a0f9bfb1f2232d5fce75048d63ab0c93",
+        "sha256": "d079e7540b153ac2ad1eae892cf21062f621dbaa2982dc984ac0377dc1211965",
         "split": "train",
         "system_id": "p012-s02"
       },
@@ -575,7 +577,7 @@
         "marking_items": 19,
         "page_number": 13,
         "path": "docs/recognition-v2.1/training-data/d053/train/p012-s03.json",
-        "sha256": "8c9bba3b998c9b6c6b1bfc3b277878a6172a1c9765477807ccee127755b6acb0",
+        "sha256": "b336c63217a706daa7fb9c533933ea076b67d96abf8ca88f43f0daed2278d14d",
         "split": "train",
         "system_id": "p012-s03"
       },
@@ -584,7 +586,7 @@
         "marking_items": 19,
         "page_number": 13,
         "path": "docs/recognition-v2.1/training-data/d053/train/p012-s04.json",
-        "sha256": "8cef9f70da110b73925930d18f1adb65c28757cab28cfa8f6dbd0dcf68a1f76b",
+        "sha256": "c46250f42fec68ec60c4a8ceb2494e1d2d9452af8779c6a93c96be0b37690111",
         "split": "train",
         "system_id": "p012-s04"
       },
@@ -593,7 +595,7 @@
         "marking_items": 19,
         "page_number": 14,
         "path": "docs/recognition-v2.1/training-data/d053/train/p013-s01.json",
-        "sha256": "210dbb2863dad18712a197c736559048792d5f089a6663eafa7c4b4e06805191",
+        "sha256": "46e1057baae3f0b6ef4ae873bdf9be2eceee7916e8588ef6c13865837d489fa2",
         "split": "train",
         "system_id": "p013-s01"
       },
@@ -602,43 +604,43 @@
         "marking_items": 30,
         "page_number": 14,
         "path": "docs/recognition-v2.1/training-data/d053/train/p013-s02.json",
-        "sha256": "c0dc1fbf562bcf89165848aea428974390045974d55d4e602559514e3a455cf2",
+        "sha256": "18d0fcbbce6951c702a1cb5d2db08d2e11bfc8297f0505e56aec49d24453071f",
         "split": "train",
         "system_id": "p013-s02"
       },
       {
-        "events": 81,
+        "events": 84,
         "marking_items": 22,
         "page_number": 14,
         "path": "docs/recognition-v2.1/training-data/d053/train/p013-s03.json",
-        "sha256": "a6e575d145992593673e024e875921721cb66f7c90874a11911a5c8b9ccc5dc5",
+        "sha256": "416e1a9db7956f13c5cc48dc4ce3b098f69a945dbaf2f40f0b6a59bffee92bf9",
         "split": "train",
         "system_id": "p013-s03"
       },
       {
-        "events": 71,
+        "events": 75,
         "marking_items": 12,
         "page_number": 14,
         "path": "docs/recognition-v2.1/training-data/d053/train/p013-s04.json",
-        "sha256": "7682ba85961c544a51a303da7a0f61d98c15557fef08097ad7980e32ac77b044",
+        "sha256": "ec6c4f106dff062d4a85b4c9a7ea508a5b7604cec405c61bf20358104bff39b3",
         "split": "train",
         "system_id": "p013-s04"
       },
       {
-        "events": 68,
+        "events": 69,
         "marking_items": 15,
         "page_number": 14,
         "path": "docs/recognition-v2.1/training-data/d053/train/p013-s05.json",
-        "sha256": "a18c570bf7e5432ece99ccf631b3d8252bc2c57220f2ce8f6c865900ed5131ff",
+        "sha256": "c1ee96fc7e80b2f9410ed3ecdacbf1c1cdb1bf0a5f2e96fc96cc18f2692fdf0a",
         "split": "train",
         "system_id": "p013-s05"
       },
       {
-        "events": 54,
+        "events": 56,
         "marking_items": 14,
         "page_number": 15,
         "path": "docs/recognition-v2.1/training-data/d053/train/p014-s01.json",
-        "sha256": "a45fe79986f8892b3188587dc072256103c20fcbd32a47899311883686a657fb",
+        "sha256": "4c0446aac78f9eba9477f3020823ffdb206450ac436268de9a55ccc84df0f218",
         "split": "train",
         "system_id": "p014-s01"
       },
@@ -647,7 +649,7 @@
         "marking_items": 14,
         "page_number": 15,
         "path": "docs/recognition-v2.1/training-data/d053/train/p014-s02.json",
-        "sha256": "5cceb59f16cc2694271be9d777bc0485b3a9125f2fcc22e67cff880ef920b83e",
+        "sha256": "b1461658572c9949aada50ea48cd8645bc867b235c40a9c920d5ed552dbd1942",
         "split": "train",
         "system_id": "p014-s02"
       },
@@ -656,23 +658,23 @@
         "marking_items": 15,
         "page_number": 15,
         "path": "docs/recognition-v2.1/training-data/d053/train/p014-s03.json",
-        "sha256": "51ff4ea6aa0221398ee9124eb0a06316985524f95b3c3b02a67869c91fbe2ef4",
+        "sha256": "9df52b0f8fc8005d1a81197139d4706879b43c229139967b996d59f8212a5eef",
         "split": "train",
         "system_id": "p014-s03"
       },
       {
-        "events": 31,
+        "events": 33,
         "marking_items": 9,
         "page_number": 15,
         "path": "docs/recognition-v2.1/training-data/d053/train/p014-s04.json",
-        "sha256": "c3b5a23805c89c726c6ab14f8715dc5f791110738b46b159ccfb9406189a492a",
+        "sha256": "18258917db59e4dd6290cd972d0fd93e60f2a8570801de59f11bb60830f787d2",
         "split": "train",
         "system_id": "p014-s04"
       }
     ]
   },
   "generator": "docs/recognition-v2.1/training-data/export_d053_training.py",
-  "generator_sha256": "40023167de1727e85b0d7e269d83c225a5132b248bbdb649238bbf037f1dc747",
+  "generator_sha256": "18a18ed218cd7896e167301d4f51c1dc1adc3ccbe7f7fc01c10d4d479f9e8c72",
   "geometry_validation": {
     "coordinate_space": "truth event x_pixel/y_pixel/x_center_a/x_center_b -> R203 system crop pixels -> full page pixels (2380x3368)",
     "crop_vs_page_validation": {
@@ -695,14 +697,14 @@
   },
   "heldout_policy": "HELDOUT-ONLY-NO-TRAIN: the 10 systems in d053/heldout/ must never be used for training or parameter tuning; final-exam reading only, per HELDOUT-LOCK-D053.json. Casebook entries with split=heldout (D053-CASE-013) are also train_eligible=false.",
   "known_gaps": [
-    "Event truth still has no page_bbox_px (0/3356). Page point x is available for 2853/3356=85.01% (2674 x_pixel + 179 reader x_centres), page point y for 1017/3356=30.30%, both x+y for 1017 (30.30%). 503 events have no pixel coordinate at all (p000 4 systems 173 + p003-s01 51, p004-s02 99, p004-s03 55, p010-s03 27, p011-s04 57, p012-s01 41); p000 has no geometry in truth and none was synthesized.",
+    "Event truth still has no page_bbox_px (0/3377). Page point x is available for 2874/3377=85.11% (2695 x_pixel, including 21 AI-CAL-011/012/013 rests, + 179 reader x_centres), page point y for 1017/3377=30.12%, both x+y for 1017 (30.12%). 503 events have no pixel coordinate at all (p000 4 systems 173 + p003-s01 51, p004-s02 99, p004-s03 55, p010-s03 27, p011-s04 57, p012-s01 41); p000 has no geometry in truth and none was synthesized.",
     "Event context patches (1017) are 64x64 px windows centred on truth page_x/page_y (radius 32 px) - they are context crops, NOT truth bboxes; page_bbox_px stays null for all events.",
     "p013-s01/p013-s02 have reader x_center_a/x_center_b only (179 events): page_x is the mean of the two mapped reader centres; both mapped centres are kept; no y and no box.",
     "Marking page_bbox_px is page pixel space (2380x3368). Event x_pixel/y_pixel are system-crop pixels; mapping uses R203 manifests offset_x=16.0, offset_y per system, scale 1.0, rotation 0; validated against full-page pixels and 607 in-crop marking boxes (max mean abs diff 0.7627/255, no geometric shift). 329 marking boxes lie outside the system crop but remain valid page boxes and are cropped from the full page.",
     "p000 event fields measure_ordinal/kind/step/alter/octave are derived from the two frozen p000 truth files as documented in event_truth.merge_note; geometry fields are null with reasons.",
     "Marking truth has 936 confirmed items; unresolved (2) and excluded observations (19) are not exported as labels.",
     "R203 aggregate classifies 8 systems as rhythm_voice_only; the later 2026-12-25 truth-*-visible-full.json merge and R204 aggregate provide independent 12-field truth for those systems and are exported here. R203 system ids and event counts still match exactly.",
-    "Casebook: D-111 (slice187), D-112 (slice186), D-113 (slice188) and D-114 (slice189, AI-CAL-009 non-product truth calibration: shared A3 count 6->7, QA PASS 52/52, open P0/P1/P2=0) are fixed-verified; D-115 remains registered/unfixed. D-111/D-112/D-113 evidence: README §196/§194/§198 + QA-REPORT-slice187/186/188; D-114 evidence: README §200/§201 + artifacts/after-slice189/AI-CAL-009-ADJUDICATION.md, AI-CAL-009-d114-truth-amendment.json, audit-qa/QA-REPORT-slice189.md. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN; filter it out before any training use. PROGRESS-HISTORY.md currently ends at §151 and has no D-111/D-112/D-113/D-114 entries (status references are DEFECTS/README §190.3/§193/§194/§196/§198/§200/§201/DEV-REPORT/QA-REPORT/RFC-2026-024/025/026).",
+    "Casebook: D-111 (slice187), D-112 (slice186), D-114 (slice189 AI-CAL-009 non-product truth calibration), D-115 (slice190), D-117 (slice191 QA PASS 13/13; open P0/P1/P2=0, 4 INFO non-defects) and D-118 (slice192; 21 voice2 half rests, AI-CAL-012/013; QA PASS open P0/P1/P2=0, 4 INFO non-defects) are fixed-verified; D-113 (slice188 QA PASS based on superseded truth 7, overturned by AI-CAL-010; n064 misfill reverted in slice191 and closed through D-117) remains registered with superseded_by=AI-CAL-010. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN. D053-CASE-018 (D-118) is train-only (9 train systems, no held-out). Evidence: D-117 -> README §206 + artifacts/after-slice191/audit-qa/QA-REPORT-slice191.md + RFC-2026-028; D-118 -> README §208/§210/§211/§212 + artifacts/after-slice192/audit-qa/QA-REPORT-slice192.md + RFC-2026-028; D-113 -> README §204 + AI-CAL-010 adjudication/amendments; D-111/D-112/D-114/D-115 evidence as previously recorded in README §194/§196/§198/§200/§201/§203.",
     "This export is still not a complete fine-tuning dataset for detection/end-to-end transcription: only one score, 15 pages / 63 systems; no event-level bbox truth; 503 events lack coordinates; marking crops have page boxes for 18 classes, but there is no multi-book validation set."
   ],
   "lock": {
@@ -860,7 +862,7 @@
     },
     {
       "app_page_id": "p001",
-      "events": 268,
+      "events": 277,
       "heldout_systems": 0,
       "marking_items": 77,
       "page_number": 2,
@@ -968,7 +970,7 @@
     },
     {
       "app_page_id": "p013",
-      "events": 399,
+      "events": 407,
       "heldout_systems": 0,
       "marking_items": 98,
       "page_number": 14,
@@ -977,7 +979,7 @@
     },
     {
       "app_page_id": "p014",
-      "events": 185,
+      "events": 189,
       "heldout_systems": 0,
       "marking_items": 52,
       "page_number": 15,
@@ -1755,7 +1757,7 @@
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice155/truth-p002-marking.json",
       "role": "marking_truth",
-      "sha256": "ea61b127f19dc3f001d7b2869a5bafb8412860386b6ee9f2085bbc057fd3fbcb"
+      "sha256": "6ee246764f7b675a391a3a0465e75bb61cf2a56eeb51840b3dfb2009b22de1d3"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice156/truth-p003-marking.json",
@@ -1820,12 +1822,42 @@
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice168/all-pages-marking-truth-summary.json",
       "role": "marking_truth_summary",
-      "sha256": "7bb2ced2474bfd65a5a98016165c123d7f2a784a887a6ad235ed7981e433ba5e"
+      "sha256": "59ab1f1c2d9a66b51b48e1599eaf4b9380deefd636faea0020dd941df4b459b2"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice168/truth-p015-marking.json",
       "role": "marking_truth",
       "sha256": "6509376da095e79c606277b15fe24cc5608dcb6c7dcf01dc5f94a09110e29b75"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/evidence/p002-T02-staff-block-x6.png",
+      "role": "case_evidence_crop",
+      "sha256": "32fb0df3670b414810b9c67bc29d0527a31a7e4f06f3d7c88c4d691325c17f63"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/evidence/p002-TAB-rest-m14-x5.png",
+      "role": "case_evidence_crop",
+      "sha256": "57931d261fcdfa782ae296850d20c24e3ddcf564e6c5713302869ae588f30b72"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/evidence/p002-TAB-rest-m16-x5.png",
+      "role": "case_evidence_crop",
+      "sha256": "7887f3a85e30ae2ddd18ead16d144b1326b3112038f239e0cc25a7e69b669986"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/evidence/p010-s04-known-voice2-half-rest-x8.png",
+      "role": "case_evidence_crop",
+      "sha256": "2e4e29577e6e0cf1ada187b7dc68c9d0df826475401d40651ddccb5b7b931d42"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/evidence/p014-T63-same-glyph-x5.png",
+      "role": "case_evidence_crop",
+      "sha256": "a2ee392ff814098645782c37d334e04060486aab492d311b1743f9c1e79c5592"
+    },
+    {
+      "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice192/evidence/d118-block-family-x4.png",
+      "role": "case_evidence_crop",
+      "sha256": "4a3a257352943b3299ebb88d3f4ed8a356094c5d56f048044f0fb2616615cffb"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/evidence/p002-T02-tuplet-chord3_x4.png",
@@ -1920,22 +1952,22 @@
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p001-s01-visible-full.json",
       "role": "event_truth",
-      "sha256": "47c626983935d120f0db427cbb1c269a7e51e0c6c7da145214290c0029149850"
+      "sha256": "2e0fc6d5d70cef1884e89dadb07d92897ba1cc013d7a3c17b04df2c6cb21ccbe"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p001-s02-visible-full.json",
       "role": "event_truth",
-      "sha256": "e1a99c229a040cc9faccb76f211da444e22cc1a7e52c618be8990adeb42dabf6"
+      "sha256": "1a46bfbdb24e8320a20e2d239d0d5a296c63cb5db1cee4f5bccf02ceb4b58fb2"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p001-s03-visible-full.json",
       "role": "event_truth",
-      "sha256": "b039d77aaca49508140d5e6619d0ce4fecefba0a03c51819039f90198e4faa2d"
+      "sha256": "7fcdd2eaf49315133cfb2fe7921fd73e81ec17c25f0176d35c44970ff938ec5a"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p001-s04-visible-full.json",
       "role": "event_truth",
-      "sha256": "7843524d93fd64b1c1cf72173b2bf62f9500d4c6c8011a9379ed1ce83dbfc31e"
+      "sha256": "4733640eed68fc0db0f4bd703c96c1b1334ea2524ecfc1a651e772808b3d346f"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p002-s01-visible-full.json",
@@ -2220,22 +2252,22 @@
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s03-visible-full.json",
       "role": "event_truth",
-      "sha256": "294b91cf5a755132d782a85f7f121f22a6f0088cacae6bf87126c54ab4aeb3ef"
+      "sha256": "7f47e3bbc3c318073900048046118b994190c33601ee3c083e8358e2dfea43e5"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s04-visible-full.json",
       "role": "event_truth",
-      "sha256": "faeb85c49a42d76532749ff4405832ae565427bdaf72ea6d4da5cb3698e00589"
+      "sha256": "fd00b7c0c9086eeca927ccfe162aa5b0b91b3479a571477663243b395424f5ac"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p013-s05-visible-full.json",
       "role": "event_truth",
-      "sha256": "b45e8992a982d0bc8a95a8d0a98ceeb65b7cb871e27b1a955cbcbe8f8c255df7"
+      "sha256": "f8d2ee177826c0681620eaaa9fb12c9fed3b2473f2d46cbf0f00c1d47943a2fb"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p014-s01-visible-full.json",
       "role": "event_truth",
-      "sha256": "55b62ca8cc064de479564f0e2999adb420736e27f061f2236d828e6c029ff645"
+      "sha256": "30f115b7de7caa755284c00f06ccf54f624060e2d0090b8c74a863a57e496534"
     },
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p014-s02-visible-full.json",
@@ -2250,18 +2282,18 @@
     {
       "path": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/truth-p014-s04-visible-full.json",
       "role": "event_truth",
-      "sha256": "7d1b74f9d58e0ae3f66c6531edc429c046e9a89950b701e42cb1f67c3d6f9146"
+      "sha256": "d365ed54c1a5be014e81a4e4efc646d286ce9ffc50a81c7c3040b5c71b962a65"
     }
   ],
   "totals": {
-    "events": 3356,
+    "events": 3377,
     "events_with_context_patch": 1017,
     "events_with_page_bbox": 0,
-    "events_with_page_x": 2853,
+    "events_with_page_x": 2874,
     "events_with_page_x_and_y": 1017,
     "events_with_page_y": 1017,
     "events_with_x_center": 179,
-    "events_with_x_pixel": 2674,
+    "events_with_x_pixel": 2695,
     "events_with_y_pixel": 1017,
     "events_without_pixel_coordinate": 503,
     "heldout_events": 493,
@@ -2271,15 +2303,19 @@
     "marking_items_with_archive_crop": 936,
     "marking_items_with_page_bbox_px": 936,
     "systems": 63,
-    "train_events": 2863,
+    "train_events": 2884,
     "train_marking_items": 811,
     "train_systems": 53
   },
   "truth_source_root": "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23",
   "truth_update_notes": [
     "2026-12-27 AI-CAL-009 (slice189) amended marking truth: p003-T25/T34 and p005-T09 group_noteheads 6->7, noteheads_per_event [2,2,2]->[3,2,2], total_noteheads 6->7 (shared A3 notehead); after-slice156/158 truth files and the after-slice168 all-pages summary were refreshed after HELDOUT-LOCK-D053.json was created.",
-    "HELDOUT-LOCK-D053.json is immutable and unchanged: its sources.marking_truth_summary_sha256 records the pre-calibration summary hash; validation.marking_summary_sha256 is the current hash and validation.marking_summary_matches_lock_recorded_sha is false by design.",
-    "Event-level truth, product code, thresholds/weights, contracts and held-out list were not changed by AI-CAL-009."
+    "2026-12-27 AI-CAL-010 (slice191) amended marking truth p002-T02: group_noteheads 7->6, noteheads_per_event [3,2,2]->[2,2,2], total_noteheads 7->6 (the mid block is a voice2 half rest, not a notehead); AI-CAL-004 superseded; D-113 product fix overturned and D-117 registered.",
+    "2026-12-27 AI-CAL-011 (slice191) revised truth-p001-s01-visible-full.json to revision 3: +3 voice2 half rests (m2 col2, m3 col2, m4 col1), 65->68 events.",
+    "2026-12-27 AI-CAL-012 (slice192) amended event truth p013-s03/s04/s05: +3/+4/+1 voice2 half rests -> 81->84 / 71->75 / 68->69 events; visible-full 3186->3194; total 3359->3367.",
+    "2026-12-27 AI-CAL-013 (slice192) amended event truth p001-s02(+3), p001-s03(+1), p001-s04(+2), p014-s01(+2), p014-s04(+2): total 3367->3377; together AI-CAL-011/012/013 give 21 voice2 half rests across 9 systems; D-118 fixed-verified after slice192 QA PASS (release cb048ddde...b451, source ebb9b1c6...91d5); marking truth unchanged 936.",
+    "HELDOUT-LOCK-D053.json is immutable and unchanged: its sources.marking_truth_summary_sha256 records the pre-AI-CAL-009 summary hash; validation.marking_summary_sha256 is the current hash (59ab1f1c...) and validation.marking_summary_matches_lock_recorded_sha is false by design. The lock also records 3356 events; current truth has 3377 (21 post-lock voice2 half rests: p001-s01 65->68 by AI-CAL-011; p013-s03 81->84, p013-s04 71->75, p013-s05 68->69 by AI-CAL-012; p001-s02 71->74, p001-s03 73->74, p001-s04 59->61, p014-s01 54->56, p014-s04 31->33 by AI-CAL-013).",
+    "AI-CAL-009/010/011/012/013 are truth calibrations and did not change product code/thresholds/weights/contracts by themselves; slice192 delivered the D-118 product fix; held-out list unchanged (all 21 post-lock rest changes are in train systems)."
   ],
   "validation": {
     "aggregate_r203_event_total": 3356,
@@ -2289,11 +2325,14 @@
     "aggregate_r204_event_total": 3356,
     "aggregate_r204_ids_equal_lock": true,
     "aggregate_r204_per_system_event_counts_equal_lock": true,
-    "all_12_fields_present_in_all_3356_events": true,
+    "all_12_fields_present_in_all_events": true,
     "all_63_page_images_sha_verified": true,
     "all_63_r203_transform_manifests_loaded": true,
+    "current_event_total": 3377,
+    "event_counts_match_lock_recorded": false,
     "heldout_list_unchanged": true,
     "lock_hash_rule_matches_heldout_ids": true,
+    "lock_recorded_event_total": 3356,
     "marking_items_exported": 936,
     "marking_page_category_counts_match_summary": true,
     "marking_per_system_counts_equal_lock": true,
@@ -2301,6 +2340,46 @@
     "marking_summary_lock_recorded_sha256": "6c350e93ec09e8fb33aa5baa8e2e5d02333f2fc09aa89356fdfbe96429624305",
     "marking_summary_matches_lock_recorded_sha": false,
     "marking_summary_pages": 15,
-    "marking_summary_sha256": "7bb2ced2474bfd65a5a98016165c123d7f2a784a887a6ad235ed7981e433ba5e"
+    "marking_summary_sha256": "59ab1f1c2d9a66b51b48e1599eaf4b9380deefd636faea0020dd941df4b459b2",
+    "per_system_event_count_mismatches": {
+      "p001-s01": {
+        "current_truth": 68,
+        "lock_recorded": 65
+      },
+      "p001-s02": {
+        "current_truth": 74,
+        "lock_recorded": 71
+      },
+      "p001-s03": {
+        "current_truth": 74,
+        "lock_recorded": 73
+      },
+      "p001-s04": {
+        "current_truth": 61,
+        "lock_recorded": 59
+      },
+      "p013-s03": {
+        "current_truth": 84,
+        "lock_recorded": 81
+      },
+      "p013-s04": {
+        "current_truth": 75,
+        "lock_recorded": 71
+      },
+      "p013-s05": {
+        "current_truth": 69,
+        "lock_recorded": 68
+      },
+      "p014-s01": {
+        "current_truth": 56,
+        "lock_recorded": 54
+      },
+      "p014-s04": {
+        "current_truth": 33,
+        "lock_recorded": 31
+      }
+    },
+    "truth_sha256_p001_s01_visible_full": "2e0fc6d5d70cef1884e89dadb07d92897ba1cc013d7a3c17b04df2c6cb21ccbe",
+    "truth_sha256_p002_marking": "6ee246764f7b675a391a3a0465e75bb61cf2a56eeb51840b3dfb2009b22de1d3"
   }
 }

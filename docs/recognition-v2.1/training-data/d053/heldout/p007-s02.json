@@ -34,6 +34,7 @@
       "alter",
       "octave"
     ],
+    "current_truth_events": 33,
     "declared_adjudicated_fields": [
       "measure_ordinal",
       "column_ordinal",
@@ -60,6 +61,8 @@
       "slur",
       "other_systems_and_pages"
     ],
+    "lock_recorded_events": 33,
+    "matches_lock_recorded_events": true,
     "source_revision": 1,
     "source_schema": "recognition-visible-full-truth/1.0",
     "sources": [

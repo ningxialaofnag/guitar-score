@@ -129,13 +129,12 @@ BEAMED_CHORD_TRIPLET_PARTIAL_MEASURE_WARNING = (
 UNMATCHED_HIGHRES_BLANK_GAP_WARNING = (
     "highres_only_blank_gap_candidate_not_asserted_as_note"
 )
+VOICE2_LEDGER_HALF_REST_WARNING = (
+    "voice2_half_rest_projected_from_pixel_verified_flat_ledger_block"
+)
 HIGHRES_ONLY_FOUR_BEAM_64TH_WARNING = (
     "highres_only_missing_note_recovered_from_four_pixel_beam_bars_and_"
     "raw_backed_same_height_64th_voice"
-)
-INTERMEDIATE_BLOCK_CHORD_MEMBER_WARNING = (
-    "missing_chord_notehead_recovered_from_pixel_verified_intermediate_block_"
-    "under_printed_bracketed_triplet_column"
 )
 SHARED_NOTEHEAD_UNFLAGGED_DOWN_STEM_VOICE2_WARNING = (
     "shared_notehead_unflagged_downward_stem_projected_as_second_voice_quarter"
@@ -13179,6 +13178,17 @@ _GRACE_SLASH_MIN_SLOPE = 0.5
 _GRACE_SLASH_MAX_SLOPE = 2.55
 _GRACE_SLASH_STEM_BAND = 2.0
 _GRACE_SLASH_MIN_RUN_FRACTION = 0.60
+# D-115 / RFC-2026-027: a short slash stroke can be almost fully occluded by
+# the notehead bbox, the nearest flag box and a confident accidental box,
+# leaving only a small diagonal tip in the gap between them.  The residual
+# gate below only accepts ink in the narrow band on the flag side of the
+# notehead, at most one staff space left of the stem, outside the same masks;
+# at least three pixels spanning two rows and two columns (a slanted tip).
+_GRACE_SLASH_RESIDUAL_MIN_INK = 3
+_GRACE_SLASH_RESIDUAL_MIN_SPAN = 2
+_GRACE_SLASH_RESIDUAL_BAND_NEAR = 0.5
+_GRACE_SLASH_RESIDUAL_BAND_FAR = 1.6
+_GRACE_SLASH_RESIDUAL_SIDE = 1.0
 
 
 def _grace_slash_raw_boxes(
@@ -13467,6 +13477,108 @@ def _grace_slash_evidence(
     return length >= _GRACE_SLASH_MIN_RUN_FRACTION * spacing
 
 
+def _grace_slash_residual_evidence(
+    event: dict[str, Any],
+    raw_boxes: list[tuple[str, tuple[float, float, float, float]]],
+    accid_boxes: list[tuple[float, float, float, float]],
+    pixels: bytes,
+    width: int,
+    height: int,
+) -> bool:
+    """D-115: recognize the visible tip of a slash that is mostly occluded.
+
+    Only consulted when :func:`_grace_slash_evidence` returned ``False``.
+    A slashed grace note's short diagonal stroke can be covered by the
+    notehead box, the nearest flag box and a confident accidental box, so the
+    primary 0.6-staff-space run on unmasked ink never reaches its length.
+    This gate searches *only* the narrow band just beyond the grace notehead
+    on the flag side, at most one staff space to the left of the stem, and
+    still outside those same masks.  It accepts only a residual ink fragment
+    that spans at least two rows and two columns (a slanted tip, not a
+    horizontal or vertical remnant) with at least three dark pixels; a single
+    row holding 0.75 staff space is rejected as a horizontal rule remnant.
+    Missing or ambiguous local evidence fails closed (``False``).
+    """
+    box = _box(event.get("bbox"))
+    if box is None or width <= 0 or height <= 0:
+        return False
+    bx0, by0, bx1, by1 = (
+        box[0] * width,
+        box[1] * height,
+        box[2] * width,
+        box[3] * height,
+    )
+    if bx1 <= bx0 or by1 <= by0:
+        return False
+    cx, cy = (bx0 + bx1) * 0.5, (by0 + by1) * 0.5
+    spacing = _grace_staff_spacing(pixels, width, height, cx, cy)
+    if spacing is None:
+        return False
+    staff_rows = _grace_staff_line_rows(pixels, width, height, cx, cy)
+    stem = _grace_stem_axis(pixels, width, height, bx0, by0, bx1, by1, spacing)
+    if stem is None:
+        return False
+    side, sx = stem
+
+    mask_boxes: list[tuple[float, float, float, float]] = [
+        (bx0 - 1.0, by0 - 1.0, bx1 + 1.0, by1 + 1.0),
+    ]
+    for b in accid_boxes:
+        mask_boxes.append((b[0] - 1.5, b[1] - 1.5, b[2] + 1.5, b[3] + 1.5))
+    own_flag: tuple[float, float, float, float] | None = None
+    flag_distance = float("inf")
+    for cls, b in raw_boxes:
+        if cls != "flag":
+            continue
+        fx, fy = (b[0] + b[2]) * 0.5, (b[1] + b[3]) * 0.5
+        distance = math.hypot(fx - cx, fy - cy)
+        if distance < flag_distance:
+            flag_distance = distance
+            own_flag = b
+    if own_flag is not None and flag_distance <= 4.0 * spacing:
+        mask_boxes.append((
+            own_flag[0] - 1.5, own_flag[1] - 1.5,
+            own_flag[2] + 1.5, own_flag[3] + 1.5,
+        ))
+
+    if side == "up":
+        band_lo = by0 - _GRACE_SLASH_RESIDUAL_BAND_FAR * spacing
+        band_hi = by0 - _GRACE_SLASH_RESIDUAL_BAND_NEAR * spacing
+    else:
+        band_lo = by1 + _GRACE_SLASH_RESIDUAL_BAND_NEAR * spacing
+        band_hi = by1 + _GRACE_SLASH_RESIDUAL_BAND_FAR * spacing
+    x_lo = max(0, int(math.floor(sx - _GRACE_SLASH_RESIDUAL_SIDE * spacing)))
+    x_hi = min(width - 1, int(math.floor(sx - _GRACE_SLASH_STEM_BAND)) - 1)
+    y_lo = max(0, int(math.floor(band_lo)))
+    y_hi = min(height - 1, int(math.ceil(band_hi)))
+    if x_hi < x_lo or y_hi < y_lo:
+        return False
+
+    points: set[tuple[int, int]] = set()
+    for y in range(y_lo, y_hi + 1):
+        if y in staff_rows or (y - 1) in staff_rows or (y + 1) in staff_rows:
+            continue
+        offset = y * width
+        for x in range(x_lo, x_hi + 1):
+            if pixels[offset + x] >= _GRACE_SLASH_INK_MAX:
+                continue
+            if any(a <= x <= d and c <= y <= e for a, c, d, e in mask_boxes):
+                continue
+            points.add((x, y))
+    if len(points) < _GRACE_SLASH_RESIDUAL_MIN_INK:
+        return False
+    rows = {y for _, y in points}
+    cols = {x for x, _ in points}
+    if (
+        len(rows) < _GRACE_SLASH_RESIDUAL_MIN_SPAN
+        or len(cols) < _GRACE_SLASH_RESIDUAL_MIN_SPAN
+    ):
+        return False
+    if max(sum(1 for x, yy in points if yy == y) for y in rows) >= 0.75 * spacing:
+        return False
+    return True
+
+
 def _annotate_grace_slash_fields(
     measures_out: list[dict[str, Any]],
     raw_rows: list[dict[str, Any]],
@@ -13510,6 +13622,13 @@ def _annotate_grace_slash_fields(
         value = _grace_slash_evidence(
             event, raw_boxes, accid_boxes, pixels, image_width, image_height,
         )
+        if value is False:
+            # D-115 / RFC-2026-027: a short slashed-grace stroke that is
+            # mostly hidden by the notehead/flag/accidental masks leaves only
+            # a small diagonal tip; recover it only from that residual ink.
+            value = _grace_slash_residual_evidence(
+                event, raw_boxes, accid_boxes, pixels, image_width, image_height,
+            )
         if value is not None:
             event["grace_slash"] = value
 
@@ -15094,95 +15213,10 @@ def _annotate_tuplet_bracket_fields(
                 tuplet["bracket"] = False
 
 
-_STAFF_POSITION_LETTERS = "CDEFGAB"
-_GRID_STEP_LETTERS = "EFGABCD"
-
-
-def _staff_position_token_pitch(value: Any) -> tuple[str, int] | None:
-    """Decode one detector staff-position token (C4 = 0, v12 convention)."""
-    if isinstance(value, str):
-        try:
-            value = int(value)
-        except ValueError:
-            return None
-    if isinstance(value, bool) or not isinstance(value, int):
-        return None
-    index = 34 + value
-    if index < 0:
-        return None
-    return _STAFF_POSITION_LETTERS[index % 7], index // 7
-
-
-def _diatonic_rank(step: str, octave: int) -> int:
-    return int(octave) * 7 + _STAFF_POSITION_LETTERS.index(step)
-
-
-def _key_signature_alter_for(fifths: Any, step: str) -> int | None:
-    """Return the written alteration supplied by a standard key signature."""
-    if isinstance(fifths, bool) or not isinstance(fifths, int) or not (-7 <= fifths <= 7):
-        return None
-    if fifths > 0 and step in "FCGDAEB"[:fifths]:
-        return 1
-    if fifths < 0 and step in "BEADGCF"[:-fifths]:
-        return -1
-    return 0
-
-
-def _intermediate_block_pixel_evidence(
-    raw_box: list[float],
-    pixels: bytes,
-    image_width: int,
-    image_height: int,
-) -> bool:
-    """Re-check the compact-rectangle ink evidence of the v12 block gate.
-
-    D-113 concerns a physically printed square-shaped chord notehead that the
-    v12 ``intermediate_block_shape`` gate discarded before candidate voting.
-    This predicate measures exactly that already-dropped shape class on the
-    same normalized image: bbox width 16.5..19.5 px, height <= 14.8 px,
-    dark (<128) box fill >= 0.70 and central-band ink width / bbox width
-    <= 0.90.  It only narrows which blocks may be re-asserted; it is never a
-    general notehead detector and never changes the v12 threshold.
-    """
-    bw = raw_box[2] - raw_box[0]
-    bh = raw_box[3] - raw_box[1]
-    if not (16.5 <= bw <= 19.5 and bh <= 14.8):
-        return False
-    ix0 = max(0, min(image_width, int(round(raw_box[0]))))
-    ix1 = max(0, min(image_width, int(round(raw_box[2]))))
-    iy0 = max(0, min(image_height, int(round(raw_box[1]))))
-    iy1 = max(0, min(image_height, int(round(raw_box[3]))))
-    if ix1 <= ix0 or iy1 <= iy0:
-        return False
-    rows: list[int] = []
-    dark = 0
-    for y in range(iy0, iy1):
-        row_dark = 0
-        base = y * image_width
-        for x in range(ix0, ix1):
-            if pixels[base + x] < 128:
-                row_dark += 1
-        rows.append(row_dark)
-        dark += row_dark
-    area = (ix1 - ix0) * (iy1 - iy0)
-    if area <= 0 or dark / float(area) < 0.70:
-        return False
-    height_rows = len(rows)
-    lo = int(height_rows * 0.2)
-    hi = max(int(height_rows * 0.8), lo + 1)
-    band = sorted(rows[lo:hi])
-    if not band:
-        return False
-    if len(band) % 2:
-        middle = float(band[len(band) // 2])
-    else:
-        middle = (band[len(band) // 2 - 1] + band[len(band) // 2]) / 2.0
-    return middle / bw <= 0.90
-
-
 def _event_pixel_box(
     event: dict[str, Any], width: float, height: float,
 ) -> list[float] | None:
+    """Return this event's bbox in detector pixel coordinates."""
     box = event.get("bbox")
     if not isinstance(box, list) or len(box) != 4:
         return None
@@ -15195,56 +15229,74 @@ def _event_pixel_box(
     return [x0 * width, y0 * height, x1 * width, y1 * height]
 
 
-def _recover_intermediate_block_chord_members(
+def _recover_voice2_ledger_half_rests(
     measures: list[dict[str, Any]],
+    measure_boxes: list[list[float]],
     raw_rows: list[dict[str, Any]],
-    raw_hi_rows: list[dict[str, Any]] | None,
     *,
     image_path: Path | None,
     width: float,
     height: float,
     staff_top: float | None,
     staff_bottom: float | None,
-    key_signature: dict[str, Any] | None,
+    clef: dict[str, Any] | None = None,
 ) -> set[int]:
-    """Re-assert one square chord notehead discarded by the v12 block gate.
+    """Project a voice-2 half rest printed as a flat solid ledger-line block.
 
-    D-113: p002-T02's first chord column under a printed 3 bracket has three
-    printed noteheads (upper, square-looking middle, lower); v12's
-    ``intermediate_block_shape`` gate drops the middle one before candidate
-    voting, so the tuplet group is assigned six instead of seven members.
-    Only when every independent piece of evidence agrees may one missing
-    chord member be projected onto the already-authored chord column:
+    D-117 / AI-CAL-013: the second voice's half rest can be printed as a small
+    flat solid rectangle sitting on the first ledger line below the staff, in
+    the same column as an existing chord of the first voice.  The detector may
+    merge that rectangle into the upper notehead's raw box (or, when detached,
+    emit a false ``note_*`` row for it), so the glyph is recovered from the
+    normalized pixels without changing any detector output.
 
-    * the column is exactly two existing raw-backed note events at the same
-      written onset/voice/type/duration under one printed, bracketed 3:2
-      tuplet group with three onset columns (fail-closed otherwise);
-    * one unmatched raw-adaptive note row of a supported class and
-      confidence >= 0.5 satisfies the compact-rectangle pixel evidence above
-      inside that column, strictly between its two heads with no overlap
-      with any existing event;
-    * an independent raw-hi note row (confidence >= 0.25) corroborates its
-      centre at both detector scales;
-    * the detector's own staff-position token and the printed staff grid
-      agree on the same diatonic pitch, strictly between the two siblings;
-      the standard key-signature alteration is applied, and any adjacent
-      accidental glyph makes the candidate fail closed;
-    * exactly one such candidate exists in the measure.
+    Only when every independent piece of evidence agrees may one rest be
+    added to a measure:
 
-    The new event copies only the existing column's rhythm/tuplet/voice
-    carrier; per-note marks (tie/slur/articulation/dynamic/fingers/tech/
-    notehead) are cleared.  No raw row, weight, threshold, truth coordinate,
-    page id or system id is read or changed.
+    * the normalized pixel band between the bottom staff line and the first
+      ledger line contains one flat solid block: >= 7 rows of contiguously
+      inked runs whose light-ink width is nearly constant (range <= 6 px,
+      mean 1.10..1.75 staff spaces), a nearly constant strong-ink core
+      (range <= 5 px, mean 0.70..1.35 staff spaces, at least half of the
+      surrounding light run), and a ledger line immediately below that
+      extends past the core on both sides;
+    * the block's x-range overlaps at least two noteheads that share written
+      onset 0 (a chord column);
+    * no notehead of any overlapping note is written at the block's own
+      staff position (a chord member that is already a note is not a rest);
+    * the measure has no existing voice-2 event and no existing rest event
+      overlaps the block;
+    * exactly one block of the measure satisfies all of the above;
+    * the crop uses the treble G clef on line 2 (its bottom line is E4).
+
+    ``raw_rows`` is accepted for interface stability but never vetoes a block:
+    the detector's own rest rows can be suppressed by later semantic gates
+    (for example an ambiguous square notehead), while a rest row that was
+    accepted already appears as an existing rest event and is checked above.
+
+    The event only uses the frozen rest shape and the existing ``r###`` id
+    rule; no schema field, threshold, weight or truth data is read.  Anything
+    ambiguous, missing or duplicated fails closed.  Page ids, system ids and
+    fixed coordinates are never consulted.
     """
     if (
-        image_path is None or not isinstance(raw_hi_rows, list) or not raw_hi_rows
-        or staff_top is None or staff_bottom is None
+        image_path is None or staff_top is None or staff_bottom is None
+        or not isinstance(measure_boxes, list)
+        or len(measure_boxes) != len(measures)
+        or not measure_boxes
         or not math.isfinite(float(width)) or not math.isfinite(float(height))
         or width <= 0 or height <= 0
     ):
         return set()
-    sp = (float(staff_bottom) - float(staff_top)) / 4.0
-    if not math.isfinite(sp) or sp <= 0:
+    if not (
+        isinstance(clef, dict) and clef.get("sign") == "G"
+        and clef.get("line") == 2
+    ):
+        return set()
+    staff_top_f = float(staff_top)
+    staff_bottom_f = float(staff_bottom)
+    spacing = (staff_bottom_f - staff_top_f) / 4.0
+    if not math.isfinite(spacing) or spacing <= 0:
         return set()
     try:
         from PIL import Image
@@ -15259,246 +15311,240 @@ def _recover_intermediate_block_chord_members(
             pixels = gray.tobytes()
     except (ImportError, OSError, ValueError):
         return set()
-    raw_notes = _raw_notes(raw_rows)
-    hi_raw_notes = _raw_notes(raw_hi_rows)
-    if not raw_notes or not hi_raw_notes:
+
+    def ink_runs(
+        y: int, threshold: int, lo: int, hi: int,
+    ) -> list[tuple[int, int]]:
+        if y < 0 or y >= image_height:
+            return []
+        base = y * image_width
+        out: list[tuple[int, int]] = []
+        start: int | None = None
+        for x in range(image_width):
+            dark = pixels[base + x] < threshold
+            if dark and start is None:
+                start = x
+            elif not dark and start is not None:
+                if lo <= x - start <= hi:
+                    out.append((start, x - 1))
+                start = None
+        if start is not None and lo <= image_width - start <= hi:
+            out.append((start, image_width - 1))
+        return out
+
+    # Layer 1: flat solid block candidates in the first ledger space.
+    width_lo = max(2, int(round(0.95 * spacing)))
+    width_hi = max(width_lo, int(round(1.75 * spacing)))
+    min_rows = max(7, int(round(0.45 * spacing)))
+    band_top = max(0, int(staff_bottom_f) + 1)
+    band_bottom = min(image_height - 2, int(staff_bottom_f + spacing) + 2)
+    if band_bottom <= band_top:
         return set()
-    fifths = key_signature.get("fifths") if isinstance(key_signature, dict) else None
+    light_runs: dict[int, list[tuple[int, int]]] = {}
+    for y in range(band_top, band_bottom + 1):
+        runs = ink_runs(y, 200, width_lo, width_hi)
+        if runs:
+            light_runs[y] = runs
+    components: list[dict[str, Any]] = []
+    for y in sorted(light_runs):
+        for a, b in light_runs[y]:
+            merged = False
+            for component in components:
+                if component["y1"] < y - 2:
+                    continue
+                overlap = min(b, component["x1"]) - max(a, component["x0"])
+                if overlap >= 0.6 * min(
+                    b - a + 1, component["x1"] - component["x0"] + 1,
+                ):
+                    component["x0"] = min(component["x0"], a)
+                    component["x1"] = max(component["x1"], b)
+                    component["y1"] = y
+                    component["rows"].append((y, a, b))
+                    merged = True
+                    break
+            if not merged:
+                components.append({
+                    "x0": a, "x1": b, "y0": y, "y1": y, "rows": [(y, a, b)],
+                })
+    blocks: list[dict[str, Any]] = []
+    for component in components:
+        rows = component["rows"]
+        if len(rows) < min_rows:
+            continue
+        widths = [b - a + 1 for _, a, b in rows]
+        tail = widths[-6:]
+        if max(tail) - min(tail) > 6:
+            continue
+        if not (1.10 * spacing <= sum(tail) / len(tail) <= 1.75 * spacing):
+            continue
+        core_widths: list[int] = []
+        core_spans: list[tuple[int, int]] = []
+        for yy, a, b in rows[-6:]:
+            best: tuple[int, int] | None = None
+            for u, v in ink_runs(yy, 128, 1, image_width):
+                if v < a - 1 or u > b + 1:
+                    continue
+                if best is None or (v - u) > (best[1] - best[0]):
+                    best = (u, v)
+            if best is None:
+                core_spans = []
+                break
+            core_widths.append(best[1] - best[0] + 1)
+            core_spans.append(best)
+        if len(core_spans) != 6:
+            continue
+        if max(core_widths) - min(core_widths) > 5:
+            continue
+        if not (
+            0.70 * spacing
+            <= sum(core_widths) / len(core_widths)
+            <= 1.35 * spacing
+        ):
+            continue
+        if not all(
+            core >= 0.5 * light
+            for core, light in zip(core_widths, tail)
+        ):
+            continue
+        core_left, core_right = core_spans[-1]
+        core_width = core_right - core_left + 1
+        ledger = False
+        for yy in range(rows[-1][0] + 1, min(rows[-1][0] + 4, image_height)):
+            for ra, rb in ink_runs(yy, 128, 1, image_width):
+                if (
+                    rb - ra + 1 >= core_width + 8
+                    and ra <= core_left - 2
+                    and rb >= core_right + 2
+                ):
+                    ledger = True
+                    break
+            if ledger:
+                break
+        if not ledger:
+            continue
+        blocks.append({
+            "x0": float(component["x0"]),
+            "x1": float(component["x1"]),
+            "y0": float(rows[0][0]),
+            "y1": float(rows[-1][0]),
+            "cx": (component["x0"] + component["x1"]) / 2.0,
+        })
+    if not blocks:
+        return set()
 
-    existing_ids = {
-        str(event.get("id"))
-        for measure in measures for event in (measure.get("events") or [])
-        if isinstance(event, dict) and event.get("id") is not None
-    }
-    numeric_ids = [
-        int(identifier[1:]) for identifier in existing_ids
-        if identifier.startswith("n") and identifier[1:].isdigit()
-    ]
-    next_numeric_id = max(numeric_ids, default=0) + 1
+    # Layer 2: the block is a rest only when it is not already a notehead of
+    # the chord column it overlaps, and that column is written at onset 0.
+    letter_index = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
+
+    def written_rank(event: dict[str, Any]) -> int | None:
+        step = event.get("step")
+        octave = event.get("octave")
+        if not isinstance(step, str) or step not in letter_index:
+            return None
+        if not isinstance(octave, int) or isinstance(octave, bool):
+            return None
+        return octave * 7 + letter_index[step]
+
+    existing_ids: set[str] = set()
+    rest_numbers: list[int] = []
+    for measure in measures:
+        for event in measure.get("events") or []:
+            if not isinstance(event, dict):
+                continue
+            identifier = str(event.get("id"))
+            existing_ids.add(identifier)
+            if identifier.startswith("r") and identifier[1:].isdigit():
+                rest_numbers.append(int(identifier[1:]))
+    next_rest_number = max(rest_numbers, default=0) + 1
+
     recovered: set[int] = set()
-
     for mi, measure in enumerate(measures):
         events = measure.get("events")
-        if not isinstance(events, list) or not events:
+        if not isinstance(events, list):
             continue
-        event_boxes: list[tuple[dict[str, Any], list[float]]] = []
-        for event in events:
-            box = _event_pixel_box(event, width, height)
-            if box is not None:
-                event_boxes.append((event, box))
-        if not event_boxes:
+        box = measure_boxes[mi]
+        if not isinstance(box, list) or len(box) != 4:
             continue
-        columns: dict[tuple[str, str], list[dict[str, Any]]] = {}
-        voice_onsets: dict[str, set[Fraction]] = {}
-        for event, _ in event_boxes:
-            tuplet = event.get("tuplet")
-            if (
-                not isinstance(tuplet, dict)
-                or tuplet.get("actual") != 3 or tuplet.get("normal") != 2
-                or tuplet.get("bracket") is not True
-                or event.get("kind") != "note" or event.get("rest") is True
-                or event.get("grace") is True
-            ):
+        # Fail closed when the measure already carries any voice-2 material.
+        if any(
+            isinstance(event, dict) and str(event.get("voice")) == "2"
+            for event in events
+        ):
+            continue
+        qualifying: list[dict[str, Any]] = []
+        for block in blocks:
+            if not (box[0] <= block["cx"] <= box[2]):
                 continue
-            voice = str(event.get("voice") or "")
-            onset = event.get("onset")
-            if (
-                voice in ("", "unassigned", "unspecified")
-                or not isinstance(onset, str)
-            ):
-                continue
-            try:
-                onset_value = Fraction(onset)
-            except (ValueError, ZeroDivisionError):
-                continue
-            columns.setdefault((voice, onset), []).append(event)
-            voice_onsets.setdefault(voice, set()).add(onset_value)
-
-        column_successes: list[
-            tuple[tuple[dict[str, Any], list[float]], tuple[dict[str, Any], list[float]], dict[str, Any], list[float], str, int]
-        ] = []
-        for (voice, onset), members in columns.items():
-            if len(members) != 2:
-                continue
-            onset_value = next(
-                (Fraction(e["onset"]) for e in members if isinstance(e.get("onset"), str)),
-                None,
-            )
-            if onset_value is None:
-                continue
-            onsets = sorted(voice_onsets.get(voice, set()))
-            if onset_value not in onsets:
-                continue
-            start = (onsets.index(onset_value) // 3) * 3
-            if len(onsets[start:start + 3]) != 3:
-                continue
-            member_boxes: list[tuple[dict[str, Any], list[float]]] = []
-            for event, box in event_boxes:
-                if any(event is member for member in members):
-                    member_boxes.append((event, box))
-            if len(member_boxes) != 2:
-                continue
-            if any(
-                event.get("duration") != members[0].get("duration")
-                or event.get("type") != members[0].get("type")
-                or event.get("dots") != 0
-                or event.get("tie") is not None or event.get("slur") is not None
-                for event, _ in member_boxes
-            ):
-                continue
-            member_boxes.sort(key=lambda pair: _y_key(pair[0].get("bbox"), height))
-            (upper, upper_box), (lower, lower_box) = member_boxes
-            upper_cx = (upper_box[0] + upper_box[2]) / 2.0
-            lower_cx = (lower_box[0] + lower_box[2]) / 2.0
-            if abs(upper_cx - lower_cx) > 0.25 * sp:
-                continue
-            if not (upper_box[3] <= lower_box[1]):
-                continue
-            column_cx = (upper_cx + lower_cx) / 2.0
-            upper_cy = (upper_box[1] + upper_box[3]) / 2.0
-            lower_cy = (lower_box[1] + lower_box[3]) / 2.0
-            upper_rank = (
-                _diatonic_rank(str(upper.get("step")), int(upper.get("octave")))
-                if upper.get("step") in _STAFF_POSITION_LETTERS
-                and isinstance(upper.get("octave"), int)
-                and not isinstance(upper.get("octave"), bool)
-                else None
-            )
-            lower_rank = (
-                _diatonic_rank(str(lower.get("step")), int(lower.get("octave")))
-                if lower.get("step") in _STAFF_POSITION_LETTERS
-                and isinstance(lower.get("octave"), int)
-                and not isinstance(lower.get("octave"), bool)
-                else None
-            )
-            if upper_rank is None or lower_rank is None or upper_rank <= lower_rank:
-                continue
-
-            candidates: list[
-                tuple[dict[str, Any], list[float], str, int, float]
-            ] = []
-            for row, raw_box in raw_notes:
-                conf = _finite(row.get("conf"))
-                if conf is None or conf < 0.5 or conf > 1.0:
+            pixel_box = [
+                block["x0"], block["y0"],
+                block["x1"] + 1.0, block["y1"] + 1.0,
+            ]
+            # The treble bottom line is E4; a block centred one diatonic step
+            # below it is written D4 (rank 29), etc.
+            block_rank = 30 - int(round(
+                ((block["y0"] + block["y1"]) / 2.0 - staff_bottom_f)
+                / (spacing / 2.0),
+            ))
+            onset_zero_notes = 0
+            same_rank_note = False
+            for event in events:
+                if not isinstance(event, dict) or event.get("kind") != "note":
                     continue
-                raw_type, raw_duration, dots, grace = _raw_duration(row)
-                if raw_type is None or raw_duration is None or dots != 0 or grace:
+                if event.get("grace") is True:
                     continue
-                if not _intermediate_block_pixel_evidence(
-                    raw_box, pixels, image_width, image_height,
+                event_box = _event_pixel_box(event, width, height)
+                if event_box is None:
+                    continue
+                if min(pixel_box[2], event_box[2]) <= max(
+                    pixel_box[0], event_box[0],
                 ):
                     continue
-                raw_cx = (raw_box[0] + raw_box[2]) / 2.0
-                if abs(raw_cx - column_cx) > 0.25 * sp:
-                    continue
-                overlap = min(raw_box[2], max(upper_box[2], lower_box[2])) - max(
-                    raw_box[0], min(upper_box[0], lower_box[0]),
-                )
-                if overlap / (raw_box[2] - raw_box[0]) < 0.5:
-                    continue
-                raw_cy = (raw_box[1] + raw_box[3]) / 2.0
-                if not (upper_cy < raw_cy < lower_cy):
-                    continue
-                if not (upper_box[3] <= raw_box[1] and raw_box[3] <= lower_box[1]):
-                    continue
-                if any(_iou(raw_box, box) >= 0.25 for _, box in event_boxes):
-                    continue
-                attrs = row.get("attrs") if isinstance(row.get("attrs"), dict) else {}
-                token = _staff_position_token_pitch(attrs.get("staff_position"))
-                if token is None:
-                    continue
-                step, octave = token
-                grid_step = int(round(
-                    (float(staff_bottom) - raw_cy) / (sp / 2.0)
-                ))
-                grid_letter = _GRID_STEP_LETTERS[grid_step % 7]
-                grid_octave = 4 + (grid_step + 2) // 7
-                if (grid_letter, grid_octave) != (step, octave):
-                    continue
-                rank = _diatonic_rank(step, octave)
-                if not (lower_rank < rank < upper_rank):
-                    continue
-                if _key_signature_alter_for(fifths, step) is None:
-                    continue
-                accidental_near = False
-                for other in raw_rows:
-                    if not str(other.get("cls") or "").startswith("accid"):
-                        continue
-                    other_box = _box(other.get("xyxy"))
-                    if other_box is None:
-                        continue
-                    other_cx = (other_box[0] + other_box[2]) / 2.0
-                    other_cy = (other_box[1] + other_box[3]) / 2.0
-                    if (
-                        raw_cx - 2.0 * sp <= other_cx <= raw_cx + 0.5 * sp
-                        and abs(other_cy - raw_cy) <= 1.0 * sp
-                    ):
-                        accidental_near = True
-                        break
-                if accidental_near:
-                    continue
-                hi_corroborated = False
-                for hi_row, hi_box in hi_raw_notes:
-                    hi_conf = _finite(hi_row.get("conf"))
-                    if hi_conf is None or hi_conf < 0.25 or hi_conf > 1.0:
-                        continue
-                    hi_cx = (hi_box[0] + hi_box[2]) / 2.0
-                    hi_cy = (hi_box[1] + hi_box[3]) / 2.0
-                    if abs(hi_cx - raw_cx) <= 0.3 * sp and abs(hi_cy - raw_cy) <= 0.3 * sp:
-                        hi_corroborated = True
-                        break
-                if not hi_corroborated:
-                    continue
-                candidates.append((row, raw_box, step, octave, conf))
-            if len(candidates) != 1:
+                if event.get("onset") == "0":
+                    onset_zero_notes += 1
+                if written_rank(event) == block_rank:
+                    same_rank_note = True
+            if onset_zero_notes < 2 or same_rank_note:
                 continue
-            column_successes.append(
-                (member_boxes[0], member_boxes[1], *candidates[0])
-            )
-        if len(column_successes) != 1:
+            overlapped = False
+            for event in events:
+                if not isinstance(event, dict) or event.get("kind") != "rest":
+                    continue
+                event_box = _event_pixel_box(event, width, height)
+                if event_box is None:
+                    continue
+                if (
+                    min(pixel_box[2], event_box[2])
+                    > max(pixel_box[0], event_box[0])
+                    and min(pixel_box[3], event_box[3])
+                    > max(pixel_box[1], event_box[1])
+                ):
+                    overlapped = True
+                    break
+            if overlapped:
+                continue
+            qualifying.append(block)
+        if len(qualifying) != 1:
             continue
-
-        (upper, _), (lower, _), row, raw_box, step, octave, conf = column_successes[0]
-        alternative = _key_signature_alter_for(fifths, step)
-        if alternative is None:
+        block = qualifying[0]
+        pixel_box = [
+            block["x0"], block["y0"],
+            block["x1"] + 1.0, block["y1"] + 1.0,
+        ]
+        norm_box = _normalized_box(pixel_box, width, height)
+        if norm_box is None:
             continue
         while True:
-            event_id = f"n{next_numeric_id:03d}"
-            next_numeric_id += 1
+            event_id = f"r{next_rest_number:03d}"
+            next_rest_number += 1
             if event_id not in existing_ids:
                 break
         existing_ids.add(event_id)
-        new_event = dict(upper)
-        for field in ("articulations", "dynamic", "grace_slash"):
-            new_event.pop(field, None)
-        new_event["id"] = event_id
-        new_event["kind"] = "note"
-        new_event["step"] = step
-        new_event["alter"] = alternative
-        new_event["octave"] = octave
-        new_event["duration"] = upper.get("duration")
-        new_event["type"] = upper.get("type")
-        new_event["dots"] = 0
-        new_event["rest"] = False
-        new_event["grace"] = False
-        new_event["voice"] = upper.get("voice")
-        new_event["staff"] = upper.get("staff")
-        new_event["onset"] = upper.get("onset")
-        new_event["tie"] = None
-        new_event["slur"] = None
-        new_event["tuplet"] = dict(upper.get("tuplet") or {})
-        new_event["notehead"] = None
-        new_event["finger_left"] = None
-        new_event["finger_right"] = None
-        new_event["tech"] = None
-        new_event["bbox"] = [
-            round(raw_box[0] / width, 6),
-            round(raw_box[1] / height, 6),
-            round(raw_box[2] / width, 6),
-            round(raw_box[3] / height, 6),
-        ]
-        new_event["confidence"] = float(conf)
-        events.append(new_event)
+        rest_event = _rest_event(
+            event_id, "half", Fraction(2), 0, False, "2", norm_box,
+            0.90,
+        )
+        rest_event["onset"] = "0"
+        events.append(rest_event)
         events.sort(key=lambda e: (
             _fraction_key(e.get("onset")), 0 if e.get("grace") else 1,
             _y_key(e.get("bbox"), height), e.get("id", ""),
@@ -15507,7 +15553,7 @@ def _recover_intermediate_block_chord_members(
         if not isinstance(warnings, list):
             warnings = []
             measure["warnings"] = warnings
-        warnings.append(INTERMEDIATE_BLOCK_CHORD_MEMBER_WARNING)
+        warnings.append(VOICE2_LEDGER_HALF_REST_WARNING)
         recovered.add(mi)
     return recovered
 
@@ -15527,7 +15573,6 @@ def project_semantics(
     dynamic_image_path: Path | None = None,
     dynamic_height: float | None = None,
     finger_context_image_path: Path | None = None,
-    raw_hi_rows: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Return an enriched copy; input objects are not mutated.
 
@@ -16939,15 +16984,15 @@ def project_semantics(
         extra_uncertainties=extra_uncertainties,
     )
 
-    # D-113 / RFC-2026-026: re-assert a square-shaped chord notehead that the
-    # v12 intermediate_block_shape gate discarded before candidate voting.
-    # Only the printed bracketed-triplet chord column, two-scale raw rows and
-    # the compact-rectangle normalized ink evidence may claim one member.
-    _recover_intermediate_block_chord_members(
-        measures_out, raw_rows, raw_hi_rows,
+    # D-117 / RFC-2026-028: a flat solid block on the first ledger line in an
+    # otherwise single-voice measure is the second voice's half rest when the
+    # line already carries a raw-backed voice-2 half note.  Every branch is
+    # pixel/geometry evidence and fails closed on ambiguity or duplication.
+    _recover_voice2_ledger_half_rests(
+        measures_out, measure_boxes, raw_rows,
         image_path=image_path, width=width, height=height,
         staff_top=staff_top, staff_bottom=staff_bottom,
-        key_signature=top_level_key,
+        clef=top_level_clef,
     )
 
     out = dict(line_result)
@@ -17036,23 +17081,16 @@ def enrich_from_detector_files(
     raw_path = work_dir / "detector-raw" / "raw-adaptive" / f"page-01-sys{int(order)}.json"
     if not raw_path.is_file():
         return line_result
-    raw_hi_path = work_dir / "detector-raw" / "raw-hi" / f"page-01-sys{int(order)}.json"
     predictions_path = work_dir / "detector-out" / "predictions.json"
     meta_path = work_dir / "normalized-systems" / "meta.json"
     if not predictions_path.is_file() or not meta_path.is_file():
         raise ProducerError("raw note input exists but predictions/meta are missing")
     try:
         raw_rows = json.loads(raw_path.read_text(encoding="utf-8"))
-        raw_hi_rows = (
-            json.loads(raw_hi_path.read_text(encoding="utf-8"))
-            if raw_hi_path.is_file() else None
-        )
         predictions = json.loads(predictions_path.read_text(encoding="utf-8"))
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ProducerError(f"cannot read detector semantic evidence: {exc}") from exc
-    if not isinstance(raw_hi_rows, list):
-        raw_hi_rows = None
     rows = meta.get("1") if isinstance(meta, dict) else None
     if not isinstance(rows, list):
         raise ProducerError("normalized meta missing detector page 1")
@@ -17094,5 +17132,4 @@ def enrich_from_detector_files(
         dynamic_image_path=dynamic_image_path,
         dynamic_height=dynamic_height,
         finger_context_image_path=finger_context_image_path,
-        raw_hi_rows=raw_hi_rows,
     )

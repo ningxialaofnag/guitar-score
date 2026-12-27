@@ -203,6 +203,36 @@ def main(argv=None) -> int:
 
     lock_sha = sha256_file(LOCK_PATH)
 
+    # HELDOUT-LOCK-D053.json is immutable (frozen at 3356 events).  The current
+    # truth adds 21 voice2 half rests after the lock; record each post-lock
+    # count explicitly (AI-CAL-011/012/013, slice191/192).
+    POST_LOCK_CURRENT_EVENTS = {
+        "p001-s01": 68,   # AI-CAL-011 (slice191): +3
+        "p001-s02": 74,   # AI-CAL-013 (slice192): +3
+        "p001-s03": 74,   # AI-CAL-013 (slice192): +1
+        "p001-s04": 61,   # AI-CAL-013 (slice192): +2
+        "p013-s03": 84,   # AI-CAL-012 (slice192): +3
+        "p013-s04": 75,   # AI-CAL-012 (slice192): +4
+        "p013-s05": 69,   # AI-CAL-012 (slice192): +1
+        "p014-s01": 56,   # AI-CAL-013 (slice192): +2
+        "p014-s04": 33,   # AI-CAL-013 (slice192): +2
+    }
+    POST_LOCK_EVENT_NOTES = {
+        "p001-s01": (
+            "AI-CAL-011 (slice191) truth-p001-s01-visible-full.json revision 3: "
+            "+3 voice2 half rests (m2 col2, m3 col2, m4 col1), 65->68 events; "
+            "HELDOUT-LOCK-D053.json unchanged (locked count 65)."
+        ),
+        "p001-s02": "AI-CAL-013 (slice192): +3 voice2 half rests, 71->74 events; lock recorded 71 unchanged.",
+        "p001-s03": "AI-CAL-013 (slice192): +1 voice2 half rest, 73->74 events; lock recorded 73 unchanged.",
+        "p001-s04": "AI-CAL-013 (slice192): +2 voice2 half rests, 59->61 events; lock recorded 59 unchanged.",
+        "p013-s03": "AI-CAL-012 (slice192): +3 voice2 half rests, 81->84 events; lock recorded 81 unchanged.",
+        "p013-s04": "AI-CAL-012 (slice192): +4 voice2 half rests, 71->75 events; lock recorded 71 unchanged.",
+        "p013-s05": "AI-CAL-012 (slice192): +1 voice2 half rest, 68->69 events; lock recorded 68 unchanged.",
+        "p014-s01": "AI-CAL-013 (slice192): +2 voice2 half rests, 54->56 events; lock recorded 54 unchanged.",
+        "p014-s04": "AI-CAL-013 (slice192): +2 voice2 half rests, 31->33 events; lock recorded 31 unchanged.",
+    }
+
     # ------------------------------------------------------------------
     # 2. Aggregates: r203 is the required reconciliation target; r204 is
     #    the later record showing all 63 systems now have 12-field truth.
@@ -338,7 +368,11 @@ def main(argv=None) -> int:
         path, data = visible_full[sid]
         events = copy.deepcopy(data["events"])
         assert len(events) == data.get("truth_event_total", len(events))
-        assert len(events) == lock_systems[sid]["truth_events"], sid
+        # The held-out lock was frozen before AI-CAL-011/012/013 (3356 events).
+        # Never change the lock: record the locked count and the current truth
+        # count separately; POST_LOCK_CURRENT_EVENTS lists the post-lock adds.
+        if len(events) != lock_systems[sid]["truth_events"]:
+            assert POST_LOCK_CURRENT_EVENTS.get(sid) == len(events), (sid, len(events))
         for event in events:
             for field in CANONICAL_12_FIELDS:
                 assert field in event, (sid, event.get("index"), field)
@@ -379,7 +413,12 @@ def main(argv=None) -> int:
             "declared_adjudicated_fields": data.get("adjudicated_fields") or [],
             "declared_not_adjudicated_fields": data.get("not_adjudicated_fields") or [],
             "sources": sources,
+            "lock_recorded_events": lock_systems[sid]["truth_events"],
+            "current_truth_events": len(events),
+            "matches_lock_recorded_events": len(events) == lock_systems[sid]["truth_events"],
         }
+        if sid in POST_LOCK_EVENT_NOTES:
+            event_truth_meta[sid]["post_lock_update"] = POST_LOCK_EVENT_NOTES[sid]
         events_by_system[sid] = events
 
     # --- p000: pitch truth (truth-p000-fields.json) + rhythm truth per system.
@@ -464,12 +503,29 @@ def main(argv=None) -> int:
                 "and step/alter/octave parsed from the pitch-truth pitch string. "
                 "p000 truth declares no printed rest events; no geometry exists in either source."
             ),
+            "lock_recorded_events": lock_systems[sid]["truth_events"],
+            "current_truth_events": len(merged_events),
+            "matches_lock_recorded_events": len(merged_events) == lock_systems[sid]["truth_events"],
         }
 
     assert set(events_by_system) == set(lock_systems)
-    assert sum(len(v) for v in events_by_system.values()) == 3356
-    for sid in lock_systems:
-        assert len(events_by_system[sid]) == lock_systems[sid]["truth_events"], sid
+    current_event_total = sum(len(v) for v in events_by_system.values())
+    assert current_event_total == 3377, current_event_total
+    event_count_mismatches = {
+        sid: {
+            "lock_recorded": lock_systems[sid]["truth_events"],
+            "current_truth": len(events_by_system[sid]),
+        }
+        for sid in sorted(lock_systems)
+        if len(events_by_system[sid]) != lock_systems[sid]["truth_events"]
+    }
+    assert event_count_mismatches == {
+        sid: {
+            "lock_recorded": lock_systems[sid]["truth_events"],
+            "current_truth": n,
+        }
+        for sid, n in sorted(POST_LOCK_CURRENT_EVENTS.items())
+    }, event_count_mismatches
 
     # ------------------------------------------------------------------
     # 5. Source page images and the R203 crop -> page transforms.
@@ -1037,18 +1093,18 @@ def main(argv=None) -> int:
         "systems": 63,
         "train_systems": 53,
         "heldout_systems": 10,
-        "events": 3356,
-        "train_events": 2863,
+        "events": 3377,
+        "train_events": 2884,
         "heldout_events": 493,
         "marking_items": 936,
         "train_marking_items": 811,
         "heldout_marking_items": 125,
-        "events_with_x_pixel": 2674,
+        "events_with_x_pixel": 2695,
         "events_with_y_pixel": 1017,
         "events_with_x_center": 179,
         "events_without_pixel_coordinate": 503,
         "marking_items_with_page_bbox_px": 936,
-        "events_with_page_x": 2853,
+        "events_with_page_x": 2874,
         "events_with_page_y": 1017,
         "events_with_page_x_and_y": 1017,
         "events_with_page_bbox": 0,
@@ -1065,6 +1121,12 @@ def main(argv=None) -> int:
         if filename in case_crop_cache:
             return dict(case_crop_cache[filename])
         src = AI_CAL_EVIDENCE / filename
+        if not src.exists():
+            for sub in ("after-slice191", "after-slice192"):
+                alt = EVIDENCE / "artifacts" / sub / "evidence" / filename
+                if alt.exists():
+                    src = alt
+                    break
         assert src.exists(), src
         data = src.read_bytes()
         rel_archive = repo_rel(ARCHIVE_ROOT / "cases" / filename)
@@ -1133,6 +1195,8 @@ def main(argv=None) -> int:
         no_evidence_reason=None,
         report_refs=None,
         extra_system_ids=None,
+        extra_truth_refs=None,
+        extra_fields=None,
     ):
         marking_ids = list(marking_ids or [])
         related_marking_ids = list(related_marking_ids or [])
@@ -1149,9 +1213,11 @@ def main(argv=None) -> int:
                 ref["truth_file"],
                 {"path": ref["truth_file"], "sha256": ref["truth_sha256"]},
             )
+        for extra in (extra_truth_refs or []):
+            seen_truth.setdefault(extra["path"], dict(extra))
         truth_refs = [seen_truth[k] for k in sorted(seen_truth)]
         evidence = [case_crop(name) for name in evidence_files]
-        return {
+        result = {
             "schema": CASE_SCHEMA,
             "case_id": case_id,
             "title": title,
@@ -1186,6 +1252,9 @@ def main(argv=None) -> int:
             "truth_refs": truth_refs,
             "report_refs": report_refs,
         }
+        if extra_fields:
+            result.update(extra_fields)
+        return result
 
     cases = []
 
@@ -1413,35 +1482,61 @@ def main(argv=None) -> int:
         )
     )
 
-    # --- D-113 (dev delivered + independent QA PASS, slice188)
+    # --- D-113 (slice188 QA PASS overturned by AI-CAL-010; D-117 registered)
     cases.append(
         make_case(
             "D053-CASE-010",
-            "D-113 三连音第一列和弦漏中间小方块形符头（truth 7 vs 预测 6）",
+            "D-113 已被 AI-CAL-010 推翻：p002-T02 中间方块是 voice2 二分休止符，不是漏掉的和弦符头（D-117）",
             "corpus_case",
             ["D-113"],
-            ["AI-CAL-004", "slice188 dev", "slice188 QA PASS", "2026-12-27"],
-            "docs/recognition-v2.1/proposals/RFC-2026-026-intermediate-block-chord-notehead.md",
+            [
+                "AI-CAL-004（superseded by AI-CAL-010）",
+                "slice188 QA PASS（基于旧 truth 7，已失效）",
+                "AI-CAL-010",
+                "AI-CAL-011",
+                "slice191",
+                "2026-12-27",
+            ],
+            None,
             "tuplet",
-            "fixed-verified",
-            "fixed-verified：slice188 独立 QA PASS，open P0/P1/P2=0（release da961af881eed7ccdc2902893cd1e76a1b2e218de0b96c465a18c253496f0a0c，source b09f198c478808c2e112e81a29868210abbd608f87cc8f18b24b0f3dca0eed50；RFC-2026-026；tuplet full 184→185、incomplete 4→3（余 p003-T25/T34、p005-T09）、total full 926/936（98.9316%）、identity 929、matched 932、missing 4（other_mark）、wrong 3、extra 0、predicted 932；63 重放仅 p001-s01 变化，新增 n064 C4、measure warning +1；Python 291/291、JVM 1995/1995；证据 README §198、artifacts/after-slice188/audit-qa/QA-REPORT-slice188.md、DEFECTS D-113 验收行）",
-            "pass",
+            "registered",
+            "registered：AI-CAL-010 推翻 AI-CAL-004——p002-T02 truth 6 个符头，首列 F4 与 A3 之间的方块是第二声部二分休止符（坐 C4 加线、与同列 TAB 方块休止符同形），不是符头；D-113 回填 n064 是误报（D-117）；slice188 QA PASS 基于旧 truth 7 已失效；待 D-117 修复。",
+            None,
             "C",
-            "中间小方块形符头属本谱特有排印字形；和弦叠置漏中间符头的通用检测可能需另立规则，其他谱需验证。",
-            "source p002 系统1 m16 三连音括号下第一列和弦有 3 个符头（上、中间小方块形符头、下），后两列各 2；truth p002-T02 group_noteheads=7、noteheads_per_event=[3,2,2]、events=3。",
-            "truth 不改：p002-T02 category=tuplet，detail.group_noteheads=7，detail.noteheads_per_event=[3,2,2]，detail.total_noteheads=7。",
-            "after-slice184/replay63：p001-s01 第一列只出 n040 F4、n041 A3 两个，漏中间符头；该三连音组 assigned 6 / expected 7 → tuplet incomplete。",
-            "恢复被 v12 intermediate_block_shape 门丢弃的和弦中间方块形符头（新增 n064 C4），使首组 7 成员；不改 tuplet 关系、不改 truth。",
+            "扁平实心方块是本谱排印的第二声部二分休止符（与 TAB 同形）；把方块误作符头是特定字形陷阱，其他谱/其他方块需逐条核，不能泛化成通用符头规则。",
+            "source p002 系统1 m16 三连音第一组：第一列只有 F4/A3 两个符头、后两列各 2 个，共 6 个符头；F4 与 A3 之间约 20×10 px 的扁平方块坐 C4 加线，与同列 TAB 方块休止符同形同位，是第二声部二分休止符，不是第三个符头（truth p002-T02 group_noteheads=6、noteheads_per_event=[2,2,2]、total_noteheads=6）。",
+            "truth（AI-CAL-010 校准后）：p002-T02 category=tuplet，detail.group_noteheads=6、detail.noteheads_per_event=[2,2,2]、detail.total_noteheads=6；首列方块为 voice2 half rest，不计入 group_noteheads；事件级 truth 已由 AI-CAL-011 补该 voice2 二分休止符（p001-s01 65→68 events）。",
+            "无产品漏符头错误（AI-CAL-004 已被 AI-CAL-010 推翻）：p002-T02 正确真值是 6 个符头；D-113 回填 n064（C4 16th voice1 tuplet）是误报，违反 truth；R229 同预测重评分 full 932→931、incomplete 0→1（assigned 7 vs expected 6），新缺口归 D-117（回退 n064 + 识别 3 个 voice2 half rest）。",
+            "撤回 slice188/D-113 的 intermediate_block 符头回填（n064 是误报）；按 D-117 回退到 6 成员并补识别 3 个 voice2 二分休止符；不改 truth。",
             marking_ids=["p002-T02"],
-            evidence_files=["p002-T02-tuplet-chord3_x4.png"],
+            evidence_files=[
+                "p002-T02-tuplet-chord3_x4.png",
+                "p002-T02-staff-block-x6.png",
+                "p002-TAB-rest-m16-x5.png",
+                "p014-T63-same-glyph-x5.png",
+            ],
             report_refs=[
                 "docs/DEFECTS.md#D-113",
-                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §190.3",
-                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §198",
-                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice188/audit-qa/QA-REPORT-slice188.md",
-                "docs/recognition-v2.1/proposals/RFC-2026-026-intermediate-block-chord-notehead.md",
-                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/AI-CAL-002-008-DECISIONS.md AI-CAL-004",
+                "docs/DEFECTS.md#D-117",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §204",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/AI-CAL-010-ADJUDICATION.md",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/AI-CAL-010-p002-t02-truth-amendment.json",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/AI-CAL-011-p001-s01-event-truth-amendment.json",
             ],
+            extra_truth_refs=[
+                {
+                    "path": repo_rel(EVIDENCE / "truth-p001-s01-visible-full.json"),
+                    "sha256": sha256_file(EVIDENCE / "truth-p001-s01-visible-full.json"),
+                }
+            ],
+            extra_fields={
+                "superseded_by": "AI-CAL-010",
+                "note": (
+                    "AI-CAL-010 推翻 AI-CAL-004：p002-T02 首列 F4 与 A3 之间的方块是第二声部二分休止符，不是符头；"
+                    "D-113 的 n064 回填是误报，slice191 已回退并由 D-117 闭环（D-117 独立 QA PASS，见 D053-CASE-017）。"
+                    "本案例保持 registered：原 slice188 QA 基于旧 truth 7 已失效。"
+                ),
+            },
         )
     )
 
@@ -1497,7 +1592,7 @@ def main(argv=None) -> int:
             )
         )
 
-    # --- D-115 (3 registered cases)
+    # --- D-115 (dev delivered + independent QA PASS, slice190)
     d115_specs = [
         ("D053-CASE-014", "p002-T32", "p002-T32-grace-zoom_x10.png"),
         ("D053-CASE-015", "p012-T50", "p012-T50-grace-zoom_x10.png"),
@@ -1512,33 +1607,140 @@ def main(argv=None) -> int:
                 "D-115 带斜线小倚音被识别为无斜线（truth slash=true；%s）" % mark_id,
                 "corpus_case",
                 ["D-115"],
-                ["AI-CAL-007", "2026-12-27"],
-                None,
+                ["AI-CAL-007", "slice190 dev", "slice190 QA PASS", "2026-12-27"],
+                "docs/recognition-v2.1/proposals/RFC-2026-027-residual-grace-slash.md",
                 "ornament",
-                "registered",
-                "已登记未修（docs/DEFECTS.md D-115；AI-CAL-007 确认 truth slash=true 正确；slice186 dev 未修）",
-                None,
+                "fixed-verified",
+                "fixed-verified：slice190 独立 QA PASS，open P0/P1/P2=0（QA190-INFO-01 为候选切换流程信息项、非产品缺陷）；release f8eb8d06eeedbd7d119d63e926122fa63ac71bac4d251df657b7d86a2bf050cd（50,986,976 B）、source 3491ad7dfeda8214e2a36268d962147531b454ec168082390a6f426033696748、truth 936 未变；ornament 35/35 full（wrong 0）、full 932/936（99.5726%）、identity 932、matched 932、missing 4（other_mark）、incomplete 0、wrong 0、extra 0、predicted 932；63 重放仅 p001-s02 n012 / p011-s05 n039 / p013-s05 n001 各 1 字段 grace_slash false→true；Python 297/297、JVM 1995/1995；证据 README §203、artifacts/after-slice190/audit-qa/QA-REPORT-slice190.md、DEFECTS D-115 验收行",
+                "pass",
                 "B",
                 "斜线穿过符干的检测逻辑可能通用，但只在 3 个字形/当前分辨率验证；需其他谱/缩放验证。",
                 "原图 10× 放大可见带斜线小倚音（斜线穿过符干），truth %s category=ornament、detail.slash/detail.style 明确带斜线。"
                 % mark_id,
                 "truth 不改：%s category=ornament，detail=%s。"
                 % (mark_id, json.dumps(item["detail"], ensure_ascii=False)),
-                "after-slice184/replay63 对相应 grace 事件发 grace_slash=false（ornament full 32/35，slash_wrong 3；其余 32 条 true 正确）。",
-                "改进 grace_slash 检测（斜线穿过符干的判据）使该字形输出 true；不改 truth。",
+                "after-slice184/replay63 对相应 grace 事件发 grace_slash=false（ornament full 32/35，slash_wrong 3；其余 32 条 true 正确）。slice190 dev 修复后 ornament 35/35 full、wrong 0。",
+                "按 RFC-2026-027 增加 grace_slash 残余几何证据门（斜线穿过符干的判据），使该字形输出 true；不改 truth。",
                 marking_ids=[mark_id],
                 evidence_files=[crop_name],
                 report_refs=[
                     "docs/DEFECTS.md#D-115",
                     "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §190.3",
+                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §203",
+                    "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice190/audit-qa/QA-REPORT-slice190.md",
+                    "docs/recognition-v2.1/proposals/RFC-2026-027-residual-grace-slash.md",
                     "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/ai-calibration-2026-12-27/AI-CAL-002-008-DECISIONS.md AI-CAL-007",
                 ],
             )
         )
 
-    assert len(cases) == 16, len(cases)
+    # --- D-117 (dev delivered + independent QA PASS, slice191)
+    cases.append(
+        make_case(
+            "D053-CASE-017",
+            "D-117 AI-CAL-010/011：p002-T02 中间方块是 voice2 二分休止符（不是符头），回退 n064 误报并识别 3 个 rest_half",
+            "corpus_case",
+            ["D-117"],
+            ["AI-CAL-010", "AI-CAL-011", "slice191 dev", "slice191 QA PASS", "2026-12-27"],
+            "docs/recognition-v2.1/proposals/RFC-2026-028-voice2-ledger-half-rest.md",
+            "rest_half / tuplet",
+            "fixed-verified",
+            "fixed-verified：slice191 独立 QA PASS，open P0/P1/P2=0（4 个信息项 lead 裁定非产品缺陷）；release 4b970a3b6c2562bdbf70ce573bad4779159bc5a1c28459b8a78ee34f491cb198（50,986,976 B）、source 9a26aa3219833c967914312fa41a149621dd88de77f6a05c90d6c65f7d6bbcdc、truth 936（p002-T02=6、truth-p001-s01 rev3 68 events、全系统事件 3359）；marking 932/936、tuplet 188/188 full、incomplete 0；事件级 p001-s01 68/68 full；63 重放 13/13 只 p001-s01 变（删 n064、加 r004/r005/r006，66→68）；真 App 15/15 READY/SAVED、63/63 HTTP200；Python 298/298、JVM 1995/1995；证据 README §206、artifacts/after-slice191/audit-qa/QA-REPORT-slice191.md、DEFECTS D-117 验收行",
+            "pass",
+            "C",
+            "扁平方块形第二声部二分休止符的排印/TAB 同形证据来自本谱；AI-CAL-013 已把 21 处（9 系统）统一裁定（D-118，slice192 QA PASS），其他谱需验证。",
+            "p001-s01 m2 列2 / m3 列2 / m4 列1 的三个扁平实心方块（约 20×10 px，坐 C4 加线）是第二声部二分休止符（voice2 half rest，onset 0、duration 2），不是符头；p002-T02 首列 F4/A3 之间同形方块同样是 voice2 half rest。AI-CAL-011 修订 truth-p001-s01-visible-full.json rev3：补 3 个 voice2 half rest，65→68 events、visible_rests 3→6、events_by_measure {1:4,2:18,3:21,4:25}、events_by_voice {1:64,2:4}。",
+            "truth：p002-T02 category=tuplet，group_noteheads=6、noteheads_per_event=[2,2,2]、total=6（中间方块为 voice2 half rest，不是符头）；truth-p001-s01-visible-full.json rev3（68 events）已含 3 个 voice2 half rest（m2 列2 / m3 列2 / m4 列1，onset 0、duration 2）；事件级分母 3356→3359。",
+            "slice191 前产品错误（已由 D-117 修复并 QA PASS）：slice188/D-113 的 `_recover_intermediate_block_chord_members` 把 p002-T02 方块回填为 note n064（C4、16th、1/6、voice1、tuplet 3:2）→ 误报；同处 3 个 voice2 half rest 预测器未输出；R229 同预测重评分 full 932→931（99.4658%）、incomplete 0→1（p002-T02 assigned 7 vs expected 6）。",
+            "回退 `_recover_intermediate_block_chord_members` 的符头回填（去掉 n064），并按 p010-s04 既有 rest_half 通路识别 p001-s01 m2 列2 / m3 列2 / m4 列1 的 3 个 voice2 half rest；不改 truth。slice191 已实现并 QA PASS。",
+            marking_ids=["p002-T02"],
+            evidence_files=[
+                "p002-T02-staff-block-x6.png",
+                "p002-TAB-rest-m16-x5.png",
+                "p002-TAB-rest-m14-x5.png",
+                "p010-s04-known-voice2-half-rest-x8.png",
+                "p014-T63-same-glyph-x5.png",
+            ],
+            report_refs=[
+                "docs/DEFECTS.md#D-117",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §204",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §206",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/audit-qa/QA-REPORT-slice191.md",
+                "docs/recognition-v2.1/proposals/RFC-2026-028-voice2-ledger-half-rest.md",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/AI-CAL-010-ADJUDICATION.md",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/AI-CAL-010-p002-t02-truth-amendment.json",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/AI-CAL-011-p001-s01-event-truth-amendment.json",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/readonly-p002-t02-half-rest-evidence.json",
+            ],
+            extra_truth_refs=[
+                {
+                    "path": repo_rel(EVIDENCE / "truth-p001-s01-visible-full.json"),
+                    "sha256": sha256_file(EVIDENCE / "truth-p001-s01-visible-full.json"),
+                }
+            ],
+        )
+    )
+
+    # --- D-118 (dev delivered + independent QA PASS, slice192; AI-CAL-012/013)
+    d118_systems = [
+        "p001-s01",
+        "p001-s02",
+        "p001-s03",
+        "p001-s04",
+        "p013-s03",
+        "p013-s04",
+        "p013-s05",
+        "p014-s01",
+        "p014-s04",
+    ]
+    cases.append(
+        make_case(
+            "D053-CASE-018",
+            "D-118 AI-CAL-012/013：21 个扁平实心方块全为第二声部二分休止符（slice192 新增 18 个）",
+            "corpus_case",
+            ["D-118"],
+            ["AI-CAL-012", "AI-CAL-013", "slice192 dev", "slice192 QA PASS", "2026-12-27"],
+            "docs/recognition-v2.1/proposals/RFC-2026-028-voice2-ledger-half-rest.md",
+            "rest_half",
+            "fixed-verified",
+            "fixed-verified：slice192 独立 QA PASS，open P0/P1/P2=0（4 个信息项 lead 裁定非产品缺陷）；release cb048dddef26e880b3b9c30bca46ca632ef6909873a1b5103502ba88bd0b7b51（50,986,976 B）、source ebb9b1c68d55111e89076a43c3aee3ee29ce5fb2a7ce4d168716b7729f9791d5、truth 3377 events（visible-full 3204 + p000 173）、marking 936；事件级 3377/3377 full、标记 932/936、tuplet 188/188 full、incomplete 0、missing 4（other_mark）；63 重放只 8 系统变、55 份逐字节同，+18 voice2 half rest；真 App D053-QA192 15/15 READY/SAVED、63/63 HTTP200；Python 302/302、JVM 1995/1995；证据 README §212、artifacts/after-slice192/audit-qa/QA-REPORT-slice192.md、DEFECTS D-118 验收行",
+            "pass",
+            "C",
+            "扁平方块形第二声部二分休止符的排印/TAB 同形证据来自本谱；AI-CAL-013 统一 21 处（9 系统），跨谱需验证。",
+            "9 系统 21 个扁平实心方块（坐 C4 加线，10 行或与椭圆相接的 8 行帽）为第二声部二分休止符（voice2 half rest，onset 0、duration 2）：p001-s01 3（slice191 已认）；slice192 新增 18 个 = p001-s02 3、p001-s03 1、p001-s04 2、p013-s03 3、p013-s04 4、p013-s05 1、p014-s01 2、p014-s04 2。AI-CAL-012（p013-s03/s04/s05 8 个）+ AI-CAL-013（其余 10 个）把 21 处全判真。",
+            "truth：AI-CAL-012 p013-s03 81→84（+3）、p013-s04 71→75（+4）、p013-s05 68→69（+1）；AI-CAL-013 p001-s02 71→74（+3）、p001-s03 73→74（+1）、p001-s04 59→61（+2）、p014-s01 54→56（+2）、p014-s04 31→33（+2）；连同 AI-CAL-011 p001-s01 65→68（+3）共 21 个 voice2 half rest，事件 truth 3356→3377；slice192 QA 后 3377/3377 full。",
+            "slice191 只认 p001-s01 3 个；R230 对其余 18 个 voice2 half rest 未输出（对 truth 3377 为 3359/3377 full，missing 18）。slice192 前 D-118 为 21 个未认/18 个未认的登记状态。",
+            "扩展 `_recover_voice2_ledger_half_rests`：像素几何放宽（行数 ≥ max(7, round(0.45·sp))、末 6 行浅墨/强墨极差与均值、core≥0.5·light、紧邻加线）+ 块 x 与 onset-0 和弦 note bbox 相交 + 同谱位已有 D4 note 则拒（是符头不是 rest）+ 只接受 G2 高音谱号；删除「整行已有 voice2 half note」先例，raw rest 行不再否决；识别 21 个 voice2 half rest（slice192 新增 18）。",
+            evidence_files=["d118-block-family-x4.png"],
+            report_refs=[
+                "docs/DEFECTS.md#D-118",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §208",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §210",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §211",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/README.md §212",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice192/audit-qa/QA-REPORT-slice192.md",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice192/DEV-REPORT.md",
+                "docs/recognition-v2.1/proposals/RFC-2026-028-voice2-ledger-half-rest.md",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/AI-CAL-012-ADJUDICATION.md",
+                "docs/recognition-v2.1/evidence/refinement-5-d053-2026-12-23/artifacts/after-slice191/AI-CAL-013-ADJUDICATION.md",
+            ],
+            extra_system_ids=d118_systems,
+            extra_truth_refs=[
+                {
+                    "path": repo_rel(EVIDENCE / ("truth-%s-visible-full.json" % sid)),
+                    "sha256": sha256_file(EVIDENCE / ("truth-%s-visible-full.json" % sid)),
+                }
+                for sid in d118_systems
+            ],
+            extra_fields={
+                "page_numbers": sorted({lock_systems[sid]["page"] for sid in d118_systems})
+            },
+        )
+    )
+
+    assert len(cases) == 18, len(cases)
     case_status_counts = Counter(c["status"] for c in cases)
-    assert case_status_counts == {"fixed-verified": 13, "registered": 3}, case_status_counts
+    assert case_status_counts == {"fixed-verified": 17, "registered": 1}, case_status_counts
     heldout_case_ids = sorted(c["case_id"] for c in cases if not c["train_eligible"])
     assert heldout_case_ids == ["D053-CASE-013"], heldout_case_ids
     for case in cases:
@@ -1568,13 +1770,13 @@ def main(argv=None) -> int:
         "marking_items_with_page_image": coverage_entry(936, 936),
         "marking_items_with_page_bbox_px": coverage_entry(936, 936),
         "marking_items_with_archive_crop": coverage_entry(936, 936),
-        "events_with_page_x": coverage_entry(totals["events_with_page_x"], 3356),
-        "events_with_page_y": coverage_entry(totals["events_with_page_y"], 3356),
-        "events_with_page_x_and_y": coverage_entry(totals["events_with_page_x_and_y"], 3356),
-        "events_with_page_bbox_px": coverage_entry(totals["events_with_page_bbox"], 3356),
-        "events_with_context_patch": coverage_entry(totals["events_with_context_patch"], 3356),
+        "events_with_page_x": coverage_entry(totals["events_with_page_x"], totals["events"]),
+        "events_with_page_y": coverage_entry(totals["events_with_page_y"], totals["events"]),
+        "events_with_page_x_and_y": coverage_entry(totals["events_with_page_x_and_y"], totals["events"]),
+        "events_with_page_bbox_px": coverage_entry(totals["events_with_page_bbox"], totals["events"]),
+        "events_with_context_patch": coverage_entry(totals["events_with_context_patch"], totals["events"]),
         "events_without_any_pixel_coordinate": coverage_entry(
-            totals["events_without_pixel_coordinate"], 3356
+            totals["events_without_pixel_coordinate"], totals["events"]
         ),
         "pages_with_page_image_archive": coverage_entry(15, 15),
     }
@@ -1624,8 +1826,12 @@ def main(argv=None) -> int:
         },
         "truth_update_notes": [
             "2026-12-27 AI-CAL-009 (slice189) amended marking truth: p003-T25/T34 and p005-T09 group_noteheads 6->7, noteheads_per_event [2,2,2]->[3,2,2], total_noteheads 6->7 (shared A3 notehead); after-slice156/158 truth files and the after-slice168 all-pages summary were refreshed after HELDOUT-LOCK-D053.json was created.",
-            "HELDOUT-LOCK-D053.json is immutable and unchanged: its sources.marking_truth_summary_sha256 records the pre-calibration summary hash; validation.marking_summary_sha256 is the current hash and validation.marking_summary_matches_lock_recorded_sha is false by design.",
-            "Event-level truth, product code, thresholds/weights, contracts and held-out list were not changed by AI-CAL-009.",
+            "2026-12-27 AI-CAL-010 (slice191) amended marking truth p002-T02: group_noteheads 7->6, noteheads_per_event [3,2,2]->[2,2,2], total_noteheads 7->6 (the mid block is a voice2 half rest, not a notehead); AI-CAL-004 superseded; D-113 product fix overturned and D-117 registered.",
+            "2026-12-27 AI-CAL-011 (slice191) revised truth-p001-s01-visible-full.json to revision 3: +3 voice2 half rests (m2 col2, m3 col2, m4 col1), 65->68 events.",
+            "2026-12-27 AI-CAL-012 (slice192) amended event truth p013-s03/s04/s05: +3/+4/+1 voice2 half rests -> 81->84 / 71->75 / 68->69 events; visible-full 3186->3194; total 3359->3367.",
+            "2026-12-27 AI-CAL-013 (slice192) amended event truth p001-s02(+3), p001-s03(+1), p001-s04(+2), p014-s01(+2), p014-s04(+2): total 3367->3377; together AI-CAL-011/012/013 give 21 voice2 half rests across 9 systems; D-118 fixed-verified after slice192 QA PASS (release cb048ddde...b451, source ebb9b1c6...91d5); marking truth unchanged 936.",
+            "HELDOUT-LOCK-D053.json is immutable and unchanged: its sources.marking_truth_summary_sha256 records the pre-AI-CAL-009 summary hash; validation.marking_summary_sha256 is the current hash (59ab1f1c...) and validation.marking_summary_matches_lock_recorded_sha is false by design. The lock also records 3356 events; current truth has 3377 (21 post-lock voice2 half rests: p001-s01 65->68 by AI-CAL-011; p013-s03 81->84, p013-s04 71->75, p013-s05 68->69 by AI-CAL-012; p001-s02 71->74, p001-s03 73->74, p001-s04 59->61, p014-s01 54->56, p014-s04 31->33 by AI-CAL-013).",
+            "AI-CAL-009/010/011/012/013 are truth calibrations and did not change product code/thresholds/weights/contracts by themselves; slice192 delivered the D-118 product fix; held-out list unchanged (all 21 post-lock rest changes are in train systems).",
         ],
         "totals": totals,
         "coverage": coverage,
@@ -1639,12 +1845,12 @@ def main(argv=None) -> int:
             "sha256": sha256_bytes(cases_bytes),
             "schema": CASE_SCHEMA,
             "count": len(cases),
-            "by_status": dict(sorted(case_status_counts.items())),
+            "by_status": {k: int(case_status_counts.get(k, 0)) for k in ("fixed-verified", "registered", "fixed-in-fix", "pending")},
             "by_generality": dict(sorted(Counter(c["generality"] for c in cases).items())),
             "by_split": dict(sorted(Counter(c["split"] for c in cases).items())),
             "train_eligible_count": sum(1 for c in cases if c["train_eligible"]),
             "heldout_case_ids": heldout_case_ids,
-            "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198/§200/§201, after-slice186/187/188 QA reports and after-slice189 QA + AI-CAL-009 adjudication, RFC-2026-024/025/026 and AI-CAL decisions; D-111, D-112, D-113 are fixed-verified (QA PASS, open P0/P1/P2=0, slice187/slice186/slice188); D-114 is fixed-verified as non-product-defect truth calibration (AI-CAL-009, slice189 QA PASS 52/52: marking truth shared A3 count 6->7; no product change); D-115 remains registered/unfixed.",
+            "note": "Curated from docs/DEFECTS.md, README §190.3/§193/§194/§196/§198/§200/§201/§203/§204/§206/§208/§210/§211/§212, after-slice186/187/188/190/191/192 QA reports, after-slice189 QA + AI-CAL-009, after-slice191 AI-CAL-010/011, after-slice192 AI-CAL-012/013, RFC-2026-024/025/026/027/028 and AI-CAL decisions; D-111, D-112, D-114, D-115, D-117 and D-118 (slice192 QA PASS) are fixed-verified; D-113 (slice188 QA PASS based on superseded truth 7, overturned by AI-CAL-010; n064 misfill reverted in slice191 and closed through D-117) remains registered with superseded_by=AI-CAL-010. D053-CASE-013 remains held-out/train_eligible=false.",
         },
         "archive": {
             "root": repo_rel(ARCHIVE_ROOT),
@@ -1668,25 +1874,31 @@ def main(argv=None) -> int:
             "aggregate_r204_all_12_fields_exact_systems": 63,
             "marking_summary_pages": 15,
             "marking_summary_items": 936,
-            "marking_summary_sha256": marking_summary_sha,
-            "marking_summary_lock_recorded_sha256": lock_marking_summary_sha,
-            "marking_summary_matches_lock_recorded_sha": marking_summary_sha == lock_marking_summary_sha,
             "marking_items_exported": total_marking_items,
             "marking_per_system_counts_equal_lock": True,
             "marking_page_category_counts_match_summary": True,
             "all_63_r203_transform_manifests_loaded": True,
             "all_63_page_images_sha_verified": True,
-            "all_12_fields_present_in_all_3356_events": True,
+            "all_12_fields_present_in_all_events": True,
+            "current_event_total": current_event_total,
+            "lock_recorded_event_total": 3356,
+            "event_counts_match_lock_recorded": False,
+            "per_system_event_count_mismatches": event_count_mismatches,
+            "truth_sha256_p001_s01_visible_full": sha256_file(EVIDENCE / "truth-p001-s01-visible-full.json"),
+            "truth_sha256_p002_marking": sha256_file(EVIDENCE / "artifacts" / "after-slice155" / "truth-p002-marking.json"),
+            "marking_summary_sha256": marking_summary_sha,
+            "marking_summary_lock_recorded_sha256": lock_marking_summary_sha,
+            "marking_summary_matches_lock_recorded_sha": marking_summary_sha == lock_marking_summary_sha,
         },
         "known_gaps": [
-            "Event truth still has no page_bbox_px (0/3356). Page point x is available for 2853/3356=85.01% (2674 x_pixel + 179 reader x_centres), page point y for 1017/3356=30.30%, both x+y for 1017 (30.30%). 503 events have no pixel coordinate at all (p000 4 systems 173 + p003-s01 51, p004-s02 99, p004-s03 55, p010-s03 27, p011-s04 57, p012-s01 41); p000 has no geometry in truth and none was synthesized.",
+            "Event truth still has no page_bbox_px (0/3377). Page point x is available for 2874/3377=85.11% (2695 x_pixel, including 21 AI-CAL-011/012/013 rests, + 179 reader x_centres), page point y for 1017/3377=30.12%, both x+y for 1017 (30.12%). 503 events have no pixel coordinate at all (p000 4 systems 173 + p003-s01 51, p004-s02 99, p004-s03 55, p010-s03 27, p011-s04 57, p012-s01 41); p000 has no geometry in truth and none was synthesized.",
             "Event context patches (1017) are 64x64 px windows centred on truth page_x/page_y (radius 32 px) - they are context crops, NOT truth bboxes; page_bbox_px stays null for all events.",
             "p013-s01/p013-s02 have reader x_center_a/x_center_b only (179 events): page_x is the mean of the two mapped reader centres; both mapped centres are kept; no y and no box.",
             "Marking page_bbox_px is page pixel space (2380x3368). Event x_pixel/y_pixel are system-crop pixels; mapping uses R203 manifests offset_x=16.0, offset_y per system, scale 1.0, rotation 0; validated against full-page pixels and 607 in-crop marking boxes (max mean abs diff 0.7627/255, no geometric shift). 329 marking boxes lie outside the system crop but remain valid page boxes and are cropped from the full page.",
             "p000 event fields measure_ordinal/kind/step/alter/octave are derived from the two frozen p000 truth files as documented in event_truth.merge_note; geometry fields are null with reasons.",
             "Marking truth has 936 confirmed items; unresolved (2) and excluded observations (19) are not exported as labels.",
             "R203 aggregate classifies 8 systems as rhythm_voice_only; the later 2026-12-25 truth-*-visible-full.json merge and R204 aggregate provide independent 12-field truth for those systems and are exported here. R203 system ids and event counts still match exactly.",
-            "Casebook: D-111 (slice187), D-112 (slice186), D-113 (slice188) and D-114 (slice189, AI-CAL-009 non-product truth calibration: shared A3 count 6->7, QA PASS 52/52, open P0/P1/P2=0) are fixed-verified; D-115 remains registered/unfixed. D-111/D-112/D-113 evidence: README §196/§194/§198 + QA-REPORT-slice187/186/188; D-114 evidence: README §200/§201 + artifacts/after-slice189/AI-CAL-009-ADJUDICATION.md, AI-CAL-009-d114-truth-amendment.json, audit-qa/QA-REPORT-slice189.md. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN; filter it out before any training use. PROGRESS-HISTORY.md currently ends at §151 and has no D-111/D-112/D-113/D-114 entries (status references are DEFECTS/README §190.3/§193/§194/§196/§198/§200/§201/DEV-REPORT/QA-REPORT/RFC-2026-024/025/026).",
+            "Casebook: D-111 (slice187), D-112 (slice186), D-114 (slice189 AI-CAL-009 non-product truth calibration), D-115 (slice190), D-117 (slice191 QA PASS 13/13; open P0/P1/P2=0, 4 INFO non-defects) and D-118 (slice192; 21 voice2 half rests, AI-CAL-012/013; QA PASS open P0/P1/P2=0, 4 INFO non-defects) are fixed-verified; D-113 (slice188 QA PASS based on superseded truth 7, overturned by AI-CAL-010; n064 misfill reverted in slice191 and closed through D-117) remains registered with superseded_by=AI-CAL-010. D053-CASE-013 uses held-out system p004-s02 and is marked train_eligible=false / HELDOUT-ONLY-NO-TRAIN. D053-CASE-018 (D-118) is train-only (9 train systems, no held-out). Evidence: D-117 -> README §206 + artifacts/after-slice191/audit-qa/QA-REPORT-slice191.md + RFC-2026-028; D-118 -> README §208/§210/§211/§212 + artifacts/after-slice192/audit-qa/QA-REPORT-slice192.md + RFC-2026-028; D-113 -> README §204 + AI-CAL-010 adjudication/amendments; D-111/D-112/D-114/D-115 evidence as previously recorded in README §194/§196/§198/§200/§201/§203.",
             "This export is still not a complete fine-tuning dataset for detection/end-to-end transcription: only one score, 15 pages / 63 systems; no event-level bbox truth; 503 events lack coordinates; marking crops have page boxes for 18 classes, but there is no multi-book validation set.",
         ],
     }
@@ -1707,7 +1919,7 @@ def main(argv=None) -> int:
     # 10. --check: compare in memory vs disk, never write.
     # ------------------------------------------------------------------
     if check_only:
-        return run_check(expected_files, archive_files, summary_bytes, rel_summary)
+        return run_check(expected_files, archive_files, summary_bytes, rel_summary, len(cases))
 
     return run_write(expected_files, archive_files, totals, cases, coverage, rel_summary)
 
@@ -1788,7 +2000,7 @@ def describe_mismatch(rel, expected, actual):
     )
 
 
-def run_check(expected_files, archive_files, summary_bytes, rel_summary):
+def run_check(expected_files, archive_files, summary_bytes, rel_summary, cases_count):
     mismatches = []
     expected = dict(expected_files)
     expected.update(archive_files)
@@ -1826,9 +2038,9 @@ def run_check(expected_files, archive_files, summary_bytes, rel_summary):
         return 1
     print("CHECK OK: recomputed v2 export matches disk byte-for-byte (no files written).")
     print(
-        "checked_files=%d: system_samples=63 (train=53, heldout=10), cases=16, summary=1, "
+        "checked_files=%d: system_samples=63 (train=53, heldout=10), cases=%d, summary=1, "
         "archive pages=15, marking_crops=936, event_context_patches=1017, case_crops=%d"
-        % (len(expected), len(expected) - (63 + 1 + 1 + 15 + 936 + 1017))
+        % (len(expected), cases_count, len(expected) - (63 + 1 + 1 + 15 + 936 + 1017))
     )
     print("summary_sha256=" + sha256_bytes(summary_bytes))
     return 0

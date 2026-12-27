@@ -34,6 +34,7 @@
       "alter",
       "octave"
     ],
+    "current_truth_events": 30,
     "declared_adjudicated_fields": [
       "dots",
       "duration",
@@ -71,6 +72,8 @@
       "type",
       "voice"
     ],
+    "lock_recorded_events": 30,
+    "matches_lock_recorded_events": true,
     "merge_note": "Events are the rhythm-truth notes (all fields kept) plus measure_ordinal from measures[].note_global_indices, kind='note', and step/alter/octave parsed from the pitch-truth pitch string. p000 truth declares no printed rest events; no geometry exists in either source.",
     "source_revision": null,
     "source_schema": {

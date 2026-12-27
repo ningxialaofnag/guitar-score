@@ -1,6 +1,53 @@
 # 新会话接手说明（2026-12-25）
 
-> **最新状态（2026-12-27 11:09 +0800，slice186 D-112 below-staff 右手指法 i/m 完成；待独立 QA）**
+> **最新状态（2026-12-27 18:20 +0800，D-053 全量复评 R232（truth 3377 分母）完成：事件级 3377/3377 全 12 字段、标记级 932/936、held-out 493/493 + 125/125；新 P0/P1/P2=0）**
+>
+> - **全量复评读数（R232 / truth 3377）**：HEAD `9255bbe01`；source `ebb9b1c6…91d5`、release `cb048dde…7b51`（50,986,976 B）；预测 = slice192 QA 独立重放 `after-slice192/audit-qa/replay63`；**事件级 3377/3377 full**（visible-full 3204、p000 173；note 3302、rest 75；missing/extra/mismatch 0）；**标记级 932/936（99.5726%）**、missing 4（全 other_mark：p005-T55、p006-T04、p015-T09、p015-T29）、incomplete 0、wrong 0、extra 0；**held-out 493/493 + 125/125**；train 2884/2884 + 807/811；相对 R230 仅 +18 voice2 half rest（8 train 系统），其余 55 系统与 12 字段无变化。
+> - **已闭环**：D-118 / AI-CAL-013 的 21 个 voice2 half rest 全认（slice192 QA PASS），全量复评按 3377 分母通过；excluded_square_glyphs 21 条全部计入、unresolved 0。
+> - **仍挂**：HELDOUT-LOCK summary sha 锁时值（是否出 v2 待用户决定，不阻塞）；other_mark 4 missing（全 train）；保存/显示缺口；12 字段不含 tie/slur 语义；D-116 速度独立。
+> - **下一轮**：other_mark 4 missing（p005-T55、p006-T04、p015-T09、p015-T29，全 train）；再接保存/显示既有缺口。D-053 仍唯一 running、未验收。
+> - 详细：`README §213`、`artifacts/after-slice192/audit-qa/full-reeval/FULL-REEVAL-REPORT.md`。
+>
+> **历史状态（2026-12-27 18:05 +0800，slice192 / D-118 独立 QA PASS（open P0/P1/P2=0；4 INFO lead 裁定非缺陷）→ 下一轮按 truth 3377 全量复评）**
+>
+> - **D-053 仍唯一 running、未验收。** slice192 / D-118 / AI-CAL-013 完成并独立 **QA PASS**：`_recover_voice2_ledger_half_rests` 几何放宽 + 结构前提（块 x 与 ≥2 个 onset=0 note bbox 相交）+ 同谱位 D4 符头拒 + 只接受 G2 高音谱号；63 系统 21 个 voice2 half rest 全认（p001-s01 3 个 slice191 已有 + 新增 18）。
+> - **QA 独立读数**：source `ebb9b1c6…91d5`、release `cb048dde…7b51`（50,986,976 B）；Python 302/302、lock 2/2、JVM 1995/1995、installDist / validate_schemas 5 OK；独立 63 重放 63/63 schema、只 8 系统变、55 份 line_result_json 逐字节同、+18 voice2 half rest、总 3359→**3377**；事件级 **3377/3377 full**（visible-full 3204/3204）、标记 **932/936**、tuplet 188/188、incomplete 0、missing 4（other_mark 全 train）；held-out 493/493 + 125/125 不变；真 App `D053-QA192` 15/15 READY/SAVED、63/63 HTTP200、live=QA 重放、重开第 1/28 页；清理 success；冻结 142/142 未变。
+> - **信息项（lead 裁定，非产品缺陷/不计 P）**：QA192-INFO-01 18 条 Voice2LedgerHalfRestTests 无 G2 负向单测（动态探针已证 fail-closed；测试覆盖观察）；INFO-02 clean rebuild 二进制因 build path 不同（d256… 50,986,624 B vs dev 候选 cb048dde…；资源全同，真 App 验的是冻结 dev 候选）；INFO-03 reader 把 18 新 rest 画 whole（既有约定，MusicXML 仍 half）；INFO-04 AI-CAL-013 裁定文档「3186→3207」算术笔误（实际 3204，已更正）。
+> - **仍挂**：held-out lock summary sha 锁时值（是否出 v2 待用户决定，不阻塞）；other_mark 4 missing（全 train）；保存/显示缺口；12 字段不含 tie/slur 语义；D-116 速度独立。
+> - **下一轮**：按 truth **3377** 分母做 D-053 全量复评（qa-full 只读；事件级 12 字段 + marking 936 + held-out 分项）→ 再接 other_mark 4 missing。详见 `README §212`、`artifacts/after-slice192/audit-qa/QA-REPORT-slice192.md`。
+>
+> **历史状态（2026-12-27 17:30 +0800，AI-CAL-012：p013-s03/s04/s05 的 8 个方块=第二声部二分休止符 → 事件 truth 3367；登记 D-118 → 下一轮 slice192 dev）**
+>
+> - **注意**：上一小节的全量复评 3359/3359 是 **AI-CAL-012 之前**的读数。AI-CAL-012 把 p013-s03(+3)/s04(+4)/s05(+1) 的 8 个 10 行方块（其中 p013-s03 m3 即 p014-T63 已裁定的第二声部二分休止符）补进事件 truth → **3367 events（rests 65）**；同一 R230 预测重评分 **3359/3367 full、missing 8**（预测原本仍全对，只缺 8 个 rest）。标记级不受影响（932/936）。
+> - **新登记 D-118**：p013-s03/s04/s05 的 8 个第二声部二分休止符现在不输出；slice191 的 `_recover_voice2_ledger_half_rests` 只覆盖 p001-s01，需在 slice192 扩展。仍未裁定：p014-s01（2 块 16×8）、p014-s04（2 块 16×8/14×6）另核（AI-CAL-013 候选）。
+> - **下一轮**：slice192 dev 修 D-118 → 独立 QA → 全量复评（分母 3367）。详见 `README §208`、`artifacts/after-slice191/AI-CAL-012-ADJUDICATION.md`。
+>
+> **历史状态（2026-12-27 17:15 +0800，D-053 全量复评（R230，qa-full 只读）完成：事件级 3359/3359 全 12 字段、标记级 932/936、held-out 493/493 + 125/125；新 P0/P1/P2=0；AI-CAL-012 前读数）**
+>
+> - **全量复评读数（R230 / 最新 truth）**：source `9a26aa32…bbcdc`、release `4b970a3b…b198`、HEAD `954072d16`；**事件级 3359/3359 全 12 字段**（note 3302/3302、rest 57/57；missing/extra/mismatch 0）；**标记级 932/936（99.5726%）**，missing 4 全 other_mark（p005-T55、p006-T04、p015-T09、p015-T29）、incomplete/wrong/extra 0；**held-out 493/493 事件 + 125/125 标记；train 2866/2866 事件 + 807/811 标记**。旧 R203 3356→3359 仅 p001-s01（AI-CAL-011 加 3 个 voice2 half rest；D-117 删 n064）。**不是 D-053 验收 / 不是 G-A/G-B / 不是真 iPad。**
+> - **仍挂**：`HELDOUT-LOCK` summary sha 锁时值（现状 59ab1f1c…b459；是否出 v2 待用户决定，不阻塞）；`p001-s01` 之外 excluded_square_glyphs 12 条未裁定（p013-s03×3、p013-s04×4、p013-s05×1、p014-s01×2、p014-s04×2）；other_mark 4 missing（全 train）；保存/显示缺口；12 字段不含 tie/slur 语义；D-116 速度独立。
+> - **下一轮**：按 AI-CAL-010 同法复核 p013-s03/s04/s05（及 p014-s01/s04）同形方块 → 若确属第二声部二分休止符则改 truth 并扩展识别；再接 other_mark 4 missing。D-053 仍唯一 running、未验收。
+> - 详细：`README §207`、`artifacts/after-slice191/audit-qa/full-reeval/FULL-REEVAL-REPORT.md`。
+>
+> **历史状态（2026-12-27 16:40 +0800，slice191 / D-117 独立 QA PASS（open P0/P1/P2=0；4 信息项 lead 裁定非缺陷）→ 下一轮全量复评）**
+>
+> - **D-053 仍唯一 running、未验收。** 完成：slice187 D-111、slice186 D-112、slice188 D-113 已修 QA PASS；slice189 D-114 经 AI-CAL-009 改判 truth 漏计 shared A3（非产品缺陷，QA PASS）；slice190 D-115 grace_slash（QA PASS）；**slice191 / AI-CAL-010/011 + D-117**：改判 p002-T02 首列中间方块＝第二声部二分休止符（推翻 AI-CAL-004，marking truth 7→6），回退 D-113 误回填 `n064` 并识别 3 个 voice2 half rest（`truth-p001-s01` rev3 68 events），独立 QA PASS。
+> - **当前数字**：marking truth 936 / **full 932/936（99.5726%）** / identity 932 / matched 932 / missing 4（other_mark）/ incomplete 0 / wrong 0 / extra 0 / predicted 932；tuplet 188/188 full；事件级 12 字段：p001-s01 68/68 full、全 59 truth 3186/3186（全量复评待做）；全系统事件 3359。
+> - **slice191 身份**：commit `2b74a5377`；source `9a26aa3219833c967914312fa41a149621dd88de77f6a05c90d6c65f7d6bbcdc`（lock 2/2）；weights `0d62838e…22cd`、params `20a813f4…9b55`、snapshot `f3019b92…f9da`；release `4b970a3b6c2562bdbf70ce573bad4779159bc5a1c28459b8a78ee34f491cb198`（50,986,976 B；QA 未重建候选）。真 App `D053-QA191` 15/15 READY/SAVED、63/63 HTTP200、live=独立重放、重开第 1/28 页；冻结 142/142。
+> - **信息项（lead 裁定，非缺陷）**：QA191-INFO-01 单页 p001 reader 边界 3+3→4+2（整本不变）、INFO-02 FULL 指法全局重解、INFO-03 整小节 rest 画 whole 字形（事件/XML 仍 half）、INFO-04 JVM 并发负载 flake（串行 1995/1995 绿）。
+> - **下一轮**：**全量复评**（QA：事件级 12 字段 3359 events + marking 936 + held-out 10 系统分项，只读数不调参）；既有 other_mark 4 missing、p013/p014 同形方块待核、保存/显示缺口、held-out lock summary sha 锁时值（是否 v2 待用户决定）原样保留。
+> - **轮次说明**：slice190 及更早见 `README §203` 与本节下方；本轮以 `README §206` 为准。证据见 `artifacts/after-slice191/`。
+>
+> **历史状态（2026-12-27 15:15 +0800，slice190 / D-115 独立 QA PASS（open P0/P1/P2=0；信息项 QA190-INFO-01 候选切换）→ 下一轮全量复评前 AI 校准）**
+>
+> - **D-053 仍唯一 running、未验收。** D-111（slice187）、D-112（slice186）、D-113（slice188）已修并独立 QA PASS；D-114 经 AI-CAL-009 改判 truth 漏计 shared A3（非产品缺陷，slice189 QA PASS）；D-115（slice190）已修复并独立 QA PASS。**marking truth 936、full 932/936（99.5726%）、identity 932、matched 932、missing 4（other_mark 4）、incomplete 0、wrong 0、extra 0、predicted 932。**
+> - **slice190 / D-115**：commit `984d15593`；source `3491ad7dfeda8214e2a36268d962147531b454ec168082390a6f426033696748`（lock 2/2）；weights `0d62838e…22cd`、params `20a813f4…9b55`、snapshot `f3019b92…f9da`、truth 936 未变。release：dev 首读 `b3b609c6…7c36` → QA clean rebuild 最终被验 `f8eb8d06eeedbd7d119d63e926122fa63ac71bac4d251df657b7d86a2bf050cd`（50,986,976 B，同 source/大小，稳定复现；b3b6 字节被 QA 重建覆盖 = 信息项 QA190-INFO-01，非产品缺陷）。Python 297/297、JVM 1995/1995；独立 63 重放只 3 个目标事件的 `grace_slash` false→true（其余 60 份逐字节同）、ornament 35/35 full、总表 932/936；真 App `D053-QA190` 15/15 READY/SAVED、63/63 HTTP200、live=独立重放、开/重开第 1/28 页；保存 XML `<grace slash>` yes 29→32；reader 5/5；清理 success；冻结 83/83。
+> - **slice191 / AI-CAL-010（2026-12-27 15:30）**：原图复核改判 AI-CAL-004→AI-CAL-010，p002-T02 首列中间方块＝第二声部二分休止符（非符头），marking truth 改回 6；重评分 full 931/936、incomplete 1（p002-T02 assigned 7 vs expected 6）；新登记 D-117（回退 D-113 误回填 n064 + 识别 3 个 rest_half + AI-CAL-011 事件 truth 65→68）。证据见 `README §204`、`artifacts/after-slice191/`。
+> - **轮次说明**：slice187–189（D-111 / D-113 / D-114 QA PASS）缺本文件顶部快照，以 `README §195–§201` 为准；本轮起以 `README §203` 为准。
+> - **待办 / 待决**：全量复评前的 AI 校准事项——`p001-s01` visible-full 事件 truth 65 vs 预测 66（D-113 回填 n064 C4）；之后 QA 全量复评（事件级 12 字段 + marking + held-out 分项）。**待用户决定**：held-out lock 的 summary sha（AI-CAL-009 前）是否出 v2 记录校准后 truth 哈希（不阻塞）。既有 other_mark 4 missing、保存/显示缺口原样保留。
+> - **工作树**：HEAD `984d15593`（slice190 dev）＋本轮 QA 证据；README §203 / D-115 验收已由 lead 记账提交；证据见 `artifacts/after-slice190/`（含 `audit-qa/`）。**不要 revert/clean。**
+>
+> **历史状态（2026-12-27 11:09 +0800，slice186 D-112 below-staff 右手指法 i/m 完成；待独立 QA）**
 >
 > - **D-053 仍唯一 running、未验收。** slice185 `technique_text`（rank16）已独立 QA PASS；rank17/18 GUARD 复核维持全对（README §192）。本轮按 AI-CAL-003 / D-112 完成 slice186。
 > - **slice186 D-112（RFC-2026-024）**：source p004 / app p003 系统 2–4 的 68 条 below-staff 斜体右手指法 **i 34 + m 34** 漏检 + 同处 30 条 dynamic f/fff 误读。只改 `tools/local-pitch-detector/semantic_producer.py` 的像素判别：与 dynamic 共享 180 墨迹 below-staff 首过 → 行内并字按宽分 `i`/`m`（高 1.15..1.95 sp；i 0.60..1.35 sp，m 1.50..2.45 sp）→ **同一行 ≥2 对相邻 i→m（gap ≤0.35 sp）才确认指法行** → 该行上 dynamic 候选不计；`finger_right` 从同一个 combined（crop+context）图读确认行 glyph，沿用既有 voice-1 最近音符头 ≤0.69 sp / 次近差 ≥0.30 sp 绑定。**无契约/Score/schema/snapshot 变更**（仍 `f3019b92…f9da`），无 truth/权重/阈值/params/路线变更；未开始 #06。

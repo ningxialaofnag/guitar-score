@@ -9025,6 +9025,132 @@ class GraceSlashTests(unittest.TestCase):
         self.assertIsNone(event.get("grace_slash"))
 
 
+class GraceSlashResidualGateTests(unittest.TestCase):
+    """D-115 / RFC-2026-027: recover only the residual tip of an occluded slash."""
+
+    W = 200
+    H = 120
+    SPACING = 14
+    BBOX = (100, 56, 112, 66)
+
+    def _glyph(self, *, tip=(), stem=True, flag=True):
+        width, height = self.W, self.H
+        bx0, by0, bx1, by1 = self.BBOX
+        dark: set[tuple[int, int]] = set()
+        for line_y in range(20, height, self.SPACING):
+            for x in range(width):
+                dark.add((x, line_y)); dark.add((x, line_y + 1))
+        for y in range(by0, by1 + 1):
+            for x in range(bx0, bx1 + 1):
+                dark.add((x, y))
+        raw_rows: list[dict] = [raw("note_eighth", bx0, by0, bx1, by1, grace="acc")]
+        if stem:
+            for y in range(30, by0 + 1):
+                dark.add((bx1, y)); dark.add((bx1 - 1, y))
+        if flag:
+            for y in range(30, 44):
+                for x in range(bx1 + 2, bx1 + 9):
+                    if abs(x - (bx1 + 5)) + abs(y - 37) <= 5:
+                        dark.add((x, y))
+            raw_rows.append(raw("flag", bx1 + 2, 30, bx1 + 9, 44))
+        for x, y in tip:
+            dark.add((x, y))
+        return gray_png(width, height, dark), width, height, raw_rows
+
+    def _event(self, eid: str = "residual-1", grace: bool = True) -> dict:
+        bx0, by0, bx1, by1 = self.BBOX
+        return {
+            "id": eid, "kind": "note", "step": "C", "alter": 0, "octave": 5,
+            "duration": "0", "type": "eighth", "dots": 0, "rest": False,
+            "grace": grace, "voice": "1", "staff": 1, "onset": "0",
+            "tie": None, "slur": None, "tuplet": None, "notehead": None,
+            "finger_left": None, "finger_right": None, "tech": None,
+            "bbox": [bx0 / self.W, by0 / self.H, bx1 / self.W, by1 / self.H],
+            "confidence": 0.9,
+        }
+
+    def _classify(self, *, tip=(), stem=True, flag=True, grace=True, eid="residual-1"):
+        blob, width, height, raw_rows = self._glyph(tip=tip, stem=stem, flag=flag)
+        event = self._event(eid=eid, grace=grace)
+        measures = [{"number": 1, "events": [event]}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "residual-grace.png"
+            path.write_bytes(blob)
+            producer._annotate_grace_slash_fields(
+                measures, raw_rows, image_path=path,
+                width=float(width), height=float(height),
+            )
+        return event
+
+    def test_residual_tip_flips_slashed_grace_even_through_arbitrary_id(self):
+        # The tip sits 0.5-1.6 staff spaces past the notehead on the flag side.
+        event = self._classify(tip=[(103, 44), (104, 44), (103, 45), (104, 45)],
+                               eid="not-a-truth-id")
+        self.assertIs(True, event["grace_slash"])
+
+    def test_unslashed_grace_has_no_residual_and_stays_false(self):
+        self.assertIs(False, self._classify()["grace_slash"])
+
+    def test_horizontal_and_vertical_remnants_are_rejected(self):
+        # A two-pixel-high horizontal rule spans a full 0.75 staff space in one row.
+        self.assertIs(False, self._classify(
+            tip=[(x, y) for y in (44, 45) for x in range(98, 110)],
+        )["grace_slash"])
+        # A vertical stroke spans many rows but only one column.
+        self.assertIs(False, self._classify(
+            tip=[(104, y) for y in range(38, 49)],
+        )["grace_slash"])
+
+    def test_tip_must_stay_outside_the_stem_band_and_inside_the_band(self):
+        # Too close to the stem (within the excluded stem band).
+        self.assertIs(False, self._classify(
+            tip=[(110, 44), (111, 44), (110, 45), (111, 45)],
+        )["grace_slash"])
+        # Farther from the notehead than the 1.6-staff-space band.
+        self.assertIs(False, self._classify(
+            tip=[(103, 31), (104, 31), (103, 32), (104, 32)],
+        )["grace_slash"])
+
+    def test_residual_function_is_false_without_a_tip_or_outside_the_band(self):
+        from PIL import Image
+
+        for tip, expected in (
+            ((), False),
+            ([(103, 44), (104, 44), (103, 45), (104, 45)], True),
+            ([(103, 31), (104, 31), (103, 32), (104, 32)], False),
+        ):
+            blob, width, height, raw_rows = self._glyph(tip=tip)
+            event = self._event(eid="residual-direct")
+            raw_boxes, accid_boxes = producer._grace_slash_raw_boxes(raw_rows, 1.0)
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "grace.png"
+                path.write_bytes(blob)
+                with Image.open(path) as opened:
+                    pixels = opened.convert("L").tobytes()
+            self.assertIs(expected, producer._grace_slash_residual_evidence(
+                event, raw_boxes, accid_boxes, pixels, width, height,
+            ))
+
+    def test_residual_gate_is_only_consulted_when_primary_is_false(self):
+        event = self._event(eid="residual-2")
+        with mock.patch.object(
+            producer, "_grace_slash_evidence", return_value=True,
+        ):
+            with mock.patch.object(
+                producer, "_grace_slash_residual_evidence",
+            ) as residual:
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "grace.png"
+                    blob, width, height, raw_rows = self._glyph()
+                    path.write_bytes(blob)
+                    producer._annotate_grace_slash_fields(
+                        [{"number": 1, "events": [event]}], raw_rows,
+                        image_path=path, width=float(width), height=float(height),
+                    )
+                residual.assert_not_called()
+        self.assertIs(True, event["grace_slash"])
+
+
 class DynamicFieldTests(unittest.TestCase):
     """RFC-2026-013: printed dynamics come from normalized-crop pixel geometry."""
 
@@ -9653,330 +9779,371 @@ class BelowStaffAccentTests(unittest.TestCase):
         self.assertEqual(1, len(extra))
         self.assertEqual("ambiguous", extra[0]["kind"])
 
-
-class IntermediateBlockChordMemberTests(unittest.TestCase):
-    """RFC-2026-026 / D-113: square chord notehead dropped as intermediate block."""
+class Voice2LedgerHalfRestTests(unittest.TestCase):
+    """RFC-2026-028 / D-117, extended by AI-CAL-013 (slice192): a flat solid
+    ledger-line block overlapping an onset-0 chord is a voice-2 half rest
+    unless a note already sits at the same written staff position."""
 
     W = 400
     H = 160
     STAFF_TOP = 30.0
-    STAFF_BOTTOM = 90.0  # spacing = 15 px
-    COLUMN_X = (90.0, 150.0, 210.0)
-    ONSETS = ("0", "1/6", "1/3")
-    UPPER_Y = 82.5   # F4 step +1
-    MIDDLE_Y = 105.0  # C4 step -2
-    LOWER_Y = 120.0  # A3 step -4
+    STAFF_BOTTOM = 90.0   # spacing = 15 px
+    BLOCK_CX = 261.0
+    BLOCK_TOP = 94
+    BLOCK_BOTTOM = 103
+    CORE_LEFT = 253
+    CORE_RIGHT = 268      # 16 px strong-ink core
+    FRINGE = 3            # 22 px light-ink run
+    CLEF = {"sign": "G", "line": 2, "octave_change": 0}
 
-    def _event(self, eid, cx, cy, step, octave, onset, *, bracket=True):
+    def _note(self, eid, cx, cy, *, voice="1", kind="note", step="E",
+              octave=4, type_="16th", duration="1/4", onset="0"):
         return {
-            "id": eid, "kind": "note", "step": step, "alter": 0,
-            "octave": octave, "duration": "1/6", "type": "16th", "dots": 0,
-            "rest": False, "grace": False, "voice": "1", "staff": 1,
-            "onset": onset, "tie": None, "slur": None,
-            "tuplet": {"actual": 3, "normal": 2, "bracket": bracket},
+            "id": eid, "kind": kind, "step": step if kind == "note" else None,
+            "alter": 0 if kind == "note" else None,
+            "octave": octave if kind == "note" else None,
+            "duration": duration, "type": type_, "dots": 0,
+            "rest": kind == "rest", "grace": False, "voice": voice, "staff": 1,
+            "onset": onset, "tie": None, "slur": None, "tuplet": None,
             "notehead": None, "finger_left": None, "finger_right": None,
             "tech": None,
             "bbox": [
-                (cx - 10) / self.W, (cy - 8) / self.H,
-                (cx + 10) / self.W, (cy + 8) / self.H,
+                (cx - 8) / self.W, (cy - 8) / self.H,
+                (cx + 8) / self.W, (cy + 8) / self.H,
             ],
             "confidence": 0.99,
         }
 
-    def _events(self, *, bracket=True, columns=None):
-        columns = self.COLUMN_X if columns is None else columns
-        events = []
-        index = 0
-        for column, cx in enumerate(columns):
-            onset = self.ONSETS[column]
-            index += 1
-            events.append(self._event(
-                f"n{index:03d}", cx, self.UPPER_Y, "F", 4, onset,
-                bracket=bracket,
+    def _measures(self, *, with_voice2_half=True, with_chord=True):
+        m0_events = []
+        if with_voice2_half:
+            m0_events.append(self._note(
+                "n001", 60.0, 60.0, voice="2", step="A", octave=3,
+                type_="half", duration="2",
             ))
-            index += 1
-            events.append(self._event(
-                f"n{index:03d}", cx, self.LOWER_Y, "A", 3, onset,
-                bracket=bracket,
+        for index in range(1, 4):
+            m0_events.append(self._note(
+                f"r{index:03d}", 20.0 + 20.0 * index, 80.0,
+                kind="rest", step=None, octave=None, type_="16th",
+                duration="1/4",
             ))
-        return events
+        m1_events = []
+        if with_chord:
+            m1_events.append(self._note("n002", self.BLOCK_CX, 70.0))
+            m1_events.append(self._note("n003", self.BLOCK_CX, 120.0))
+        return [
+            {"number": 1, "events": m0_events, "warnings": []},
+            {"number": 2, "events": m1_events, "warnings": []},
+        ]
 
-    def _raw(self, cls, box, conf, staff_position, voice="1"):
-        return {
-            "cls": cls, "conf": conf, "xyxy": list(box),
-            "attrs": {
-                "staff_position": str(staff_position), "voice_slot": voice,
-                "dots": "<na>", "grace": "<na>",
-            },
-        }
-
-    def _head_rows(self, cx, cy, staff_position, *, conf=0.99):
-        box = (cx - 10.9, cy - 7.95, cx + 10.9, cy + 7.95)
-        return [self._raw("note_16th", box, conf, staff_position)]
-
-    def _block_box(self, cx=90.0, cy=105.0):
-        return (cx - 9.435, cy - 6.55, cx + 9.435, cy + 6.55)
-
-    def _block_raw(self, *, cx=90.0, cy=105.0, cls="note_16th", conf=0.732,
-                   staff_position=-6):
-        return self._raw(
-            cls, self._block_box(cx, cy), conf, staff_position, voice="2",
-        )
-
-    def _hi_block_raw(self, *, cx=90.0, cy=105.0, conf=0.334):
-        return self._raw(
-            "note_16th",
-            (cx - 7.5, cy - 5.5, cx + 7.5, cy + 5.5),
-            conf, -7,
-        )
-
-    def _dark_block(self, dark, *, cx=90.0, cy=105.0, width=16):
-        x0 = int(round(cx - 9.435))
-        x1 = int(round(cx + 9.435))
-        y0 = int(round(cy - 6.55))
-        y1 = int(round(cy + 6.55))
-        for y in range(y0, y1):
-            for x in range(x0 + 1, x0 + 1 + width):
+    def _block_pixels(self, cx=BLOCK_CX, rows=(BLOCK_TOP, BLOCK_BOTTOM),
+                      core_width=16, fringe=FRINGE):
+        dark = set()
+        gray_values = {}
+        x0 = int(round(cx - core_width / 2.0))
+        for y in range(rows[0], rows[1] + 1):
+            for x in range(x0, x0 + core_width):
                 dark.add((x, y))
+            for x in range(x0 - fringe, x0):
+                gray_values[(x, y)] = 180
+            for x in range(x0 + core_width, x0 + core_width + fringe):
+                gray_values[(x, y)] = 180
+        return dark, gray_values
 
-    def _run(self, measures, raw_rows, raw_hi_rows, dark, *, key_fifths=0):
+    def _draw(self, dark, gray_values, *, ledger=True, ledger_span=(240, 282)):
+        if ledger:
+            for y in (104, 105):
+                for x in range(ledger_span[0], ledger_span[1] + 1):
+                    dark.add((x, y))
+        return gray_values
+
+    def _run(self, measures, measure_boxes, *, image=True, dark=None,
+             gray_values=None, raw_rows=None):
+        if dark is None:
+            dark, gray_values = self._block_pixels()
+        if gray_values is None:
+            gray_values = {}
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "intermediate-block.png"
-            path.write_bytes(gray_png(self.W, self.H, dark))
-            return producer._recover_intermediate_block_chord_members(
-                measures, raw_rows, raw_hi_rows,
-                image_path=path, width=float(self.W), height=float(self.H),
+            path = Path(tmp) / "voice2-ledger-rest.png"
+            if image:
+                path.write_bytes(gray_png(self.W, self.H, dark, gray_values))
+            return producer._recover_voice2_ledger_half_rests(
+                measures, measure_boxes, raw_rows or [],
+                image_path=path if image else None,
+                width=float(self.W), height=float(self.H),
                 staff_top=self.STAFF_TOP, staff_bottom=self.STAFF_BOTTOM,
-                key_signature={"fifths": key_fifths, "mode": None},
+                clef=self.CLEF,
             )
 
-    def _base_raw_rows(self):
-        rows = []
-        for cx in self.COLUMN_X:
-            rows.extend(self._head_rows(cx, self.UPPER_Y, -3))
-            rows.extend(self._head_rows(cx, self.LOWER_Y, -8))
-        return rows
+    def _boxes(self):
+        return [[0.0, 0.0, 150.0, float(self.H)],
+                [150.0, 0.0, float(self.W), float(self.H)]]
 
-    def _base_hi_rows(self):
-        rows = []
-        for cx in self.COLUMN_X:
-            rows.extend(self._head_rows(cx, self.UPPER_Y, -3, conf=0.8))
-            rows.extend(self._head_rows(cx, self.LOWER_Y, -8, conf=0.8))
-        return rows
-
-    def test_middle_square_head_is_recovered_and_triplet_group_completes(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [self._block_raw()]
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual({0}, recovered)
-        self.assertEqual(7, len(events))
-        self.assertEqual(7, sum(
-            1 for e in events if isinstance(e.get("tuplet"), dict)
-        ))
-        middle = [e for e in events if e["step"] == "C"][0]
-        self.assertEqual(4, middle["octave"])
-        self.assertEqual(0, middle["alter"])
-        self.assertEqual("0", middle["onset"])
-        self.assertEqual("1/6", middle["duration"])
-        self.assertEqual("16th", middle["type"])
-        self.assertEqual("1", middle["voice"])
-        self.assertEqual({"actual": 3, "normal": 2, "bracket": True},
-                         middle["tuplet"])
-        self.assertIsNone(middle["tie"])
-        self.assertIsNone(middle["slur"])
-        self.assertIsNone(middle["notehead"])
-        self.assertIsNone(middle["finger_left"])
-        self.assertIsNone(middle["finger_right"])
-        self.assertIsNone(middle["tech"])
-        self.assertNotIn("articulations", middle)
-        self.assertEqual(0.732, middle["confidence"])
+    def test_flat_ledger_block_projects_voice2_half_rest(self):
+        measures = self._measures()
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual({1}, recovered)
+        self.assertEqual(3, len(measures[1]["events"]))
+        rest = [e for e in measures[1]["events"] if e["id"] == "r004"][0]
+        self.assertEqual("half", rest["type"])
+        self.assertEqual("rest", rest["kind"])
+        self.assertEqual("2", rest["duration"])
+        self.assertEqual(0, rest["dots"])
+        self.assertEqual("0", rest["onset"])
+        self.assertEqual("2", rest["voice"])
+        self.assertIs(True, rest["rest"])
+        self.assertIs(False, rest["grace"])
+        self.assertIsNone(rest["tuplet"])
+        self.assertIsNone(rest["step"])
+        self.assertIsNone(rest["alter"])
+        self.assertIsNone(rest["octave"])
+        self.assertEqual("r004", rest["id"])
+        self.assertTrue(0.0 <= rest["confidence"] <= 1.0)
         self.assertAlmostEqual(
-            (self._block_box()[0] / self.W), middle["bbox"][0], places=5,
+            self.CORE_LEFT - self.FRINGE, rest["bbox"][0] * self.W, places=3,
         )
-        self.assertEqual(producer.INTERMEDIATE_BLOCK_CHORD_MEMBER_WARNING,
-                         measure["warnings"][-1])
-        ids = [e["id"] for e in events]
-        self.assertEqual(len(set(ids)), len(ids))
-        self.assertEqual(1, len([e for e in events if e["id"] == "n007"]))
-        ordered_at_zero = [
-            e["id"] for e in events if e["onset"] == "0"
-        ]
-        self.assertEqual(["n001", "n007", "n002"], ordered_at_zero)
-
-    def test_plain_two_note_chord_is_not_changed(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        raw_rows = self._base_raw_rows()
-        raw_hi = self._base_hi_rows()
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(6, len(events))
-        self.assertEqual([], measure["warnings"])
-
-    def test_existing_event_at_middle_position_fails_closed(self):
-        events = self._events()
-        events.append(self._event(
-            "n007", self.COLUMN_X[0], self.MIDDLE_Y, "C", 4, "0",
+        self.assertAlmostEqual(
+            self.BLOCK_TOP, rest["bbox"][1] * self.H, places=3,
+        )
+        self.assertAlmostEqual(
+            self.BLOCK_BOTTOM + 1, rest["bbox"][3] * self.H, places=3,
+        )
+        self.assertIn(producer.VOICE2_LEDGER_HALF_REST_WARNING,
+                      measures[1]["warnings"])
+        self.assertEqual(1, measures[1]["warnings"].count(
+            producer.VOICE2_LEDGER_HALF_REST_WARNING,
         ))
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [self._block_raw()]
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(7, len(events))
-        self.assertEqual([], measure["warnings"])
+        # At onset 0 the events stay vertically ordered with the rest between
+        # the two chord notes.
+        self.assertEqual(["n002", "r004", "n003"], [
+            e["id"] for e in measures[1]["events"] if e["onset"] == "0"
+        ])
 
-    def test_two_competing_block_rows_in_one_column_fail_closed(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        second = self._raw(
-            "note_16th",
-            (80.75, 98.6, 99.25, 111.4), 0.70, -6, voice="2",
-        )
-        raw_rows = (
-            self._base_raw_rows()
-            + [self._block_raw(), second]
-        )
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(6, len(events))
-        self.assertEqual([], measure["warnings"])
-
-    def test_rest_half_lookalike_is_not_claimed(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [self._block_raw(cls="rest_half")]
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(6, len(events))
-
-    def test_highres_corroboration_is_required(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [self._block_raw()]
-        raw_hi = self._base_hi_rows()  # no raw-hi note row at the block
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(6, len(events))
-
-    def test_unbracketed_tuplet_is_not_claimed(self):
-        events = self._events(bracket=False)
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [self._block_raw()]
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(6, len(events))
-
-    def test_only_two_onset_columns_of_a_tuplet_do_not_claim(self):
-        events = self._events(columns=self.COLUMN_X[:2])
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = []
-        for cx in self.COLUMN_X[:2]:
-            raw_rows.extend(self._head_rows(cx, self.UPPER_Y, -3))
-            raw_rows.extend(self._head_rows(cx, self.LOWER_Y, -8))
-        raw_rows.append(self._block_raw())
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(4, len(events))
-
-    def test_low_detector_confidence_block_is_not_claimed(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [
-            self._block_raw(conf=0.49),
+    def test_notehead_at_the_block_staff_position_fails_closed(self):
+        # A chord member already written at D4 is a notehead, not a rest: the
+        # oval head of a normal D4 note has the same ledger-space footprint.
+        measures = self._measures()
+        measures[1]["events"] = [
+            self._note("n002", self.BLOCK_CX, 70.0, step="D", octave=4),
+            self._note("n003", self.BLOCK_CX, 120.0, step="A", octave=3),
         ]
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
         self.assertEqual(set(), recovered)
-        self.assertEqual(6, len(events))
+        self.assertEqual(2, len(measures[1]["events"]))
 
-    def test_staff_position_token_must_agree_with_the_staff_grid(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [
-            self._block_raw(staff_position=-5),
+    def test_chord_not_at_onset_zero_fails_closed(self):
+        measures = self._measures()
+        for event in measures[1]["events"]:
+            event["onset"] = "1/4"
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+
+    def test_chord_only_has_to_overlap_the_block_x_range(self):
+        # Two adjacent A3 noteheads (indented by 7 px from the block centre)
+        # still form the onset-0 chord column the block sits on.
+        measures = self._measures()
+        measures[1]["events"] = [
+            self._note("n002", self.BLOCK_CX - 7.0, 70.0, step="C",
+                       octave=4),
+            self._note("n003", self.BLOCK_CX + 7.0, 120.0, step="A",
+                       octave=3),
         ]
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(6, len(events))
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual({1}, recovered)
 
-    def test_adjacent_accidental_glyph_fails_closed(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        accidental = self._raw(
-            "accid_sharp", (78.0, 99.0, 86.0, 111.0), 0.9, -6, voice="1",
-        )
-        raw_rows = (
-            self._base_raw_rows()
-            + [self._block_raw(), accidental]
-        )
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual(set(), recovered)
-        self.assertEqual(6, len(events))
+    def test_overlapping_raw_rest_row_does_not_veto_the_block(self):
+        # The detector's own ambiguous rest_half row may exist (it was
+        # suppressed downstream for a stemmed square); the pixel block, the
+        # onset-0 chord and the absence of a same-staff-position note decide.
+        measures = self._measures()
+        raw_rows = [{
+            "cls": "rest_half", "conf": 0.689,
+            "xyxy": [250.0, 94.0, 272.0, 104.0],
+            "attrs": {"voice_slot": "2"},
+            "attr_p": {"voice_slot": 0.94},
+        }]
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values, raw_rows=raw_rows)
+        self.assertEqual({1}, recovered)
 
-    def test_arbitrary_ids_and_column_are_recovered_without_truth_lookup(self):
-        events = self._events()
-        for index, item in enumerate(events):
-            item["id"] = f"arbitrary-{index}"
-        measure = {"number": 99, "events": events, "warnings": []}
+    def test_voice2_half_note_precedent_is_not_required(self):
+        # AI-CAL-013: the pixel + chord-column evidence alone decides the
+        # rest; the line no longer needs an independent voice-2 half note.
+        measures = self._measures(with_voice2_half=False)
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual({1}, recovered)
+        self.assertEqual(3, len(measures[1]["events"]))
+
+    def test_voice2_quarter_precedent_does_not_change_the_block_gate(self):
+        measures = self._measures()
+        measures[0]["events"][0]["type"] = "quarter"
+        measures[0]["events"][0]["duration"] = "1"
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual({1}, recovered)
+        self.assertEqual(3, len(measures[1]["events"]))
+
+    def test_measure_with_existing_voice2_event_fails_closed(self):
+        measures = self._measures()
+        measures[1]["events"].append(self._note(
+            "r010", 200.0, 80.0, kind="rest", step=None, octave=None,
+            type_="eighth", duration="1/2", voice="2", onset="0",
+        ))
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+        self.assertEqual(3, len(measures[1]["events"]))
+
+    def test_missing_ledger_line_fails_closed(self):
+        measures = self._measures()
+        dark, gray_values = self._block_pixels()
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+        self.assertEqual(2, len(measures[1]["events"]))
+
+    def test_short_ledger_line_extension_fails_closed(self):
+        measures = self._measures()
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values, ledger_span=(249, 274))
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+
+    def test_tapered_notehead_shaped_core_fails_closed(self):
+        measures = self._measures()
         dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [self._block_raw()]
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        recovered = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual({0}, recovered)
-        self.assertEqual(7, len(events))
-        added = [
-            e for e in events
-            if e["id"] not in {f"arbitrary-{i}" for i in range(6)}
-        ]
+        gray_values = {}
+        # A round-ish head: the strong-ink core tapers instead of staying flat.
+        widths = [8, 11, 14, 16, 18, 18, 16, 12, 8, 5]
+        for offset, width in enumerate(widths):
+            y = self.BLOCK_TOP + offset
+            x0 = int(round(self.BLOCK_CX - width / 2.0))
+            for x in range(x0, x0 + width):
+                dark.add((x, y))
+            for x in range(x0 - 2, x0):
+                gray_values[(x, y)] = 180
+            for x in range(x0 + width, x0 + width + 2):
+                gray_values[(x, y)] = 180
+        for y in (104, 105):
+            for x in range(240, 283):
+                dark.add((x, y))
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+
+    def test_single_note_column_fails_closed(self):
+        measures = self._measures()
+        measures[1]["events"] = measures[1]["events"][:1]
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+
+    def test_misaligned_block_fails_closed(self):
+        measures = self._measures()
+        dark, gray_values = self._block_pixels(cx=310.0)
+        self._draw(dark, gray_values, ledger_span=(289, 331))
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+
+    def test_overlapping_existing_rest_fails_closed(self):
+        measures = self._measures()
+        measures[1]["events"].append(self._note(
+            "r010", self.BLOCK_CX, 100.0, kind="rest", step=None, octave=None,
+            type_="quarter", duration="1", voice="1", onset="0",
+        ))
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+
+    def test_two_blocks_in_one_measure_fail_closed(self):
+        measures = self._measures()
+        # A second chord column so both blocks have independent chord context.
+        measures[1]["events"].extend([
+            self._note("n010", 320.0, 70.0),
+            self._note("n011", 320.0, 120.0),
+        ])
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        extra_dark, extra_gray = self._block_pixels(cx=320.0)
+        dark |= extra_dark
+        gray_values.update(extra_gray)
+        for y in (104, 105):
+            for x in range(299, 341):
+                dark.add((x, y))
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual(set(), recovered)
+        self.assertEqual(4, len(measures[1]["events"]))
+
+    def test_missing_staff_or_image_fails_closed(self):
+        measures = self._measures()
+        self.assertEqual(set(), self._run(measures, self._boxes(), image=False))
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "voice2-ledger-rest.png"
+            path.write_bytes(gray_png(self.W, self.H, dark, gray_values))
+            self.assertEqual(set(), producer._recover_voice2_ledger_half_rests(
+                measures, self._boxes(), [],
+                image_path=path, width=float(self.W), height=float(self.H),
+                staff_top=None, staff_bottom=self.STAFF_BOTTOM,
+                clef=self.CLEF,
+            ))
+
+    def test_arbitrary_ids_are_projected_without_truth_lookup(self):
+        measures = self._measures()
+        for measure in measures:
+            for index, event in enumerate(measure["events"]):
+                event["id"] = f"not-a-truth-id-{index}"
+            measure["number"] = 99
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        recovered = self._run(measures, self._boxes(), dark=dark,
+                              gray_values=gray_values)
+        self.assertEqual({1}, recovered)
+        added = [e for e in measures[1]["events"] if e["id"].startswith("r")]
         self.assertEqual(1, len(added))
-        self.assertEqual("C", added[0]["step"])
+        self.assertEqual("r001", added[0]["id"])
         self.assertNotIn("p001", added[0]["id"])
 
-    def test_recovery_is_idempotent(self):
-        events = self._events()
-        measure = {"number": 4, "events": events, "warnings": []}
-        dark = set()
-        self._dark_block(dark)
-        raw_rows = self._base_raw_rows() + [self._block_raw()]
-        raw_hi = self._base_hi_rows() + [self._hi_block_raw()]
-        first = self._run([measure], raw_rows, raw_hi, dark)
-        second = self._run([measure], raw_rows, raw_hi, dark)
-        self.assertEqual({0}, first)
+    def test_projection_is_idempotent(self):
+        measures = self._measures()
+        dark, gray_values = self._block_pixels()
+        self._draw(dark, gray_values)
+        first = self._run(measures, self._boxes(), dark=dark,
+                          gray_values=gray_values)
+        second = self._run(measures, self._boxes(), dark=dark,
+                           gray_values=gray_values)
+        self.assertEqual({1}, first)
         self.assertEqual(set(), second)
-        self.assertEqual(7, len(events))
-        self.assertEqual(
-            1, measure["warnings"].count(
-                producer.INTERMEDIATE_BLOCK_CHORD_MEMBER_WARNING,
-            ),
-        )
+        self.assertEqual(3, len(measures[1]["events"]))
+        self.assertEqual(1, measures[1]["warnings"].count(
+            producer.VOICE2_LEDGER_HALF_REST_WARNING,
+        ))
