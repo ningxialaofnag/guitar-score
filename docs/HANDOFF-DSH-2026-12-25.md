@@ -1,11 +1,28 @@
 # 新会话接手说明（2026-12-25）
 
-> **最新状态（2026-12-27 18:20 +0800，D-053 全量复评 R232（truth 3377 分母）完成：事件级 3377/3377 全 12 字段、标记级 932/936、held-out 493/493 + 125/125；新 P0/P1/P2=0）**
+> **最新状态（2026-12-27 19:35 +0800，D-053 全量复评 R233（truth 3377 + marking 936）完成：事件级 3377/3377、标记级 936/936（100.0000%）、held-out 493/493 + 125/125；新 P0/P1/P2=0）**
+>
+> - **全量复评读数（R233）**：HEAD `118a3b9ec`；source `ba164cdc…8afd`、release `101bbdda…2e6f`（50,986,976 B）；预测 = slice193 QA 独立重放 `after-slice193/audit-qa/replay63`；**事件级 3377/3377 full**（visible-full 3204、p000 173；note 3302、rest 75；missing/extra/mismatch 0）；**标记级 936/936 full（100.0000%）**、identity 936、missing/incomplete/wrong/extra 0、other_mark 32/32（28→32）；held-out 493/493 + 125/125；train 2884/2884 + 811/811；相对 R232 仅 4 系统各 +1 完整 descending glissando（events +0，其余 59 系统 line_result_json 逐字节同）；observations 41→45、glissando 29→33、uncertainties 307/warnings 1164 不变。
+> - **已闭环**：D-119 4 条 other_mark 保守 FN 全补回（slice193 QA PASS）→ 标记级 936/936（100%）。D-118 / AI-CAL-013 21 个 voice2 half rest 已在 R232 闭环。
+> - **仍挂**：**D-120**（uint8 mask no-op，已登记未修；需单独立项重评全 other_mark，不可直接改 bool）；保存/显示既有缺口（barline/slur/tie 等）；HELDOUT-LOCK summary sha 锁时值（是否出 v2 待用户决定，不阻塞）；D-116 速度独立；12 字段不含 tie/slur 语义。
+> - **下一轮**：按台账处理 **D-120** 与保存/显示既有缺口。D-053 仍唯一 running、未验收。
+> - 详细：`README §216`、`artifacts/after-slice193/audit-qa/full-reeval/FULL-REEVAL-REPORT.md`。
+>
+> **历史状态（2026-12-27 19:30 +0800，slice193 / D-119 独立 QA PASS（open P0/P1/P2=0；6 INFO）→ 标记 936/936 full（other_mark 32/32）、事件级 3377/3377；新登记 D-120）**
+>
+> - **D-053 仍唯一 running、未验收。** slice193 / D-119：`detect_glissando_observations` 新增 `_centre_chord_support`（旧几何门失败时中心弦墨点采样回退）补回 4 条 other_mark 保守 FN（p005-T55、p006-T04、p015-T09、p015-T29，全 train）。
+> - **QA 独立读数**：source `ba164cdc…8afd`、release `101bbdda…2e6f`（50,986,976 B）；Python 304/304、lock 2/2、JVM 1995/1995、validate_schemas 5 OK；独立 63 重放 63/63、只 4 系统 +1 glissando complete、59 份逐字节同、events 不变 3377；事件级 3377/3377 full；**标记级 936/936 full（100%）**、identity 936、missing/incomplete/wrong/extra 0、other_mark 32/32；held-out 493/493 + 125/125；train 2884/2884 + 811/811；真 App `D053-QA193` 15/15 READY/SAVED、63/63 HTTP200、live=重放、重开第 1/28 页；真实保存 4 新 glissando（+8 标签），页级+整本 28→32 标记；清理 success；冻结 144/144。
+> - **新登记 D-120**（未修）：`detect_glissando_observations` 的竖/横线去除 `mask[ext]=0` 是 uint8 花式索引 no-op（只清第 0/1 行）；改 bool 后 63 重跑 11 系统变、丢 13 条既有 glissando → 只登记不修；当前 R233 未触碰。
+> - **INFO 6 项 lead 裁定非产品缺陷**：QA193-INFO-01…06 见 README §215。
+> - **仍挂**：D-120（已登记未修）；保存/显示既有缺口（barline/slur/tie 等）；HELDOUT-LOCK summary sha 锁时值（是否 v2 待用户决定）；D-116 速度独立；12 字段不含 tie/slur 语义。
+> - **下一轮**：R233 全量复评（truth 3377 + marking 936，qa-full 只读）→ 之后按台账处理 D-120（需单独立项重评全 other_mark）与保存/显示既有缺口。详见 `README §215`、`artifacts/after-slice193/audit-qa/QA-REPORT-slice193.md`。
+>
+> **历史状态（2026-12-27 18:20 +0800，D-053 全量复评 R232（truth 3377 分母）完成：事件级 3377/3377 全 12 字段、标记级 932/936、held-out 493/493 + 125/125；新 P0/P1/P2=0）**
 >
 > - **全量复评读数（R232 / truth 3377）**：HEAD `9255bbe01`；source `ebb9b1c6…91d5`、release `cb048dde…7b51`（50,986,976 B）；预测 = slice192 QA 独立重放 `after-slice192/audit-qa/replay63`；**事件级 3377/3377 full**（visible-full 3204、p000 173；note 3302、rest 75；missing/extra/mismatch 0）；**标记级 932/936（99.5726%）**、missing 4（全 other_mark：p005-T55、p006-T04、p015-T09、p015-T29）、incomplete 0、wrong 0、extra 0；**held-out 493/493 + 125/125**；train 2884/2884 + 807/811；相对 R230 仅 +18 voice2 half rest（8 train 系统），其余 55 系统与 12 字段无变化。
 > - **已闭环**：D-118 / AI-CAL-013 的 21 个 voice2 half rest 全认（slice192 QA PASS），全量复评按 3377 分母通过；excluded_square_glyphs 21 条全部计入、unresolved 0。
 > - **仍挂**：HELDOUT-LOCK summary sha 锁时值（是否出 v2 待用户决定，不阻塞）；other_mark 4 missing（全 train）；保存/显示缺口；12 字段不含 tie/slur 语义；D-116 速度独立。
-> - **下一轮**：other_mark 4 missing（p005-T55、p006-T04、p015-T09、p015-T29，全 train）；再接保存/显示既有缺口。D-053 仍唯一 running、未验收。
+> - **下一轮**：**D-119**（other_mark 4 missing：p005-T55、p006-T04、p015-T09、p015-T29，全 train；已登记，待 slice193 dev 只读 probe→修）→ 独立 QA → 全量复评；再接保存/显示既有缺口。D-053 仍唯一 running、未验收。
 > - 详细：`README §213`、`artifacts/after-slice192/audit-qa/full-reeval/FULL-REEVAL-REPORT.md`。
 >
 > **历史状态（2026-12-27 18:05 +0800，slice192 / D-118 独立 QA PASS（open P0/P1/P2=0；4 INFO lead 裁定非缺陷）→ 下一轮按 truth 3377 全量复评）**

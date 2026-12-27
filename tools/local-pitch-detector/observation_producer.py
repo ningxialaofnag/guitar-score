@@ -263,6 +263,62 @@ def _sagitta(pts: Any, mean: Any, v: Any) -> float:
         return 99.0
 
 
+
+def _centre_chord_support(
+    mask: Any,
+    left_box: tuple[float, float, float, float],
+    right_box: tuple[float, float, float, float],
+    spacing: float,
+) -> float | None:
+    """Return the chord slope when ink fills the straight chord in the gap.
+
+    Short printed slide strokes are often cut by the notehead masks into a
+    small remnant whose principal-line slope and sagitta are biased by the
+    leftover glyph and ledger pixels.  A printed glissando runs from one
+    notehead centre to the next, so its straight centre-to-centre chord is
+    inked all over the gap between the two boxes.  A bowed slur/tie leaves that
+    chord empty and a horizontal rule (ledger line/beam) crosses it only
+    partly.  Pure pixel geometry; returns None on any ambiguity.  ``mask`` is
+    the already-cleaned 0/1 ink mask.
+    """
+    import numpy as np
+
+    lx, ly = (left_box[0] + left_box[2]) / 2.0, (left_box[1] + left_box[3]) / 2.0
+    rx, ry = (right_box[0] + right_box[2]) / 2.0, (right_box[1] + right_box[3]) / 2.0
+    dx, dy = rx - lx, ry - ly
+    if abs(dx) < 1e-6:
+        return None
+    slope = dy / dx
+    if abs(slope) < 0.10 or abs(slope) > 2.3:
+        return None
+    sample_count = max(2, int(abs(dx) * 2))
+    samples: list[tuple[float, float]] = []
+    for i in range(sample_count + 1):
+        t = i / sample_count
+        x = lx + dx * t
+        y = ly + dy * t
+        if (left_box[0] - 1.0 <= x <= left_box[2] + 1.0
+                and left_box[1] - 1.0 <= y <= left_box[3] + 1.0):
+            continue
+        if (right_box[0] - 1.0 <= x <= right_box[2] + 1.0
+                and right_box[1] - 1.0 <= y <= right_box[3] + 1.0):
+            continue
+        samples.append((x, y))
+    if len(samples) < 6:
+        return None
+    ink_y, ink_x = np.where(mask > 0)
+    if len(ink_x) == 0:
+        return None
+    radius = max(1.0, 0.07 * spacing)
+    radius_sq = radius * radius
+    hits = 0
+    for x, y in samples:
+        if ((ink_x - x) ** 2 + (ink_y - y) ** 2).min() <= radius_sq:
+            hits += 1
+    if hits / len(samples) < 0.60:
+        return None
+    return slope
+
 def detect_glissando_observations(
     line_result: dict[str, Any],
     image_path: Path,
@@ -452,30 +508,31 @@ def detect_glissando_observations(
         slope = frag["slope"]
         length = horiz * math.sqrt(1.0 + slope * slope)
         thick = area / max(length, 1.0)
+        geometry_ok = True
         if horiz < 0.30 * spacing or abs(slope) > 2.3:
-            continue
+            geometry_ok = False
         if abs(slope) < 0.10:
-            continue
+            geometry_ok = False
         if horiz < 1.2 * spacing and abs(slope) < 0.45:
-            continue
+            geometry_ok = False
         if horiz < 2.2 * spacing and abs(slope) < 0.18:
-            continue
+            geometry_ok = False
         if thick / spacing < 0.05 or thick / spacing > 0.40:
-            continue
+            geometry_ok = False
         if frag["rms"] > 2.4 or frag["sag"] > 2.5:
-            continue
+            geometry_ok = False
         cx = (frag["x0"] + frag["x1"]) / 2.0
         cy = (frag["y0"] + frag["y1"]) / 2.0
         xl = frag["x0"]
         yl = cy + slope * (xl - cx)
         xr = frag["x1"]
         yr = cy + slope * (xr - cx)
-        def nearest(px: float, py: float) -> tuple[float, str, float, bool] | None:
-            best_target: tuple[float, str, float, bool] | None = None
+        def nearest(px: float, py: float) -> tuple[float, str, float, bool, tuple[float, float, float, float]] | None:
+            best_target: tuple[float, str, float, bool, tuple[float, float, float, float]] | None = None
             for x0, y0, x1, y1, eid, is_grace, slash in note_targets:
                 d = distance_to_box(px, py, (x0, y0, x1, y1))
                 if best_target is None or d < best_target[0]:
-                    best_target = (d, eid, (x0 + x1) / 2.0, is_grace)
+                    best_target = (d, eid, (x0 + x1) / 2.0, is_grace, (x0, y0, x1, y1))
             return best_target
         left = nearest(xl, yl)
         right = nearest(xr, yr)
@@ -510,6 +567,20 @@ def detect_glissando_observations(
             event_ids = [right[1]]
         if attachment is None:
             continue
+        if not geometry_ok:
+            # A fragment cut short by the notehead masks is still a straight
+            # printed slide when the ink fills the centre-to-centre chord
+            # between the two attached noteheads over the whole gap.  Accept
+            # only that complete two-notehead case and take its slope from the
+            # chord (the remnant's own principal fit is mask-biased).
+            if attachment != "complete":
+                continue
+            if thick / spacing < 0.05 or thick / spacing > 0.40:
+                continue
+            chord_slope = _centre_chord_support(mask, left[4], right[4], spacing)
+            if chord_slope is None:
+                continue
+            slope = chord_slope
         box = [
             round(frag["x0"] / image_width, 6), round(frag["y0"] / image_height, 6),
             round(frag["x1"] / image_width, 6), round(frag["y1"] / image_height, 6),

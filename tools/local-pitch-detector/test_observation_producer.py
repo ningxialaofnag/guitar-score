@@ -228,6 +228,73 @@ class GlissandoObservationTests(unittest.TestCase):
         self.assertEqual(gliss2[0]["event_ids"], ["n001"])
         self.assertEqual(len(found2["uncertainties"]), 1)
 
+    def test_pixel_detector_recovers_short_slide_cut_by_notehead_masks_via_centre_chord(self):
+        try:
+            import cv2
+            import numpy as np
+        except ImportError:
+            self.skipTest("cv2/numpy unavailable")
+        width, height, spacing = 600, 140, 14.0
+        image = np.full((height, width), 255, np.uint8)
+        for row in (30, 44, 58, 72, 86):
+            cv2.line(image, (0, row), (width - 1, row), 0, 2)
+        p1, p2 = (120, 50), (150, 58)
+        for cx, cy in (p1, p2):
+            cv2.ellipse(image, (cx, cy), (11, 7), 0, 0, 360, 0, -1)
+        # slide drawn centre to centre; the notehead masks cut it down to a
+        # short remnant whose own principal fit fails the sagitta gate.
+        cv2.line(image, p1, p2, 0, 2)
+        path = self._write_png(image)
+        events = []
+        for eid, (cx, cy) in (("n001", p1), ("n002", p2)):
+            events.append({
+                "id": eid, "kind": "note", "bbox": [
+                    (cx - 11) / width, (cy - 7) / height, (cx + 11) / width, (cy + 7) / height,
+                ],
+            })
+        line_result = {
+            "schema_version": "recognition.line_result/1.0",
+            "measures": [{"number": 0, "events": events}], "uncertainties": [],
+        }
+        found = producer.detect_glissando_observations(line_result, path, width, height, spacing)
+        gliss = [o for o in found["observations"] if o["kind"] == "glissando"]
+        self.assertEqual(len(gliss), 1, found)
+        self.assertEqual(gliss[0]["attachment"], "complete")
+        self.assertEqual(gliss[0]["event_ids"], ["n001", "n002"])
+        self.assertEqual(gliss[0]["direction"], "descending")
+        self.assertAlmostEqual(gliss[0]["slope"], (58 - 50) / (150 - 120), places=4)
+
+    def test_pixel_detector_rejects_ledger_line_crossing_a_slanted_notehead_chord(self):
+        try:
+            import cv2
+            import numpy as np
+        except ImportError:
+            self.skipTest("cv2/numpy unavailable")
+        width, height, spacing = 600, 140, 14.0
+        image = np.full((height, width), 255, np.uint8)
+        for row in (30, 44, 58, 72, 86):
+            cv2.line(image, (0, row), (width - 1, row), 0, 2)
+        p1, p2 = (120, 50), (150, 58)
+        for cx, cy in (p1, p2):
+            cv2.ellipse(image, (cx, cy), (11, 7), 0, 0, 360, 0, -1)
+        # only a horizontal ledger line crosses the slanted centre chord; it
+        # must not be read as a slide even though both endpoints are noteheads.
+        cv2.line(image, (100, 56), (178, 56), 0, 2)
+        path = self._write_png(image)
+        events = []
+        for eid, (cx, cy) in (("n001", p1), ("n002", p2)):
+            events.append({
+                "id": eid, "kind": "note", "bbox": [
+                    (cx - 11) / width, (cy - 7) / height, (cx + 11) / width, (cy + 7) / height,
+                ],
+            })
+        line_result = {
+            "schema_version": "recognition.line_result/1.0",
+            "measures": [{"number": 0, "events": events}], "uncertainties": [],
+        }
+        found = producer.detect_glissando_observations(line_result, path, width, height, spacing)
+        self.assertEqual([o for o in found["observations"] if o["kind"] == "glissando"], [])
+
 
 class TenutoAnnotationTests(unittest.TestCase):
     """RFC-2026-016 printed tenuto: geometric pixel proof plus pure event field."""
