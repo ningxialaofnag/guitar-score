@@ -1,9 +1,9 @@
 # homr 派生文件的许可与声明（T-0008 P2）
 
-本仓库主体（包括 `core/omr` 中未标明 homr 派生来源的文件）按根目录 `LICENSE` 的 Apache-2.0 发布。
+本仓库主体（包括 `core/omr` 中未标明 homr 派生来源的文件）按根目录 `LICENSE` 的 CC BY-NC 4.0（禁止商业用途）发布。
 
 从 [homr](https://github.com/liebharc/homr)（AGPL-3.0，附 **homr app permission**）拷贝、翻译或
-改写出来的文件，仍属于 homr 定义的 "homr Library"，**不按 Apache-2.0 发布**，而按
+改写出来的文件，仍属于 homr 定义的 "homr Library"，**不按 CC BY-NC 4.0 发布**，而按
 AGPL-3.0 + homr app permission 发布：
 
 - AGPL-3.0 全文：[`LICENSE-AGPL-3.0.txt`](LICENSE-AGPL-3.0.txt)（或上游
@@ -27,7 +27,8 @@ Additional permission: homr app permission (this directory's LICENSE-HOMR.md)
      `homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under CC BY-SA 4.0`
 3. 训练代码（`training/`）不在 app permission 范围内，本仓不搬、不包含；
 4. 作者 2026-12-15 已接受「主体 Apache-2.0 + 从 homr 移植的部分保持 AGPL-3.0 并写声明」的方案，
-   记录见 `docs/handoff/omr-homr-license.md` §4。
+   记录见 `docs/handoff/omr-homr-license.md` §4；2027-01-01 主体许可已改为
+   CC BY-NC 4.0（禁止商业用途），homr 派生部分仍保持 AGPL-3.0 + app permission。
 
 ## 当前已落地的派生文件
 

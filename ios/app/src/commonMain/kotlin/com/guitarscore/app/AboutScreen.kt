@@ -31,7 +31,8 @@ import androidx.compose.ui.unit.sp
 /**
  * 关于与许可：版本、当前实际使用的识谱模型与仍在产品中的第三方组件。
  *
- * 识别主链已改为 DeepSeek Flash API；不再列出已退出 App 的旧 OMR/ONNX 组件。
+ * 当前识别主链是本机识别宿主中的 Copisteria v12 本地检测器（CPU），
+ * 不调用云端模型，也没有其他模型配置入口；不再列出已退出的云端模型。
  */
 @Composable
 internal fun AboutScreen(onBack: () -> Unit) {
@@ -97,31 +98,63 @@ internal fun AboutScreen(onBack: () -> Unit) {
                     style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MUTED),
                 )
 
-                AboutCard(
-                    title = "GuitarScore",
-                    body = "本应用的代码以 Apache License 2.0 发布。",
-                )
-                AboutCard(
-                    title = "DeepSeek Flash · 识谱模型",
-                    body = "本应用默认通过 DeepSeek API 调用多模态模型 DeepSeek-V4.1-Flash（模型 ID：deepseek-flash）。\n\n" +
-                        "模型代码与权重由 DeepSeek 以 MIT License 发布；本应用不随包分发模型权重，在线 API 服务适用 DeepSeek 的服务条款。也可在设置中接入其他兼容模型，其许可与条款以对应模型为准。",
-                    linkLabel = "查看 DeepSeek-V4.1-Flash 模型卡 ↗",
-                    linkUrl = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
-                )
-                AboutCard(
-                    title = "PDFBox-Android",
-                    body = "安卓端整理原谱页面使用 Tom Roush 的 PDFBox-Android，Apache License 2.0。",
-                )
-                AboutCard(
-                    title = "DeepSeek 模型许可",
-                    body = "DeepSeek-V4.1-Flash 的模型代码与权重按 MIT License 发布，许可原文见模型仓库。",
-                    linkLabel = "查看 MIT 许可原文 ↗",
-                    linkUrl = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/LICENSE",
-                )
+                for (card in aboutLicenseCards()) {
+                    AboutCard(
+                        title = card.title,
+                        body = card.body,
+                        linkLabel = card.linkLabel,
+                        linkUrl = card.linkUrl,
+                    )
+                }
             }
         }
     }
 }
+
+/** 关于页的许可证/模型卡片内容（独立成纯数据，便于 JVM 单测核对文案与链接）。 */
+internal data class AboutLicenseCard(
+    val title: String,
+    val body: String,
+    val linkLabel: String? = null,
+    val linkUrl: String? = null,
+)
+
+internal fun aboutLicenseCards(): List<AboutLicenseCard> = listOf(
+    AboutLicenseCard(
+        title = "GuitarScore",
+        body = "本应用主体以 CC BY-NC 4.0（禁止商业用途）发布。" +
+            "使用和传播须保留原作者署名及本许可声明；未经作者书面许可，" +
+            "不得用于任何商业目的或直接/间接获利。",
+    ),
+    AboutLicenseCard(
+        title = "本机识谱 · Copisteria v12 本地检测器",
+        body = "当前识谱使用已验证的本机检测器 copisteria/copista-28m+v12-geometry" +
+            "（模型版本 v12，检测器固定在本机 CPU 上运行）。应用通过本机识别宿主" +
+            "（当前默认地址 127.0.0.1:18788）调用它；不调用云端 API 或大语言模型，" +
+            "设置中也没有切换其他模型或云端模型的入口。\n\n" +
+            "使用识别功能需要先在本机准备好识别宿主环境与模型权重；本应用不随包分发模型权重。",
+    ),
+    AboutLicenseCard(
+        title = "PDFBox-Android",
+        body = "安卓端整理原谱页面使用 Tom Roush 的 PDFBox-Android，Apache License 2.0。",
+    ),
+    AboutLicenseCard(
+        title = "Copisteria 代码许可",
+        body = "Copisteria 的代码由 KobiMusic 以 Apache License 2.0 发布" +
+            "（Copyright 2026 KobiMusic）。使用或再分发时须保留版权声明与 NOTICE 致谢" +
+            "（并标明改动）。NOTICE 致谢：copisteria, https://github.com/kobimusic/copisteria。",
+        linkLabel = "查看 Copisteria 源码仓库 ↗",
+        linkUrl = "https://github.com/kobimusic/copisteria",
+    ),
+    AboutLicenseCard(
+        title = "Copisteria 模型权重",
+        body = "当前检测器使用 copista-28m 的符号检测权重与 evidence-2m 证据模型权重，" +
+            "由本机识别宿主环境提供，来源为 Hugging Face 的 kobimusic/copista-28m。" +
+            "模型权重不随本应用打包分发；权重许可与使用条款以其模型卡为准。",
+        linkLabel = "查看 copista-28m 模型卡 ↗",
+        linkUrl = "https://huggingface.co/kobimusic/copista-28m",
+    ),
+)
 
 @Composable
 private fun AboutCard(
